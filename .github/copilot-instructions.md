@@ -22,7 +22,8 @@ Leaves is a writing tool that helps you create reusable templates for your writi
 ### Backend
 - `src/models`: Mongoose models for MongoDB collections
 - `src/routes`: Express route handlers for API endpoints
-- `src/controllers`: Business logic for handling requests
+- `src/controllers`: Request validation and HTTP responses
+- `src/services`: Business logic
 - `src/middleware`: Custom middleware for authentication and error handling
 - `src/utils`: Utility functions and helpers
 
@@ -41,61 +42,16 @@ Leaves is a writing tool that helps you create reusable templates for your writi
 
 ## Key Patterns and Conventions
 
-### State Management
-```jsx
-// Use appropriate context hooks
-const { user, dispatch: authDispatch } = useAuthContext();
-const { dispatch: elementDispatch } = useElementContext();
-
-// API calls via useAPI hook
-const { error, isPending, apiCall } = useAPI();
-const result = await apiCall('methodName', params);
-```
-
-### Theming
-```css
-/* Use CSS variables for theming */
-:root {
-  --c-txtPrimary: var(--c-black);
-  --c-bgPrimary: var(--c-white);
-}
-[data-theme='dark'] {
-  --c-txtPrimary: var(--c-white);
-  --c-bgPrimary: var(--c-black);
-}
-```
-
-### Component Structure
-```jsx
-const Component = () => {
-  // Context and API hooks
-  const { state, dispatch } = useRelevantContext();
-  const { error, isPending, apiCall } = useAPI();
-  
-  useEffect(() => {
-    // Setup/cleanup
-  }, []);
-
-  return (
-    <div className="component-name container">
-      {/* Content */}
-    </div>
-  );
-};
-```
-
-### Protected Routes
-```jsx
-<Route path='/' element={<AuthContainer />}>
-  <Route index element={<Stories />} />
-  <Route path='/templates' element={<Templates />} />
-</Route>
-```
+- Access global state through the context hooks in `src/hooks/`.
+- Make API calls with `const { error, isPending, apiCall } = useAPI();`, then `await apiCall('methodName', params)`.
+- Theme with the CSS variables in `:root` and their `[data-theme]` overrides.
+- Components call context and API hooks at the top, then render with a type class plus `container`.
+- Nest protected routes under the `AuthContainer` route in `App.jsx`.
 
 ## Development Guidelines
 
 1. Always use the useAPI hook for backend calls
-2. Follow existing BEM-like CSS class naming
+2. Follow the Laws of Sparse CSS at the top of `frontend/src/sparse.css`
 3. Test components in both light/dark themes
 4. Use appropriate context providers for state
 5. Handle loading/error states consistently

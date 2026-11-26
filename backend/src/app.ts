@@ -18,7 +18,7 @@ import mongoose from 'mongoose';
 
 // Create express server
 export const app = express();
-// Trust only the first proxy (Azure's load balancer) for rate limiting
+// Trust only the first proxy (the Cloudflare Worker sets X-Forwarded-For) for rate limiting
 // See: https://express-rate-limit.github.io/ERR_ERL_PERMISSIVE_TRUST_PROXY/
 app.set('trust proxy', 1);
 

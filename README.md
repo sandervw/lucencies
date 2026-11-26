@@ -20,7 +20,7 @@ Think of it like a set of nesting boxes for your writing:
 | Database   | MongoDB (Atlas in production)                                                     |
 | Auth       | JWT (access + refresh tokens), bcrypt, httpOnly cookies                           |
 | Testing    | Vitest, React Testing Library, MSW, MongoDB Memory Server                         |
-| Deployment | Azure Static Web Apps (frontend), Azure Container Apps (backend), Azure Key Vault |
+| Deployment | Cloudflare Workers (frontend), Cloudflare Containers (backend)                    |
 
 ## Project Structure
 
@@ -44,7 +44,7 @@ LeavesApp/
 │   │   ├── schemas/       # Zod validation schemas
 │   │   ├── middleware/     # Auth and error handling
 │   │   ├── utils/         # JWT, bcrypt, cookies, logging
-│   │   └── config/        # DB connection, Key Vault, security
+│   │   └── config/        # DB connection, email, security
 │   └── tests/             # Unit and integration tests
 ├── documentation/     # Detailed docs (backend, frontend, deployment, standards)
 └── CLAUDE.md          # AI assistant context
@@ -161,15 +161,9 @@ Powered by @dnd-kit. Users can:
 
 ## Deployment
 
-The app deploys to Azure:
+The app runs as one Cloudflare Worker: the frontend is served as static assets, and the Express backend runs as a Cloudflare Container. Secrets are Worker secrets, and the database is MongoDB Atlas. Run `npm run deploy` from the repo root.
 
-- **Frontend**: Azure Static Web Apps (main branch = production, feature branches = preview environments)
-- **Backend**: Dockerized Express app on Azure Container Apps
-- **Secrets**: Azure Key Vault (accessed via managed identity in production)
-- **Database**: MongoDB Atlas
-- **DNS**: Cloudflare (CNAME records pointing to Azure resources)
-
-See `documentation/Deployment.md` for full deployment instructions and commands.
+See `documentation/Deployment.md` for details.
 
 ## Documentation
 
@@ -177,7 +171,7 @@ Detailed docs live in the `documentation/` folder:
 
 - `backend-README.md` - Full backend architecture, API reference, and auth flow
 - `frontend-README.md` - Component structure, state management, DnD system, and troubleshooting
-- `Deployment.md` - Azure infrastructure and deployment commands
+- `Deployment.md` - Cloudflare setup and deployment commands
 - `standards/` - Coding conventions, documentation style, and code reduction techniques
 
 ## License

@@ -41,8 +41,6 @@ TypeScript-Express REST API for Leaves content creation application. Provides tr
 - **validator** (13.15.15) - String validation
 - **resend** (6.2.0) - Email service
 - **winston** (3.18.3) - Logging
-- **@azure/identity** (4.13.0) - Azure authentication
-- **@azure/keyvault-secrets** (4.10.0) - Azure Key Vault integration
 - **dotenv** (17.2.3) - Environment variables
 
 ### Development Dependencies
@@ -104,14 +102,11 @@ APP_ORIGIN=http://localhost:5173
 EMAIL_SENDER=noreply@yourdomain.com
 RESEND_API_KEY=your-resend-api-key
 
-# Production only (Azure):
-KEY_VAULT_URL=https://your-keyvault.vault.azure.net/
-APPLICATIONINSIGHTS_CONNECTION_STRING=your-connection-string
 ```
 
 **Security**: Never commit `.env`. Use strong random secrets (minimum 32 characters) for JWT keys.
 
-**Note**: In production, secrets (MONGO_URI, JWT_SECRET, JWT_REFRESH_SECRET, EMAIL_SENDER, RESEND_API_KEY) are loaded from Azure Key Vault automatically. KEY_VAULT_URL must be set to enable this feature.
+**Note**: In production, secrets are Cloudflare Worker secrets passed to the container at startup. See `Deployment.md`.
 
 ### 4. Start MongoDB
 
@@ -153,7 +148,7 @@ Layered architecture with separation of concerns:
 
 ### Layer Responsibilities
 
-1. **server.ts** - Entry point; loads Azure Key Vault secrets in production, then starts HTTP server
+1. **server.ts** - Entry point; starts the HTTP server, then connects to MongoDB
 2. **app.ts** - Express configuration, middleware, CORS, routes, error handling
 3. **routes/** - Route grouping (auth, user, template, storynode, session)
 4. **middleware/** - authenticate.ts (JWT), errorHandler.ts (global errors)
@@ -168,7 +163,7 @@ Layered architecture with separation of concerns:
 7. **models/** - Mongoose schemas (tree, template, storynode, user, session, verificationCode)
 8. **schemas/** - Zod schemas (controller.schema.ts, mongo.schema.ts)
 9. **utils/** - Stateless helpers (jwt, bcrypt, cookies, errorUtils, logger)
-10. **config/** - Singletons (db connection, resend email client, Azure Key Vault, security settings)
+10. **config/** - Singletons (db connection, resend email client, security settings)
 11. **constants/** - Error codes, HTTP status codes, verification types, environment variables
 
 ## API Reference
@@ -353,7 +348,7 @@ JWT-based authentication with access and refresh tokens:
 
 **Middleware**: `authenticate.ts` validates JWT and attaches `userId` to `req.userId`. Protects all routes except `/auth/*`.
 
-**Cookie Configuration**: httpOnly (no JavaScript access), secure (HTTPS only in production), sameSite varies (lax in production, none in development for cross-origin), domain-scoped to `.wordleaves.com` in production
+**Cookie Configuration**: httpOnly (no JavaScript access), secure (HTTPS only in production), sameSite varies (lax in production, none in development for cross-origin), host-only (no `Domain` attribute) unless `COOKIE_DOMAIN` is set
 
 **Passwords**: Bcrypt hashed with 10 rounds. Plain-text never stored or logged. Minimum 6 characters.
 

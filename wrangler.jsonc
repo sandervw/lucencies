@@ -1,0 +1,40 @@
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "leaves",
+  "main": "worker/index.ts",
+  "compatibility_date": "2026-11-26",
+  "observability": { "enabled": true },
+  // Frontend (Vite build). API paths run the Worker first; everything else is the SPA.
+  "assets": {
+    "directory": "./frontend/dist",
+    "binding": "ASSETS",
+    "not_found_handling": "single-page-application",
+    "run_worker_first": [
+      "/auth", "/auth/*",
+      "/user", "/user/*",
+      "/session", "/session/*",
+      "/template", "/template/*",
+      "/storynode", "/storynode/*",
+      "/health"
+    ]
+  },
+  // Backend (Express) runs as a container
+  "containers": [
+    {
+      "class_name": "Backend",
+      "scheduling_policy": "durable_object",
+      "images": { "base": { "dockerfile": "./backend/Dockerfile" } }
+    }
+  ],
+  "durable_objects": {
+    "bindings": [{ "name": "BACKEND", "class_name": "Backend" }]
+  },
+  "exports": {
+    "Backend": { "type": "durable-object", "storage": "sqlite" }
+  },
+  "vars": {
+    "APP_ORIGIN": "https://leaves.sam-vanwilligen.workers.dev",
+    "MAX_TREE_DEPTH": "25"
+  }
+  // Secrets (wrangler secret put): MONGO_URI, JWT_SECRET, JWT_REFRESH_SECRET, EMAIL_SENDER, RESEND_API_KEY
+}

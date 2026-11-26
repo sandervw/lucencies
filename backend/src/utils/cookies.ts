@@ -2,13 +2,13 @@ import { CookieOptions, Response } from "express";
 import { fifteenMinutesFromNow, thirtyDaysFromNow } from "./date";
 import { NODE_ENV } from "../constants/env";
 
-// What we NEED TO DO:
-// - PRD: secure=true, sameSite='lax', domain='.wordleaves.com' (for custom domain and subdomains)
-// - DEV: secure=true, sameSite='none', domain=undefined (for localhost and preview deployments)
-// - Localhost: secure=false, sameSite='lax', domain=undefined (if using https://localhost)
+// - PRD: secure=true, sameSite='lax', host-only (frontend and API share one origin on Cloudflare)
+// - DEV: secure=true, sameSite='none'
+// - Localhost: secure=false, sameSite='lax'
+// Set COOKIE_DOMAIN only if the frontend and API live on different subdomains of one site.
 const secure = (NODE_ENV === 'production' || NODE_ENV === 'development');
 const sameSite = (NODE_ENV === 'production' || NODE_ENV === 'local') ? 'lax' : 'none';
-const domain = secure ? '.wordleaves.com' : undefined;
+const domain = process.env.COOKIE_DOMAIN || undefined;
 
 export const REFRESH_PATH = '/auth/refresh'; // Only send the refresh token on this path
 

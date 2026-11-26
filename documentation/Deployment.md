@@ -1,73 +1,32 @@
-# Deployment Instructions
+# Deployment
 
-## Azure Deployment Overview
+Leaves runs as one Cloudflare Worker named `leaves` at https://leaves.sam-vanwilligen.workers.dev.
 
-Resources needed:
+- **Frontend**: the Vite build (`frontend/dist`) is served by Workers Static Assets as a single-page app.
+- **Backend**: the Express app runs as a Cloudflare Container built from `backend/Dockerfile`. The Worker (`worker/index.ts`) forwards `/auth`, `/user`, `/session`, `/template`, `/storynode`, and `/health` to it. One container instance runs and sleeps after 30 idle minutes, so the first request after a sleep takes a few seconds.
+- **Database**: MongoDB Atlas, project `Leaves`, free M0 cluster `leaves` (AWS us-east-1), database `leaves`. The access list allows `0.0.0.0/0` because container IPs are not fixed.
+- **Config**: `wrangler.jsonc` at the repo root. Non-secret values are in `vars`. Secrets are Worker secrets: `MONGO_URI`, `JWT_SECRET`, `JWT_REFRESH_SECRET`, `EMAIL_SENDER`, `RESEND_API_KEY`. The Worker passes them to the container as environment variables when it starts.
 
-- (DONE) 1x azure resource group (leaves-app-rg)
-- (DONE) 2x azure key vaults (leaves-dev-keys, leaves-prd-keys)
-- (DONE) 2x azure mongo db atlas collections (leaves-dev-db, leaves-prd-db)
-  - dev and prd users with proper roles/permissions
-  - stored on same cluster:
-- (DONE) 1x azure static web apps
-  - free tier has 2 custom domains/app, 3 preview environments
-  - main branch = production, feature branches = preview
-  - 100GB/month bandwidth
-- (DONE) 1x azure container registry
-- (DONE) 1x dockerfile for backend express app (deploy to container registry)
-- (DONE) 2x azure container apps (leaves-dev-ca, leaves-prd-ca)
-  - probably "free" for low usage
-  - package express app as docker container
-  - two container apps in same resource group
-  - each container app runs different docker image tag (dev vs prd)
-  - each container app connects to its respective key vault for secrets
-- (DONE) 1x domain name (wordleaves.com)
+Frontend and API share one origin, so the production frontend uses `VITE_BASEAPIURL=/` (`frontend/.env.production`) and auth cookies are host-only.
 
-  - Production Environment:
+## Automatic deploys and CI
 
-    - Frontend: wordleaves.com (Static Web App production)
-    - Backend: api.wordleaves.com (Container App)
-    - CORS: Configured to allow https://wordleaves.com
+- **Workers Builds** is connected to `sandervw/LeavesApp`. Each push to `main` runs `npm ci --prefix frontend && npm run build --prefix frontend`, then `npx wrangler deploy`, which also builds the container image.
+- **GitHub Actions** (`.github/workflows/ci.yml`) runs the backend and frontend tests on pushes to `main` and on pull requests.
 
-  - Dev/Preview Environment:
+## Email
 
-    - Frontend: lemon-hill-0a60a3510-preview.centralus.3.azurestaticapps.net (auto-generated)
-    - Backend: api-dev.wordleaves.com (Container App)
-    - CORS: Configured to allow the preview URL
-    - GitHub: Feature branches automatically deploy to this preview environment
+Resend sends verification and password-reset email with the `leavesapp` sending key. Until a leavesapp domain is verified, `EMAIL_SENDER` is Resend's test sender `onboarding@resend.dev`, which only delivers to the Resend account owner's address.
 
-  - CNAME Records (In cloudflare):
+## Commands
 
-    - @ → lemon-hill-0a60a3510.3.azurestaticapps.net
-    - dev → lemon-hill-0a60a3510.3.azurestaticapps.net
-    - api-dev → leaves-dev-ca.bravedune-c58d044d.centralus.azurecontainerapps.io
-    - api → leaves-prd-ca.kindgrass-e7a2c625.centralus.azurecontainerapps.io
+Run these from the repo root for a manual deploy. Docker must be running, because `wrangler deploy` builds the container image.
 
-  - TXT Records (In cloudflare, for validation):
+```bash
+npm run deploy                          # build frontend, build and push the image, deploy the Worker
+npx wrangler secret put <NAME>          # set or change a secret
+npx wrangler tail leaves                # stream Worker logs
+curl https://leaves.sam-vanwilligen.workers.dev/health   # backend and database health
+```
 
-    - \_dnsauth (for wordleaves.com)
-    - \_dnsauth.dev (for dev.wordleaves.com)
-    - asuid.api-dev (for api-dev.wordleaves.com)
-    - asuid.api (for api.wordleaves.com)
-
-## Docker Deployment Useful Commands
-
-cd backend &&
-docker build -t leaves-backend:prd . &&
-az acr login --name leavescr &&
-docker tag leaves-backend:prd leavescr-bvhvdthwh4e8dddj.azurecr.io/leaves-backend:prd &&
-docker push leavescr-bvhvdthwh4e8dddj.azurecr.io/leaves-backend:prd &&
-az containerapp update \
- --name leaves-prd-ca \
- --resource-group leaves-app-rg \
- --image leavescr-bvhvdthwh4e8dddj.azurecr.io/leaves-backend:prd
-
-az containerapp show \
- --name leaves-dev-ca \
- --resource-group leaves-app-rg \
- --query "properties.outboundIpAddresses" -o json
-
-az containerapp logs show \
- --name leaves-dev-ca \
- --resource-group leaves-app-rg \
- --follow
+A changed secret reaches the container the next time it starts.

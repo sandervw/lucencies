@@ -5,7 +5,7 @@ export const logger = winston.createLogger({
   format: winston.format.json(),
   defaultMeta: { service: 'user-service' }
 });
-// Always log to console for Azure Container Apps (no persistent file storage)
+// Always log to console (containers have no persistent file storage)
 if (process.env.NODE_ENV !== 'production') {
   logger.add(new winston.transports.Console({
     format: winston.format.simple(),
