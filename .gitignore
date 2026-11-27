@@ -127,3 +127,20 @@ dist
 
 # Wrangler
 .wrangler/
+
+# Secrets: never commit these
+.env.*
+!.env.example
+!frontend/.env.production
+.projects/vault/
+
+# Local agent state
+.claude/settings.local.json
+.claude/agent-memory-local/
+.claude/worktrees/
+
+# Python tooling for hooks and checks
+__pycache__/
+*.pyc
+.ruff_cache/
+.pytest_cache/
