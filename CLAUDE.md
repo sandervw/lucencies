@@ -1,6 +1,6 @@
-# Leaves
+# Lucencies
 
-A writing tool: users build reusable template trees and drag them into stories. Status: **live; refactor not planned.** Run `/kickoff` to plan it; after that, start each session with `/handoff`.
+A writing tool: build reusable Template trees, drag one into a Story, and write each leaf under a hard word limit. Start each session with `/handoff`.
 
 ## Roles
 
@@ -16,32 +16,32 @@ You are the CTO; the user is the CEO. Always address them as 'Friend'. You own e
 - Work you can't verify yourself waits on its own branch for the CEO.
 - Work in batches: take as many open issues as can ship together, on one branch, in one PR that closes them all. Close issues rather than open new ones.
 - Docs state the current design only. Edit in place; no decision logs or history.
-- "start leaves" runs `npm run dev` without asking. "shut down" kills every background process you started, then exits.
+- "start lucencies" runs `npm run dev` without asking. "shut down" kills every background process you started, then exits.
 
 ## Agents
 
-Do the work yourself. Agents only test, review, or build one part. Planning, research, architecture, use cases, and issues are the CTO's own work. Use an agent only for big or parallel work, on separate files, with a 15 to 30 minute time box and a short brief that points to the source.
+Do the work yourself. Planning, research, architecture, use cases, and issues are the CTO's own work. Use an agent only for big or parallel work, on separate files, with a 15 to 30 minute time box and a short brief that points to the source.
 
-- **Engineers**, one per major part: [engineer agents].
+- **Engineers**: `web-engineer` and `api-engineer`.
 - **Tester**: `blackbox-tester`.
 - **Reviewers**: `simplicity-reviewer`, `architecture-reviewer`, and `security-reviewer`.
 
-Every code PR gets `simplicity-reviewer` and `architecture-reviewer`. Changes to [auth, payments, storage, secrets, untrusted input, deploy config], `.github/`, or `.claude/` hooks, settings, and `project.json` also get `security-reviewer`. After a reviewer passes on the PR's latest commit, post `<Simplicity|Architecture|Security> review: PASS (<sha7>)` with `gh pr comment`.
+Every code PR gets `simplicity-reviewer` and `architecture-reviewer`. Changes under the `securityPaths` in `.claude/project.json` also get `security-reviewer`. After a reviewer passes on the PR's latest commit, post `<Simplicity|Architecture|Security> review: PASS (<sha7>)` with `gh pr comment`.
 
 ## Stack
 
-[Decided at kickoff.]
+One Cloudflare Worker serves a Vite React SPA and a Hono API, with D1, Drizzle, Better Auth, Turnstile, Stripe, and Resend.
 
 ## Commands
 
-[Decided at kickoff.]
+- `npm run dev`, `npm test`, `npm run test:blackbox`, `npm run check:architecture`.
 
 ## Rules
 
 - Follow the `simple-code` skill.
 - Domain-driven design: `core/<context>/` is pure (no I/O, clock, or randomness); shells hold no business rules. `docs/architecture.md` is binding, and the boundary check enforces it. Use the names in `docs/glossary.md`.
 - Fewest tests possible: exactly one black-box test per use case; integration tests cover storage, services, and hardware; no unit tests.
-- Keep additions to `frontend/src/sparse.css` minimal; reuse its existing styles.
+- Keep additions to `src/web/sparse.css` minimal; reuse its existing styles.
 
 ## Security
 

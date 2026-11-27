@@ -1,0 +1,39 @@
+# Stories and word limits (UC-21 to UC-32)
+
+Actors and terms are in [README.md](README.md).
+
+**UC-21 Start from a Template.** Pre: a Template with nested branches, text, and weights. Steps: Drag the Template onto Stories.
+Expected: A new Story shows in the Stories list with the Template's name. Opened, it has the same branches, text, and weights, and one empty leaf named "Untitled" under each branch that had no children. Its word count is 0.
+
+**UC-22 Create an empty Story.** Steps: On Stories, create a Story and name it, then add a node under the root and a node under that one.
+Expected: The Story shows in the list and holds the new nodes, a branch with one leaf.
+
+**UC-23 Add from a Template.** Pre: a Story and a Template. Steps: Open the Story and drag the Template onto one of its nodes.
+Expected: The Template's whole tree shows under that node, with the same empty leaves as in UC-21.
+
+**UC-24 Set a word limit.** Pre: a Story whose root has two branches weighted 60 and 40, each with one leaf. Steps: Set the Story's word limit to 1,000.
+Expected: The branches show limits of 600 and 400, and each leaf shows its branch's limit.
+
+**UC-25 Write in a leaf.** Steps: Type twenty words into a leaf, click away, and reload.
+Expected: The leaf's word count shows 20, and so do its parents' counts. The text is kept after the reload.
+
+**UC-26 Hard stop.** Pre: a leaf with a word limit of 10. Steps: Type ten words, then keep typing. Delete two words and type three.
+Expected: The eleventh word is refused. After deleting, two more words are accepted and the third is refused.
+
+**UC-27 Shared limit.** Pre: a branch with a limit of 10 and two leaves weighted 100. Steps: Type six words in the first leaf, then type in the second.
+Expected: The second leaf refuses its fifth word.
+
+**UC-28 Over the limit.** Pre: a leaf holding 20 words in a Story. Steps: Lower the Story's word limit so the leaf's limit is 10.
+Expected: The leaf shows as over its limit. Typing new words is refused and deleting works.
+
+**UC-29 Tick done.** Pre: a branch with two leaves. Steps: Tick the first leaf done, then the second, then untick one.
+Expected: The branch shows done only while both leaves are ticked. The Story shows done only while every leaf is.
+
+**UC-30 Edit a Story's structure.** Pre: a Story started from a Template. Steps: Rename a node, add a new leaf under a branch, move a leaf to another branch, and delete a branch with a leaf that holds words.
+Expected: Each change is kept after a reload, and the Story's word count drops by the deleted leaf's words.
+
+**UC-31 Leaf to branch and back.** Pre: a leaf holding 20 words. Steps: Add a node under it, then delete that node.
+Expected: With the child, the first node shows as a branch, keeps its text as a note, and the Story's word count drops by 20. Without it, the node is a leaf again and the 20 words count again.
+
+**UC-32 Delete a Story.** Steps: Delete a Story from the Stories list and confirm.
+Expected: It leaves the list, and the Account page's word total drops by its word count.

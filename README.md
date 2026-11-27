@@ -1,177 +1,30 @@
-# Leaves
+# Lucencies
 
-A content creation and storytelling tool that helps users build reusable templates in a tree structure (root, branches, leaves), then drag-and-drop those templates to start new writing projects. Features include word limits, markdown editing, dark/light theming, and file downloads.
+A web app for writing fiction inside a structure. A writer builds a reusable Template tree, drags it into a Story, writes each leaf under a hard word limit, and exports the result as Markdown.
 
-## How It Works
+## How it works
 
-Think of it like a set of nesting boxes for your writing:
+1. A **Template** is an outline: a root and nested branches, each with a note and a word weight.
+2. Dragging a Template onto Stories makes a **Story** with the same branches and an empty leaf under each bottom branch.
+3. The writer sets the Story's **word limit**. Word weights split it down the tree, and a leaf refuses words past its limit.
+4. Stories export as Markdown and Templates as JSON, and both import again.
 
-1. **Templates** define the structure of a story (like a blueprint). A root template can have branch children, which can have leaf children, forming a tree.
-2. **Storynodes** are the actual writing content. Drag a template onto your Stories page and the entire tree is created for you, ready to fill in.
-3. **Word weights and limits** flow down the tree, helping you stay within target lengths at every level.
-4. **Archive** completed stories to keep your workspace clean.
+## Status
 
-## Tech Stack
+The first version runs in production from `frontend/`, `backend/`, and `worker/`; [docs/deployment.md](docs/deployment.md) describes it. The refactor is planned in `docs/` and tracked in the issues labeled `mvp`. `npm run dev` starts the first version until the scaffold issue replaces it.
 
-| Layer      | Technology                                                                        |
-| ---------- | --------------------------------------------------------------------------------- |
-| Frontend   | React 19, Vite, React Router v7, @dnd-kit, TipTap editor                          |
-| Backend    | Node.js, TypeScript, Express 5, Mongoose, Zod                                     |
-| Database   | MongoDB (Atlas in production)                                                     |
-| Auth       | JWT (access + refresh tokens), bcrypt, httpOnly cookies                           |
-| Testing    | Vitest, React Testing Library, MSW, MongoDB Memory Server                         |
-| Deployment | Cloudflare Workers (frontend), Cloudflare Containers (backend)                    |
+## Stack
 
-## Project Structure
-
-```
-LeavesApp/
-├── frontend/          # React SPA
-│   ├── src/
-│   │   ├── components/    # layout, part, overlay, wrapper
-│   │   ├── pages/         # publicPages, protectedPages
-│   │   ├── context/       # React Context providers
-│   │   ├── hooks/         # Custom hooks (useAPI, useAuthContext, etc.)
-│   │   ├── services/      # API method definitions
-│   │   └── config/        # Axios client, DnD config
-│   └── ...
-├── backend/           # Express REST API
-│   ├── src/
-│   │   ├── routes/        # Route definitions
-│   │   ├── controllers/   # Request validation and responses
-│   │   ├── services/      # Business logic (tree inheritance pattern)
-│   │   ├── models/        # Mongoose schemas (discriminator pattern)
-│   │   ├── schemas/       # Zod validation schemas
-│   │   ├── middleware/     # Auth and error handling
-│   │   ├── utils/         # JWT, bcrypt, cookies, logging
-│   │   └── config/        # DB connection, email, security
-│   └── tests/             # Unit and integration tests
-├── docs/              # Detailed docs (backend, frontend, deployment)
-└── CLAUDE.md          # AI assistant context
-```
-
-## Getting Started
-
-### Prerequisites
-
-- Node.js 18+
-- npm 9+
-- MongoDB 6+ (local) or a MongoDB Atlas account
-- Git
-
-### 1. Clone the repo
-
-```bash
-git clone https://github.com/your-username/LeavesApp.git
-cd LeavesApp
-```
-
-### 2. Backend setup
-
-```bash
-cd backend
-npm install
-```
-
-Create a `.env` file in the `backend/` directory:
-
-```env
-NODE_ENV=development
-PORT=8080
-MAX_TREE_DEPTH=25
-MONGO_URI=mongodb://localhost:27017/leaves
-JWT_SECRET=your-secret-key-min-32-chars
-JWT_REFRESH_SECRET=your-refresh-secret-key-min-32-chars
-APP_ORIGIN=http://localhost:5173
-EMAIL_SENDER=noreply@yourdomain.com
-RESEND_API_KEY=your-resend-api-key
-```
-
-Start the backend:
-
-```bash
-npm run dev
-```
-
-### 3. Frontend setup
-
-```bash
-cd frontend
-npm install
-```
-
-Create a `.env` file in the `frontend/` directory:
-
-```env
-VITE_BASEAPIURL=http://localhost:8080/
-```
-
-Start the frontend:
-
-```bash
-npm run dev
-```
-
-Open [http://localhost:5173](http://localhost:5173) in your browser.
-
-## Development Commands
-
-### Frontend
-
-```bash
-npm run dev              # Dev server with HMR
-npm run build            # Production build
-npm run lint             # ESLint
-npm test                 # Run tests
-npm run test:watch       # Tests in watch mode
-npm run test:coverage    # Coverage report
-```
-
-### Backend
-
-```bash
-npm run dev              # Dev server with hot reload
-npm run build            # Compile TypeScript
-npm run lint             # ESLint
-npm test                 # Run all tests
-npm run test:watch       # Tests in watch mode
-npm run test:coverage    # Coverage report
-```
-
-## Architecture Highlights
-
-### Service Inheritance (Backend)
-
-Services follow an OOP inheritance pattern. `TreeService<T>` provides generic CRUD for tree nodes, while `TemplateService` and `StorynodeService` extend it with specialized behavior (word count calculations, story file generation, etc.).
-
-### Discriminator Models (Backend)
-
-Templates and Storynodes share a single MongoDB collection (`trees`) using Mongoose discriminators. A `kind` field distinguishes document types while sharing common fields like name, type, text, children, and parent.
-
-### Context-Based State (Frontend)
-
-Five React Context providers manage different slices of state: Auth, Element, Page, Treelist, and Addable. Each has a dedicated custom hook for access (e.g., `useAuthContext()`).
-
-### Drag-and-Drop Workflows (Frontend)
-
-Powered by @dnd-kit. Users can:
-- **Drag a template onto Stories** to create an entire storynode tree from it
-- **Drag elements to the rubbish pile** to delete them (with confirmation)
-- **Drag storynodes to archive** to move them out of the active workspace
-
-## Deployment
-
-The app runs as one Cloudflare Worker: the frontend is served as static assets, and the Express backend runs as a Cloudflare Container. Secrets are Worker secrets, and the database is MongoDB Atlas. Run `npm run deploy` from the repo root.
-
-See `docs/deployment.md` for details.
+One Cloudflare Worker serves a Vite React SPA and a Hono API. Data lives in D1 through Drizzle. Better Auth handles accounts, Turnstile the bot check, Stripe the subscription, and Resend the email.
 
 ## Documentation
 
-Detailed docs live in the `docs/` folder:
-
-- `backend.md` - Backend layers, routes, and auth flow
-- `frontend.md` - Component structure, state management, and DnD system
-- `deployment.md` - Cloudflare setup and deployment commands
+- [docs/vision.md](docs/vision.md): what Lucencies is and who it is for.
+- [docs/glossary.md](docs/glossary.md): the names used in code, issues, and the UI.
+- [docs/architecture.md](docs/architecture.md): contexts, storage, routes, and folder layout.
+- [docs/use-cases/](docs/use-cases/README.md): what a user does and sees; each one is a black-box test.
+- [docs/research/](docs/research/README.md): the tradeoffs behind each decision.
+- [CLAUDE.md](CLAUDE.md): how the CTO agent works in this repo.
 
 ## License
 

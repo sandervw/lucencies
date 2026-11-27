@@ -1,7 +1,41 @@
 # Glossary
 
-The ubiquitous language of Leaves, one line per term, grouped by bounded context. Code, issues, use cases, and UI copy use these names. Add a new term here in the same PR that introduces it. A word means one thing inside its context; where two contexts share a word, the entries say how they differ.
+The ubiquitous language of Lucencies, one line per term, grouped by bounded context. Code, issues, use cases, and UI copy use these names. Add a new term here in the same PR that introduces it.
 
-## [Core context]
+## Trees
 
-- **[Term]:** [what it is, in one line].
+- **Tree:** a root Node and all its descendants, owned by one Writer; either a Template or a Story.
+- **Node:** one element of a Tree, with a name, a text, and an ordered list of children.
+- **Root:** the top Node of a Tree; it has no parent and names the Tree.
+- **Branch:** a Node under the Root that groups; its text is a note. In a Template every Node under the Root is a Branch.
+- **Leaf:** a Story's Node under the Root with no children; its text is the writing. Every Node added to a Story starts as a Leaf, becomes a Branch when it gains a child, and is a Leaf again when it loses its last one.
+- **Level:** a Node's distance from the top; the Root is level 1; a Story goes down to level 6 and a Template to level 5.
+- **Template:** a reusable Tree of Branches, with no Leaves, that gives a Story its structure, notes, and Word weights.
+- **Story:** a Tree that holds the writing; started empty, from a Template, or from a Story file.
+- **Start from Template:** copy a whole Template into a new Story, adding one Blank leaf under each Node that has no children.
+- **Add from Template:** copy a whole Template under a Node of an existing Story, the same way.
+- **Blank leaf:** the empty Leaf, named "Untitled", that a Template copy adds.
+- **Word count:** the words in a Leaf's text; a Branch's or Story's count is the sum of its Leaves.
+- **Word limit:** the most words a Node may hold; the Writer sets a Story's, and every other Node's is its parent's limit times its Word weight.
+- **Word weight:** a Node's share of its parent's Word limit, 1 to 100 percent.
+- **Room:** the words a Leaf may still take before it or any ancestor reaches its Word limit.
+- **Full:** a Leaf with no Room; it accepts only edits that lower its Word count.
+- **Over:** a Leaf whose Word count is above its Word limit, after an import, a lowered limit, or a Branch turning back into a Leaf.
+- **Done:** a Leaf the Writer ticked; a Branch or Story is Done when every Leaf under it is.
+- **Archive:** the list of Stories a Writer moved out of the Stories list; a Story can be restored.
+- **Sample:** the Story a Visitor edits on the landing page, held in the browser and never saved.
+- **Story file:** a Story as Markdown, either with headings (Node names as headings, importable) or text only (Leaf texts in order).
+- **Template file:** a Template as JSON, carrying its Format version.
+- **Format version:** the number on every stored Tree and Template file that says which reader understands it.
+
+## Accounts
+
+- **Visitor:** a person with no account.
+- **Writer:** a person with an account.
+- **Plan:** `free` or `paid`; the only thing allowance checks read.
+- **Word allowance:** the most words a Plan lets a Writer store across all Stories, archived ones included.
+- **Word total:** the words a Writer stores across all Stories now.
+- **Subscription:** the recurring payment, held at Stripe, whose status decides the Plan.
+- **Interval:** monthly or yearly billing.
+- **Billing period:** a paid Subscription's Interval, its period end, and whether billing stops at that end.
+- **Lapsed writer:** a Writer whose paid Subscription ended; everything stays readable, exportable, and deletable, and adding words past the free Word allowance is refused.

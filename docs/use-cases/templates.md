@@ -1,0 +1,24 @@
+# Templates (UC-14 to UC-20)
+
+Actors and terms are in [README.md](README.md).
+
+**UC-14 Create a Template.** Steps: On Templates, create a Template and name it.
+Expected: It shows in the Templates list and opens as a root with no children.
+
+**UC-15 Add branches.** Steps: Add two branches under the root, then add a branch under the first, and name them.
+Expected: Each shows under its parent in the order added. None shows a word count or a done tick.
+
+**UC-16 Edit a node.** Steps: Rename a node, type text into it, and set its word weight to 40. Reload.
+Expected: The name, text, and weight are kept. A weight of 0, above 100, or not a number is refused with a message.
+
+**UC-17 Move a node.** Steps: Drag a branch above its sibling, then drag it onto another branch. Reload.
+Expected: The branch shows in its new place both times and after the reload.
+
+**UC-18 Delete a node.** Steps: Drag a branch that has children to the bin and confirm.
+Expected: A confirmation names the branch. After confirming, the branch and its children are gone.
+
+**UC-19 Delete a Template.** Steps: Delete a Template from the Templates list and confirm.
+Expected: It leaves the list. Stories started from it are unchanged.
+
+**UC-20 Depth limits.** Steps: In a Template, nest branches until one sits at level 5, then try to add a branch under it. In a Story, try to add a node under a leaf at level 6.
+Expected: The first add is refused with a message naming the five-level limit, and the second with one naming the six-level limit.
