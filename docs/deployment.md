@@ -12,7 +12,7 @@ Frontend and API share one origin, so the production frontend uses `VITE_BASEAPI
 ## Automatic deploys and CI
 
 - **Workers Builds** is connected to `sandervw/LeavesApp`. Each push to `main` runs `npm ci --prefix frontend && npm run build --prefix frontend`, then `npx wrangler deploy`, which also builds the container image.
-- **GitHub Actions** (`.github/workflows/ci.yml`) runs the backend and frontend tests on pushes to `main` and on pull requests.
+- **GitHub Actions** (`.github/workflows/ci.yml`) runs the simple-code checks and the backend and frontend tests on pushes to `main` and on pull requests.
 
 ## Email
 
@@ -20,7 +20,7 @@ Resend sends verification and password-reset email with the `leavesapp` sending 
 
 ## Commands
 
-Run these from the repo root for a manual deploy. Docker must be running, because `wrangler deploy` builds the container image.
+Run these from the repo root for a manual deploy. Docker must be running.
 
 ```bash
 npm run deploy                          # build frontend, build and push the image, deploy the Worker

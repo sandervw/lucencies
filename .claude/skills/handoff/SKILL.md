@@ -9,8 +9,8 @@ Current state and next work. Rewrite this file (`.claude/skills/handoff/SKILL.md
 
 ## State
 
-- Leaves runs in production: a React and Vite frontend, an Express and Mongoose backend in a Cloudflare Container, one Cloudflare Worker in front. `README.md` and `documentation/` describe it.
-- `docs/` holds placeholders; nothing about the refactor is decided.
+- Leaves runs in production: a React and Vite frontend, an Express and Mongoose backend in a Cloudflare Container, one Cloudflare Worker in front. `README.md`, `docs/backend.md`, `docs/frontend.md`, and `docs/deployment.md` describe it.
+- The other files in `docs/` are placeholders; nothing about the refactor is decided.
 - The existing app code fails the `simple-code` checks. The edit hook checks each file you touch. CI checks only `.claude`, `docs`, and `tests/blackbox`.
 
 ## Next

@@ -46,7 +46,7 @@ LeavesApp/
 │   │   ├── utils/         # JWT, bcrypt, cookies, logging
 │   │   └── config/        # DB connection, email, security
 │   └── tests/             # Unit and integration tests
-├── documentation/     # Detailed docs (backend, frontend, deployment, standards)
+├── docs/              # Detailed docs (backend, frontend, deployment)
 └── CLAUDE.md          # AI assistant context
 ```
 
@@ -163,16 +163,15 @@ Powered by @dnd-kit. Users can:
 
 The app runs as one Cloudflare Worker: the frontend is served as static assets, and the Express backend runs as a Cloudflare Container. Secrets are Worker secrets, and the database is MongoDB Atlas. Run `npm run deploy` from the repo root.
 
-See `documentation/Deployment.md` for details.
+See `docs/deployment.md` for details.
 
 ## Documentation
 
-Detailed docs live in the `documentation/` folder:
+Detailed docs live in the `docs/` folder:
 
-- `backend-README.md` - Full backend architecture, API reference, and auth flow
-- `frontend-README.md` - Component structure, state management, DnD system, and troubleshooting
-- `Deployment.md` - Cloudflare setup and deployment commands
-- `standards/` - Coding conventions, documentation style, and code reduction techniques
+- `backend.md` - Backend layers, routes, and auth flow
+- `frontend.md` - Component structure, state management, and DnD system
+- `deployment.md` - Cloudflare setup and deployment commands
 
 ## License
 

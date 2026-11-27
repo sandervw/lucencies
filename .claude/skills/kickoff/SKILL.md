@@ -15,7 +15,7 @@ Two kinds of writing, kept apart:
 
 ## 1. The idea
 
-1. Read the running app: `README.md`, `documentation/`, `TODO.md`, and the code.
+1. Read the running app: `README.md`, `docs/backend.md`, `docs/frontend.md`, `docs/deployment.md`, `TODO.md`, and the code.
 2. Ask the CEO to describe the refactor in their own words: what stays, what changes, what is new. Restate it in three sentences and ask what you got wrong.
 3. Draft `docs/vision.md` with them: what it is, who it is for, MVP success, principles, non-goals.
 
@@ -52,7 +52,7 @@ Keep momentum. A question that can wait until after the MVP goes to "Parked" in 
 6. **Boundary check**: the import-boundary tool from the agenda, with its config and a command.
 7. **`.claude/settings.json`**: allow the project's routine commands and reading its secret files; ask only before infrastructure changes and remote deletes. Add MCP servers to `.mcp.json` and plugins as decided.
 8. **CI and dependabot**: add the build, integration-test, and boundary steps to `.github/workflows/ci.yml`, the simple-code check widened to the refactored code, the black-box suite if the agenda put it in CI, and the workflow that deploys each merge to `main`, pinning every action to a commit SHA; add the package ecosystems to `.github/dependabot.yml`.
-9. **Housekeeping**: the build output and tool folders in `.gitignore`; `README.md` rewritten for the refactor; issue templates worded for its users; `documentation/`, `TODO.md`, and `.github/copilot-instructions.md` folded into the current docs and deleted.
+9. **Housekeeping**: the build output and tool folders in `.gitignore`; `README.md` rewritten for the refactor; issue templates worded for its users; `docs/backend.md`, `docs/frontend.md`, `TODO.md`, and `.github/copilot-instructions.md` folded into the current docs and deleted.
 10. **CEO to-do**: every account, login, key, or payment only the CEO can set up goes in `docs/ceo-todo.md`.
 
 ## 6. Build the backlog
