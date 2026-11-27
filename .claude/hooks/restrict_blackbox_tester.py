@@ -10,6 +10,7 @@ import os
 import re
 import shlex
 import sys
+from dataclasses import dataclass
 from urllib.parse import urlparse
 
 UNSAFE_CHARACTERS = re.compile(r"[;&|`><$\n\r\x00]")
@@ -22,10 +23,36 @@ def project_root():
     return os.path.normcase(os.path.realpath(os.environ.get("CLAUDE_PROJECT_DIR", ".")))
 
 
+@dataclass(frozen=True)
+class BlackboxSettings:
+    """The tester's limits from the project config."""
+
+    readable_paths: tuple
+    spec_folder: str
+    test_commands: tuple
+    start_commands: tuple
+    safe_flags: tuple
+    allowed_tools: tuple
+    navigate_tools: tuple
+    allowed_hosts: tuple
+    allowed_host_suffixes: tuple
+
+
 def blackbox_settings(root):
-    """Read the blackbox block from the project config."""
+    """Parse the blackbox block of the project config."""
     with open(os.path.join(root, ".claude", "project.json"), encoding="utf-8") as config_file:
-        return json.load(config_file)["blackbox"]
+        blackbox = json.load(config_file)["blackbox"]
+    return BlackboxSettings(
+        readable_paths=tuple(blackbox["readablePaths"]),
+        spec_folder=blackbox["specFolder"],
+        test_commands=tuple(tuple(command) for command in blackbox["testCommands"]),
+        start_commands=tuple(tuple(command) for command in blackbox["startCommands"]),
+        safe_flags=tuple(blackbox["safeFlags"]),
+        allowed_tools=tuple(blackbox["allowedTools"]),
+        navigate_tools=tuple(blackbox["navigateTools"]),
+        allowed_hosts=tuple(blackbox["allowedHosts"]),
+        allowed_host_suffixes=tuple(blackbox["allowedHostSuffixes"]),
+    )
 
 
 def resolve(raw_path, root):
@@ -45,8 +72,8 @@ def url_violation(url, settings):
     parts = urlparse(url)
     hostname = parts.hostname or ""
     is_web = parts.scheme in ("http", "https")
-    is_exact_host = hostname in settings["allowedHosts"]
-    is_suffix_host = any(hostname.endswith(suffix) for suffix in settings["allowedHostSuffixes"])
+    is_exact_host = hostname in settings.allowed_hosts
+    is_suffix_host = any(hostname.endswith(suffix) for suffix in settings.allowed_host_suffixes)
     if is_web and (is_exact_host or is_suffix_host):
         return None
     return f"Navigation to '{url}' is blocked. Allowed hosts are listed in .claude/project.json."
@@ -54,12 +81,12 @@ def url_violation(url, settings):
 
 def argument_violation(argument, root, settings):
     """Return a reason unless it is a spec path or safe flag."""
-    if any(re.fullmatch(flag, argument) for flag in settings["safeFlags"]):
+    if any(re.fullmatch(flag, argument) for flag in settings.safe_flags):
         return None
-    spec_folder = resolve(settings["specFolder"], root)
+    spec_folder = resolve(settings.spec_folder, root)
     if not argument.startswith("-") and is_within(resolve(argument, root), [spec_folder]):
         return None
-    return f"Argument '{argument}' is not allowed. Use spec paths under {settings['specFolder']}/ or a safe flag."
+    return f"Argument '{argument}' is not allowed. Use spec paths under {settings.spec_folder}/ or a safe flag."
 
 
 def command_violation(command, root, settings):
@@ -70,10 +97,10 @@ def command_violation(command, root, settings):
         arguments = shlex.split(command)
     except ValueError as error:
         return f"Bash command cannot be parsed: {error}"
-    if arguments in settings["startCommands"]:
+    if tuple(arguments) in settings.start_commands:
         return None
-    for prefix in settings["testCommands"]:
-        if arguments[: len(prefix)] == prefix:
+    for prefix in settings.test_commands:
+        if tuple(arguments[: len(prefix)]) == prefix:
             extras = [argument for argument in arguments[len(prefix):] if argument != "--"]
             reasons = (argument_violation(argument, root, settings) for argument in extras)
             return next((reason for reason in reasons if reason), None)
@@ -87,17 +114,17 @@ def path_violation(tool_name, tool_input, root, settings):
     if glob_leaves_folders:
         return f"Glob pattern leaves the allowed folders: {pattern}"
     raw_path = tool_input.get(PATH_TOOLS[tool_name], "")
-    allowed = [resolve(path, root) for path in settings["readablePaths"]]
+    allowed = [resolve(path, root) for path in settings.readable_paths]
     if not raw_path or not is_within(resolve(raw_path, root), allowed):
-        return f"{tool_name} on '{raw_path}' is blocked. Allowed: {', '.join(settings['readablePaths'])}."
+        return f"{tool_name} on '{raw_path}' is blocked. Allowed: {', '.join(settings.readable_paths)}."
     return None
 
 
 def find_violation(tool_name, tool_input, root, settings):
     """Return a reason when the call is not allowed, else None."""
-    if tool_name in settings["navigateTools"]:
+    if tool_name in settings.navigate_tools:
         return url_violation(tool_input.get("url"), settings)
-    if tool_name in settings["allowedTools"]:
+    if tool_name in settings.allowed_tools:
         return None
     if tool_name == "Bash":
         return command_violation(tool_input.get("command", ""), root, settings)

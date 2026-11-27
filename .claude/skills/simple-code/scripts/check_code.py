@@ -99,9 +99,13 @@ def run_as_hook() -> int:
     """Check the file Claude just edited and report back through the hook."""
     payload = json.load(sys.stdin)
     file_path = payload.get("tool_input", {}).get("file_path")
-    if not file_path or Path(file_path).suffix not in CHECKED_SUFFIXES or not Path(file_path).is_file():
+    if not file_path:
         return 0
-    findings = check_files([Path(file_path)])
+    edited = Path(file_path)
+    is_checkable = edited.suffix in CHECKED_SUFFIXES and edited.is_file()
+    if not is_checkable:
+        return 0
+    findings = check_files([edited])
     failures = [finding for finding in findings if finding.severity is Severity.FAIL]
     report = "\n".join(finding.render() for finding in findings)
     if failures:

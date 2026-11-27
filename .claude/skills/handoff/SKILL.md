@@ -28,3 +28,4 @@ Questions that can wait until after the MVP.
 - The blackbox-tester can run only what `.claude/project.json` allows; until kickoff fills it, it can only read and write specs. Escape backslashes in its `safeFlags` regexes as `\\`.
 - The checker's ESLint config resolves `eslint` and `typescript-eslint` from the root `node_modules`; run `npm install` at the root first.
 - Every push to `main` deploys through Cloudflare Workers Builds.
+- The `Workers Builds: leaves` check fails on every branch other than `main`: its branch build runs `npm run build`, which the root `package.json` lacks.

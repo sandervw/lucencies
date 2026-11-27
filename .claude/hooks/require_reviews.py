@@ -10,27 +10,35 @@ import os
 import re
 import subprocess
 import sys
+from dataclasses import dataclass
 from pathlib import Path
 
 MERGE_COMMAND = re.compile(r"\bgh\s+pr\s+merge\b(?P<rest>[^;&|]*)")
 TRUSTED_AUTHORS = frozenset({"OWNER", "MEMBER", "COLLABORATOR"})
 
 
-def review_settings() -> dict:
-    """Read the reviews block from the project config."""
+@dataclass(frozen=True)
+class ReviewSettings:
+    """Which changed paths need which reviews."""
+
+    code_suffixes: tuple[str, ...]
+    security_paths: tuple[str, ...]
+
+
+def review_settings() -> ReviewSettings:
+    """Parse the reviews block of the project config."""
     root = Path(os.environ.get("CLAUDE_PROJECT_DIR", "."))
     config = json.loads((root / ".claude" / "project.json").read_text(encoding="utf-8"))
-    return config["reviews"]
+    reviews = config["reviews"]
+    return ReviewSettings(tuple(reviews["codeSuffixes"]), tuple(reviews["securityPaths"]))
 
 
-def required_reviews(paths: list[str], settings: dict) -> list[str]:
+def required_reviews(paths: list[str], settings: ReviewSettings) -> list[str]:
     """Name the reviews a PR with these changed paths needs."""
-    code_suffixes = tuple(settings["codeSuffixes"])
-    security_paths = tuple(settings["securityPaths"])
     reviews = []
-    if any(path.endswith(code_suffixes) for path in paths):
+    if any(path.endswith(settings.code_suffixes) for path in paths):
         reviews.extend(["Simplicity", "Architecture"])
-    if any(path.startswith(security_paths) for path in paths):
+    if any(path.startswith(settings.security_paths) for path in paths):
         reviews.append("Security")
     return reviews
 

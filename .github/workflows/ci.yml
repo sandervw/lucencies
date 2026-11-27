@@ -33,7 +33,7 @@ jobs:
 
       - name: Install checker tools
         run: |
-          python -m pip install ruff
+          python -m pip install ruff==0.17.2
           npm ci
 
       - name: Simple-code checks

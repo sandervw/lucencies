@@ -80,10 +80,16 @@ def check_comment_length(path: str, source: str) -> list[Finding]:
     return findings
 
 
+def is_blank_or_decorator(line: str) -> bool:
+    """Return true for an empty line or a decorator line."""
+    stripped = line.strip()
+    return not stripped or stripped.startswith("@")
+
+
 def has_jsdoc_above(lines: list[str], index: int) -> bool:
     """Return true when a JSDoc block sits directly above this line."""
     cursor = index - 1
-    while cursor >= 0 and (not lines[cursor].strip() or lines[cursor].strip().startswith("@")):
+    while cursor >= 0 and is_blank_or_decorator(lines[cursor]):
         cursor -= 1
     if cursor < 0 or not lines[cursor].rstrip().endswith("*/"):
         return False

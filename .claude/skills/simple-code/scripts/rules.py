@@ -21,18 +21,6 @@ SMALL_WORDS = {
     "a", "an", "as", "at", "be", "by", "do", "go", "if", "in", "is",
     "it", "me", "my", "no", "of", "on", "or", "so", "to", "up", "we",
 }
-BANNED_WORDS = {
-    "acc", "addr", "arg", "args", "attr", "attrs", "avg", "btn", "buf",
-    "calc", "cfg", "cls", "cmd", "cnt", "conf", "conn", "csv", "ctx",
-    "cur", "curr", "desc", "dest", "dict", "dir", "doc", "dst", "elem",
-    "env", "err", "evt", "exc", "exe", "expr", "fmt", "func", "gen",
-    "hdr", "html", "http", "https", "idx", "img", "impl", "init", "iter",
-    "json", "kwargs", "len", "lib", "lst", "mgr", "msg", "num", "obj",
-    "opt", "opts", "param", "params", "pkg", "pos", "prev", "proc",
-    "prop", "ptr", "pwd", "qty", "recv", "ref", "req", "res", "resp",
-    "ret", "seq", "sql", "src", "srv", "str", "tmp", "txt", "usr",
-    "util", "utils", "uuid", "val", "vals", "var", "vars", "xml",
-}
 CORE_FOLDER_NAMES = {"core"}
 CORE_FORBIDDEN_IMPORTS = {
     "sqlite3", "requests", "httpx", "urllib", "socket", "subprocess",
@@ -50,6 +38,8 @@ OTHER_CODE_SUFFIXES = {
     ".cs", ".swift", ".rb", ".lua", ".sh", ".sql", ".zig", ".dart",
 }
 RUFF_CONFIG = Path(__file__).resolve().parent.parent / "ruff.toml"
+BANNED_WORDS_FILE = Path(__file__).resolve().parent.parent / "banned_words.json"
+BANNED_WORDS = frozenset(json.loads(BANNED_WORDS_FILE.read_text(encoding="utf-8")))
 WORD_PATTERN = re.compile(r"[A-Z]+(?![a-z])|[A-Z]?[a-z]+|\d+")
 
 
