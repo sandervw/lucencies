@@ -20,9 +20,9 @@ body:
     id: environment
     attributes:
       label: Where it happened
-      description: Browser, device, OS, or version.
+      description: Browser and device.
   - type: textarea
     id: input
     attributes:
       label: Input or settings
-      description: Anything needed to reproduce it, such as settings, a seed, or a file.
+      description: Anything needed to reproduce it, such as a Story file, a Template file, or a word limit.

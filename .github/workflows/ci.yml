@@ -1,6 +1,5 @@
 # Checks every PR and every merge to main.
 # Deploys happen in Cloudflare Workers Builds on push to main.
-# Kickoff adds the refactor's build, test, and boundary steps.
 name: CI
 
 on:
@@ -37,7 +36,10 @@ jobs:
           npm ci
 
       - name: Simple-code checks
-        run: python .claude/skills/simple-code/scripts/check_code.py .claude docs tests/blackbox
+        run: python .claude/skills/simple-code/scripts/check_code.py .claude docs tests/blackbox .dependency-cruiser.cjs
+
+      - name: Architecture boundaries
+        run: npm run check:architecture
 
   test:
     runs-on: ubuntu-latest

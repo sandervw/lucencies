@@ -128,8 +128,15 @@ dist
 # Wrangler
 .wrangler/
 
+# Playwright
+playwright-report/
+test-results/
+.playwright-mcp/
+
 # Secrets: never commit these
 .env.*
+.dev.vars
+.dev.vars.*
 !.env.example
 !frontend/.env.production
 .projects/vault/

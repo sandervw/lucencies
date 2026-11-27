@@ -1,55 +1,123 @@
 # Architecture
 
-Terms follow [the glossary](glossary.md). Sections 1 and 6 are binding; change them in the same PR as the code that needs it. The boundary check enforces them.
+Terms follow [the glossary](glossary.md). Sections 1 and 6 are binding; change them in the same PR as the code that needs it. The boundary check enforces their import rules.
 
 ## 1. Contexts, shells, and boundaries
 
-A functional core with adapter shells.
+A functional core with adapter shells. One Cloudflare Worker serves the web app and the API.
 
-| Context (`core/`) | Owns |
+| Context (`src/core/`) | Owns |
 |---|---|
-| `[context]/` (core domain) | [the rules and concepts it owns] |
+| `trees/` (core domain) | Tree and Node shapes, edits, Levels, Word counts, limits, weights and Room, Done, Start and Add from Template, Story files, Template files, Format versions, the Sample |
+| `accounts/` | Plans, Word allowances, Tree caps, Prices, who may check out, subscription-to-plan and Billing period mapping |
 
-| Upstream | Downstream | What crosses |
-|---|---|---|
-| [Context] | [Context or shell] | [types and functions from its public entry point] |
-
-No other context imports another. A shell calls contexts in turn and passes plain values; it makes no rule of its own. A new arrow or a new context changes this section.
+Neither context imports the other. A shell calls contexts in turn and passes plain values; it makes no rule of its own. A new arrow or a new context changes this section.
 
 | Shell | Runs in | Imports | Does |
 |---|---|---|---|
-| `[shell]/` | [runtime] | [libraries], core | [what it adapts] |
+| `src/web/` | browser | React, TipTap, dnd-kit, core | Screens, the API client, Turnstile, file download and upload, the Sample |
+| `src/api/` | Worker | Hono, Better Auth, Drizzle, Stripe SDK, Resend, core, `src/db/` | Routes, sessions, ownership, stores, webhooks |
+| `src/db/` | Worker | Drizzle, core types | Schema and migrations only |
 
-**Rules.** [The boundary tool, its config file, and its command.] Core imports nothing outside `core/` except [allowed pure libraries], and never touches I/O, the clock, randomness, or global state. No `utils`, `helpers`, `manager`, `common`, or `data` modules.
+**Rules.** `.dependency-cruiser.cjs` holds the import rules; `npm run check:architecture` fails CI on a breach. Core imports only `zod`. It never touches `fetch`, `Date`, `Math.random`, `crypto`, the DOM, or `console`; the architecture review checks that. Wire shapes are exported from core. No `utils`, `helpers`, `manager`, `common`, `shared`, `misc`, or `data` modules.
 
 ## 2. Data flows
 
-- **[Flow]:** [where it starts, which contexts and shells it passes through, where it ends.]
+- **Edit:** the web applies a core edit to its copy and sends the same edit to the API. The API loads the Tree's outline (every column but text), applies the same core edit, and writes the changed rows. A refused edit returns the reason and the web reloads the Tree.
+- **Write:** saving a Leaf's text sends the text; core counts the words and checks Room, and `accounts` gives the Word allowance. The store applies that number as a condition of the write, in one statement.
+- **Start from Template:** the API loads the Template, core builds the Story with its Blank leaves, and the store inserts it with no allowance check.
+- **Export:** no server call; core turns the loaded Tree into a Story file or Template file and the browser downloads it.
+- **Import:** core parses the file in the browser to show errors early; the API parses the same input again before storing it.
+- **Sample:** core runs in the browser on a bundled Story; nothing is sent.
+- **Upgrade:** checkout makes a Stripe Checkout Session with the Writer's ID. The webhook refetches the Subscription, and `accounts` maps its status to the Plan.
 
-## 3. Domain model
+## 3. Domain model (Trees)
 
-- **[Aggregate or value]:** [fields, invariants, and the operations that change it.]
+- **Tree:** `id`, `kind` (`template` or `story`), `formatVersion`, the Root, and for a Story `wordLimit` (optional) and `archived`.
+- **Node:** `id`, `name` (1 to 120 characters, trimmed), `text` (Markdown without headings), `wordWeight` (1 to 100, default 100), ordered `children`, and for a Story's Leaf `done`.
+- **Root, Branch, Leaf:** read from the Tree's kind and shape, never stored. The Root has no parent. In a Template every other Node is a Branch. In a Story a Node with children is a Branch and one without is a Leaf.
+- **Template copy:** Start and Add from Template copy every Node and put one Blank leaf under each Node that had no children. A copy that would pass level 6 or the Node cap is refused.
+- **Invariants:** one Root; no Node below level 6 in a Story or level 5 in a Template; at most 500 Nodes in a Tree; a Node's text is at most 100 KB.
+- **Words:** a word is a run of non-space characters, and only a Leaf's text counts. A Leaf that gains a child keeps its text as a note, stops counting, and loses its Done tick. A Branch that loses its last child counts again, which may leave it Over; removing and moving are never refused for that. Word limits, Room, Full, Over, and a Branch's Done are computed from the Tree and never stored.
+- **Edits:** each Edit is one of add (always a new Leaf), rename, move, remove (with descendants), set text, set Word weight, tick Done, set a Story's Word limit, archive, restore. Each returns a new Tree or a Refusal. Setting text is refused when it raises a Full or Over Leaf's Word count.
+- **Format versions:** `formats/` holds one reader per version; each turns stored rows or a Template file into the current Tree. Writers always write the current version. Once a Writer's Tree is saved under a version, that reader is frozen and any change to what a stored Node means adds a new version.
 
-## 4. Storage
+## 4. Storage (D1)
 
-[What is stored where, its shape, ownership, and how migrations ship.]
+Better Auth owns `user`, `session`, `account`, `verification`. Extra `user` fields, all `input: false`: `plan` (`free` or `paid`, default `free`), `stripe_customer_id`, `stripe_subscription_id`, `subscription_status`, `billing_interval`, `current_period_end`, `cancel_at_period_end`.
 
-## 5. Interfaces
+Timestamps are INTEGER epoch ms; IDs are TEXT; foreign keys cascade on delete.
 
-[The public surface: routes, commands, protocols, or messages, with their checks and error shape.]
+| Table | Columns | Keys and indexes |
+|---|---|---|
+| `trees` | `id`, `owner_id`, `kind`, `name`, `format_version`, `word_limit`, `word_count`, `archived`, `created_at`, `updated_at` | FK user; `(owner_id, kind, archived, updated_at)` |
+| `nodes` | `id`, `tree_id`, `owner_id`, `parent_id`, `position`, `name`, `text`, `word_weight`, `word_count`, `done` | FK trees, user; `(tree_id, parent_id, position)` |
+| `processed_webhook_events` | `event_id`, `type`, `received_at` | PK `event_id` |
+
+`nodes.word_count` counts a Node's own text and is written with it; `trees.word_count` sums the Leaves and is rewritten by every edit that changes it. The Word total is the sum of `trees.word_count` over a Writer's Stories. Schema changes ship as Drizzle migrations; a change to a stored Node's meaning also adds a Format version.
+
+The Tree cap is 200 Templates and 200 Stories on every Plan; `accounts` owns it and answers whether a Writer may add a Tree.
+
+## 5. API routes
+
+JSON; errors are `{ error: { code, message } }`; missing or foreign objects return 404. Rate limits are Workers rate-limit bindings, per IP for auth and per Writer elsewhere.
+
+| Method | Path | Auth | Checks |
+|---|---|---|---|
+| ALL | `/api/auth/*` | Better Auth | Rate limit and Turnstile on sign-in, sign-up, reset, resend verification |
+| GET | `/api/sign-in-options` | none | Whether Google sign-in is on |
+| GET | `/api/me` | session | Plan, Billing period, Word total, Word allowance |
+| DELETE | `/api/me` | session | Typed confirmation; cancels billing first, deletes nothing if that fails |
+| GET | `/api/trees?kind=&archived=` | session | Owner filter; Roots only |
+| POST | `/api/trees` | session | An empty Tree, a Story from a Template, or an imported Tree; size cap, core parse, Tree cap, allowance |
+| GET, DELETE | `/api/trees/:id` | session | Owner |
+| PATCH | `/api/trees/:id` | session | Owner; one core edit; allowance when words rise |
+| POST | `/api/billing/checkout` | session | `accounts` allows a verified Writer on the free Plan; `interval`; returns the Checkout URL |
+| POST | `/api/billing/portal` | session | Has a Stripe customer; returns the portal URL |
+| POST | `/api/webhooks/stripe` | signature | Raw body, idempotent |
+| GET | `/api/local-mail?to=` | none | Local host without `RESEND_API_KEY` only; returns captured auth mail |
 
 ## 6. Folder layout
 
-One folder per context, one public entry point each; the rest is private.
+One folder per context, one public `index.ts` each; the rest is private.
 
 ```
-[layout]
+src/
+  core/                 pure; no I/O, clock, randomness
+    trees/
+      index.ts          public: Tree and Node types, edits, word rules, files, sample
+      formats/          one reader per Format version
+    accounts/index.ts   public: Plan, allowances, prices, subscription mapping, MeResponse
+  web/                  React SPA (Vite)
+    main.tsx            picks a screen from the path
+    landing/ lists/ tree-editor/ account/ pricing/ legal/
+    api-client/         the only fetch calls
+    frame/              top bar, theme toggle, Turnstile
+    sparse.css          the only stylesheet
+  api/                  Hono entry, routes/, guards/, stores/, auth/
+  db/                   schema.ts, auth-schema.ts
+migrations/             Drizzle SQL
+tests/
+  blackbox/             Playwright specs, one per use case
+  integration/          storage, auth, billing, older Format versions
+public/
+.dependency-cruiser.cjs
+wrangler.jsonc  vite.config.ts  vitest.config.ts  drizzle.config.ts
 ```
+
+Each `src/api/stores/` function takes the Owner's `ownerId` first. A screen imports only itself, `api-client/`, `frame/`, and core, and holds no business rules.
 
 ## 7. Security
 
-[Assets, trust boundaries, auth, ownership checks, input parsing, and secrets.]
+- **Auth.** Better Auth, pinned exactly; email verification; `HttpOnly`, `Secure`, `SameSite=Lax` cookies. Google links to a password account only when both verified the same email. Google is off without its secrets and on previews.
+- **Ownership and allowance.** Server-side on every route, tested with a second Writer.
+- **Input.** Body size is checked before parsing; core parsers reject unknown keys, bad numbers, and Trees past the Node or Level caps. Node text renders through the editor only; no `dangerouslySetInnerHTML`.
+- **Webhooks.** Raw-body signature, dedupe on event ID, state fetched fresh. Live keys in production; test keys on previews and locally.
+- **Test keys.** Turnstile uses Cloudflare's test keys on local hosts only. Local hosts capture mail when `RESEND_API_KEY` is unset; deployed hosts fail on a missing secret.
+- **Secrets.** `BETTER_AUTH_SECRET`, `RESEND_API_KEY`, `TURNSTILE_SECRET_KEY`, `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET`, and optional `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET`, set with `wrangler secret put`. Never in `wrangler.jsonc`.
 
 ## 8. Risks
 
-- **[Risk].** [Fallback.]
+- **Row size.** D1's per-row limit is unconfirmed. The scaffold checks it against the 100 KB text cap and lowers the cap if needed.
+- **Touch drag and drop.** dnd-kit on phones may be unreliable. Tap controls move Nodes on a phone.
+- **Mid-draft allowance wall.** A free Writer hits the Word allowance while writing. The refusal names the allowance and links to Pricing; export always works.

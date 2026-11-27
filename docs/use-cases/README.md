@@ -1,15 +1,25 @@
 # Use cases
 
-Black-box test script for Leaves. A tester needs only the product's public surface and this folder. Every use case is written from the actor's side: what they do, and what they see, hear, or get back. UC IDs are stable; never renumber them.
+Black-box test script for Lucencies. A tester needs only a browser and this folder. Every use case is written from the actor's side: what they do, and what they see or get back. UC IDs are stable; never renumber them.
 
 Each use case reads: `**UC-NN Title.** Steps: ... Expected: ...`
 
-Actors: **[Actor]** ([who they are, what access they have]).
+Actors: **Visitor** (no account), **Free writer** (signed in), **Paid writer** (signed in with the paid plan). Unless a use case names another actor, the actor is a Free writer.
+
+Terms: a **Template** and a **Story** are trees of nodes. The top node is the **root**. A Template holds only **branches**, which group and carry notes. In a Story, every node added starts as a **leaf**, which holds the writing; a leaf that gets a child becomes a branch, and is a leaf again when its last child goes. A Story started from a Template is edited like any other. The free plan stores 25,000 words across all Stories; the paid plan stores 2,000,000.
 
 | Area | File | UC IDs |
 |---|---|---|
-| [Area] | [area.md](area.md) | UC-01 to UC-NN |
+| Try it as a visitor | [visitor.md](visitor.md) | UC-01 to UC-03 |
+| Accounts | [accounts.md](accounts.md) | UC-04 to UC-13 |
+| Templates | [templates.md](templates.md) | UC-14 to UC-20 |
+| Stories and word limits | [stories.md](stories.md) | UC-21 to UC-32 |
+| Lists, search, and archive | [lists.md](lists.md) | UC-33 to UC-36 |
+| Export and import | [files.md](files.md) | UC-37 to UC-43 |
+| Plans and billing | [billing.md](billing.md) | UC-44 to UC-50 |
+| Account deletion | [deletion.md](deletion.md) | UC-51, UC-52 |
+| Appearance and navigation | [appearance.md](appearance.md) | UC-53 to UC-56 |
 
 ## Not covered
 
-[Behaviour a black-box tester cannot observe, and the integration test that covers it instead.]
+Integration tests cover what a tester cannot see: server-side ownership and allowance checks under concurrent saves, Stripe webhook handling, a Lapsed writer after the paid period ends, and reading Trees and Template files of older Format versions. The Terms and Privacy text is read by the CEO.

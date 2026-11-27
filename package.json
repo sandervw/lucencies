@@ -6,7 +6,8 @@
   "scripts": {
     "dev": "concurrently \"cd frontend && npm run dev\" \"cd backend && npm run dev\"",
     "deploy": "npm --prefix frontend run build && wrangler deploy",
-    "cf-typegen": "wrangler types worker/worker-configuration.d.ts"
+    "cf-typegen": "wrangler types worker/worker-configuration.d.ts",
+    "check:architecture": "depcruise src tests --config .dependency-cruiser.cjs"
   },
   "repository": {
     "type": "git",
@@ -21,6 +22,7 @@
   "homepage": "https://github.com/sandervw/LeavesApp#readme",
   "devDependencies": {
     "concurrently": "^9.2.1",
+    "dependency-cruiser": "18.7.0",
     "eslint": "^9.39.5",
     "typescript-eslint": "^8.74.0",
     "wrangler": "^4.168.0"
