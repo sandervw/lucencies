@@ -1,6 +1,6 @@
 # Architecture
 
-Terms follow [the glossary](glossary.md). Sections 1 and 6 are binding; change them in the same PR as the code that needs it. The boundary check enforces them.
+Terms follow [the glossary](glossary.md). Sections 1 and 6 are binding; change them in the same PR as the code that needs it. The boundary check enforces their import rules.
 
 ## 1. Contexts, shells, and boundaries
 
@@ -9,7 +9,7 @@ A functional core with adapter shells. One Cloudflare Worker serves the web app 
 | Context (`src/core/`) | Owns |
 |---|---|
 | `trees/` (core domain) | Tree and Node shapes, edits, Levels, Word counts, limits, weights and Room, Done, Start and Add from Template, Story files, Template files, Format versions, the Sample |
-| `accounts/` | Plans, Word allowances, prices, subscription-to-plan and Billing period mapping |
+| `accounts/` | Plans, Word allowances, Tree caps, Prices, who may check out, subscription-to-plan and Billing period mapping |
 
 Neither context imports the other. A shell calls contexts in turn and passes plain values; it makes no rule of its own. A new arrow or a new context changes this section.
 
@@ -19,12 +19,12 @@ Neither context imports the other. A shell calls contexts in turn and passes pla
 | `src/api/` | Worker | Hono, Better Auth, Drizzle, Stripe SDK, Resend, core, `src/db/` | Routes, sessions, ownership, stores, webhooks |
 | `src/db/` | Worker | Drizzle, core types | Schema and migrations only |
 
-**Rules.** `.dependency-cruiser.cjs` holds the import rules; `npm run check:architecture` fails CI on a breach. Core imports only `zod` and never touches `fetch`, `Date`, `Math.random`, `crypto`, the DOM, or `console`. Wire shapes are exported from core. No `utils`, `helpers`, `manager`, `common`, or `data` modules.
+**Rules.** `.dependency-cruiser.cjs` holds the import rules; `npm run check:architecture` fails CI on a breach. Core imports only `zod`. It never touches `fetch`, `Date`, `Math.random`, `crypto`, the DOM, or `console`; the architecture review checks that. Wire shapes are exported from core. No `utils`, `helpers`, `manager`, `common`, `shared`, `misc`, or `data` modules.
 
 ## 2. Data flows
 
 - **Edit:** the web applies a core edit to its copy and sends the same edit to the API. The API loads the Tree's outline (every column but text), applies the same core edit, and writes the changed rows. A refused edit returns the reason and the web reloads the Tree.
-- **Write:** saving a Leaf's text sends the text; core counts the words and checks Room, and the store writes only while the Writer's Word total stays within the Word allowance, in one statement.
+- **Write:** saving a Leaf's text sends the text; core counts the words and checks Room, and `accounts` gives the Word allowance. The store applies that number as a condition of the write, in one statement.
 - **Start from Template:** the API loads the Template, core builds the Story with its Blank leaves, and the store inserts it with no allowance check.
 - **Export:** no server call; core turns the loaded Tree into a Story file or Template file and the browser downloads it.
 - **Import:** core parses the file in the browser to show errors early; the API parses the same input again before storing it.
@@ -39,7 +39,7 @@ Neither context imports the other. A shell calls contexts in turn and passes pla
 - **Template copy:** Start and Add from Template copy every Node and put one Blank leaf under each Node that had no children. A copy that would pass level 6 or the Node cap is refused.
 - **Invariants:** one Root; no Node below level 6 in a Story or level 5 in a Template; at most 500 Nodes in a Tree; a Node's text is at most 100 KB.
 - **Words:** a word is a run of non-space characters, and only a Leaf's text counts. A Leaf that gains a child keeps its text as a note, stops counting, and loses its Done tick. A Branch that loses its last child counts again, which may leave it Over; removing and moving are never refused for that. Word limits, Room, Full, Over, and a Branch's Done are computed from the Tree and never stored.
-- **Edits:** add (always a new Leaf), rename, move, remove (with descendants), set text, set Word weight, tick Done, set a Story's Word limit, archive, restore. Each returns a new Tree or a refusal with a reason. Setting text is refused when it raises a Full or Over Leaf's Word count.
+- **Edits:** each Edit is one of add (always a new Leaf), rename, move, remove (with descendants), set text, set Word weight, tick Done, set a Story's Word limit, archive, restore. Each returns a new Tree or a Refusal. Setting text is refused when it raises a Full or Over Leaf's Word count.
 - **Format versions:** `formats/` holds one reader per version; each turns stored rows or a Template file into the current Tree. Writers always write the current version. Once a Writer's Tree is saved under a version, that reader is frozen and any change to what a stored Node means adds a new version.
 
 ## 4. Storage (D1)
@@ -56,7 +56,7 @@ Timestamps are INTEGER epoch ms; IDs are TEXT; foreign keys cascade on delete.
 
 `nodes.word_count` counts a Node's own text and is written with it; `trees.word_count` sums the Leaves and is rewritten by every edit that changes it. The Word total is the sum of `trees.word_count` over a Writer's Stories. Schema changes ship as Drizzle migrations; a change to a stored Node's meaning also adds a Format version.
 
-Every plan may hold at most 200 Templates and 200 Stories.
+The Tree cap is 200 Templates and 200 Stories on every Plan; `accounts` owns it and answers whether a Writer may add a Tree.
 
 ## 5. API routes
 
@@ -69,10 +69,10 @@ JSON; errors are `{ error: { code, message } }`; missing or foreign objects retu
 | GET | `/api/me` | session | Plan, Billing period, Word total, Word allowance |
 | DELETE | `/api/me` | session | Typed confirmation; cancels billing first, deletes nothing if that fails |
 | GET | `/api/trees?kind=&archived=` | session | Owner filter; Roots only |
-| POST | `/api/trees` | session | An empty Tree, a Story from a Template, or an imported Tree; size cap, core parse, item cap, allowance |
+| POST | `/api/trees` | session | An empty Tree, a Story from a Template, or an imported Tree; size cap, core parse, Tree cap, allowance |
 | GET, DELETE | `/api/trees/:id` | session | Owner |
 | PATCH | `/api/trees/:id` | session | Owner; one core edit; allowance when words rise |
-| POST | `/api/billing/checkout` | session | Verified, not paid, `interval`; returns the Checkout URL |
+| POST | `/api/billing/checkout` | session | `accounts` allows a verified Writer on the free Plan; `interval`; returns the Checkout URL |
 | POST | `/api/billing/portal` | session | Has a Stripe customer; returns the portal URL |
 | POST | `/api/webhooks/stripe` | signature | Raw body, idempotent |
 | GET | `/api/local-mail?to=` | none | Local host without `RESEND_API_KEY` only; returns captured auth mail |
@@ -99,13 +99,13 @@ src/
 migrations/             Drizzle SQL
 tests/
   blackbox/             Playwright specs, one per use case
-  integration/          storage, auth, billing, format readers
+  integration/          storage, auth, billing, older Format versions
 public/
 .dependency-cruiser.cjs
 wrangler.jsonc  vite.config.ts  vitest.config.ts  drizzle.config.ts
 ```
 
-Each `src/api/stores/` function takes `ownerId` first. A screen imports only itself, `api-client/`, `frame/`, and core, and holds no business rules.
+Each `src/api/stores/` function takes the Owner's `ownerId` first. A screen imports only itself, `api-client/`, `frame/`, and core, and holds no business rules.
 
 ## 7. Security
 

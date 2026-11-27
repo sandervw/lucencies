@@ -11,7 +11,7 @@ Current state and next work. Rewrite this file (`.claude/skills/handoff/SKILL.md
 
 - The refactor to Lucencies is planned and no code for it exists. `docs/vision.md`, `docs/glossary.md`, `docs/architecture.md`, and `docs/use-cases/` hold the plan.
 - The first version still runs in production from `frontend/`, `backend/`, and `worker/`; `docs/deployment.md` describes it. Its code fails the `simple-code` checks, and CI checks only `.claude`, `docs`, `tests/blackbox`, and `.dependency-cruiser.cjs`.
-- The commands in `CLAUDE.md`, other than `npm run dev`, arrive with the scaffold issue.
+- Of the commands in `CLAUDE.md`, only `npm run dev` and `npm run check:architecture` exist; the rest arrive with the scaffold issue.
 - The backlog is issues #6 to #14, labeled `mvp`, in build order.
 
 ## Next

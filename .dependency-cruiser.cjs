@@ -38,6 +38,7 @@ const forbidModulesNamed = ({ name, comment, pattern }) => [
   { name, severity: "error", comment, from: { orphan: true, path: pattern }, to: {} },
 ];
 
+/** The import rules that `npm run check:architecture` enforces. */
 module.exports = {
   forbidden: [
     {
@@ -73,6 +74,13 @@ module.exports = {
       members: SHELLS,
       allowedEdges: ALLOWED_SHELL_EDGES,
     }),
+    {
+      name: "db-imports-core-types-only",
+      severity: "error",
+      comment: "The schema imports core types only, never core code.",
+      from: { path: "^src/db/" },
+      to: { path: "^src/core/", dependencyTypesNot: ["type-only"] },
+    },
     ...forbidPeerEdges({
       name: "web-folders-are-closed",
       comment: "A screen imports only itself, api-client, frame, and core; frame uses api-client.",
@@ -83,7 +91,7 @@ module.exports = {
     ...forbidModulesNamed({
       name: "no-web-root-files",
       comment: "Web holds main.tsx, sparse.css, and named folders only.",
-      pattern: `^src/web/(?!(${webFolderPattern})/|main\\.tsx$|sparse\\.css$|vite-env\\.d\\.ts$)`,
+      pattern: `^src/web/(?!(${webFolderPattern})/|main\\.tsx$|sparse\\.css$)`,
     }),
     ...forbidModulesNamed({
       name: "no-grab-bag-names",

@@ -5,6 +5,7 @@ The ubiquitous language of Lucencies, one line per term, grouped by bounded cont
 ## Trees
 
 - **Tree:** a root Node and all its descendants, owned by one Writer; either a Template or a Story.
+- **Owner:** the Writer a Tree belongs to; `ownerId` in code.
 - **Node:** one element of a Tree, with a name, a text, and an ordered list of children.
 - **Root:** the top Node of a Tree; it has no parent and names the Tree.
 - **Branch:** a Node under the Root that groups; its text is a note. In a Template every Node under the Root is a Branch.
@@ -22,7 +23,9 @@ The ubiquitous language of Lucencies, one line per term, grouped by bounded cont
 - **Full:** a Leaf with no Room; it accepts only edits that lower its Word count.
 - **Over:** a Leaf whose Word count is above its Word limit, after an import, a lowered limit, or a Branch turning back into a Leaf.
 - **Done:** a Leaf the Writer ticked; a Branch or Story is Done when every Leaf under it is.
-- **Archive:** the list of Stories a Writer moved out of the Stories list; a Story can be restored.
+- **Archive:** the list of Stories a Writer moved out of the Stories list. To archive a Story moves it there, and to restore it moves it back.
+- **Edit:** one change to a Tree, applied by core.
+- **Refusal:** core's answer to an Edit that breaks a rule, carrying the reason.
 - **Sample:** the Story a Visitor edits on the landing page, held in the browser and never saved.
 - **Story file:** a Story as Markdown, either with headings (Node names as headings, importable) or text only (Leaf texts in order).
 - **Template file:** a Template as JSON, carrying its Format version.
@@ -35,6 +38,8 @@ The ubiquitous language of Lucencies, one line per term, grouped by bounded cont
 - **Plan:** `free` or `paid`; the only thing allowance checks read.
 - **Word allowance:** the most words a Plan lets a Writer store across all Stories, archived ones included.
 - **Word total:** the words a Writer stores across all Stories now.
+- **Tree cap:** the most Trees a Writer may hold on any Plan, 200 Templates and 200 Stories.
+- **Price:** what the paid Plan costs, $5 for a monthly Interval and $48 for a yearly one.
 - **Subscription:** the recurring payment, held at Stripe, whose status decides the Plan.
 - **Interval:** monthly or yearly billing.
 - **Billing period:** a paid Subscription's Interval, its period end, and whether billing stops at that end.
