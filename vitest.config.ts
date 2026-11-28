@@ -1,10 +1,24 @@
-import { cloudflareTest } from "@cloudflare/vitest-plugin";
+import { cloudflareTest, readD1Migrations } from "@cloudflare/vitest-plugin";
 import { defineConfig } from "vitest/config";
 
-/** Integration tests run in workerd with a local D1. */
+/** Integration tests run in workerd with a migrated local D1. */
 export default defineConfig({
-  plugins: [cloudflareTest({ wrangler: { configPath: "./wrangler.jsonc" } })],
+  plugins: [
+    cloudflareTest(async () => ({
+      wrangler: { configPath: "./wrangler.jsonc" },
+      // Blank secrets force test keys and the local outbox.
+      miniflare: {
+        bindings: {
+          TEST_MIGRATIONS: await readD1Migrations("./migrations"),
+          BETTER_AUTH_SECRET: "",
+          RESEND_API_KEY: "",
+          TURNSTILE_SECRET_KEY: "",
+        },
+      },
+    })),
+  ],
   test: {
     include: ["tests/integration/**/*.test.ts"],
+    setupFiles: ["./tests/integration/apply-migrations.ts"],
   },
 });

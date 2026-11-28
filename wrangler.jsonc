@@ -1,5 +1,5 @@
 // Top level is production; "previews" configures Worker Previews for pull requests.
-// Previews inherit nothing at runtime, so bindings repeat there.
+// Previews inherit nothing at runtime, so bindings and vars repeat there.
 // Deploy flow and settings: docs/deployment.md.
 {
   "$schema": "./node_modules/wrangler/config-schema.json",
@@ -7,6 +7,8 @@
   "main": "./src/api/index.ts",
   // The pinned test runtime supports dates up to 2026-10-30.
   "compatibility_date": "2026-10-19",
+  // Better Auth needs AsyncLocalStorage from the Node.js compatibility layer.
+  "compatibility_flags": ["nodejs_compat"],
   // Until launch, production answers on its workers.dev address.
   "workers_dev": true,
   "preview_urls": true,
@@ -17,6 +19,18 @@
   "observability": {
     "enabled": true
   },
+  "vars": {
+    "APP_ENVIRONMENT": "production"
+  },
+  // Production: `wrangler secret put`; previews: `wrangler preview base-config secret put`.
+  "secrets": {
+    "required": ["BETTER_AUTH_SECRET", "RESEND_API_KEY", "TURNSTILE_SECRET_KEY"]
+  },
+  // Guarded auth posts per IP and path; signed-in requests per Writer.
+  "ratelimits": [
+    { "name": "AUTH_RATE_LIMITER", "namespace_id": "2001", "simple": { "limit": 10, "period": 60 } },
+    { "name": "WRITER_RATE_LIMITER", "namespace_id": "2101", "simple": { "limit": 300, "period": 60 } }
+  ],
   "d1_databases": [
     {
       "binding": "DATABASE",
@@ -29,6 +43,13 @@
     "observability": {
       "enabled": true
     },
+    "vars": {
+      "APP_ENVIRONMENT": "preview"
+    },
+    "ratelimits": [
+      { "name": "AUTH_RATE_LIMITER", "namespace_id": "2002", "simple": { "limit": 10, "period": 60 } },
+      { "name": "WRITER_RATE_LIMITER", "namespace_id": "2102", "simple": { "limit": 300, "period": 60 } }
+    ],
     "d1_databases": [
       {
         "binding": "DATABASE",

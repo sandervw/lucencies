@@ -1,0 +1,13 @@
+// Only for D1 migrations on the shared Preview database.
+// Must match "previews.d1_databases" in wrangler.jsonc. See docs/deployment.md.
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "d1_databases": [
+    {
+      "binding": "PREVIEW_DATABASE",
+      "database_name": "lucencies-preview",
+      "database_id": "c1eed24b-4888-46d8-a726-b731a7db5ab8",
+      "migrations_dir": "migrations"
+    }
+  ]
+}

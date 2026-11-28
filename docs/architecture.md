@@ -37,7 +37,7 @@ Neither context imports the other. A shell calls contexts in turn and passes pla
 - **Node:** `id`, `name` (1 to 120 characters, trimmed), `text` (Markdown without headings), `wordWeight` (1 to 100, default 100), ordered `children`, and for a Story's Leaf `done`.
 - **Root, Branch, Leaf:** read from the Tree's kind and shape, never stored. The Root has no parent. In a Template every other Node is a Branch. In a Story a Node with children is a Branch and one without is a Leaf.
 - **Template copy:** Start and Add from Template copy every Node and put one Blank leaf under each Node that had no children. A copy that would pass level 6 or the Node cap is refused.
-- **Invariants:** one Root; no Node below level 6 in a Story or level 5 in a Template; at most 500 Nodes in a Tree; a Node's text is at most 100 KB.
+- **Invariants:** one Root; no Node below level 6 in a Story or level 5 in a Template; at most 500 Nodes in a Tree; a Node's text is at most 100 KB in a Story and 4 KB in a Template.
 - **Words:** a word is a run of non-space characters, and only a Leaf's text counts. A Leaf that gains a child keeps its text as a note, stops counting, and loses its Done tick. A Branch that loses its last child counts again, which may leave it Over; removing and moving are never refused for that. Word limits, Room, Full, Over, and a Branch's Done are computed from the Tree and never stored.
 - **Edits:** each Edit is one of add (always a new Leaf), rename, move, remove (with descendants), set text, set Word weight, tick Done, set a Story's Word limit, archive, restore. Each returns a new Tree or a Refusal. Setting text is refused when it raises a Full or Over Leaf's Word count.
 - **Format versions:** `formats/` holds one reader per version; each turns stored rows or a Template file into the current Tree. Writers always write the current version. Once a Writer's Tree is saved under a version, that reader is frozen and any change to what a stored Node means adds a new version.
@@ -51,7 +51,7 @@ Timestamps are INTEGER epoch ms; IDs are TEXT; foreign keys cascade on delete. D
 | Table | Columns | Keys and indexes |
 |---|---|---|
 | `trees` | `id`, `owner_id`, `kind`, `name`, `format_version`, `word_limit`, `word_count`, `archived`, `created_at`, `updated_at` | FK user; `(owner_id, kind, archived, updated_at)` |
-| `nodes` | `id`, `tree_id`, `owner_id`, `parent_id`, `position`, `name`, `text`, `word_weight`, `word_count`, `done` | FK trees, user; `(tree_id, parent_id, position)` |
+| `nodes` | `id`, `tree_id`, `owner_id`, `parent_id`, `position`, `name`, `text`, `word_weight`, `word_count`, `done` | FK trees, user, parent node; `(tree_id, parent_id, position)` |
 | `processed_webhook_events` | `event_id`, `type`, `received_at` | PK `event_id` |
 
 `nodes.word_count` counts a Node's own text and is written with it; `trees.word_count` sums the Leaves and is rewritten by every edit that changes it. The Word total is the sum of `trees.word_count` over a Writer's Stories. Schema changes ship as Drizzle migrations; a change to a stored Node's meaning also adds a Format version.
@@ -60,11 +60,11 @@ The Tree cap is 200 Templates and 200 Stories on every Plan; `accounts` owns it 
 
 ## 5. API routes
 
-JSON; errors are `{ error: { code, message } }`; missing or foreign objects return 404. Rate limits are Workers rate-limit bindings, per IP for auth and per Writer elsewhere.
+JSON; errors are `{ error: { code, message } }`; missing or foreign objects return 404, and a Refusal returns 422 with its reason. Rate limits are Workers rate-limit bindings, per IP for auth and per Writer elsewhere.
 
 | Method | Path | Auth | Checks |
 |---|---|---|---|
-| ALL | `/api/auth/*` | Better Auth | Rate limit and Turnstile on sign-in, sign-up, reset, resend verification |
+| ALL | `/api/auth/*` | Better Auth | Rate limit and Turnstile on sign-in, sign-up, reset, resend verification; rate limit on Google sign-in |
 | GET | `/api/sign-in-options` | none | Whether Google sign-in is on |
 | GET | `/api/me` | session | Plan, Billing period, Word total, Word allowance |
 | DELETE | `/api/me` | session | Typed confirmation; cancels billing first, deletes nothing if that fails |
@@ -109,11 +109,12 @@ Each `src/api/stores/` function takes the Owner's `ownerId` first. A screen impo
 
 ## 7. Security
 
-- **Auth.** Better Auth, pinned exactly; email verification; `HttpOnly`, `Secure`, `SameSite=Lax` cookies. Google links to a password account only when both verified the same email. Google is off without its secrets and on previews.
+- **Auth.** Better Auth, pinned exactly; a session starts only after email verification; `HttpOnly`, `Secure`, `SameSite=Lax` cookies. Google links to a password account only when both verified the same email. Google is off without its secrets and on previews.
 - **Ownership and allowance.** Server-side on every route, tested with a second Writer.
 - **Input.** Body size is checked before parsing; core parsers reject unknown keys, bad numbers, and Trees past the Node or Level caps. Node text renders through the editor only; no `dangerouslySetInnerHTML`.
 - **Webhooks.** Raw-body signature, dedupe on event ID, state fetched fresh. Live keys in production; test keys on previews and locally.
 - **Test keys.** Turnstile uses Cloudflare's test keys on local hosts only. Local hosts capture mail when `RESEND_API_KEY` is unset; deployed hosts fail on a missing secret.
+- **Hosts.** Production answers only on its own origin; its old versions' URLs get 404.
 - **Secrets.** `BETTER_AUTH_SECRET`, `RESEND_API_KEY`, `TURNSTILE_SECRET_KEY`, `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET`, and optional `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET`, set with `wrangler secret put`. Never in `wrangler.jsonc`.
 
 ## 8. Risks

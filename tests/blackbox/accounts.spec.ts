@@ -1,0 +1,111 @@
+import { expect, test } from "@playwright/test";
+import {
+  forgetSession,
+  freshEmail,
+  linkFromMail,
+  logOut,
+  readMail,
+  signUpAndVerify,
+  startingPassword,
+  submitLogIn,
+  submitSignUp,
+  useOwnClientAddress,
+} from "./account-actions";
+
+test("UC-04 Sign up with email", async ({ page }) => {
+  await useOwnClientAddress(page);
+  const address = freshEmail("uc04");
+  await submitSignUp(page, address);
+  await expect(page.getByRole("heading", { name: "Check your email" })).toBeVisible();
+  await expect(page.getByRole("button", { name: /resend/i })).toBeVisible();
+  await expect.poll(async () => (await readMail(page, address)).map((mail) => mail.subject)).toContainEqual(
+    expect.stringMatching(/verify/i),
+  );
+});
+
+test("UC-05 Verify email", async ({ page }) => {
+  await useOwnClientAddress(page);
+  const address = freshEmail("uc05");
+  await submitSignUp(page, address);
+  await expect(page.getByRole("heading", { name: "Check your email" })).toBeVisible();
+  await page.goto(await linkFromMail(page, address, /verify/i));
+  await expect(page.getByText(`Your email ${address} is verified.`)).toBeVisible();
+});
+
+test("UC-06 Log in", async ({ page }) => {
+  const address = await signUpAndVerify(page, "uc06");
+  await forgetSession(page);
+  await submitLogIn(page, address, startingPassword);
+  await expect(page).toHaveURL(/\/stories$/);
+  await expect(page.getByRole("link", { name: "Sign up" })).toHaveCount(0);
+  await page.goto("/");
+  await expect(page).toHaveURL(/\/stories$/);
+  await expect(page.getByRole("link", { name: "Sign up" })).toHaveCount(0);
+});
+
+test("UC-07 Wrong password", async ({ page }) => {
+  const address = await signUpAndVerify(page, "uc07");
+  await forgetSession(page);
+  await submitLogIn(page, address, "not-the-password");
+  const wrongPasswordError = page.getByRole("alert");
+  await expect(wrongPasswordError).not.toBeEmpty();
+  const wrongPasswordText = await wrongPasswordError.innerText();
+  await submitLogIn(page, freshEmail("uc07-nobody"), "not-the-password");
+  await expect(page.getByRole("alert")).toHaveText(wrongPasswordText);
+  await expect(page).toHaveURL(/\/login$/);
+});
+
+test("UC-08 Log out", async ({ page }) => {
+  await signUpAndVerify(page, "uc08");
+  await logOut(page);
+  await page.goto("/stories");
+  await expect(page).toHaveURL(/\/login$/);
+});
+
+test("UC-09 Forgot password", async ({ page }) => {
+  const address = await signUpAndVerify(page, "uc09");
+  await forgetSession(page);
+  await page.goto("/login");
+  await page.getByRole("link", { name: /forgot password/i }).click();
+  await page.getByRole("textbox", { name: "Email" }).fill(address);
+  await page.getByRole("button", { name: "Send link" }).click();
+  await expect(page.getByRole("heading", { name: "Check your email" })).toBeVisible();
+  await page.goto(await linkFromMail(page, address, /reset/i));
+  const newPassword = "brand-new-password-2";
+  await page.getByRole("textbox", { name: "New password" }).fill(newPassword);
+  await page.getByRole("button", { name: "Set password" }).click();
+  await expect(page.getByText("Your new password is set.")).toBeVisible();
+
+  await submitLogIn(page, address, startingPassword);
+  await expect(page.getByRole("alert")).not.toBeEmpty();
+  await expect(page).toHaveURL(/\/login$/);
+  await submitLogIn(page, address, newPassword);
+  await expect(page).toHaveURL(/\/stories$/);
+});
+
+test("UC-11 Too many attempts", async ({ page }) => {
+  test.setTimeout(120_000);
+  await useOwnClientAddress(page);
+  const address = freshEmail("uc11");
+  let refused = false;
+  for (let attempt = 0; attempt < 30 && !refused; attempt += 1) {
+    await submitLogIn(page, address, "wrong-password-every-time");
+    await expect(page.getByRole("alert")).not.toBeEmpty();
+    refused = /try again later/i.test(await page.getByRole("alert").innerText());
+  }
+  expect(refused).toBe(true);
+});
+
+test("UC-12 No Google on previews", async ({ page }) => {
+  await page.goto("/login");
+  await expect(page.getByRole("heading", { name: "Log in" })).toBeVisible();
+  await expect(page.getByText(/continue with google/i)).toHaveCount(0);
+  await page.goto("/signup");
+  await expect(page.getByRole("heading", { name: "Sign up" })).toBeVisible();
+  await expect(page.getByText(/continue with google/i)).toHaveCount(0);
+
+  const address = await signUpAndVerify(page, "uc12");
+  await forgetSession(page);
+  await submitLogIn(page, address, startingPassword);
+  await expect(page).toHaveURL(/\/stories$/);
+});

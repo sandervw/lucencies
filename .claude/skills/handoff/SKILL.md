@@ -9,15 +9,15 @@ Current state and next work. Rewrite this file (`.claude/skills/handoff/SKILL.md
 
 ## State
 
-- The scaffold is in place: one Worker, `lucencies`, serves a placeholder page and `GET /api/health`. No feature, account, or table exists yet. `docs/vision.md`, `docs/glossary.md`, `docs/architecture.md`, and `docs/use-cases/` hold the plan.
-- Production is `https://lucencies.sam-vanwilligen.workers.dev` with the `lucencies` D1; Previews share the `lucencies-preview` D1. `docs/deployment.md` describes both.
+- Accounts (#7) and Templates (#8) are live: sign up, verify, log in, reset, the Templates list, and the tree editor. The Stories page is empty.
+- Production is `https://lucencies.sam-vanwilligen.workers.dev` with the `lucencies` D1; Previews share the `lucencies-preview` D1. Both hold the first migration and their three secrets. `docs/deployment.md` describes both.
+- Mail sends from `mail.lucencies.com` through Resend, with the sending-only key `lucencies-worker`.
 - The first version still runs on the `leaves` Worker and MongoDB Atlas; nothing deploys to it. The launch issue deletes it.
-- The backlog is issues #7 to #14, labeled `mvp`, in build order.
+- The backlog is issues #9 to #14, labeled `mvp`, in build order.
 
 ## Next
 
-1. #7 Accounts and #8 Templates, in one PR.
-2. #9 Stories.
+1. #9 Stories. It reuses `src/web/tree-editor/` and `src/core/trees/`, adds word counts, limits, and Done, and fills the Stories page and the Story steps of UC-19 and UC-20.
 
 `docs/ceo-todo.md` lists what each issue needs from the CEO first. #13 waits on the CEO's visual direction; make no mockup before it.
 
@@ -25,19 +25,24 @@ Current state and next work. Rewrite this file (`.claude/skills/handoff/SKILL.md
 
 - The licence. `README.md` and `package.json` say ISC.
 - Sharing a Story or Template, text search, and touch-first drag and drop.
+- Google sign-in is built and off; it turns on when the CEO's Google OAuth client is set as `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET`.
+- `sparse.css` has no small-screen layout until #13; a phone cuts the tree editor off below level 3.
 
 ## Gotchas
 
 - `gh pr merge` is blocked by `.claude/hooks/require_reviews.py` until the review PASS comments name the head commit. Re-review after every push.
 - An unquoted `: ` in an agent `description` breaks loading. Agent, skill, and hook changes need a session restart.
 - The blackbox-tester runs only what `.claude/project.json` allows. Escape backslashes in its `safeFlags` regexes as `\\`.
-- A user hook caps `CLAUDE.md` at 500 words.
+- A user hook caps `CLAUDE.md` at 500 words, and a commit hook asks for a reread of every changed doc.
+- Every comment is 12 words or fewer; the edit hook counts them.
 - Every push to `main` deploys through Cloudflare Workers Builds; every other branch gets a Preview.
 - `compatibility_date` cannot pass what the pinned `@cloudflare/vitest-plugin` runtime supports, or `npm test` fails to start.
 - After a change to `wrangler.jsonc`, run `npm run types` and commit `worker-configuration.d.ts`; `npm run typecheck` fails on a stale one.
-- Better Auth needs the `nodejs_compat` flag in `wrangler.jsonc`, in production and in `previews`.
 - A binding goes in `wrangler.jsonc` twice: at the top level and under `previews`.
-- The first schema change needs a migration test setup and a way to migrate the Preview D1; table-tapes has both (`tests/api/apply-migrations.ts`, `wrangler.preview-migrations.jsonc`).
+- A schema change needs `npm run db:generate`, then the migration on the Preview D1 (`docs/deployment.md`), then the CEO's yes for production.
+- D1 allows 100 bound parameters a statement; a store that inserts many Nodes at once must chunk them.
+- The black-box specs for accounts run on a local host only.
+- dnd-kit swallows a click for 50 ms after a drop; a spec's next click uses `delay`.
 - Run a black-box spec against a Preview with `BASE_URL=<preview url> npm run test:blackbox`.
-- The local folder is still named `LeavesApp`; the repository is `sandervw/lucencies`.
+- The Turnstile widget `Lucencies` allows `lucencies.com` and `sam-vanwilligen.workers.dev`; its site key is in `src/web/frame/Turnstile.tsx`.
 - `frontend/.env` and `backend/.env` hold the first version's secrets, untracked.

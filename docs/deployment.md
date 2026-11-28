@@ -26,8 +26,11 @@ In the dashboard (Workers & Pages > `lucencies` > Settings > Build):
 
 ## What `wrangler.jsonc` sets
 
-- **Production** (top level): the `lucencies` D1 as `DATABASE`, and the workers.dev address.
-- **Previews** (`previews` block): the `lucencies-preview` D1 as `DATABASE`, shared by every Preview. A new binding goes in both places.
+- **Production** (top level): the `lucencies` D1 as `DATABASE`, `APP_ENVIRONMENT=production`, the rate limiters, and the workers.dev address.
+- **Previews** (`previews` block): the `lucencies-preview` D1 as `DATABASE`, shared by every Preview, `APP_ENVIRONMENT=preview`, and their own rate limiters. A new binding goes in both places.
+- **Rate limiters:** `AUTH_RATE_LIMITER` allows 10 guarded auth posts a minute per address and path; `WRITER_RATE_LIMITER` allows 300 signed-in requests a minute per Writer.
+- **Required secrets:** a deploy fails without the secrets listed under `secrets.required`.
+- **Production host:** in production the Worker answers 404 on any origin but `https://lucencies.sam-vanwilligen.workers.dev` (`src/api/hosts.ts`).
 - **Static assets:** the Vite build, served as a single-page app. Paths under `/api/` run the Worker first.
 - **Observability** is on for both.
 
@@ -45,7 +48,13 @@ curl https://lucencies.sam-vanwilligen.workers.dev/api/health
 
 Schema changes ship as Drizzle migrations in `migrations/`. `npm run db:generate` writes one from `src/db/schema.ts`, and `npm run db:migrate:local` applies them to the local database in `.wrangler/state`.
 
-Apply remote migrations before the code that needs them deploys. Production needs the CEO's yes every time:
+Apply remote migrations before the code that needs them deploys. The shared Preview database comes first:
+
+```bash
+npx wrangler d1 migrations apply lucencies-preview --remote --config wrangler.preview-migrations.jsonc
+```
+
+Keep `wrangler.preview-migrations.jsonc` in step with `previews.d1_databases`. Production needs the CEO's yes every time:
 
 ```bash
 npx wrangler d1 migrations apply lucencies --remote
@@ -53,7 +62,16 @@ npx wrangler d1 migrations apply lucencies --remote
 
 ## Secrets
 
-Production secrets are set with `npx wrangler secret put NAME`, and Preview secrets with `npx wrangler preview base-config secret put NAME`. The Worker needs none yet.
+Production secrets are set with `npx wrangler secret put NAME`, and Preview secrets with `npx wrangler preview base-config secret put NAME`. Base config changes reach only new Previews.
+
+| Secret | What it is |
+|---|---|
+| `BETTER_AUTH_SECRET` | A long random string that signs sessions; different in production and Previews |
+| `TURNSTILE_SECRET_KEY` | The secret of the `Lucencies` Turnstile widget, whose site key is in `src/web/frame/Turnstile.tsx` |
+| `RESEND_API_KEY` | A Resend key that may send from `mail.lucencies.com` |
+| `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | Optional; Google sign-in stays off without both, and on every Preview |
+
+Local hosts need no secrets: sessions use a local-only secret, the bot check uses Cloudflare's test keys, and mail is captured at `/api/local-mail`.
 
 ## The first version
 
