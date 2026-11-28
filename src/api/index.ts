@@ -1,12 +1,43 @@
 import { Hono } from "hono";
 
-const app = new Hono<{ Bindings: CloudflareBindings }>();
+import { NOT_FOUND, apiError } from "./api-error";
+import type { AppEnvironment } from "./app-environment";
+import { googleKeysFor } from "./auth/google";
+import { isProductionHost } from "./hosts";
+import { authRoutes } from "./routes/auth";
+import { localMailRoutes } from "./routes/local-mail";
+import { treeRoutes } from "./routes/trees";
+
+const app = new Hono<AppEnvironment>();
+
+app.notFound((context) => context.json(NOT_FOUND, 404));
+
+app.onError((error, context) => {
+  console.error(`${context.req.method} ${context.req.path} failed`, error);
+  return context.json(apiError("server_error", "Something went wrong. Try again."), 500);
+});
+
+// Old production versions on Version URLs must not reach production data.
+app.use(async (context, next) => {
+  const isProduction = context.env.APP_ENVIRONMENT === "production";
+  if (isProduction && !isProductionHost(context.req.url)) {
+    return context.notFound();
+  }
+  await next();
+});
 
 // Reading D1 proves the binding on every deploy and Preview.
 app.get("/api/health", async (context) => {
   await context.env.DATABASE.prepare("select 1").run();
   return context.json({ status: "ok" });
 });
+
+// The sign-in screens show "Continue with Google" only when this is true.
+app.get("/api/sign-in-options", (context) => context.json({ google: googleKeysFor(context.env) !== undefined }));
+
+app.route("/api/auth", authRoutes);
+app.route("/api/local-mail", localMailRoutes);
+app.route("/api/trees", treeRoutes);
 
 /** The Worker entry; tests call its request(). */
 export default app;

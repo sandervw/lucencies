@@ -2,8 +2,11 @@ import { StrictMode } from "react";
 import type { ReactElement } from "react";
 import { createRoot } from "react-dom/client";
 
+import { CheckEmailPage, EmailVerifiedPage, ForgotPasswordPage, LoginPage, ResetPasswordPage, SignupPage } from "./account/index";
+import { NotFoundPage } from "./frame/index";
 import { LandingPage } from "./landing/LandingPage";
-import { NotFoundPage } from "./landing/NotFoundPage";
+import { StoriesPage, TemplatesPage } from "./lists/TemplatesPage";
+import { TreeEditorPage } from "./tree-editor/TreeEditorPage";
 import "./sparse.css";
 
 const rootElement = document.getElementById("root");
@@ -13,9 +16,19 @@ if (rootElement === null) {
 
 const SCREENS: Readonly<Record<string, () => ReactElement>> = {
   "/": () => <LandingPage />,
+  "/signup": () => <SignupPage />,
+  "/check-email": () => <CheckEmailPage />,
+  "/email-verified": () => <EmailVerifiedPage />,
+  "/login": () => <LoginPage />,
+  "/forgot-password": () => <ForgotPasswordPage />,
+  "/reset-password": () => <ResetPasswordPage />,
+  "/stories": () => <StoriesPage />,
+  "/templates": () => <TemplatesPage />,
 };
 
 const path = window.location.pathname.replace(/(.)\/$/, "$1");
-const screen = SCREENS[path] ?? (() => <NotFoundPage />);
+const templateId = /^\/templates\/([^/]+)$/.exec(path)?.[1];
+const listedScreen = SCREENS[path] ?? (() => <NotFoundPage />);
+const screen = templateId === undefined ? listedScreen : () => <TreeEditorPage treeId={templateId} />;
 
 createRoot(rootElement).render(<StrictMode>{screen()}</StrictMode>);

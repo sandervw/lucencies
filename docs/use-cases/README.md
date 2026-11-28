@@ -8,6 +8,8 @@ Actors: **Visitor** (no account), **Free writer** (signed in), **Paid writer** (
 
 Terms: a **Template** and a **Story** are trees of nodes. The top node is the **root**. A Template holds only **branches**, which group and carry notes. In a Story, every node added starts as a **leaf**, which holds the writing; a leaf that gets a child becomes a branch, and is a leaf again when its last child goes. A Story started from a Template is edited like any other. The free plan stores 25,000 words across all Stories; the paid plan stores 2,000,000.
 
+A node's details hold tap controls: buttons to move it up, down, in (under the node above), and out (after its parent), and to delete it. A phone uses those where a use case says drag.
+
 | Area | File | UC IDs |
 |---|---|---|
 | Try it as a visitor | [visitor.md](visitor.md) | UC-01 to UC-03 |
@@ -19,6 +21,13 @@ Terms: a **Template** and a **Story** are trees of nodes. The top node is the **
 | Plans and billing | [billing.md](billing.md) | UC-44 to UC-50 |
 | Account deletion | [deletion.md](deletion.md) | UC-51, UC-52 |
 | Appearance and navigation | [appearance.md](appearance.md) | UC-53 to UC-56 |
+
+## Testing on a local host
+
+- `npm run dev` serves the app at `http://localhost:5173`, and the bot check always passes there.
+- Mail is captured: `GET /api/local-mail?to=<address>` returns `{ "mail": [{ "to", "subject", "text" }] }`, oldest first.
+- Sign-up, log-in, and reset attempts are limited per client address. Each test sends its own `cf-connecting-ip` request header.
+- UC-10 runs only on production. The Story steps of UC-19 and UC-20 wait for Stories.
 
 ## Not covered
 

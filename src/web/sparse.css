@@ -430,6 +430,11 @@ svg:hover {
   border-color: var(--color-accent);
   color: var(--color-accent);
 }
+.btn:disabled,
+.icon:disabled {
+  opacity: var(--percent-50);
+  cursor: default;
+}
 
 /*============================================
   INPUT UTILITIES
@@ -661,6 +666,16 @@ svg:hover {
   CUSTOM STYLES
   - Library/module-specific sparse styling
   ============================================*/
+/* Tree editor drop targets: lit while a dragged node is over them */
+.drop-gap {
+  height: var(--medium);
+  margin-bottom: calc(var(--medium) * -1);
+  border-radius: var(--medium);
+  transition: var(--transition-fast);
+}
+.drop-over {
+  background-color: var(--color-accent);
+}
 /* Placeholder styling */
 .ProseMirror p.is-editor-empty:first-child::before,
 ::placeholder {
