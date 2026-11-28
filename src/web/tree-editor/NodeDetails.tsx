@@ -14,6 +14,8 @@ export interface NodeActions {
   readonly tree: Tree;
   readonly edit: ApplyEdit;
   readonly askDelete: (node: Node) => void;
+  /** Counts text typed but not yet sent. */
+  readonly holdDraft: (change: 1 | -1) => void;
 }
 
 interface NodeFieldProps {
@@ -45,14 +47,19 @@ export const NameField = ({ node, edit }: NodeFieldProps) => {
 };
 
 // Saved after a pause in typing, and when the Writer leaves.
-const TextField = ({ node, edit }: NodeFieldProps) => {
+const TextField = ({ node, actions }: { readonly node: Node; readonly actions: NodeActions }) => {
+  const { edit, holdDraft } = actions;
   const [draft, setDraft] = useState(node.text);
   useEffect(() => {
     if (draft === node.text) return undefined;
+    holdDraft(1);
     const save = () => edit({ type: "setText", nodeId: node.id, text: draft });
     const timer = window.setTimeout(save, SAVE_PAUSE_MILLISECONDS);
-    return () => window.clearTimeout(timer);
-  }, [draft, node.id, node.text, edit]);
+    return () => {
+      window.clearTimeout(timer);
+      holdDraft(-1);
+    };
+  }, [draft, node.id, node.text, edit, holdDraft]);
   const commit = () => {
     if (draft !== node.text) edit({ type: "setText", nodeId: node.id, text: draft });
   };
@@ -121,7 +128,7 @@ interface NodeDetailsProps {
 /** A Node's text, plus a Branch's Word weight and tap controls. */
 export const NodeDetails = ({ node, isRoot, actions }: NodeDetailsProps) => (
   <div className="display-flex-column gap-small">
-    <TextField node={node} edit={actions.edit} />
+    <TextField node={node} actions={actions} />
     {isRoot ? null : (
       <div className="card-header">
         <span className="card-description">Word weight</span>

@@ -44,9 +44,7 @@ export async function openDetails(page: Page, name: string): Promise<void> {
 
 /** Waits until the editor reports its latest change as saved. */
 export async function waitForSaved(page: Page): Promise<void> {
-  const status = page.getByRole("main").getByRole("status");
-  await expect(status).toHaveText("Saving…", { timeout: 3_000 }).catch(() => undefined);
-  await expect(status).toHaveText("Saved");
+  await expect(page.getByRole("main").getByRole("status")).toHaveText("Saved");
 }
 
 /** Presses on the source and moves the mouse in steps. */

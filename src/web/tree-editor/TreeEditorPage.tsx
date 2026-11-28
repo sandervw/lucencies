@@ -9,7 +9,7 @@ import {
   useSensors,
   type DragEndEvent,
 } from "@dnd-kit/core";
-import { useState } from "react";
+import { useCallback, useState } from "react";
 
 import { placeOf, type Node } from "../../core/trees/index";
 import { ConfirmModal, NotFound, WriterPage } from "../frame/index";
@@ -41,6 +41,8 @@ const Editor = ({ ready, edit }: EditorProps) => {
   const { tree } = ready;
   const [dragged, setDragged] = useState<Node>();
   const [doomed, setDoomed] = useState<Node>();
+  const [heldDrafts, setHeldDrafts] = useState(0);
+  const holdDraft = useCallback((change: 1 | -1) => setHeldDrafts((held) => held + change), []);
   const sensors = useSensors(useSensor(PointerSensor, { activationConstraint: { distance: 10 } }));
 
   const drop = (event: DragEndEvent) => {
@@ -81,11 +83,11 @@ const Editor = ({ ready, edit }: EditorProps) => {
       </aside>
       <main className="page container">
         <p className="page-meta" role="status">
-          {ready.unsavedEdits > 0 ? "Saving…" : "Saved"}
+          {ready.unsavedEdits + heldDrafts > 0 ? "Saving…" : "Saved"}
         </p>
         {ready.problem === undefined ? null : <p role="alert">{ready.problem}</p>}
         <ul className="list" key={ready.loadCount} aria-label={tree.root.name}>
-          <NodeItem node={tree.root} isRoot actions={{ tree, edit, askDelete: setDoomed }} />
+          <NodeItem node={tree.root} isRoot actions={{ tree, edit, askDelete: setDoomed, holdDraft }} />
         </ul>
       </main>
       <DragOverlay>{dragged === undefined ? null : <div className="card container">{dragged.name}</div>}</DragOverlay>
