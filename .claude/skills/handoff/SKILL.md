@@ -9,17 +9,15 @@ Current state and next work. Rewrite this file (`.claude/skills/handoff/SKILL.md
 
 ## State
 
-- PR #22 (branch `accounts-and-templates`) holds Accounts (#7) and Templates (#8): sign up, verify, log in, reset, the Templates list, and the tree editor. `main` still serves the placeholder page.
-- PR #22 merges after three steps that wait on the CEO's yes: the Resend domain `mail.lucencies.com` (DNS records on the `lucencies.com` zone), the production secrets, and the first migration on the production D1.
-- Production is `https://lucencies.sam-vanwilligen.workers.dev` with the `lucencies` D1; Previews share the `lucencies-preview` D1, which has the first migration. `docs/deployment.md` describes both.
-- Previews hold their three secrets. Sign-up works only on a local host until the Resend domain exists.
+- Accounts (#7) and Templates (#8) are live: sign up, verify, log in, reset, the Templates list, and the tree editor. The Stories page is empty.
+- Production is `https://lucencies.sam-vanwilligen.workers.dev` with the `lucencies` D1; Previews share the `lucencies-preview` D1. Both hold the first migration and their three secrets. `docs/deployment.md` describes both.
+- Mail sends from `mail.lucencies.com` through Resend, with the sending-only key `lucencies-worker`.
 - The first version still runs on the `leaves` Worker and MongoDB Atlas; nothing deploys to it. The launch issue deletes it.
 - The backlog is issues #9 to #14, labeled `mvp`, in build order.
 
 ## Next
 
-1. Merge PR #22 once the CEO says yes.
-2. #9 Stories. It reuses `src/web/tree-editor/` and `src/core/trees/`, adds word counts, limits, and Done, and fills the Stories page and the Story steps of UC-19 and UC-20.
+1. #9 Stories. It reuses `src/web/tree-editor/` and `src/core/trees/`, adds word counts, limits, and Done, and fills the Stories page and the Story steps of UC-19 and UC-20.
 
 `docs/ceo-todo.md` lists what each issue needs from the CEO first. #13 waits on the CEO's visual direction; make no mockup before it.
 
