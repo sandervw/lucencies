@@ -8,8 +8,6 @@ import { user } from "./auth-schema";
 
 export * from "./auth-schema";
 
-const TREE_KINDS = ["template", "story"] as const satisfies readonly TreeKind[];
-
 /** One row per Tree; its Nodes live in `nodes`. */
 export const trees = sqliteTable(
   "trees",
@@ -18,7 +16,7 @@ export const trees = sqliteTable(
     ownerId: text("owner_id")
       .notNull()
       .references(() => user.id, { onDelete: "cascade" }),
-    kind: text("kind", { enum: TREE_KINDS }).notNull(),
+    kind: text("kind").$type<TreeKind>().notNull(),
     name: text("name").notNull(),
     formatVersion: integer("format_version").notNull(),
     wordLimit: integer("word_limit"),

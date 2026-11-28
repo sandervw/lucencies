@@ -88,11 +88,13 @@ describe("/api/trees", () => {
 
     const tooDeep = await sendEdit(cookie, tree.id, { type: "add", parentId: deepest, nodeId: crypto.randomUUID() });
     const badWeight = await sendEdit(cookie, tree.id, { type: "setWordWeight", nodeId: deepest, wordWeight: 0 });
+    const longNote = await sendEdit(cookie, tree.id, { type: "setText", nodeId: deepest, text: "x".repeat(4097) });
     const unknownField = await treeRequest(cookie, "PATCH", `/${tree.id}`, { type: "remove", nodeId: deepest, all: true });
 
     expect(tooDeep.status).toBe(422);
     expect(await tooDeep.json()).toEqual({ error: { code: "refused", message: "A Template goes down to five levels." } });
     expect(badWeight.status).toBe(422);
+    expect(longNote.status).toBe(422);
     expect(unknownField.status).toBe(400);
     const rowCount = await environment.DATABASE.prepare("select count(*) as stored from nodes where tree_id = ?")
       .bind(tree.id)

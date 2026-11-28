@@ -7,9 +7,14 @@ import { Icon } from "./icons";
 import { beforeId, intoId } from "./moves";
 import { NameField, NodeDetails, type NodeActions } from "./NodeDetails";
 
+interface DropGapProps {
+  readonly nodeId: string;
+  readonly isDragged: boolean;
+}
+
 // The strip above a Node; a drop here lands just before it.
-const DropGap = ({ nodeId }: { readonly nodeId: string }) => {
-  const drop = useDroppable({ id: beforeId(nodeId) });
+const DropGap = ({ nodeId, isDragged }: DropGapProps) => {
+  const drop = useDroppable({ id: beforeId(nodeId), disabled: isDragged });
   return <div ref={drop.setNodeRef} className={drop.isOver ? "drop-gap drop-over" : "drop-gap"} />;
 };
 
@@ -23,12 +28,13 @@ interface NodeItemProps {
 export const NodeItem = ({ node, isRoot, actions }: NodeItemProps) => {
   const [isOpen, setOpen] = useState(false);
   const drag = useDraggable({ id: node.id, disabled: isRoot });
-  const drop = useDroppable({ id: intoId(node.id) });
+  // A dragged Node is no drop target for itself.
+  const drop = useDroppable({ id: intoId(node.id), disabled: drag.isDragging });
   const add = () => actions.edit({ type: "add", parentId: node.id, nodeId: crypto.randomUUID() });
 
   return (
     <li aria-label={node.name} ref={drag.setNodeRef} style={drag.isDragging ? { opacity: 0.5 } : undefined}>
-      {isRoot ? null : <DropGap nodeId={node.id} />}
+      {isRoot ? null : <DropGap nodeId={node.id} isDragged={drag.isDragging} />}
       <div className="card container">
         <div ref={drop.setNodeRef} className={drop.isOver ? "card-header drop-over" : "card-header"}>
           {isRoot ? null : (

@@ -586,6 +586,7 @@ svg:hover {
 .navbar {
   padding: var(--medium) var(--large);
   display: flex;
+  flex-wrap: wrap;
   justify-content: space-between;
 }
 .navbar-title {

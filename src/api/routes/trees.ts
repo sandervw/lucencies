@@ -8,7 +8,7 @@ import { TREE_KINDS, applyEdit, editSchema, newTreeSchema, startTree } from "../
 import { NOT_FOUND, apiError } from "../api-error";
 import type { AppEnvironment } from "../app-environment";
 import { capBodySize, describeIssues, parseBody } from "../guards/request-body";
-import { limitTreeRequests, requireSession } from "../guards/session";
+import { requireWriter } from "../guards/session";
 import { countTrees, deleteTree, insertTree, listTrees, loadOutline, loadTree, saveEdit } from "../stores/trees";
 
 // A full Node text, JSON-escaped, fits with room to spare.
@@ -21,7 +21,7 @@ const listQuery = validation.object({
 
 /** Routes mounted at /api/trees. */
 export const treeRoutes = new Hono<AppEnvironment>()
-  .use(requireSession, limitTreeRequests)
+  .use(requireWriter)
   .get("/", async (context) => {
     const query = listQuery.safeParse(context.req.query());
     if (!query.success) {

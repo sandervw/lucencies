@@ -1,7 +1,7 @@
 // Outgoing mail: Resend when keyed, the local outbox otherwise.
 
 import { isLocalHost } from "../hosts";
-import { localOutbox, type OutgoingMail } from "./local-outbox";
+import { captureMail, type OutgoingMail } from "./local-outbox";
 
 const SENDER = "Lucencies <noreply@mail.lucencies.com>";
 const RESEND_URL = "https://api.resend.com/emails";
@@ -22,7 +22,7 @@ async function sendThroughResend(apiKey: string, mail: OutgoingMail): Promise<vo
 export async function sendMail(environment: CloudflareBindings, requestUrl: string, mail: OutgoingMail): Promise<void> {
   const apiKey = environment.RESEND_API_KEY;
   if (!apiKey && isLocalHost(requestUrl)) {
-    localOutbox.capture(mail);
+    await captureMail(mail);
     return;
   }
   if (!apiKey) {

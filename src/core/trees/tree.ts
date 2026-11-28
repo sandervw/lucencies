@@ -35,8 +35,8 @@ export const NODE_CAP = 500;
 /** The most characters a Node's name may have. */
 export const NAME_LENGTH_CAP = 120;
 
-/** The most bytes a Node's text may take. */
-export const TEXT_BYTE_CAP = 100 * 1024;
+/** The most bytes a Node's text may take, by kind of Tree. */
+export const TEXT_BYTE_CAPS: Readonly<Record<TreeKind, number>> = { template: 4 * 1024, story: 100 * 1024 };
 
 /** A new Node's Word weight. */
 export const DEFAULT_WORD_WEIGHT = 100;

@@ -8,10 +8,13 @@ import type { AppEnvironment } from "../app-environment";
 import { createAuth } from "../auth/create-auth";
 import { passesTurnstile } from "../auth/turnstile";
 import { parseBody } from "../guards/request-body";
+import { isLocalHost } from "../hosts";
 
 const SIGN_UP_PATH = "/api/auth/sign-up/email";
+// Rate limited per IP; its button carries no bot-check token.
+const SOCIAL_PATH = "/api/auth/sign-in/social";
 // Each of these is rate limited per IP and bot checked.
-const GUARDED_PATHS = new Set([
+const BOT_CHECKED_PATHS = new Set([
   SIGN_UP_PATH,
   "/api/auth/sign-in/email",
   "/api/auth/request-password-reset",
@@ -28,9 +31,20 @@ const signUpBody = validation.object({
 
 type AuthContext = Context<AppEnvironment>;
 
+// Cloudflare names the client on every deployed request.
+function clientAddress(context: AuthContext): string {
+  const address = context.req.header("cf-connecting-ip");
+  if (address) {
+    return address;
+  }
+  if (isLocalHost(context.req.url)) {
+    return "local";
+  }
+  throw new Error(`${context.req.path} arrived without cf-connecting-ip`);
+}
+
 async function isRateLimited(context: AuthContext, path: string): Promise<boolean> {
-  const clientIp = context.req.header("cf-connecting-ip") ?? "unknown";
-  const outcome = await context.env.AUTH_RATE_LIMITER.limit({ key: `${clientIp}:${path}` });
+  const outcome = await context.env.AUTH_RATE_LIMITER.limit({ key: `${clientAddress(context)}:${path}` });
   return !outcome.success;
 }
 
@@ -46,13 +60,14 @@ async function parsedSignUp(request: Request): Promise<Request | string> {
 }
 
 async function refusal(context: AuthContext, path: string): Promise<Response | undefined> {
-  if (!GUARDED_PATHS.has(path)) {
+  const isBotChecked = BOT_CHECKED_PATHS.has(path);
+  if (!isBotChecked && path !== SOCIAL_PATH) {
     return undefined;
   }
   if (await isRateLimited(context, path)) {
     return context.json(apiError("rate_limited", "Too many attempts. Try again later."), 429);
   }
-  if (!(await passesTurnstile(context.env, context.req.raw))) {
+  if (isBotChecked && !(await passesTurnstile(context.env, context.req.raw))) {
     return context.json(BOT_CHECK_FAILED, 403);
   }
   return undefined;

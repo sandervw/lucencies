@@ -8,7 +8,7 @@ import {
   DEFAULT_WORD_WEIGHT,
   NAME_LENGTH_CAP,
   NODE_CAP,
-  TEXT_BYTE_CAP,
+  TEXT_BYTE_CAPS,
   UNTITLED,
   countNodes,
   holdsNode,
@@ -131,9 +131,9 @@ function remove(tree: Tree, edit: Extract<Edit, { type: "remove" }>): Applied | 
 }
 
 function setText(tree: Tree, edit: Extract<Edit, { type: "setText" }>): Applied | Refusal {
-  const byteCount = new TextEncoder().encode(edit.text).length;
-  if (byteCount > TEXT_BYTE_CAP) {
-    return refuse(`A node's text holds at most ${TEXT_BYTE_CAP / 1024} KB.`);
+  const byteCap = TEXT_BYTE_CAPS[tree.kind];
+  if (new TextEncoder().encode(edit.text).length > byteCap) {
+    return refuse(`A node's text holds at most ${byteCap / 1024} KB here.`);
   }
   return withRoot(tree, replaceNode(tree.root, edit.nodeId, (found) => ({ ...found, text: edit.text })));
 }

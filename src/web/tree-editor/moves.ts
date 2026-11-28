@@ -1,6 +1,6 @@
 // Turns a drop or a tap into a move Edit.
 
-import { holdsNode, placeOf, type Edit, type Node, type Tree } from "../../core/trees/index";
+import { placeOf, type Edit, type Node, type Tree } from "../../core/trees/index";
 
 /** The four tap controls that move a Node. */
 export const TAP_MOVES = ["up", "down", "in", "out"] as const;
@@ -29,8 +29,8 @@ export function moveForDrop(tree: Tree, nodeId: string, targetId: string): Edit 
   const [kind, anchorId = ""] = targetId.split(":");
   const dragged = placeOf(tree, nodeId);
   const anchor = placeOf(tree, anchorId);
-  // A Node dropped on itself or its own descendants stays put.
-  if (dragged === undefined || anchor === undefined || holdsNode(dragged.node, anchorId)) {
+  // A Node dropped on its own place changes nothing.
+  if (dragged === undefined || anchor === undefined || anchorId === nodeId) {
     return undefined;
   }
   if (kind === "into") {
