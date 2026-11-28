@@ -46,7 +46,7 @@ Neither context imports the other. A shell calls contexts in turn and passes pla
 
 Better Auth owns `user`, `session`, `account`, `verification`. Extra `user` fields, all `input: false`: `plan` (`free` or `paid`, default `free`), `stripe_customer_id`, `stripe_subscription_id`, `subscription_status`, `billing_interval`, `current_period_end`, `cancel_at_period_end`.
 
-Timestamps are INTEGER epoch ms; IDs are TEXT; foreign keys cascade on delete.
+Timestamps are INTEGER epoch ms; IDs are TEXT; foreign keys cascade on delete. D1 holds rows of at least 2 MB.
 
 | Table | Columns | Keys and indexes |
 |---|---|---|
@@ -118,6 +118,5 @@ Each `src/api/stores/` function takes the Owner's `ownerId` first. A screen impo
 
 ## 8. Risks
 
-- **Row size.** D1's per-row limit is unconfirmed. The scaffold checks it against the 100 KB text cap and lowers the cap if needed.
 - **Touch drag and drop.** dnd-kit on phones may be unreliable. Tap controls move Nodes on a phone.
 - **Mid-draft allowance wall.** A free Writer hits the Word allowance while writing. The refusal names the allowance and links to Pricing; export always works.

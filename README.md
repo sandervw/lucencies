@@ -11,7 +11,26 @@ A web app for writing fiction inside a structure. A writer builds a reusable Tem
 
 ## Status
 
-The first version runs in production from `frontend/`, `backend/`, and `worker/`; [docs/deployment.md](docs/deployment.md) describes it. The refactor is planned in `docs/` and tracked in the issues labeled `mvp`. `npm run dev` starts the first version until the scaffold issue replaces it.
+The stack and folder layout are in place and deploy on every merge; [docs/deployment.md](docs/deployment.md) describes how. The features are planned in `docs/` and tracked in the issues labeled `mvp`.
+
+## Run it locally
+
+You need Node.js 24 and Python 3.10 or newer. Commands are the same on Windows (Git Bash) and Linux.
+
+```bash
+npm ci
+npm run db:migrate:local
+npm run dev
+```
+
+`npm run dev` serves the app at the printed local URL, with the API under `/api/`. Local data lives in `.wrangler/state`.
+
+```bash
+npm test                    # integration tests
+npm run test:blackbox       # browser tests (Playwright)
+npm run typecheck           # TypeScript
+npm run check:architecture  # import boundaries
+```
 
 ## Stack
 

@@ -138,7 +138,6 @@ test-results/
 .dev.vars
 .dev.vars.*
 !.env.example
-!frontend/.env.production
 .projects/vault/
 
 # Local agent state

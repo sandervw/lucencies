@@ -1,32 +1,60 @@
 # Deployment
 
-Leaves runs as one Cloudflare Worker named `leaves` at https://leaves.sam-vanwilligen.workers.dev.
+One Worker, `lucencies`, built by Cloudflare Workers Builds. No GitHub Actions job holds Cloudflare credentials.
 
-- **Frontend**: the Vite build (`frontend/dist`) is served by Workers Static Assets as a single-page app.
-- **Backend**: the Express app runs as a Cloudflare Container built from `backend/Dockerfile`. The Worker (`worker/index.ts`) forwards `/auth`, `/user`, `/session`, `/template`, `/storynode`, and `/health` to it. One container instance runs and sleeps after 30 idle minutes, so the first request after a sleep takes a few seconds.
-- **Database**: MongoDB Atlas, project `Leaves`, free M0 cluster `leaves` (AWS us-east-1), database `leaves`. The access list allows `0.0.0.0/0` because container IPs are not fixed.
-- **Config**: `wrangler.jsonc` at the repo root. Non-secret values are in `vars`. Secrets are Worker secrets: `MONGO_URI`, `JWT_SECRET`, `JWT_REFRESH_SECRET`, `EMAIL_SENDER`, `RESEND_API_KEY`. The Worker passes them to the container as environment variables when it starts.
+| Push to | Builds runs | Result |
+|---|---|---|
+| `main` | `npm run build`, then `npx wrangler deploy` | Production on `https://lucencies.sam-vanwilligen.workers.dev` |
+| any other branch | `npm run build`, then `npx wrangler preview` | A Preview at `<branch>-lucencies.sam-vanwilligen.workers.dev`, posted on the PR |
 
-Frontend and API share one origin, so the production frontend uses `VITE_BASEAPIURL=/` (`frontend/.env.production`) and auth cookies are host-only.
+Every merge to `main` is a production deploy.
 
-## Automatic deploys and CI
+## Workers Builds settings
 
-- **Workers Builds** is connected to `sandervw/LeavesApp`. Each push to `main` runs `npm ci --prefix frontend && npm run build --prefix frontend`, then `npx wrangler deploy`, which also builds the container image.
-- **GitHub Actions** (`.github/workflows/ci.yml`) runs the simple-code checks and the backend and frontend tests on pushes to `main` and on pull requests.
+In the dashboard (Workers & Pages > `lucencies` > Settings > Build):
 
-## Email
+- **Git repository:** `sandervw/lucencies`.
+- **Production branch:** `main`.
+- **Build command:** `npm run build`.
+- **Deploy command:** `npx wrangler deploy`.
+- **Preview command:** `npx wrangler preview`.
+- **Enable Preview Builds:** on.
+- **Root directory:** empty (the repository root).
+- **Build variables and secrets:** none.
 
-Resend sends verification and password-reset email with the `leavesapp` sending key. Until a leavesapp domain is verified, `EMAIL_SENDER` is Resend's test sender `onboarding@resend.dev`, which only delivers to the Resend account owner's address.
+`wrangler deploy` and `wrangler preview` both read the config that `npm run build` generates.
 
-## Commands
+## What `wrangler.jsonc` sets
 
-Run these from the repo root for a manual deploy. Docker must be running.
+- **Production** (top level): the `lucencies` D1 as `DATABASE`, and the workers.dev address.
+- **Previews** (`previews` block): the `lucencies-preview` D1 as `DATABASE`, shared by every Preview. A new binding goes in both places.
+- **Static assets:** the Vite build, served as a single-page app. Paths under `/api/` run the Worker first.
+- **Observability** is on for both.
+
+`GET /api/health` reads D1 and answers `{"status":"ok"}`:
 
 ```bash
-npm run deploy                          # build frontend, build and push the image, deploy the Worker
-npx wrangler secret put <NAME>          # set or change a secret
-npx wrangler tail leaves                # stream Worker logs
-curl https://leaves.sam-vanwilligen.workers.dev/health   # backend and database health
+curl https://lucencies.sam-vanwilligen.workers.dev/api/health
 ```
 
-A changed secret reaches the container the next time it starts.
+## No indexing on workers.dev
+
+`public/_headers` adds `X-Robots-Tag: noindex` on every workers.dev host.
+
+## D1 migrations
+
+Schema changes ship as Drizzle migrations in `migrations/`. `npm run db:generate` writes one from `src/db/schema.ts`, and `npm run db:migrate:local` applies them to the local database in `.wrangler/state`.
+
+Apply remote migrations before the code that needs them deploys. Production needs the CEO's yes every time:
+
+```bash
+npx wrangler d1 migrations apply lucencies --remote
+```
+
+## Secrets
+
+Production secrets are set with `npx wrangler secret put NAME`, and Preview secrets with `npx wrangler preview base-config secret put NAME`. The Worker needs none yet.
+
+## The first version
+
+The `leaves` Worker and its MongoDB Atlas project run the first version. Nothing deploys to them.

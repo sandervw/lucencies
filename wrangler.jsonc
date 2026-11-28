@@ -1,40 +1,41 @@
+// Top level is production; "previews" configures Worker Previews for pull requests.
+// Previews inherit nothing at runtime, so bindings repeat there.
+// Deploy flow and settings: docs/deployment.md.
 {
   "$schema": "./node_modules/wrangler/config-schema.json",
-  "name": "leaves",
-  "main": "worker/index.ts",
-  "compatibility_date": "2026-11-26",
-  "observability": { "enabled": true },
-  // Frontend (Vite build). API paths run the Worker first; everything else is the SPA.
+  "name": "lucencies",
+  "main": "./src/api/index.ts",
+  // The pinned test runtime supports dates up to 2026-10-30.
+  "compatibility_date": "2026-10-19",
+  // Until launch, production answers on its workers.dev address.
+  "workers_dev": true,
+  "preview_urls": true,
   "assets": {
-    "directory": "./frontend/dist",
-    "binding": "ASSETS",
     "not_found_handling": "single-page-application",
-    "run_worker_first": [
-      "/auth", "/auth/*",
-      "/user", "/user/*",
-      "/session", "/session/*",
-      "/template", "/template/*",
-      "/storynode", "/storynode/*",
-      "/health"
-    ]
+    "run_worker_first": ["/api/*"]
   },
-  // Backend (Express) runs as a container
-  "containers": [
+  "observability": {
+    "enabled": true
+  },
+  "d1_databases": [
     {
-      "class_name": "Backend",
-      "scheduling_policy": "durable_object",
-      "images": { "base": { "dockerfile": "./backend/Dockerfile" } }
+      "binding": "DATABASE",
+      "database_name": "lucencies",
+      "database_id": "fa090af9-5bfb-42be-9370-b192d8468ccc",
+      "migrations_dir": "migrations"
     }
   ],
-  "durable_objects": {
-    "bindings": [{ "name": "BACKEND", "class_name": "Backend" }]
-  },
-  "exports": {
-    "Backend": { "type": "durable-object", "storage": "sqlite" }
-  },
-  "vars": {
-    "APP_ORIGIN": "https://leaves.sam-vanwilligen.workers.dev",
-    "MAX_TREE_DEPTH": "25"
+  "previews": {
+    "observability": {
+      "enabled": true
+    },
+    "d1_databases": [
+      {
+        "binding": "DATABASE",
+        "database_name": "lucencies-preview",
+        "database_id": "c1eed24b-4888-46d8-a726-b731a7db5ab8",
+        "migrations_dir": "migrations"
+      }
+    ]
   }
-  // Secrets (wrangler secret put): MONGO_URI, JWT_SECRET, JWT_REFRESH_SECRET, EMAIL_SENDER, RESEND_API_KEY
 }

@@ -2,11 +2,6 @@
 
 Things only the CEO can do: accounts, logins, payments, approvals. The CTO reads and sets every key and secret. Check items off; delete sections once done.
 
-## Before the scaffold
-
-- [ ] Restart Claude Code once the kickoff PR merges, and approve the `playwright` MCP server when asked.
-- [ ] Choose "always allow" on the first prompts for `npm run`, `npm test`, `npx playwright test`, and `npx wrangler`.
-
 ## Before the look and feel issue
 
 - [ ] Give the visual direction for the stained-glass look and the stained-glass leaf logo: prompts, references, or sketches.
