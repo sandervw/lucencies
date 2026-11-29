@@ -13,4 +13,5 @@ export {
 } from "./auth";
 export type { Session } from "./auth";
 export { ApiError, describeProblem } from "./request";
-export { createTemplate, deleteTree, getTree, listTemplates, sendEdit } from "./trees";
+export { addFromTemplate, createTree, deleteTree, editorPath, getTree, listTrees, sendEdit } from "./trees";
+export type { ListName } from "./trees";

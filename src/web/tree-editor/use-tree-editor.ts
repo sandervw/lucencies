@@ -2,8 +2,8 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 
-import { ApiError, describeProblem, getTree, sendEdit } from "../api-client/index";
-import { applyEdit, type Edit, type Tree } from "../../core/trees/index";
+import { ApiError, addFromTemplate, describeProblem, getTree, sendEdit } from "../api-client/index";
+import { applyEdit, type Edit, type Node, type Tally, type TemplateAdd, type Tree, type TreeSummary } from "../../core/trees/index";
 
 /** What the editor shows: loading, missing, failed, or a Tree to edit. */
 export type EditorState =
@@ -17,11 +17,30 @@ type Ready = Extract<EditorState, { status: "ready" }>;
 /** Apply an Edit to the copy; true when core allowed it. */
 export type ApplyEdit = (edit: Edit) => boolean;
 
+/** Add from Template; the API copies, then the Tree reloads. */
+export type CopyTemplate = (add: TemplateAdd) => void;
+
+/** What a Node's controls need from the editor. */
+export interface NodeActions {
+  readonly tree: Tree;
+  readonly edit: ApplyEdit;
+  readonly askDelete: (node: Node) => void;
+  /** Counts text typed but not yet sent. */
+  readonly holdDraft: (change: 1 | -1) => void;
+  /** A Story's Tallies by Node ID; a Template has none. */
+  readonly tallies: ReadonlyMap<string, Tally> | undefined;
+  /** The Templates a Story may add from. */
+  readonly templates: readonly TreeSummary[];
+  readonly copyTemplate: CopyTemplate;
+}
+
 const whenReady = (change: (ready: Ready) => EditorState) => (state: EditorState) =>
   state.status === "ready" ? change(state) : state;
 
 /** Load a Tree; apply each Edit, then send it. */
-export const useTreeEditor = (treeId: string): Readonly<{ state: EditorState; edit: ApplyEdit }> => {
+export const useTreeEditor = (
+  treeId: string,
+): Readonly<{ state: EditorState; edit: ApplyEdit; copyTemplate: CopyTemplate }> => {
   const [state, setState] = useState<EditorState>({ status: "loading" });
   // The newest copy; Edits in one tick build on it.
   const newestTree = useRef<Tree>(undefined);
@@ -72,5 +91,20 @@ export const useTreeEditor = (treeId: string): Readonly<{ state: EditorState; ed
     [treeId, load],
   );
 
-  return { state, edit };
+  const copyTemplate = useCallback<CopyTemplate>(
+    (add) => {
+      // No Edit applies until the copied Nodes are loaded.
+      newestTree.current = undefined;
+      setState(whenReady((ready) => ({ ...ready, unsavedEdits: ready.unsavedEdits + 1, problem: undefined })));
+      sending.current = sending.current
+        .then(() => addFromTemplate(treeId, add))
+        .then(
+          () => load(undefined),
+          (error: unknown) => load(describeProblem(error, "Couldn't add the Template. Try again.")),
+        );
+    },
+    [treeId, load],
+  );
+
+  return { state, edit, copyTemplate };
 };

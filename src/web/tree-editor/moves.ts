@@ -1,6 +1,6 @@
 // Turns a drop or a tap into a move Edit.
 
-import { placeOf, type Edit, type Node, type Tree } from "../../core/trees/index";
+import { placeOf, type Edit, type Node, type TemplateAdd, type Tree } from "../../core/trees/index";
 
 /** The four tap controls that move a Node. */
 export const TAP_MOVES = ["up", "down", "in", "out"] as const;
@@ -16,6 +16,16 @@ export const intoId = (nodeId: string): string => `into:${nodeId}`;
 
 /** The drop target ID that puts a Node just before another. */
 export const beforeId = (nodeId: string): string => `before:${nodeId}`;
+
+/** The drag ID of a Template on the Story editor's shelf. */
+export const shelfId = (templateId: string): string => `template:${templateId}`;
+
+/** The Add from Template a drop asks for, if any. */
+export function templateAddForDrop(draggedId: string, targetId: string): TemplateAdd | undefined {
+  const [source, templateId = ""] = draggedId.split(":");
+  const [kind, parentId = ""] = targetId.split(":");
+  return source === "template" && kind === "into" ? { parentId, templateId } : undefined;
+}
 
 const moveTo = (nodeId: string, parentId: string, position: number): Edit => ({
   type: "move",

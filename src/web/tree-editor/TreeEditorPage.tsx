@@ -4,57 +4,80 @@ import {
   MeasuringStrategy,
   PointerSensor,
   pointerWithin,
-  useDroppable,
   useSensor,
   useSensors,
   type DragEndEvent,
 } from "@dnd-kit/core";
-import { useCallback, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 
-import { placeOf, type Node } from "../../core/trees/index";
+import { listTrees } from "../api-client/index";
+import { placeOf, talliesOf, type Node, type TreeSummary } from "../../core/trees/index";
 import { ConfirmModal, NotFound, WriterPage } from "../frame/index";
 
-import { Icon } from "./icons";
-import { BIN_ID, moveForDrop } from "./moves";
+import { EditorSidebar } from "./EditorSidebar";
+import { BIN_ID, moveForDrop, templateAddForDrop } from "./moves";
 import { NodeItem } from "./NodeItem";
-import { useTreeEditor, type ApplyEdit, type EditorState } from "./use-tree-editor";
+import { useTreeEditor, type ApplyEdit, type CopyTemplate, type EditorState } from "./use-tree-editor";
 
 // The bin measures zero until a drag shows it.
 const MEASURING = { droppable: { strategy: MeasuringStrategy.Always } };
 
-// The bin shows only while a Node is dragged.
-const Bin = ({ isShown }: { readonly isShown: boolean }) => {
-  const drop = useDroppable({ id: BIN_ID });
-  return (
-    <div ref={drop.setNodeRef} className={isShown ? "trash-zone container" : "display-none"} aria-label="Bin">
-      <Icon name="bin" />
-    </div>
-  );
+// A Story's shelf of Templates; a Template's editor has none.
+const useShelf = (isStory: boolean): readonly TreeSummary[] => {
+  const [templates, setTemplates] = useState<readonly TreeSummary[]>([]);
+  useEffect(() => {
+    if (!isStory) return;
+    // Without the shelf the Story still edits; the console says why.
+    listTrees("templates").then(setTemplates, (error: unknown) => console.error("Couldn't load the Template shelf", error));
+  }, [isStory]);
+  return templates;
 };
 
 interface EditorProps {
   readonly ready: Extract<EditorState, { status: "ready" }>;
   readonly edit: ApplyEdit;
+  readonly copyTemplate: CopyTemplate;
 }
 
-const Editor = ({ ready, edit }: EditorProps) => {
+const Editor = ({ ready, edit, copyTemplate }: EditorProps) => {
   const { tree } = ready;
-  const [dragged, setDragged] = useState<Node>();
+  const isStory = tree.kind === "story";
+  const templates = useShelf(isStory);
+  const tallies = useMemo(() => (isStory ? talliesOf(tree) : undefined), [isStory, tree]);
+  const [draggedNode, setDraggedNode] = useState<Node>();
+  const [draggedName, setDraggedName] = useState<string>();
   const [doomed, setDoomed] = useState<Node>();
   const [heldDrafts, setHeldDrafts] = useState(0);
   const holdDraft = useCallback((change: 1 | -1) => setHeldDrafts((held) => held + change), []);
   const sensors = useSensors(useSensor(PointerSensor, { activationConstraint: { distance: 10 } }));
 
+  const startDrag = (draggedId: string) => {
+    const node = placeOf(tree, draggedId)?.node;
+    const template = templates.find((shelved) => draggedId.endsWith(shelved.id));
+    setDraggedNode(node);
+    setDraggedName(node?.name ?? template?.name);
+  };
+
+  const endDrag = () => {
+    setDraggedNode(undefined);
+    setDraggedName(undefined);
+  };
+
   const drop = (event: DragEndEvent) => {
-    setDragged(undefined);
-    const nodeId = String(event.active.id);
-    const targetId = event.over === null ? undefined : String(event.over.id);
-    if (targetId === BIN_ID) {
-      setDoomed(placeOf(tree, nodeId)?.node);
-      return;
+    endDrag();
+    if (event.over === null) return;
+    const draggedId = String(event.active.id);
+    const targetId = String(event.over.id);
+    const templateAdd = templateAddForDrop(draggedId, targetId);
+    const node = placeOf(tree, draggedId)?.node;
+    if (templateAdd !== undefined) {
+      copyTemplate(templateAdd);
+    } else if (targetId === BIN_ID) {
+      setDoomed(node);
+    } else if (node !== undefined) {
+      const move = moveForDrop(tree, draggedId, targetId);
+      if (move !== undefined) edit(move);
     }
-    const move = targetId === undefined ? undefined : moveForDrop(tree, nodeId, targetId);
-    if (move !== undefined) edit(move);
   };
 
   const confirmDelete = (node: Node) => {
@@ -67,30 +90,25 @@ const Editor = ({ ready, edit }: EditorProps) => {
       sensors={sensors}
       collisionDetection={pointerWithin}
       measuring={MEASURING}
-      onDragStart={(event) => setDragged(placeOf(tree, String(event.active.id))?.node)}
+      onDragStart={(event) => startDrag(String(event.active.id))}
       onDragEnd={drop}
-      onDragCancel={() => setDragged(undefined)}
+      onDragCancel={endDrag}
     >
-      <aside className="sidebar container">
-        <ul className="list">
-          <li className="list-item">
-            <a className="link" href="/templates">
-              Templates
-            </a>
-          </li>
-        </ul>
-        <Bin isShown={dragged !== undefined} />
-      </aside>
+      <EditorSidebar tree={tree} templates={templates} isBinShown={draggedNode !== undefined} />
       <main className="page container">
         <p className="page-meta" role="status">
           {ready.unsavedEdits + heldDrafts > 0 ? "Saving…" : "Saved"}
         </p>
         {ready.problem === undefined ? null : <p role="alert">{ready.problem}</p>}
         <ul className="list" key={ready.loadCount} aria-label={tree.root.name}>
-          <NodeItem node={tree.root} isRoot actions={{ tree, edit, askDelete: setDoomed, holdDraft }} />
+          <NodeItem
+            node={tree.root}
+            isRoot
+            actions={{ tree, edit, askDelete: setDoomed, holdDraft, tallies, templates, copyTemplate }}
+          />
         </ul>
       </main>
-      <DragOverlay>{dragged === undefined ? null : <div className="card container">{dragged.name}</div>}</DragOverlay>
+      <DragOverlay>{draggedName === undefined ? null : <div className="card container">{draggedName}</div>}</DragOverlay>
       {doomed === undefined ? null : (
         <ConfirmModal
           question={`Delete "${doomed.name}" and everything under it?`}
@@ -104,21 +122,21 @@ const Editor = ({ ready, edit }: EditorProps) => {
 };
 
 const LoadedEditor = ({ treeId }: { readonly treeId: string }) => {
-  const { state, edit } = useTreeEditor(treeId);
+  const { state, edit, copyTemplate } = useTreeEditor(treeId);
   if (state.status === "ready") {
-    return <Editor ready={state} edit={edit} />;
+    return <Editor ready={state} edit={edit} copyTemplate={copyTemplate} />;
   }
   if (state.status === "missing") {
     return <NotFound />;
   }
   return (
     <main className="page container">
-      {state.status === "failed" ? <p role="alert">Couldn&apos;t load this Template. Reload the page.</p> : null}
+      {state.status === "failed" ? <p role="alert">Couldn&apos;t load this page. Reload it.</p> : null}
     </main>
   );
 };
 
-/** The tree editor for one Template. */
+/** The tree editor for one Template or Story. */
 export const TreeEditorPage = ({ treeId }: { readonly treeId: string }) => (
   <WriterPage>
     <LoadedEditor treeId={treeId} />
