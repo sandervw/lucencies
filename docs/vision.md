@@ -19,4 +19,4 @@ Lucencies is a web app, at `lucencies.com`, for writing fiction inside a structu
 
 **Brand:** hold a leaf to the light and its veins show; Lucencies does that for a story's structure. The parts keep their tree names (root, branch, leaf). The look is stained glass, and the logo idea is a stained-glass leaf; the CEO gives the visual direction before any mockup.
 
-**Devices:** desktop first; on a phone a writer can read, write, and move nodes with taps.
+**Devices:** desktop first; on a phone a writer can read and write.

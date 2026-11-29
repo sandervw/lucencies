@@ -158,19 +158,11 @@ test("UC-30 Edit a Story's structure", async ({ page }) => {
   await alphaName.fill("Opening");
   await alphaName.blur();
   await openNode(page, "Beta");
-  await addLeaf(page, "Beta", "Extra");
-  await openNode(page, "Extra");
-  await page.getByRole("button", { name: "Move out: Extra" }).click();
-  if (isPhone(page)) {
-    await page.getByRole("button", { name: "Move up: Extra" }).click();
-    await page.getByRole("button", { name: "Move in: Extra" }).click();
-    await goBack(page, "Opening");
-    await goBack(page, "Frame");
-  } else {
-    await goBack(page, "Frame");
-    await startDrag(page, page.getByRole("button", { name: "Drag Extra" }));
-    await finishDrag(page, page.getByRole("textbox", { name: "Name of Opening", exact: true }));
-  }
+  await addLeaf(page, "Beta", "Added");
+  await goBack(page, "Frame");
+  await addLeaf(page, "Frame", "Extra");
+  await startDrag(page, page.getByRole("button", { name: "Drag Extra" }));
+  await finishDrag(page, page.getByRole("textbox", { name: "Name of Opening", exact: true }));
   await expect(nodeItem(page, "Extra")).toHaveCount(0);
   await openNode(page, "Opening");
   expect(await namesUnder(page, "Opening")).toEqual(["Untitled", "Extra"]);
@@ -193,7 +185,7 @@ test("UC-30 Edit a Story's structure", async ({ page }) => {
   expect(await namesUnder(page, "Opening")).toEqual(["Untitled", "Extra"]);
   await goBack(page, "Frame");
   await openNode(page, "Beta");
-  expect(await namesUnder(page, "Beta")).toEqual(["Untitled"]);
+  expect(await namesUnder(page, "Beta")).toEqual(["Untitled", "Added"]);
 });
 
 test("UC-31 Leaf to branch and back", async ({ page }) => {

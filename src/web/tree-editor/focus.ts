@@ -5,11 +5,6 @@ import { useSyncExternalStore } from "react";
 /** The address that puts a Node in focus. */
 export const focusAddress = (nodeId: string): string => `#${nodeId}`;
 
-/** Put a Node in focus. */
-export function showNode(nodeId: string): void {
-  window.location.hash = nodeId;
-}
-
 function watchHash(notify: () => void): () => void {
   window.addEventListener("hashchange", notify);
   return () => window.removeEventListener("hashchange", notify);

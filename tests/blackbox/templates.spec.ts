@@ -7,7 +7,6 @@ import {
   finishDrag,
   focusedNode,
   goBack,
-  isPhone,
   makeTemplate,
   namesUnder,
   nodeItem,
@@ -85,26 +84,12 @@ test("UC-17 Move a node", async ({ page }) => {
   await addBranch(page, "Arc", "Beta");
   await addBranch(page, "Arc", "Gamma");
 
-  if (isPhone(page)) {
-    await openNode(page, "Beta");
-    await page.getByRole("button", { name: "Move up: Beta" }).click();
-    await goBack(page, "Arc");
-  } else {
-    await startDrag(page, page.getByRole("button", { name: "Drag Beta" }));
-    await finishDrag(page, nodeItem(page, "Alpha"), 0.02);
-  }
+  await startDrag(page, page.getByRole("button", { name: "Drag Beta" }));
+  await finishDrag(page, nodeItem(page, "Alpha"), 0.02);
   expect(await namesUnder(page, "Arc")).toEqual(["Beta", "Alpha", "Gamma"]);
 
-  if (isPhone(page)) {
-    await openNode(page, "Beta");
-    await page.getByRole("button", { name: "Move down: Beta" }).click();
-    await page.getByRole("button", { name: "Move in: Beta" }).click();
-    await goBack(page, "Alpha");
-    await goBack(page, "Arc");
-  } else {
-    await startDrag(page, page.getByRole("button", { name: "Drag Beta" }));
-    await finishDrag(page, page.getByRole("textbox", { name: "Name of Alpha", exact: true }));
-  }
+  await startDrag(page, page.getByRole("button", { name: "Drag Beta" }));
+  await finishDrag(page, page.getByRole("textbox", { name: "Name of Alpha", exact: true }));
   await expect(nodeItem(page, "Beta")).toHaveCount(0);
   expect(await namesUnder(page, "Arc")).toEqual(["Alpha", "Gamma"]);
   await openNode(page, "Alpha");
@@ -128,15 +113,10 @@ test("UC-18 Delete a node", async ({ page }) => {
   await goBack(page, "Epic");
   await waitForSaved(page);
 
-  if (isPhone(page)) {
-    await openNode(page, "Doomed");
-    await page.getByRole("button", { name: "Delete Doomed" }).click();
-  } else {
-    await startDrag(page, page.getByRole("button", { name: "Drag Doomed" }));
-    const bin = page.getByLabel("Bin", { exact: true });
-    await expect(bin).toBeVisible();
-    await finishDrag(page, bin);
-  }
+  await startDrag(page, page.getByRole("button", { name: "Drag Doomed" }));
+  const bin = page.getByLabel("Bin", { exact: true });
+  await expect(bin).toBeVisible();
+  await finishDrag(page, bin);
   const confirmation = page.getByRole("alertdialog");
   await expect(confirmation).toContainText("Doomed");
   // A drag swallows clicks briefly after release; press like a hand.

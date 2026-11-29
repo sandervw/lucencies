@@ -122,5 +122,5 @@ Each `src/api/stores/` function takes the Owner's `ownerId` first. A screen impo
 
 ## 8. Risks
 
-- **Touch drag and drop.** dnd-kit on phones may be unreliable. Tap controls move Nodes on a phone.
+- **Touch drag and drop.** dnd-kit on phones may be unreliable.
 - **Mid-draft allowance wall.** A free Writer hits the Word allowance while writing. The refusal names the allowance and links to Pricing; export always works.

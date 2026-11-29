@@ -18,7 +18,7 @@ export async function namesUnder(page: Page, name: string): Promise<string[]> {
   return items.evaluateAll((elements) => elements.map((element) => element.getAttribute("aria-label") ?? ""));
 }
 
-/** Reports whether the viewport is a phone, which uses tap controls. */
+/** Reports whether the viewport is a phone, which taps where it can. */
 export function isPhone(page: Page): boolean {
   return (page.viewportSize()?.width ?? 1000) < 600;
 }

@@ -16,7 +16,7 @@ import { ConfirmModal, NotFound, WriterPage } from "../frame/index";
 
 import { ChildCard } from "./ChildCard";
 import { EditorSidebar } from "./EditorSidebar";
-import { showNode, useFocusedId } from "./focus";
+import { useFocusedId } from "./focus";
 import { FocusedNode } from "./FocusedNode";
 import { BIN_ID, moveForDrop, shelfId, templateAddForDrop } from "./moves";
 import { useTreeEditor, type NodeActions, type TreeEditor } from "./use-tree-editor";
@@ -106,8 +106,6 @@ const Editor = ({ ready, editor }: EditorProps) => {
 
   const confirmDelete = (node: Node) => {
     setDoomed(undefined);
-    // Deleting the Node in focus shows its parent.
-    if (node.id === focus.node.id && focus.parent !== undefined) showNode(focus.parent.id);
     edit({ type: "remove", nodeId: node.id });
   };
 
@@ -116,7 +114,6 @@ const Editor = ({ ready, editor }: EditorProps) => {
     edit,
     writeText: editor.writeText,
     saveText: editor.saveText,
-    askDelete: setDoomed,
     tallies,
     templates,
     addFromTemplate,

@@ -1,5 +1,5 @@
 import { expect, type Locator, type Page } from "@playwright/test";
-import { finishDrag, focusedNode, isPhone, nodeItem, openNode, startDrag } from "./template-actions";
+import { finishDrag, focusedNode, isPhone, nodeItem, startDrag } from "./template-actions";
 
 /** Returns distinct words joined by spaces. */
 export function words(count: number, prefix = "word"): string {
@@ -73,14 +73,17 @@ export function countOf(page: Page, name: string): Locator {
   return nodeOnScreen(page, name).getByText(/\bwords?\b/).first();
 }
 
-/** Opens a listed node, deletes it, and confirms. */
+/** Drags a listed node to the bin and confirms. */
 export async function deleteNode(page: Page, name: string): Promise<void> {
-  await openNode(page, name);
-  await page.getByRole("button", { name: `Delete ${name}`, exact: true }).click();
+  await startDrag(page, page.getByRole("button", { name: `Drag ${name}`, exact: true }));
+  const bin = page.getByLabel("Bin", { exact: true });
+  await expect(bin).toBeVisible();
+  await finishDrag(page, bin);
   const confirmation = page.getByRole("alertdialog");
   await expect(confirmation).toContainText(name);
-  await confirmation.getByRole("button", { name: "Delete" }).click();
-  await expect(focusedNode(page, name)).toHaveCount(0);
+  // A drag swallows clicks briefly after release; press like a hand.
+  await confirmation.getByRole("button", { name: "Delete" }).click({ delay: 150 });
+  await expect(nodeItem(page, name)).toHaveCount(0);
 }
 
 /** Sets the Story's word limit on its root, which is in focus. */

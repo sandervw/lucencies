@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 
 import { ApiError, describeProblem, getTree, sendEdit, sendTemplateAdd } from "../api-client/index";
-import { applyEdit, type Edit, type Node, type Tally, type TemplateAdd, type Tree, type TreeSummary } from "../../core/trees/index";
+import { applyEdit, type Edit, type Tally, type TemplateAdd, type Tree, type TreeSummary } from "../../core/trees/index";
 
 const SAVE_PAUSE_MILLISECONDS = 800;
 const SAVE_FAILURE = "Couldn't save. Your last change was undone.";
@@ -34,7 +34,6 @@ export interface NodeActions {
   readonly writeText: WriteText;
   /** Send typed text now, without waiting for a pause. */
   readonly saveText: () => void;
-  readonly askDelete: (node: Node) => void;
   /** A Story's Tallies by Node ID; a Template has none. */
   readonly tallies: ReadonlyMap<string, Tally> | undefined;
   /** The Templates a Story may add from. */
