@@ -1,5 +1,6 @@
 import { expect, test } from "@playwright/test";
 import { signUpAndVerify } from "./account-actions";
+import { addLeaf, makeStory } from "./file-actions";
 import {
   addBranch,
   finishDrag,
@@ -132,10 +133,19 @@ test("UC-18 Delete a node", async ({ page }) => {
 test("UC-19 Delete a Template", async ({ page }) => {
   await signUpAndVerify(page, "uc19");
   await makeTemplate(page, "Doomed Plan");
+  await addBranch(page, "Doomed Plan", "Kept Branch");
+  await waitForSaved(page);
   await makeTemplate(page, "Kept Plan");
   await page.goto("/templates");
   const templates = page.getByRole("list", { name: "Templates" });
   const doomedRow = templates.getByRole("listitem").filter({ hasText: "Doomed Plan" });
+  await doomedRow.getByRole("button", { name: "Start a Story" }).click();
+  await expect(page).toHaveURL(/\/stories\/.+/);
+  const storyAddress = page.url();
+  await expect(nodeItem(page, "Kept Branch")).toBeVisible({ timeout: 15_000 });
+  const storyNodes = await namesUnder(page, "Doomed Plan");
+
+  await page.goto("/templates");
   await doomedRow.getByRole("button", { name: "Delete" }).click();
   const confirmation = page.getByRole("alertdialog");
   await expect(confirmation).toContainText("Doomed Plan");
@@ -146,6 +156,12 @@ test("UC-19 Delete a Template", async ({ page }) => {
   await page.reload();
   await expect(page.getByRole("link", { name: "Kept Plan" })).toBeVisible();
   await expect(page.getByRole("link", { name: "Doomed Plan" })).toHaveCount(0);
+
+  await page.goto("/stories");
+  await expect(page.getByRole("list", { name: "Stories" }).getByRole("link", { name: "Doomed Plan" })).toBeVisible();
+  await page.goto(storyAddress);
+  await expect(page.getByRole("textbox", { name: "Name of Doomed Plan", exact: true })).toBeVisible({ timeout: 15_000 });
+  expect(await namesUnder(page, "Doomed Plan")).toEqual(storyNodes);
 });
 
 test("UC-20 Depth limits", async ({ page }) => {
@@ -158,4 +174,14 @@ test("UC-20 Depth limits", async ({ page }) => {
   await page.getByRole("button", { name: "Add a branch under Level5", exact: true }).click();
   await expect(page.getByRole("alert")).toContainText(/\b(five|5)\b[\s-]*levels?/i);
   expect(await namesUnder(page, "Level5")).toEqual([]);
+
+  await makeStory(page, "Story1");
+  await addLeaf(page, "Story1", "Story2");
+  await addLeaf(page, "Story2", "Story3");
+  await addLeaf(page, "Story3", "Story4");
+  await addLeaf(page, "Story4", "Story5");
+  await addLeaf(page, "Story5", "Story6");
+  await page.getByRole("button", { name: "Add a leaf under Story6", exact: true }).click();
+  await expect(page.getByRole("alert")).toContainText(/\b(six|6)\b[\s-]*levels?/i);
+  expect(await namesUnder(page, "Story6")).toEqual([]);
 });
