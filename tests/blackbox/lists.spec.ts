@@ -1,6 +1,7 @@
 import { expect, type Page, test } from "@playwright/test";
 import { signUpAndVerify } from "./account-actions";
-import { addLeaf, makeStory, writeText } from "./file-actions";
+import { writeText } from "./file-actions";
+import { addLeaf, makeStory } from "./story-actions";
 import { finishDrag, isPhone, makeTemplate, namesUnder, openDetails, startDrag, waitForSaved } from "./template-actions";
 
 /** Makes a Story with one leaf that holds three words. */

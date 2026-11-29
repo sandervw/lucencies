@@ -1,24 +1,7 @@
 import { readFile } from "node:fs/promises";
 import { expect, type Page } from "@playwright/test";
+import { addLeaf, makeStory } from "./story-actions";
 import { addBranch, makeTemplate, openDetails, waitForSaved } from "./template-actions";
-
-/** Creates a Story from the Stories page and opens it. */
-export async function makeStory(page: Page, name: string): Promise<void> {
-  await page.goto("/stories");
-  await page.getByRole("textbox", { name: "New Story name" }).fill(name);
-  await page.getByRole("button", { name: "Create" }).click();
-  await expect(page).toHaveURL(/\/stories\/.+/);
-  await expect(page.getByRole("textbox", { name: `Name of ${name}`, exact: true })).toBeVisible({ timeout: 15_000 });
-}
-
-/** Adds a leaf under the parent node and names it. */
-export async function addLeaf(page: Page, parentName: string, childName: string): Promise<void> {
-  await page.getByRole("button", { name: `Add a leaf under ${parentName}`, exact: true }).click();
-  const nameBox = page.getByRole("textbox", { name: "Name of Untitled", exact: true });
-  await nameBox.fill(childName);
-  await nameBox.blur();
-  await expect(page.getByRole("textbox", { name: `Name of ${childName}`, exact: true })).toBeVisible();
-}
 
 /** Types text into a node's text box. */
 export async function writeText(page: Page, name: string, text: string): Promise<void> {
@@ -28,8 +11,8 @@ export async function writeText(page: Page, name: string, text: string): Promise
   await box.blur();
 }
 
-/** Sets a node's word weight. */
-export async function setWeight(page: Page, name: string, weight: string): Promise<void> {
+// Sets a node's word weight.
+async function setWeight(page: Page, name: string, weight: string): Promise<void> {
   await openDetails(page, name);
   const box = page.getByRole("textbox", { name: `Word weight of ${name}`, exact: true });
   await box.fill(weight);

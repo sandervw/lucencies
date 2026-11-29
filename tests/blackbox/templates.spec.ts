@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 import { signUpAndVerify } from "./account-actions";
-import { addLeaf, makeStory } from "./file-actions";
+import { addLeaf, makeStory } from "./story-actions";
 import {
   addBranch,
   finishDrag,

@@ -11,7 +11,8 @@ import {
   submitSignUp,
   useOwnClientAddress,
 } from "./account-actions";
-import { addLeaf, makeStory, writeText } from "./file-actions";
+import { writeText } from "./file-actions";
+import { addLeaf, makeStory } from "./story-actions";
 import { waitForSaved } from "./template-actions";
 
 test("UC-04 Sign up with email", async ({ page }) => {
