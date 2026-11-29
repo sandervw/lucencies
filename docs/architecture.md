@@ -27,7 +27,8 @@ Neither context imports the other. A shell calls contexts in turn and passes pla
 - **Focus:** the tree editor shows one Node, named by the address's hash, with its children as cards; no hash shows the Root.
 - **Write:** each keystroke applies a set-text Edit to the web's copy, and the text is sent after a pause in typing. Core counts the words and checks Room, and `accounts` gives the Word allowance. The store applies that number as a condition of the write, in one statement.
 - **Start from Template:** the API loads the Template, core builds the Story with its Blank leaves, and the store inserts it with no allowance check.
-- **Add from Template:** the API loads the Story's outline and the Template, core copies the Template under the Node, and the web reloads the Story.
+- **Add from Template:** the API loads the Story's outline and the Template, core copies the chosen Template Node under the Story's Node, and the web reloads the Story.
+- **Create:** a dropped create card sends an add Edit, then a rename, then a set-text; on a list it creates the Tree, then sets its Root's text.
 - **Export:** no server call; core turns the loaded Tree into a Story file or Template file and the browser downloads it.
 - **Import:** core parses the file in the browser to show errors early; the API parses the same input again before storing it.
 - **Sample:** core runs in the browser on a bundled Story; nothing is sent.
@@ -70,11 +71,12 @@ JSON; errors are `{ error: { code, message } }`; missing or foreign objects retu
 | GET | `/api/sign-in-options` | none | Whether Google sign-in is on |
 | GET | `/api/me` | session | Plan, Billing period, Word total, Word allowance |
 | DELETE | `/api/me` | session | Typed confirmation; cancels billing first, deletes nothing if that fails |
-| GET | `/api/trees?kind=&archived=` | session | Owner filter; Roots only, each with its Word count |
+| GET | `/api/trees?kind=&archived=` | session | Owner filter; Roots only, each with its text and Word count |
+| GET | `/api/trees/template-branches` | session | Owner filter; every Node under the Roots of the Owner's Templates |
 | POST | `/api/trees` | session | An empty Tree, a Story from the Owner's Template, or an imported file; 2 MB cap, core parse, Tree cap for the kind made, allowance |
 | GET, DELETE | `/api/trees/:id` | session | Owner |
 | PATCH | `/api/trees/:id` | session | Owner; one core edit; allowance when words rise |
-| POST | `/api/trees/:id/template-copies` | session | Owner of the Story and the Template; Add from Template |
+| POST | `/api/trees/:id/template-copies` | session | Owner of the Story and the Template; Add from Template, naming the Template Node |
 | POST | `/api/billing/checkout` | session | `accounts` allows a verified Writer on the free Plan; `interval`; returns the Checkout URL |
 | POST | `/api/billing/portal` | session | Has a Stripe customer; returns the portal URL |
 | POST | `/api/webhooks/stripe` | signature | Raw body, idempotent |
@@ -95,7 +97,7 @@ src/
     main.tsx            picks a screen from the path
     landing/ lists/ tree-editor/ account/ pricing/ legal/
     api-client/         the only fetch calls
-    frame/              top bar, theme toggle, Turnstile, icons
+    frame/              top bar, search, theme toggle, bin, right sidebar, Turnstile, icons
     sparse.css          the only stylesheet
   api/                  Hono entry, routes/, guards/, stores/, auth/
   db/                   schema.ts, auth-schema.ts

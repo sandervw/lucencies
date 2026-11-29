@@ -4,58 +4,105 @@ import {
   MeasuringStrategy,
   PointerSensor,
   pointerWithin,
+  useDroppable,
   useSensor,
   useSensors,
   type DragEndEvent,
 } from "@dnd-kit/core";
 import { useEffect, useMemo, useState } from "react";
 
-import { listTrees } from "../api-client/index";
-import { isLeaf, placeOf, talliesOf, type Node, type Place, type TreeSummary } from "../../core/trees/index";
-import { ConfirmModal, NotFound, WriterPage } from "../frame/index";
+import { listTemplateBranches } from "../api-client/index";
+import { isLeaf, placeOf, talliesOf, type Place, type Tree } from "../../core/trees/index";
+import {
+  CREATE_ID,
+  ConfirmModal,
+  EMPTY_DRAFT,
+  NotFound,
+  RightSidebar,
+  WriterPage,
+  nameOfDraft,
+  shelvedOf,
+  type CreatedType,
+  type Shelved,
+} from "../frame/index";
 
-import { ChildCard } from "./ChildCard";
+import { ChildCard, DropGap } from "./ChildCard";
 import { EditorSidebar } from "./EditorSidebar";
 import { useFocusedId } from "./focus";
 import { FocusedNode } from "./FocusedNode";
-import { BIN_ID, moveForDrop, shelfId, templateAddForDrop } from "./moves";
+import { END_ID, LIST_ID, beforeId } from "./moves";
+import { useFocusChanges } from "./use-focus-changes";
 import { useTreeEditor, type NodeActions, type TreeEditor } from "./use-tree-editor";
 
 // The bin measures zero until a drag shows it.
 const MEASURING = { droppable: { strategy: MeasuringStrategy.Always } };
 
-// A Story's shelf of Templates; a Template's editor has none.
-const useShelf = (isStory: boolean): readonly TreeSummary[] => {
-  const [templates, setTemplates] = useState<readonly TreeSummary[]>([]);
+// A Story's shelf: every Node under the Roots of the Writer's Templates.
+const useShelf = (isStory: boolean): readonly Shelved[] => {
+  const [shelf, setShelf] = useState<readonly Shelved[]>([]);
   useEffect(() => {
     if (!isStory) return;
     // Without the shelf the Story still edits; the console says why.
-    listTrees("templates").then(setTemplates, (error: unknown) => console.error("Couldn't load the Template shelf", error));
+    listTemplateBranches().then(
+      (branches) => setShelf(branches.map(({ id, templateId, name, text }) => ({ templateId, nodeId: id, name, text }))),
+      (error: unknown) => console.error("Couldn't load the Template shelf", error),
+    );
   }, [isStory]);
-  return templates;
+  return shelf;
 };
 
-interface FocusViewProps {
+interface ChildListProps {
   readonly place: Place;
   readonly actions: NodeActions;
 }
 
-// The Node in focus, then its children as a list of cards.
-const FocusView = ({ place, actions }: FocusViewProps) => {
-  const { node } = place;
-  const isEmptyShown = node.children.length === 0 && !isLeaf(actions.tree.kind, place);
+// The children as cards; the whole list takes a drop.
+const ChildList = ({ place, actions }: ChildListProps) => {
+  const drop = useDroppable({ id: LIST_ID });
+  const { children } = place.node;
+  const isEmptyShown = children.length === 0 && !isLeaf(actions.tree.kind, place);
   return (
-    <>
-      <FocusedNode place={place} actions={actions} />
-      {isEmptyShown ? <p className="card-description list-item">This node has no branches or leaves.</p> : null}
-      <ul className="list" aria-label={`Under ${node.name}`}>
-        {node.children.map((child) => (
-          <ChildCard key={child.id} node={child} actions={actions} />
-        ))}
-      </ul>
-    </>
+    <ul className="list flex-child-grow" aria-label={`Under ${place.node.name}`} ref={drop.setNodeRef}>
+      {isEmptyShown ? (
+        <li role="presentation" className="card-description list-item">
+          This node has no branches or leaves.
+        </li>
+      ) : null}
+      {children.map((child) => (
+        <li key={child.id} aria-label={child.name}>
+          <DropGap dropId={beforeId(child.id)} />
+          <ChildCard node={child} actions={actions} />
+        </li>
+      ))}
+      {children.length === 0 ? null : (
+        <li role="presentation">
+          <DropGap dropId={END_ID} />
+        </li>
+      )}
+    </ul>
   );
 };
+
+interface DraggedCardProps {
+  readonly draggedId: string;
+  readonly tree: Tree;
+  readonly shelf: readonly Shelved[];
+  /** The name the create card gives its Node. */
+  readonly createdName: string;
+}
+
+// What follows the pointer: the dragged card's name.
+const DraggedCard = ({ draggedId, tree, shelf, createdName }: DraggedCardProps) => {
+  const shelvedId = shelvedOf(draggedId)?.nodeId;
+  const shelvedName = shelf.find((shelved) => shelved.nodeId === shelvedId)?.name;
+  const name = draggedId === CREATE_ID ? createdName : (placeOf(tree, draggedId)?.node.name ?? shelvedName);
+  return name === undefined ? null : <div className="card container">{name}</div>;
+};
+
+const deleteQuestion = (tree: Tree, focus: Place): string =>
+  focus.parent === undefined
+    ? `Delete the ${tree.kind === "story" ? "Story" : "Template"} "${focus.node.name}"? This cannot be undone.`
+    : `Delete "${focus.node.name}" and everything under it?`;
 
 interface EditorProps {
   readonly ready: Extract<TreeEditor["state"], { status: "ready" }>;
@@ -64,90 +111,61 @@ interface EditorProps {
 
 const Editor = ({ ready, editor }: EditorProps) => {
   const { tree } = ready;
-  const { edit, addFromTemplate } = editor;
   const isStory = tree.kind === "story";
-  const templates = useShelf(isStory);
+  const createdType: CreatedType = isStory ? "leaf" : "branch";
+  const shelf = useShelf(isStory);
   const tallies = useMemo(() => (isStory ? talliesOf(tree) : undefined), [isStory, tree]);
   // An address naming no Node shows the Root.
   const focus = placeOf(tree, useFocusedId()) ?? { node: tree.root, parent: undefined, level: 1 };
-  const [draggedNode, setDraggedNode] = useState<Node>();
-  const [draggedName, setDraggedName] = useState<string>();
-  const [doomed, setDoomed] = useState<Node>();
+  const [draft, setDraft] = useState(EMPTY_DRAFT);
+  const [draggedId, setDraggedId] = useState("");
+  const changes = useFocusChanges({ tree, focus, editor, draft, createdType });
   const sensors = useSensors(useSensor(PointerSensor, { activationConstraint: { distance: 10 } }));
-
-  const startDrag = (draggedId: string) => {
-    const node = placeOf(tree, draggedId)?.node;
-    const template = templates.find((shelved) => draggedId === shelfId(shelved.id));
-    setDraggedNode(node);
-    setDraggedName(node?.name ?? template?.name);
-  };
-
-  const endDrag = () => {
-    setDraggedNode(undefined);
-    setDraggedName(undefined);
-  };
+  const problem = changes.problem ?? ready.problem;
 
   const drop = (event: DragEndEvent) => {
-    endDrag();
-    if (event.over === null) return;
-    const draggedId = String(event.active.id);
-    const targetId = String(event.over.id);
-    const templateAdd = templateAddForDrop(draggedId, targetId);
-    const node = placeOf(tree, draggedId)?.node;
-    if (templateAdd !== undefined) {
-      addFromTemplate(templateAdd);
-    } else if (targetId === BIN_ID) {
-      setDoomed(node);
-    } else if (node !== undefined) {
-      const move = moveForDrop(tree, draggedId, targetId);
-      if (move !== undefined) edit(move);
-    }
+    setDraggedId("");
+    if (event.over !== null) changes.drop(String(event.active.id), String(event.over.id));
   };
 
-  const confirmDelete = (node: Node) => {
-    setDoomed(undefined);
-    edit({ type: "remove", nodeId: node.id });
-  };
-
-  const actions: NodeActions = {
-    tree,
-    edit,
-    writeText: editor.writeText,
-    saveText: editor.saveText,
-    tallies,
-    templates,
-    addFromTemplate,
-  };
+  const actions: NodeActions = { tree, edit: editor.edit, writeText: editor.writeText, saveText: editor.saveText, tallies };
 
   return (
     <DndContext
       sensors={sensors}
       collisionDetection={pointerWithin}
       measuring={MEASURING}
-      onDragStart={(event) => startDrag(String(event.active.id))}
+      onDragStart={(event) => setDraggedId(String(event.active.id))}
       onDragEnd={drop}
-      onDragCancel={endDrag}
+      onDragCancel={() => setDraggedId("")}
     >
-      <EditorSidebar tree={tree} templates={templates} isBinShown={draggedNode !== undefined} />
+      <EditorSidebar tree={tree} isBinShown={placeOf(tree, draggedId) !== undefined} />
       <main className="page container">
         <p className="page-meta" role="status">
           {editor.isSaving ? "Saving…" : "Saved"}
         </p>
-        {ready.problem === undefined ? null : <p role="alert">{ready.problem}</p>}
-        <FocusView key={`${focus.node.id} ${ready.loadCount}`} place={focus} actions={actions} />
+        {problem === undefined ? null : <p role="alert">{problem}</p>}
+        <FocusedNode
+          key={`${focus.node.id} ${ready.loadCount}`}
+          place={focus}
+          actions={actions}
+          onToggleArchive={changes.toggleArchive}
+        />
+        <ChildList key={ready.loadCount} place={focus} actions={actions} />
       </main>
+      <RightSidebar type={createdType} draft={draft} onChange={setDraft} shelf={shelf} />
       {/* The overlay flies back after a drop; it must not catch clicks. */}
       <DragOverlay style={{ pointerEvents: "none" }}>
-        {draggedName === undefined ? null : <div className="card container">{draggedName}</div>}
+        <DraggedCard draggedId={draggedId} tree={tree} shelf={shelf} createdName={nameOfDraft(draft, createdType)} />
       </DragOverlay>
-      {doomed === undefined ? null : (
+      {changes.isAskingDelete ? (
         <ConfirmModal
-          question={`Delete "${doomed.name}" and everything under it?`}
+          question={deleteQuestion(tree, focus)}
           confirmLabel="Delete"
-          onConfirm={() => confirmDelete(doomed)}
-          onCancel={() => setDoomed(undefined)}
+          onConfirm={changes.deleteFocus}
+          onCancel={changes.cancelDelete}
         />
-      )}
+      ) : null}
     </DndContext>
   );
 };

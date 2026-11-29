@@ -1,13 +1,11 @@
-import type { Fill, Node, Tally } from "../../core/trees/index";
+import type { Node, Tally } from "../../core/trees/index";
 
 import type { ApplyEdit } from "./use-tree-editor";
-
-const FILL_MARKS: Readonly<Record<Fill, string>> = { room: "", full: " · Full", over: " · Over" };
 
 const wordsLabel = (tally: Tally): string => {
   const count = tally.wordCount.toLocaleString("en-US");
   const limit = tally.wordLimit === undefined ? "" : ` / ${tally.wordLimit.toLocaleString("en-US")}`;
-  return `${count}${limit} words${tally.isLeaf ? FILL_MARKS[tally.fill] : ""}`;
+  return `${count}${limit} words`;
 };
 
 interface TallyMarksProps {
@@ -16,10 +14,14 @@ interface TallyMarksProps {
   readonly edit: ApplyEdit;
 }
 
-/** A Story Node's words, and its Done tick or mark. */
+/** A Story Node's words, coloured by its Fill, and its Done tick. */
 export const TallyMarks = ({ node, tally, edit }: TallyMarksProps) => (
   <>
-    <span className="card-description" style={{ whiteSpace: "nowrap" }}>
+    <span
+      className="card-description"
+      style={{ whiteSpace: "nowrap" }}
+      data-fill={tally.isLeaf ? tally.fill : undefined}
+    >
       {wordsLabel(tally)}
     </span>
     {tally.isLeaf ? (

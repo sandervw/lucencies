@@ -1,21 +1,48 @@
 // The pieces the Templates, Stories, and Archive lists share.
 
-import { DndContext, PointerSensor, pointerWithin, useDraggable, useDroppable, useSensor, useSensors } from "@dnd-kit/core";
-import { useCallback, useEffect, useRef, useState } from "react";
-import type { ChangeEvent, FormEvent, ReactNode } from "react";
-
-import { createTree, deleteTree, describeProblem, editorPath, listTrees, type ListName } from "../api-client/index";
 import {
-  NAME_LENGTH_CAP,
-  readStoryFile,
-  readTemplateFile,
-  type TreeKind,
-  type TreeSummary,
-} from "../../core/trees/index";
-import { ConfirmModal, Icon } from "../frame/index";
+  DndContext,
+  DragOverlay,
+  MeasuringStrategy,
+  PointerSensor,
+  pointerWithin,
+  useDraggable,
+  useDroppable,
+  useSensor,
+  useSensors,
+  type DragEndEvent,
+} from "@dnd-kit/core";
+import { useCallback, useEffect, useRef, useState } from "react";
+import type { ChangeEvent, ReactNode } from "react";
 
-const ZONE_ID = "zone";
+import {
+  createTree,
+  deleteTree,
+  describeProblem,
+  editorPath,
+  listTrees,
+  sendEdit,
+  type ListName,
+} from "../api-client/index";
+import { readStoryFile, readTemplateFile, type NewTree, type TreeKind, type TreeSummary } from "../../core/trees/index";
+import {
+  BIN_ID,
+  Bin,
+  CREATE_ID,
+  ConfirmModal,
+  DragHandle,
+  EMPTY_DRAFT,
+  RightSidebar,
+  SavedText,
+  nameOfDraft,
+  shelvedOf,
+  type Shelved,
+} from "../frame/index";
+
+const LIST_ID = "list";
 const KIND_NAMES: Readonly<Record<TreeKind, string>> = { template: "Template", story: "Story" };
+// The bin measures zero until a drag shows it.
+const MEASURING = { droppable: { strategy: MeasuringStrategy.Always } };
 
 /** One list of Trees, its problem line, and its changes. */
 export interface TreeList {
@@ -23,8 +50,6 @@ export interface TreeList {
   readonly problem: string | undefined;
   readonly showProblem: (problem: string | undefined) => void;
   readonly reload: () => void;
-  /** Run an action on a Tree, then take it off the list. */
-  readonly takeOff: (tree: TreeSummary, action: () => Promise<unknown>, fallback: string) => Promise<void>;
 }
 
 /** Load one list of the Writer's Trees. */
@@ -37,51 +62,13 @@ export const useTreeList = (list: ListName): TreeList => {
     );
   }, [list]);
   useEffect(reload, [reload]);
-  const takeOff: TreeList["takeOff"] = async (tree, action, fallback) => {
-    try {
-      await action();
-      setTrees((current) => current?.filter((other) => other.id !== tree.id));
-    } catch (error) {
-      showProblem(describeProblem(error, fallback));
-    }
-  };
-  return { trees, problem, showProblem, reload, takeOff };
+  return { trees, problem, showProblem, reload };
 };
 
 interface ToolProps {
   readonly kind: TreeKind;
   readonly list: TreeList;
 }
-
-/** Name a new Tree, create it, and open its editor. */
-export const NewTreeForm = ({ kind, list }: ToolProps) => {
-  const [name, setName] = useState("");
-  const label = `New ${KIND_NAMES[kind]} name`;
-  const create = async (event: FormEvent<HTMLFormElement>) => {
-    event.preventDefault();
-    try {
-      window.location.assign(editorPath(await createTree({ from: "blank", kind, name })));
-    } catch (error) {
-      list.showProblem(describeProblem(error, `Couldn't create the ${KIND_NAMES[kind]}. Try again.`));
-    }
-  };
-  return (
-    <form className="display-flex gap-small" onSubmit={create}>
-      <input
-        className="input-stretch"
-        aria-label={label}
-        placeholder={label}
-        required
-        maxLength={NAME_LENGTH_CAP}
-        value={name}
-        onChange={(event) => setName(event.currentTarget.value)}
-      />
-      <button className="btn" type="submit">
-        Create
-      </button>
-    </form>
-  );
-};
 
 /** Pick a Story file or Template file and import it. */
 export const ImportButton = ({ kind, list }: ToolProps) => {
@@ -125,129 +112,155 @@ export const ImportButton = ({ kind, list }: ToolProps) => {
   );
 };
 
-/** A button that deletes a Tree once the Writer confirms. */
-export const DeleteButton = ({ tree, list }: { readonly tree: TreeSummary; readonly list: TreeList }) => {
-  const [isAsking, setAsking] = useState(false);
-  const kindName = KIND_NAMES[tree.kind];
-  const confirm = () => {
-    setAsking(false);
-    void list.takeOff(tree, () => deleteTree(tree.id), `Couldn't delete the ${kindName}. Try again.`);
-  };
-  return (
-    <>
-      <button className="btn-danger" type="button" onClick={() => setAsking(true)}>
-        Delete
-      </button>
-      {isAsking ? (
-        <ConfirmModal
-          question={`Delete the ${kindName} "${tree.name}"? This cannot be undone.`}
-          confirmLabel="Delete"
-          onConfirm={confirm}
-          onCancel={() => setAsking(false)}
-        />
-      ) : null}
-    </>
-  );
-};
-
-interface TreeRowProps {
+interface TreeCardProps {
   readonly tree: TreeSummary;
-  readonly isDraggable: boolean;
-  readonly children: ReactNode;
+  readonly list: TreeList;
 }
 
-const TreeRow = ({ tree, isDraggable, children }: TreeRowProps) => {
-  const drag = useDraggable({ id: tree.id, disabled: !isDraggable });
+// One Tree: its name opens it; its Root's text is edited here.
+const TreeCard = ({ tree, list }: TreeCardProps) => {
+  const drag = useDraggable({ id: tree.id });
+  const save = (text: string) => {
+    sendEdit(tree.id, { type: "setText", nodeId: tree.rootId, text }).catch((error: unknown) =>
+      list.showProblem(describeProblem(error, "Couldn't save the text. Try again.")),
+    );
+  };
   return (
-    <li className="list-item" ref={drag.setNodeRef} style={drag.isDragging ? { opacity: 0.5 } : undefined}>
-      <div className="card-header">
-        {isDraggable ? (
-          <button
-            className="icon"
-            type="button"
-            aria-label={`Drag ${tree.name}`}
-            style={{ cursor: "grab", touchAction: "none" }}
-            {...drag.listeners}
-            {...drag.attributes}
-          >
-            <Icon name="drag" />
-          </button>
-        ) : null}
-        <a className="link flex-child-grow" href={editorPath(tree)}>
-          {tree.name}
-        </a>
-        {tree.kind === "story" ? (
-          <span className="card-description">{tree.wordCount.toLocaleString("en-US")} words</span>
-        ) : null}
-        {children}
+    <li aria-label={tree.name} ref={drag.setNodeRef} style={drag.isDragging ? { opacity: 0.5 } : undefined}>
+      <div className="card container display-flex-column gap-small">
+        <div className="card-header">
+          <DragHandle label={`Drag ${tree.name}`} drag={drag} />
+          <a className="link" href={editorPath(tree)}>
+            {tree.name}
+          </a>
+        </div>
+        <SavedText label={`Text of ${tree.name}`} text={tree.text} onSave={save} />
       </div>
     </li>
   );
 };
 
-/** Where a dragged row may be dropped, beside the list. */
-export const DropZone = ({ children }: { readonly children: ReactNode }) => {
-  const drop = useDroppable({ id: ZONE_ID });
+interface DropListProps {
+  readonly title: string;
+  readonly children: ReactNode;
+}
+
+// The list itself; a create card or Template is dropped here.
+const DropList = ({ title, children }: DropListProps) => {
+  const drop = useDroppable({ id: LIST_ID });
   return (
-    <div ref={drop.setNodeRef} className={drop.isOver ? "container drop-over" : "container"}>
-      <div className="list-item">{children}</div>
-    </div>
+    <ul className="list flex-child-grow" aria-label={title} ref={drop.setNodeRef}>
+      {children}
+    </ul>
   );
 };
+
+// The name the drag overlay shows.
+function draggedNameOf(draggedId: string, trees: readonly TreeSummary[], shelf: readonly Shelved[]): string | undefined {
+  const shelvedId = shelvedOf(draggedId)?.nodeId;
+  const tree = trees.find((other) => other.id === draggedId);
+  return tree?.name ?? shelf.find((shelved) => shelved.nodeId === shelvedId)?.name;
+}
 
 interface ListScreenProps {
   /** The plural the list goes by: Templates, Stories, or Archive. */
   readonly title: string;
   readonly list: TreeList;
+  /** The kind of Tree the create card makes here. */
+  readonly kind: TreeKind;
   readonly tools?: ReactNode;
+  /** The left sidebar's links. */
   readonly side: ReactNode;
-  /** Called with a row dropped on the zone; without it, no drag. */
-  readonly onDrop?: (tree: TreeSummary) => void;
-  readonly actionsFor: (tree: TreeSummary) => ReactNode;
+  /** The Templates a drop on the list starts a Story from. */
+  readonly shelf: readonly Shelved[];
 }
 
-/** A searchable list of Trees with a sidebar beside it. */
-export const ListScreen = ({ title, list, tools, side, onDrop, actionsFor }: ListScreenProps) => {
-  const [search, setSearch] = useState("");
+/** A list of Tree cards between its two sidebars. */
+export const ListScreen = ({ title, list, kind, tools, side, shelf }: ListScreenProps) => {
+  const [draft, setDraft] = useState(EMPTY_DRAFT);
+  const [draggedId, setDraggedId] = useState<string>();
+  const [doomed, setDoomed] = useState<TreeSummary>();
   const sensors = useSensors(useSensor(PointerSensor, { activationConstraint: { distance: 10 } }));
   const trees = list.trees ?? [];
-  const wanted = search.trim().toLowerCase();
-  const shown = trees.filter((tree) => tree.name.toLowerCase().includes(wanted));
-  const emptyText = trees.length === 0 ? "Nothing here yet." : "Nothing matches.";
-  const dropped = (draggedId: string, isOverZone: boolean) => {
-    const tree = trees.find((other) => other.id === draggedId);
-    if (isOverZone && tree !== undefined) onDrop?.(tree);
+  const draggedTree = trees.find((tree) => tree.id === draggedId);
+  const createdName = draggedId === CREATE_ID ? nameOfDraft(draft, "root") : undefined;
+  const draggedName = createdName ?? draggedNameOf(draggedId ?? "", trees, shelf);
+
+  const create = async (start: NewTree, text: string) => {
+    try {
+      const tree = await createTree(start);
+      if (text !== "") await sendEdit(tree.id, { type: "setText", nodeId: tree.root.id, text });
+      list.showProblem(undefined);
+    } catch (error) {
+      list.showProblem(describeProblem(error, `Couldn't create the ${KIND_NAMES[kind]}. Try again.`));
+    }
+    list.reload();
   };
+
+  const remove = async (tree: TreeSummary) => {
+    setDoomed(undefined);
+    try {
+      await deleteTree(tree.id);
+    } catch (error) {
+      list.showProblem(describeProblem(error, `Couldn't delete the ${KIND_NAMES[tree.kind]}. Try again.`));
+    }
+    list.reload();
+  };
+
+  const drop = (event: DragEndEvent) => {
+    setDraggedId(undefined);
+    const targetId = event.over?.id;
+    const droppedId = String(event.active.id);
+    const tree = trees.find((other) => other.id === droppedId);
+    if (tree !== undefined) {
+      if (targetId === BIN_ID) setDoomed(tree);
+      return;
+    }
+    if (targetId !== LIST_ID) return;
+    const shelved = shelvedOf(droppedId);
+    if (shelved === undefined) {
+      void create({ from: "blank", kind, name: nameOfDraft(draft, "root") }, draft.text);
+    } else {
+      void create({ from: "template", templateId: shelved.templateId }, "");
+    }
+  };
+
   return (
     <DndContext
       sensors={sensors}
       collisionDetection={pointerWithin}
-      onDragEnd={(event) => dropped(String(event.active.id), event.over?.id === ZONE_ID)}
+      measuring={MEASURING}
+      onDragStart={(event) => setDraggedId(String(event.active.id))}
+      onDragEnd={drop}
+      onDragCancel={() => setDraggedId(undefined)}
     >
-      <aside className="sidebar container">{side}</aside>
+      <aside className="sidebar container">
+        {side}
+        <Bin isShown={draggedTree !== undefined} />
+      </aside>
       <main className="page container">
         <h1 className="page-title">{title}</h1>
-        <div className="display-flex-column gap-small">
-          {tools}
-          <input
-            className="input"
-            type="search"
-            aria-label={`Search ${title}`}
-            placeholder={`Search ${title}`}
-            value={search}
-            onChange={(event) => setSearch(event.currentTarget.value)}
-          />
-          {list.problem === undefined ? null : <p role="alert">{list.problem}</p>}
-        </div>
-        {list.trees !== undefined && shown.length === 0 ? <p className="card-description">{emptyText}</p> : null}
-        <ul className="list" aria-label={title}>
-          {shown.map((tree) => (
-            <TreeRow key={tree.id} tree={tree} isDraggable={onDrop !== undefined}>
-              {actionsFor(tree)}
-            </TreeRow>
+        {tools}
+        {list.problem === undefined ? null : <p role="alert">{list.problem}</p>}
+        <DropList title={title}>
+          {trees.map((tree) => (
+            <TreeCard key={tree.id} tree={tree} list={list} />
           ))}
-        </ul>
+        </DropList>
       </main>
+      <RightSidebar type="root" draft={draft} onChange={setDraft} shelf={shelf} />
+      {/* The overlay flies back after a drop; it must not catch clicks. */}
+      <DragOverlay style={{ pointerEvents: "none" }}>
+        {draggedName === undefined ? null : <div className="card container">{draggedName}</div>}
+      </DragOverlay>
+      {doomed === undefined ? null : (
+        <ConfirmModal
+          question={`Delete the ${KIND_NAMES[doomed.kind]} "${doomed.name}"? This cannot be undone.`}
+          confirmLabel="Delete"
+          onConfirm={() => void remove(doomed)}
+          onCancel={() => setDoomed(undefined)}
+        />
+      )}
     </DndContext>
   );
 };

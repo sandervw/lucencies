@@ -1,0 +1,101 @@
+// What a drop or the archive icon does to the Tree.
+
+import { useState } from "react";
+
+import { deleteTree, describeProblem, sendEdit } from "../api-client/index";
+import type { Place, Tree } from "../../core/trees/index";
+import { BIN_ID, CREATE_ID, nameOfDraft, shelvedOf, type CreatedType, type Draft } from "../frame/index";
+
+import { showNode } from "./focus";
+import { listPathOf } from "./FocusedNode";
+import { moveForDrop } from "./moves";
+import type { TreeEditor } from "./use-tree-editor";
+
+interface Wanted {
+  readonly tree: Tree;
+  readonly focus: Place;
+  readonly editor: TreeEditor;
+  readonly draft: Draft;
+  readonly createdType: CreatedType;
+}
+
+/** The changes made from the Node in focus, and their problem line. */
+export interface FocusChanges {
+  readonly drop: (draggedId: string, targetId: string) => void;
+  readonly toggleArchive: () => void;
+  readonly isAskingDelete: boolean;
+  readonly deleteFocus: () => void;
+  readonly cancelDelete: () => void;
+  readonly problem: string | undefined;
+}
+
+/** Turn drops and icon presses on the Node in focus into changes. */
+export const useFocusChanges = ({ tree, focus, editor, draft, createdType }: Wanted): FocusChanges => {
+  const [isAskingDelete, setAskingDelete] = useState(false);
+  const [problem, setProblem] = useState<string>();
+  const { edit } = editor;
+
+  // The Writer leaves for the list once the request has answered.
+  const leaveAfter = async (request: () => Promise<void>, failure: string) => {
+    await editor.settle();
+    try {
+      await request();
+      window.location.assign(listPathOf(tree));
+    } catch (error) {
+      setProblem(describeProblem(error, failure));
+    }
+  };
+
+  const toggleArchive = () => {
+    const change = { type: tree.archived ? "restore" : "archive" } as const;
+    void leaveAfter(() => sendEdit(tree.id, change), "Couldn't move the Story. Try again.");
+  };
+
+  const deleteFocus = () => {
+    setAskingDelete(false);
+    if (focus.parent === undefined) {
+      void leaveAfter(() => deleteTree(tree.id), "Couldn't delete it. Try again.");
+      return;
+    }
+    showNode(focus.parent.id);
+    edit({ type: "remove", nodeId: focus.node.id });
+  };
+
+  // The create card's Node: added, then named, then given its text.
+  const addDrafted = () => {
+    const nodeId = crypto.randomUUID();
+    if (!edit({ type: "add", parentId: focus.node.id, nodeId })) return;
+    edit({ type: "rename", nodeId, name: nameOfDraft(draft, createdType) });
+    if (draft.text !== "") edit({ type: "setText", nodeId, text: draft.text });
+  };
+
+  // The Node in focus asks first; a child goes at once.
+  const bin = (draggedId: string) => {
+    if (draggedId === focus.node.id) {
+      setAskingDelete(true);
+    } else if (focus.node.children.some((child) => child.id === draggedId)) {
+      edit({ type: "remove", nodeId: draggedId });
+    }
+  };
+
+  const drop = (draggedId: string, targetId: string) => {
+    if (targetId === BIN_ID) {
+      bin(draggedId);
+      return;
+    }
+    if (draggedId === CREATE_ID) {
+      addDrafted();
+      return;
+    }
+    const shelved = shelvedOf(draggedId);
+    if (shelved !== undefined) {
+      const add = { parentId: focus.node.id, templateId: shelved.templateId, branchId: shelved.nodeId };
+      editor.addFromTemplate(add);
+      return;
+    }
+    const move = moveForDrop(focus.node, draggedId, targetId);
+    if (move !== undefined) edit(move);
+  };
+
+  return { drop, toggleArchive, isAskingDelete, deleteFocus, cancelDelete: () => setAskingDelete(false), problem };
+};

@@ -54,9 +54,13 @@ export function kindMadeBy(newTree: NewTree): TreeKind {
 }
 
 /** What a Writer sends to Add from Template. */
-export const templateAddSchema = validation.strictObject({ parentId: validation.uuid(), templateId: validation.uuid() });
+export const templateAddSchema = validation.strictObject({
+  parentId: validation.uuid(),
+  templateId: validation.uuid(),
+  branchId: validation.uuid(),
+});
 
-/** The Node to copy under and the Template to copy. */
+/** The Node to copy under, and the Template Node to copy. */
 export type TemplateAdd = validation.infer<typeof templateAddSchema>;
 
 /** A new Tree holding only its Root, or a Refusal. */
@@ -94,16 +98,17 @@ export function storyFromTemplate(template: Tree, nextId: NextId): Applied | Ref
   return { ok: true, tree: treeAround(nextId(), "story", root) };
 }
 
-/** Add from Template: the whole Template copied under a Story's Node. */
+/** Add from Template: a Template Node copied under a Story's Node. */
 export function addFromTemplate(story: Tree, template: Tree, add: TemplateAdd, nextId: NextId): Applied | Refusal {
   if (story.kind !== "story" || template.kind !== "template") {
     return refuse("Only a Template can be added, and only to a Story.");
   }
   const parent = placeOf(story, add.parentId);
-  if (parent === undefined) {
+  const source = placeOf(template, add.branchId);
+  if (parent === undefined || source === undefined) {
     return refuse(GONE);
   }
-  const copy = copyWithBlankLeaves(template.root, nextId);
+  const copy = copyWithBlankLeaves(source.node, nextId);
   if (countNodes(story.root) + countNodes(copy) > NODE_CAP) {
     return refuse(NODE_CAP_REFUSAL);
   }

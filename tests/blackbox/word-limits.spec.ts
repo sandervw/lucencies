@@ -1,31 +1,40 @@
 import { expect, test } from "@playwright/test";
 import { signUpAndVerify } from "./account-actions";
-import { addLeaf, countOf, countWords, makeStory, setStoryLimit, textOf, typeInto, words } from "./story-actions";
-import { focusedNode, goBack, openNode, setWeight, waitForSaved } from "./template-actions";
+import {
+  addLeaf,
+  countOf,
+  countWords,
+  makeStory,
+  setStoryLimit,
+  startStoryFromTemplate,
+  textOf,
+  typeInto,
+  words,
+} from "./story-actions";
+import { addBranch, focusedNode, goBack, makeTemplate, openNode, setWeight, waitForSaved } from "./template-actions";
+
+// The danger colour a count takes when its leaf is over.
+const OVER_COLOUR = "rgb(196, 30, 58)";
 
 test("UC-24 Set a word limit", async ({ page }) => {
   await signUpAndVerify(page, "uc24");
-  await makeStory(page, "Essay");
-  await addLeaf(page, "Essay", "Intro");
-  await addLeaf(page, "Essay", "Body");
-  await openNode(page, "Intro");
-  await addLeaf(page, "Intro", "Hook");
+  await makeTemplate(page, "Essay");
+  await addBranch(page, "Essay", "Intro");
+  await addBranch(page, "Essay", "Body");
   await setWeight(page, "Intro", 60);
-  await goBack(page, "Essay");
-  await openNode(page, "Body");
-  await addLeaf(page, "Body", "Point");
   await setWeight(page, "Body", 40);
-  await goBack(page, "Essay");
+  await waitForSaved(page);
+  await startStoryFromTemplate(page, "Essay");
   await setStoryLimit(page, 1000);
   await waitForSaved(page);
 
   await expect(countOf(page, "Intro")).toHaveText(/\/\s*600 words/);
   await expect(countOf(page, "Body")).toHaveText(/\/\s*400 words/);
   await openNode(page, "Intro");
-  await expect(countOf(page, "Hook")).toHaveText(/\/\s*600 words/);
+  await expect(countOf(page, "Untitled")).toHaveText(/\/\s*600 words/);
   await goBack(page, "Essay");
   await openNode(page, "Body");
-  await expect(countOf(page, "Point")).toHaveText(/\/\s*400 words/);
+  await expect(countOf(page, "Untitled")).toHaveText(/\/\s*400 words/);
 });
 
 test("UC-25 Write in a leaf", async ({ page }) => {
@@ -114,7 +123,8 @@ test("UC-28 Over the limit", async ({ page }) => {
   await waitForSaved(page);
 
   await setStoryLimit(page, 10);
-  await expect(countOf(page, "Scene")).toHaveText(/^20\s*\/\s*10 words.*over/i);
+  await expect(countOf(page, "Scene")).toHaveText(/^20\s*\/\s*10 words$/);
+  await expect(countOf(page, "Scene")).toHaveCSS("color", OVER_COLOUR);
   await box.click();
   await box.press("Control+End");
   await box.pressSequentially(" extra", { delay: 40 });

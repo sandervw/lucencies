@@ -44,7 +44,8 @@ describe("/api/trees", () => {
     });
     expect(stored.root.children[0]?.children[0]).toMatchObject({ text: "A stranger knocks.", wordWeight: 40 });
     const listed = await (await treeRequest(cookie, "GET", "?kind=template")).json();
-    expect(listed).toMatchObject({ trees: [{ id: tree.id, name: "The Journey", kind: "template", wordCount: 0 }] });
+    const summary = { id: tree.id, rootId: tree.root.id, name: "The Journey", text: "", kind: "template", wordCount: 0 };
+    expect(listed).toMatchObject({ trees: [summary] });
     expect(await storedNodeCount(tree.id)).toBe(4);
   });
 

@@ -68,17 +68,30 @@ const nodeSchema: validation.ZodType<Node> = validation.strictObject({
   },
 });
 
-/** A Tree in a list: its Root's name, never its Nodes. */
+/** A Tree in a list: its Root's name and text only. */
 export const treeSummarySchema = validation.strictObject({
   id: validation.string(),
   kind: validation.enum(TREE_KINDS),
+  rootId: validation.string(),
   name: validation.string(),
+  text: validation.string(),
   wordCount: validation.number(),
   updatedAt: validation.number(),
 });
 
-/** One row of the Templates or Stories list. */
+/** One card of the Templates or Stories list. */
 export type TreeSummary = validation.infer<typeof treeSummarySchema>;
+
+/** One Node under a Template's Root, as a Story's shelf lists it. */
+export const templateBranchSchema = validation.strictObject({
+  id: validation.string(),
+  templateId: validation.string(),
+  name: validation.string(),
+  text: validation.string(),
+});
+
+/** A Template Node a Writer may copy into a Story. */
+export type TemplateBranch = validation.infer<typeof templateBranchSchema>;
 
 /** A Tree as the API sends it. */
 export const treeSchema: validation.ZodType<Tree> = validation.strictObject({

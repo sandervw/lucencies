@@ -25,7 +25,16 @@ import { NOT_FOUND, apiError } from "../api-error";
 import type { AppEnvironment } from "../app-environment";
 import { capBodySize, describeIssues, parseBody } from "../guards/request-body";
 import { requireWriter } from "../guards/session";
-import { countTrees, deleteTree, insertTree, listTrees, loadOutline, loadTree, saveTree } from "../stores/trees";
+import {
+  countTrees,
+  deleteTree,
+  insertTree,
+  listTemplateBranches,
+  listTrees,
+  loadOutline,
+  loadTree,
+  saveTree,
+} from "../stores/trees";
 
 // A full Node text, JSON-escaped, fits with room to spare.
 const BODY_BYTE_CAP = 256 * 1024;
@@ -88,6 +97,10 @@ export const treeRoutes = new Hono<AppEnvironment>()
     }
     await insertTree(ownerId, database, made.tree, Date.now());
     return context.json(made.tree, 201);
+  })
+  .get("/template-branches", async (context) => {
+    const branches = await listTemplateBranches(context.get("writer").id, context.env.DATABASE);
+    return context.json({ branches });
   })
   .get("/:id", async (context) => {
     const tree = await loadTree(context.get("writer").id, context.env.DATABASE, context.req.param("id"));

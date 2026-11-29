@@ -1,6 +1,6 @@
 // Trees and their Nodes in D1; every function takes the Owner first.
 
-import { and, count, desc, eq, inArray, sql, type SQL } from "drizzle-orm";
+import { and, asc, count, desc, eq, inArray, isNotNull, isNull, sql, type SQL } from "drizzle-orm";
 import type { BatchItem } from "drizzle-orm/batch";
 import { drizzle, type DrizzleD1Database } from "drizzle-orm/d1";
 
@@ -9,6 +9,7 @@ import {
   storedNodesOf,
   wordCountOf,
   type StoredNode,
+  type TemplateBranch,
   type Tree,
   type TreeKind,
   type TreeSummary,
@@ -82,13 +83,26 @@ export async function listTrees(
     .select({
       id: trees.id,
       kind: trees.kind,
+      rootId: nodes.id,
       name: trees.name,
+      text: nodes.text,
       wordCount: trees.wordCount,
       updatedAt: trees.updatedAt,
     })
     .from(trees)
+    .innerJoin(nodes, and(eq(nodes.treeId, trees.id), isNull(nodes.parentId)))
     .where(and(eq(trees.ownerId, ownerId), eq(trees.kind, wanted.kind), eq(trees.archived, wanted.archived)))
     .orderBy(desc(trees.updatedAt));
+}
+
+/** Every Node under the Roots of the Owner's Templates. */
+export async function listTemplateBranches(ownerId: string, database: D1Database): Promise<TemplateBranch[]> {
+  return drizzle(database)
+    .select({ id: nodes.id, templateId: nodes.treeId, name: nodes.name, text: nodes.text })
+    .from(nodes)
+    .innerJoin(trees, eq(trees.id, nodes.treeId))
+    .where(and(eq(trees.ownerId, ownerId), eq(trees.kind, "template"), isNotNull(nodes.parentId)))
+    .orderBy(desc(trees.updatedAt), asc(trees.id), asc(nodes.parentId), asc(nodes.position));
 }
 
 /** How many Trees of one kind the Owner holds. */

@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 
 import { ApiError, describeProblem, getTree, sendEdit, sendTemplateAdd } from "../api-client/index";
-import { applyEdit, type Edit, type Tally, type TemplateAdd, type Tree, type TreeSummary } from "../../core/trees/index";
+import { applyEdit, type Edit, type Tally, type TemplateAdd, type Tree } from "../../core/trees/index";
 
 const SAVE_PAUSE_MILLISECONDS = 800;
 const SAVE_FAILURE = "Couldn't save. Your last change was undone.";
@@ -36,9 +36,6 @@ export interface NodeActions {
   readonly saveText: () => void;
   /** A Story's Tallies by Node ID; a Template has none. */
   readonly tallies: ReadonlyMap<string, Tally> | undefined;
-  /** The Templates a Story may add from. */
-  readonly templates: readonly TreeSummary[];
-  readonly addFromTemplate: AddFromTemplate;
 }
 
 /** The editor's state and the ways to change its Tree. */
@@ -49,6 +46,8 @@ export type TreeEditor = Readonly<{
   writeText: WriteText;
   saveText: () => void;
   addFromTemplate: AddFromTemplate;
+  /** Send typed text; resolves once every request has answered. */
+  settle: () => Promise<void>;
 }>;
 
 // Text typed into one Node and not yet sent.
@@ -162,5 +161,10 @@ export const useTreeEditor = (treeId: string): TreeEditor => {
     [treeId, load, queue, saveText],
   );
 
-  return { state, isSaving: unsavedCount > 0, edit, writeText, saveText, addFromTemplate };
+  const settle = useCallback(() => {
+    saveText();
+    return sending.current;
+  }, [saveText]);
+
+  return { state, isSaving: unsavedCount > 0, edit, writeText, saveText, addFromTemplate, settle };
 };

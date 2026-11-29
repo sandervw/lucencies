@@ -4,7 +4,10 @@ import type { ReactNode } from "react";
 import { describeProblem, logOut, useSession } from "../api-client/index";
 import type { Session } from "../api-client/index";
 
-const WriterLinks = () => {
+import { Searchbar } from "./Searchbar";
+import { ThemeToggle } from "./ThemeToggle";
+
+const WriterLinks = ({ name }: { readonly name: string }) => {
   const [problem, setProblem] = useState<string>();
   const leave = () =>
     logOut().then(
@@ -19,9 +22,11 @@ const WriterLinks = () => {
       <a className="link" href="/templates">
         Templates
       </a>
+      <span>Welcome, {name}</span>
       <button className="btn" type="button" onClick={leave}>
         Log out
       </button>
+      <ThemeToggle />
       {problem === undefined ? null : <span role="alert">{problem}</span>}
     </div>
   );
@@ -35,6 +40,7 @@ const VisitorLinks = () => (
     <a className="btn" href="/signup">
       Sign up
     </a>
+    <ThemeToggle />
   </div>
 );
 
@@ -50,7 +56,8 @@ export const Frame = ({ session, children }: FrameProps) => (
       <a className="navbar-title" href="/">
         Lucencies
       </a>
-      {session.status === "signed-in" ? <WriterLinks /> : null}
+      {session.status === "signed-in" ? <Searchbar /> : null}
+      {session.status === "signed-in" ? <WriterLinks name={session.name} /> : null}
       {session.status === "visitor" ? <VisitorLinks /> : null}
     </nav>
     <div className="app-content">{children}</div>

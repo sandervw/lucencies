@@ -5,7 +5,7 @@ Actors and terms are in [README.md](README.md).
 **UC-53 Theme.** Steps: Switch from the dark theme to the light theme, then reload.
 Expected: Every screen uses the light theme, and it is kept after the reload.
 
-**UC-54 Phone.** Pre: a phone-width screen. Steps: Open a Story, type in a leaf, and drag a leaf onto another branch.
+**UC-54 Phone.** Pre: a phone-width screen. Steps: Open a Story, type in a leaf, and drag a leaf above its sibling.
 Expected: Nothing is cut off or needs sideways scrolling. The text is saved and the leaf shows in its new place.
 
 **UC-55 Navigation.** Steps: From Stories, open Templates, Archive, and the Account page from the top bar.

@@ -8,7 +8,9 @@ Actors: **Visitor** (no account), **Free writer** (signed in), **Paid writer** (
 
 Terms: a **Template** and a **Story** are trees of nodes. The top node is the **root**. A Template holds only **branches**, which group and carry notes. In a Story, every node added starts as a **leaf**, which holds the writing; a leaf that gets a child becomes a branch, and is a leaf again when its last child goes. A Story started from a Template is edited like any other. The free plan stores 25,000 words across all Stories; the paid plan stores 2,000,000.
 
-The editor shows one node at a time, the node in focus: its name, text, and controls, with its children listed below it as cards. A card shows the child's name and text; its arrow opens that child, and a link on the node in focus goes back to its parent. A Template or Story opens on its root. To open a node means to put it in focus. A card is dragged to move its node, or onto the bin to delete it.
+The editor shows one node at a time, the node in focus: its name, text, and controls, with its children listed below it as cards. A card shows the child's name and text; clicking the name opens that child. The back icon on the node in focus goes to its parent, or from the root to the list. A Template or Story opens on its root. To open a node means to put it in focus. A card is dragged above a sibling to move it, or onto the bin to delete it. The node in focus is dragged by its own handle.
+
+Every signed-in screen has a right sidebar. Its create card takes a name and a text, and is dragged into a list to create what it names: a Template or Story on a list, a branch in a Template, a leaf in a Story. Below it, Stories shows the Writer's Templates, and a Story's editor shows every branch of every Template; each is dragged into the list to copy it.
 
 | Area | File | UC IDs |
 |---|---|---|
@@ -16,7 +18,7 @@ The editor shows one node at a time, the node in focus: its name, text, and cont
 | Accounts | [accounts.md](accounts.md) | UC-04 to UC-13 |
 | Templates | [templates.md](templates.md) | UC-14 to UC-20 |
 | Stories and word limits | [stories.md](stories.md) | UC-21 to UC-32 |
-| Lists, search, and archive | [lists.md](lists.md) | UC-33 to UC-36 |
+| Search and archive | [lists.md](lists.md) | UC-33 to UC-36 |
 | Export and import | [files.md](files.md) | UC-37 to UC-43 |
 | Plans and billing | [billing.md](billing.md) | UC-44 to UC-50 |
 | Account deletion | [deletion.md](deletion.md) | UC-51, UC-52 |
@@ -28,6 +30,7 @@ The editor shows one node at a time, the node in focus: its name, text, and cont
 - Mail is captured: `GET /api/local-mail?to=<address>` returns `{ "mail": [{ "to", "subject", "text" }] }`, oldest first.
 - Sign-up, log-in, and reset attempts are limited per client address. Each test sends its own `cf-connecting-ip` request header.
 - UC-10 runs only on production. The word-total checks of UC-32 and UC-35 wait for the Account page.
+- The specs run at desktop width; the phone layout is UC-54.
 - Type into a leaf with a word limit key by key; a paste that passes the limit is refused whole.
 
 ## Not covered

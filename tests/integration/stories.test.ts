@@ -115,11 +115,17 @@ describe("Stories", () => {
     await writeText(cookie, novel.id, chapter, 3);
     await sendEdit(cookie, novel.id, { type: "setDone", nodeId: chapter, done: true });
 
+    const actOneId = template.root.children[0]?.id ?? "";
+
     const started = await makeTree(cookie, { from: "template", templateId: template.id });
     const added = await treeRequest(cookie, "POST", `/${novel.id}/template-copies`, {
       parentId: chapter,
       templateId: template.id,
+      branchId: actOneId,
     });
+    const shelf = (await (await treeRequest(cookie, "GET", "/template-branches")).json()) as {
+      branches: { id: string; name: string }[];
+    };
 
     const story = await loadTree(cookie, started.id);
     expect(story).toMatchObject({ kind: "story", root: { name: "Three Acts" } });
@@ -132,8 +138,10 @@ describe("Stories", () => {
     const novelAfter = await loadTree(cookie, novel.id);
     const chapterAfter = novelAfter.root.children[0];
     expect(chapterAfter).toMatchObject({ name: "Chapter", text: wordsOf(3), done: false });
-    expect(chapterAfter?.children[0]?.children[0]).toMatchObject({ name: "Act One", text: "Set the stage." });
-    expect([await storedNodeCount(novel.id), await storedWordCount(novel.id)]).toEqual([24, 0]);
+    expect(chapterAfter?.children[0]).toMatchObject({ name: "Act One", text: "Set the stage." });
+    expect([await storedNodeCount(novel.id), await storedWordCount(novel.id)]).toEqual([9, 0]);
+    expect(shelf.branches).toHaveLength(12);
+    expect(shelf.branches).toContainEqual(expect.objectContaining({ id: actOneId, name: "Act One" }));
   });
 
   it("keeps the word count right under concurrent saves", async () => {
@@ -169,15 +177,21 @@ describe("Stories", () => {
         await treeRequest(stranger.cookie, "POST", `/${strangerStory.id}/template-copies`, {
           parentId: strangerStory.root.id,
           templateId: ownerTemplate.id,
+          branchId: ownerTemplate.root.children[0]?.id,
         })
       ).status,
       (
         await treeRequest(stranger.cookie, "POST", `/${ownerStory.id}/template-copies`, {
           parentId: ownerStory.root.id,
           templateId: strangerTemplate.id,
+          branchId: strangerTemplate.root.children[0]?.id,
         })
       ).status,
     ];
+    const ownerShelf = (await (await treeRequest(owner.cookie, "GET", "/template-branches")).json()) as {
+      branches: { templateId: string }[];
+    };
+    expect(ownerShelf.branches.every((branch) => branch.templateId === ownerTemplate.id)).toBe(true);
 
     expect(statuses).toEqual([404, 404, 404, 404, 404]);
     expect([await storedNodeCount(ownerStory.id), await storedNodeCount(strangerStory.id)]).toEqual([1, 1]);
