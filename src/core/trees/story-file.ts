@@ -4,6 +4,7 @@ import {
   LEVEL_REFUSALS,
   NAME_REFUSAL,
   NODE_CAP_REFUSAL,
+  checkedName,
   passesByteCap,
   refuse,
   textRefusal,
@@ -124,7 +125,7 @@ function refusalFor(sections: readonly Section[], parents: readonly number[]): s
   if (sections.some((_, index) => levelOf(index) > DEEPEST_LEVEL.story)) {
     return LEVEL_REFUSALS.story;
   }
-  if (sections.some((section) => section.name.length > NAME_LENGTH_CAP)) {
+  if (sections.some((section) => typeof checkedName(section.name) !== "string")) {
     return NAME_REFUSAL;
   }
   if (sections.some((section) => passesByteCap(textOf(section), textCap))) {

@@ -12,6 +12,7 @@ import {
   passesByteCap,
   refuse,
   textRefusal,
+  wordWeightSchema,
   type Applied,
   type Refusal,
 } from "./refusals";
@@ -151,8 +152,7 @@ function setText(tree: Tree, edit: Extract<Edit, { type: "setText" }>): Applied 
 
 function setWordWeight(tree: Tree, edit: Extract<Edit, { type: "setWordWeight" }>): Applied | Refusal {
   const { wordWeight } = edit;
-  const isAllowed = Number.isInteger(wordWeight) && wordWeight >= 1 && wordWeight <= 100;
-  if (!isAllowed) {
+  if (!wordWeightSchema.safeParse(wordWeight).success) {
     return refuse(WORD_WEIGHT_REFUSAL);
   }
   return withRoot(tree, replaceNode(tree.root, edit.nodeId, (found) => ({ ...found, wordWeight })));

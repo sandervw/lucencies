@@ -47,7 +47,7 @@ export async function sendEdit(treeId: string, edit: Edit): Promise<void> {
 }
 
 /** Add from Template: copy a Template under a Story's Node. */
-export async function addFromTemplate(storyId: string, add: TemplateAdd): Promise<void> {
+export async function sendTemplateAdd(storyId: string, add: TemplateAdd): Promise<void> {
   const path = `/api/trees/${encodeURIComponent(storyId)}/template-copies`;
   await apiRequest(path, ignoreBody, { method: "POST", body: add });
 }

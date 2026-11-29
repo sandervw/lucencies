@@ -2,11 +2,10 @@
 
 import * as validation from "zod";
 
-import { LEVEL_REFUSALS, NAME_REFUSAL, WORD_WEIGHT_REFUSAL, passesByteCap, textRefusal } from "../refusals";
+import { LEVEL_REFUSALS, nameSchema, passesByteCap, textRefusal, wordWeightSchema } from "../refusals";
 import {
   CURRENT_FORMAT_VERSION,
   DEEPEST_LEVEL,
-  NAME_LENGTH_CAP,
   TEXT_BYTE_CAPS,
   countNodes,
   type Node,
@@ -59,9 +58,9 @@ const noChildren = validation
 // One schema per Level, so no file nests past the deepest.
 function fileNodeAt(level: number): validation.ZodType<FileNode> {
   return validation.strictObject({
-    name: validation.string().trim().min(1, NAME_REFUSAL).max(NAME_LENGTH_CAP, NAME_REFUSAL),
+    name: nameSchema,
     text: validation.string().refine((text) => !passesByteCap(text, textCap), textRefusal(textCap)),
-    wordWeight: validation.number(WORD_WEIGHT_REFUSAL).int(WORD_WEIGHT_REFUSAL).min(1, WORD_WEIGHT_REFUSAL).max(100, WORD_WEIGHT_REFUSAL),
+    wordWeight: wordWeightSchema,
     children: level < DEEPEST_LEVEL.template ? validation.array(fileNodeAt(level + 1)) : noChildren,
   });
 }

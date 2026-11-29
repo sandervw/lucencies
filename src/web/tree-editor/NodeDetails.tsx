@@ -37,7 +37,7 @@ const TemplatePicker = ({ node, actions }: NodeControlProps) => (
     className="input"
     aria-label={`Add from Template under ${node.name}`}
     value=""
-    onChange={(event) => actions.copyTemplate({ parentId: node.id, templateId: event.currentTarget.value })}
+    onChange={(event) => actions.addFromTemplate({ parentId: node.id, templateId: event.currentTarget.value })}
   >
     <option value="">Add from Template…</option>
     {actions.templates.map((template) => (

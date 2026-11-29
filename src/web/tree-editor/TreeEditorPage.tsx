@@ -15,9 +15,9 @@ import { placeOf, talliesOf, type Node, type TreeSummary } from "../../core/tree
 import { ConfirmModal, NotFound, WriterPage } from "../frame/index";
 
 import { EditorSidebar } from "./EditorSidebar";
-import { BIN_ID, moveForDrop, templateAddForDrop } from "./moves";
+import { BIN_ID, moveForDrop, shelfId, templateAddForDrop } from "./moves";
 import { NodeItem } from "./NodeItem";
-import { useTreeEditor, type ApplyEdit, type CopyTemplate, type EditorState } from "./use-tree-editor";
+import { useTreeEditor, type ApplyEdit, type AddFromTemplate, type EditorState } from "./use-tree-editor";
 
 // The bin measures zero until a drag shows it.
 const MEASURING = { droppable: { strategy: MeasuringStrategy.Always } };
@@ -36,10 +36,10 @@ const useShelf = (isStory: boolean): readonly TreeSummary[] => {
 interface EditorProps {
   readonly ready: Extract<EditorState, { status: "ready" }>;
   readonly edit: ApplyEdit;
-  readonly copyTemplate: CopyTemplate;
+  readonly addFromTemplate: AddFromTemplate;
 }
 
-const Editor = ({ ready, edit, copyTemplate }: EditorProps) => {
+const Editor = ({ ready, edit, addFromTemplate }: EditorProps) => {
   const { tree } = ready;
   const isStory = tree.kind === "story";
   const templates = useShelf(isStory);
@@ -53,7 +53,7 @@ const Editor = ({ ready, edit, copyTemplate }: EditorProps) => {
 
   const startDrag = (draggedId: string) => {
     const node = placeOf(tree, draggedId)?.node;
-    const template = templates.find((shelved) => draggedId.endsWith(shelved.id));
+    const template = templates.find((shelved) => draggedId === shelfId(shelved.id));
     setDraggedNode(node);
     setDraggedName(node?.name ?? template?.name);
   };
@@ -71,7 +71,7 @@ const Editor = ({ ready, edit, copyTemplate }: EditorProps) => {
     const templateAdd = templateAddForDrop(draggedId, targetId);
     const node = placeOf(tree, draggedId)?.node;
     if (templateAdd !== undefined) {
-      copyTemplate(templateAdd);
+      addFromTemplate(templateAdd);
     } else if (targetId === BIN_ID) {
       setDoomed(node);
     } else if (node !== undefined) {
@@ -104,7 +104,7 @@ const Editor = ({ ready, edit, copyTemplate }: EditorProps) => {
           <NodeItem
             node={tree.root}
             isRoot
-            actions={{ tree, edit, askDelete: setDoomed, holdDraft, tallies, templates, copyTemplate }}
+            actions={{ tree, edit, askDelete: setDoomed, holdDraft, tallies, templates, addFromTemplate }}
           />
         </ul>
       </main>
@@ -122,9 +122,9 @@ const Editor = ({ ready, edit, copyTemplate }: EditorProps) => {
 };
 
 const LoadedEditor = ({ treeId }: { readonly treeId: string }) => {
-  const { state, edit, copyTemplate } = useTreeEditor(treeId);
+  const { state, edit, addFromTemplate } = useTreeEditor(treeId);
   if (state.status === "ready") {
-    return <Editor ready={state} edit={edit} copyTemplate={copyTemplate} />;
+    return <Editor ready={state} edit={edit} addFromTemplate={addFromTemplate} />;
   }
   if (state.status === "missing") {
     return <NotFound />;

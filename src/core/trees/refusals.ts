@@ -1,5 +1,7 @@
 // Core's two answers to a change, and the Refusals rules share.
 
+import * as validation from "zod";
+
 import { NAME_LENGTH_CAP, NODE_CAP, type Tree, type TreeKind } from "./tree";
 
 /** Core's answer to a change that breaks a rule. */
@@ -41,9 +43,18 @@ export const textRefusal = (byteCap: number): string => `A node's text holds at 
 /** True when the text takes more bytes than the cap. */
 export const passesByteCap = (text: string, byteCap: number): boolean => new TextEncoder().encode(text).length > byteCap;
 
+/** A Node's name: trimmed, 1 to 120 characters. */
+export const nameSchema = validation.string().trim().min(1, NAME_REFUSAL).max(NAME_LENGTH_CAP, NAME_REFUSAL);
+
+/** A Word weight: a whole number from 1 to 100. */
+export const wordWeightSchema = validation
+  .number(WORD_WEIGHT_REFUSAL)
+  .int(WORD_WEIGHT_REFUSAL)
+  .min(1, WORD_WEIGHT_REFUSAL)
+  .max(100, WORD_WEIGHT_REFUSAL);
+
 /** A trimmed name, or the Refusal for an empty or long one. */
 export function checkedName(name: string): string | Refusal {
-  const trimmed = name.trim();
-  const isAllowed = trimmed.length >= 1 && trimmed.length <= NAME_LENGTH_CAP;
-  return isAllowed ? trimmed : refuse(NAME_REFUSAL);
+  const parsed = nameSchema.safeParse(name);
+  return parsed.success ? parsed.data : refuse(NAME_REFUSAL);
 }

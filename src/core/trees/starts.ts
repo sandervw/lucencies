@@ -48,6 +48,11 @@ export const newTreeSchema = validation.discriminatedUnion("from", [
 /** A blank Tree, a Template copy, or an imported file. */
 export type NewTree = validation.infer<typeof newTreeSchema>;
 
+/** The kind of Tree a start makes; a copy is a Story. */
+export function kindMadeBy(newTree: NewTree): TreeKind {
+  return newTree.from === "template" ? "story" : newTree.kind;
+}
+
 /** What a Writer sends to Add from Template. */
 export const templateAddSchema = validation.strictObject({ parentId: validation.uuid(), templateId: validation.uuid() });
 

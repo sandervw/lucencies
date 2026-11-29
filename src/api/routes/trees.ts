@@ -9,6 +9,7 @@ import {
   addFromTemplate,
   applyEdit,
   editSchema,
+  kindMadeBy,
   newTreeSchema,
   readStoryFile,
   readTemplateFile,
@@ -73,7 +74,7 @@ export const treeRoutes = new Hono<AppEnvironment>()
     }
     const ownerId = context.get("writer").id;
     const database = context.env.DATABASE;
-    const kind = body.value.from === "template" ? "story" : body.value.kind;
+    const kind = kindMadeBy(body.value);
     if (!mayAddTree(await countTrees(ownerId, database, kind))) {
       const message = `You can keep ${TREE_CAP} ${KIND_NAMES[kind]}. Delete one to add another.`;
       return context.json(apiError("tree_cap", message), 409);
