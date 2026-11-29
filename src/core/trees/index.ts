@@ -8,7 +8,17 @@ export type { Applied, NextId, Refusal } from "./refusals";
 export { addFromTemplate, kindMadeBy, newTreeSchema, startTree, storyFromTemplate, templateAddSchema } from "./starts";
 export type { NewTree, TemplateAdd } from "./starts";
 export { fileNameOf, readStoryFile, storyFileTextOnly, storyFileWithHeadings } from "./story-file";
-export { NAME_LENGTH_CAP, TREE_KINDS, isLeaf, placeOf, templateBranchSchema, treeSchema, treeSummarySchema } from "./tree";
-export type { Node, Place, TemplateBranch, Tree, TreeKind, TreeSummary } from "./tree";
+export {
+  NAME_LENGTH_CAP,
+  TREE_KINDS,
+  addedTypeOf,
+  createdNameOf,
+  isLeaf,
+  placeOf,
+  templateBranchSchema,
+  treeSchema,
+  treeSummarySchema,
+} from "./tree";
+export type { CreatedType, Node, Place, TemplateBranch, Tree, TreeKind, TreeSummary } from "./tree";
 export { talliesOf, wordCountOf } from "./words";
 export type { Fill, Tally } from "./words";

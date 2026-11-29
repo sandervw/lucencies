@@ -12,7 +12,7 @@ import {
 import { useEffect, useMemo, useState } from "react";
 
 import { listTemplateBranches } from "../api-client/index";
-import { isLeaf, placeOf, talliesOf, type Place, type Tree } from "../../core/trees/index";
+import { addedTypeOf, createdNameOf, isLeaf, placeOf, talliesOf, type Place, type Tree } from "../../core/trees/index";
 import {
   CREATE_ID,
   ConfirmModal,
@@ -20,9 +20,7 @@ import {
   NotFound,
   RightSidebar,
   WriterPage,
-  nameOfDraft,
   shelvedOf,
-  type CreatedType,
   type Shelved,
 } from "../frame/index";
 
@@ -112,14 +110,14 @@ interface EditorProps {
 const Editor = ({ ready, editor }: EditorProps) => {
   const { tree } = ready;
   const isStory = tree.kind === "story";
-  const createdType: CreatedType = isStory ? "leaf" : "branch";
+  const createdType = addedTypeOf(tree.kind);
   const shelf = useShelf(isStory);
   const tallies = useMemo(() => (isStory ? talliesOf(tree) : undefined), [isStory, tree]);
   // An address naming no Node shows the Root.
   const focus = placeOf(tree, useFocusedId()) ?? { node: tree.root, parent: undefined, level: 1 };
   const [draft, setDraft] = useState(EMPTY_DRAFT);
   const [draggedId, setDraggedId] = useState("");
-  const changes = useFocusChanges({ tree, focus, editor, draft, createdType });
+  const changes = useFocusChanges({ tree, focus, editor, draft });
   const sensors = useSensors(useSensor(PointerSensor, { activationConstraint: { distance: 10 } }));
   const problem = changes.problem ?? ready.problem;
 
@@ -156,7 +154,7 @@ const Editor = ({ ready, editor }: EditorProps) => {
       <RightSidebar type={createdType} draft={draft} onChange={setDraft} shelf={shelf} />
       {/* The overlay flies back after a drop; it must not catch clicks. */}
       <DragOverlay style={{ pointerEvents: "none" }}>
-        <DraggedCard draggedId={draggedId} tree={tree} shelf={shelf} createdName={nameOfDraft(draft, createdType)} />
+        <DraggedCard draggedId={draggedId} tree={tree} shelf={shelf} createdName={createdNameOf(draft.name, createdType)} />
       </DragOverlay>
       {changes.isAskingDelete ? (
         <ConfirmModal

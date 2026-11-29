@@ -56,6 +56,16 @@ export const DEFAULT_WORD_WEIGHT = 100;
 /** The name a new Node starts with. */
 export const UNTITLED = "Untitled";
 
+/** What a create card makes: a Root, a Leaf, or a Branch. */
+export type CreatedType = "root" | "leaf" | "branch";
+
+/** What a Node added to a Tree of this kind starts as. */
+export const addedTypeOf = (kind: TreeKind): CreatedType => (kind === "story" ? "leaf" : "branch");
+
+/** The name a create card gives: the typed one, or "New leaf". */
+export const createdNameOf = (typedName: string, type: CreatedType): string =>
+  typedName.trim() === "" ? `New ${type}` : typedName;
+
 const nodeSchema: validation.ZodType<Node> = validation.strictObject({
   id: validation.string(),
   name: validation.string(),

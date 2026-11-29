@@ -3,8 +3,8 @@
 import { useState } from "react";
 
 import { deleteTree, describeProblem, sendEdit } from "../api-client/index";
-import type { Place, Tree } from "../../core/trees/index";
-import { BIN_ID, CREATE_ID, nameOfDraft, shelvedOf, type CreatedType, type Draft } from "../frame/index";
+import { addedTypeOf, createdNameOf, type Place, type Tree } from "../../core/trees/index";
+import { BIN_ID, CREATE_ID, shelvedOf, type Draft } from "../frame/index";
 
 import { showNode } from "./focus";
 import { listPathOf } from "./FocusedNode";
@@ -16,7 +16,6 @@ interface Wanted {
   readonly focus: Place;
   readonly editor: TreeEditor;
   readonly draft: Draft;
-  readonly createdType: CreatedType;
 }
 
 /** The changes made from the Node in focus, and their problem line. */
@@ -30,7 +29,7 @@ export interface FocusChanges {
 }
 
 /** Turn drops and icon presses on the Node in focus into changes. */
-export const useFocusChanges = ({ tree, focus, editor, draft, createdType }: Wanted): FocusChanges => {
+export const useFocusChanges = ({ tree, focus, editor, draft }: Wanted): FocusChanges => {
   const [isAskingDelete, setAskingDelete] = useState(false);
   const [problem, setProblem] = useState<string>();
   const { edit } = editor;
@@ -65,7 +64,7 @@ export const useFocusChanges = ({ tree, focus, editor, draft, createdType }: Wan
   const addDrafted = () => {
     const nodeId = crypto.randomUUID();
     if (!edit({ type: "add", parentId: focus.node.id, nodeId })) return;
-    edit({ type: "rename", nodeId, name: nameOfDraft(draft, createdType) });
+    edit({ type: "rename", nodeId, name: createdNameOf(draft.name, addedTypeOf(tree.kind)) });
     if (draft.text !== "") edit({ type: "setText", nodeId, text: draft.text });
   };
 

@@ -1,8 +1,10 @@
 // The right sidebar: a card to create from, and Templates to copy.
 
 import { useDraggable } from "@dnd-kit/core";
+import { useState } from "react";
 
-import { sendEdit } from "../api-client/index";
+import { describeProblem, sendEdit } from "../api-client/index";
+import type { CreatedType } from "../../core/trees/index";
 
 import { DragHandle } from "./DragHandle";
 import { SavedText } from "./SavedText";
@@ -10,18 +12,11 @@ import { SavedText } from "./SavedText";
 /** The drag ID of the create card. */
 export const CREATE_ID = "create";
 
-/** What a create card makes: a root, a leaf, or a branch. */
-export type CreatedType = "root" | "leaf" | "branch";
-
 /** The name and text typed into the create card. */
 export type Draft = Readonly<{ name: string; text: string }>;
 
 /** A create card nobody has typed into. */
 export const EMPTY_DRAFT: Draft = { name: "", text: "" };
-
-/** The name a dropped create card gives; unnamed is "New root". */
-export const nameOfDraft = (draft: Draft, type: CreatedType): string =>
-  draft.name.trim() === "" ? `New ${type}` : draft.name;
 
 /** One Template Node on the shelf. */
 export type Shelved = Readonly<{ templateId: string; nodeId: string; name: string; text: string }>;
@@ -70,10 +65,11 @@ const CreateCard = ({ type, draft, onChange }: CreateCardProps) => {
 const ShelfCard = ({ shelved }: { readonly shelved: Shelved }) => {
   const drag = useDraggable({ id: shelfId(shelved) });
   const { templateId, nodeId, name } = shelved;
+  const [problem, setProblem] = useState<string>();
   const save = (text: string) => {
-    // A failed save keeps the typed text; the console says why.
-    sendEdit(templateId, { type: "setText", nodeId, text }).catch((error: unknown) =>
-      console.error(`Couldn't save the text of Template node ${nodeId}`, error),
+    sendEdit(templateId, { type: "setText", nodeId, text }).then(
+      () => setProblem(undefined),
+      (error: unknown) => setProblem(describeProblem(error, "Couldn't save the text. Try again.")),
     );
   };
   return (
@@ -86,6 +82,7 @@ const ShelfCard = ({ shelved }: { readonly shelved: Shelved }) => {
           </a>
         </div>
         <SavedText label={`Text of Template ${name}`} text={shelved.text} onSave={save} />
+        {problem === undefined ? null : <p role="alert">{problem}</p>}
       </div>
     </li>
   );

@@ -24,7 +24,14 @@ import {
   sendEdit,
   type ListName,
 } from "../api-client/index";
-import { readStoryFile, readTemplateFile, type NewTree, type TreeKind, type TreeSummary } from "../../core/trees/index";
+import {
+  createdNameOf,
+  readStoryFile,
+  readTemplateFile,
+  type NewTree,
+  type TreeKind,
+  type TreeSummary,
+} from "../../core/trees/index";
 import {
   BIN_ID,
   Bin,
@@ -34,7 +41,6 @@ import {
   EMPTY_DRAFT,
   RightSidebar,
   SavedText,
-  nameOfDraft,
   shelvedOf,
   type Shelved,
 } from "../frame/index";
@@ -183,7 +189,7 @@ export const ListScreen = ({ title, list, kind, tools, side, shelf }: ListScreen
   const sensors = useSensors(useSensor(PointerSensor, { activationConstraint: { distance: 10 } }));
   const trees = list.trees ?? [];
   const draggedTree = trees.find((tree) => tree.id === draggedId);
-  const createdName = draggedId === CREATE_ID ? nameOfDraft(draft, "root") : undefined;
+  const createdName = draggedId === CREATE_ID ? createdNameOf(draft.name, "root") : undefined;
   const draggedName = createdName ?? draggedNameOf(draggedId ?? "", trees, shelf);
 
   const create = async (start: NewTree, text: string) => {
@@ -219,7 +225,7 @@ export const ListScreen = ({ title, list, kind, tools, side, shelf }: ListScreen
     if (targetId !== LIST_ID) return;
     const shelved = shelvedOf(droppedId);
     if (shelved === undefined) {
-      void create({ from: "blank", kind, name: nameOfDraft(draft, "root") }, draft.text);
+      void create({ from: "blank", kind, name: createdNameOf(draft.name, "root") }, draft.text);
     } else {
       void create({ from: "template", templateId: shelved.templateId }, "");
     }
