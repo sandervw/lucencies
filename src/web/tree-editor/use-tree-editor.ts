@@ -3,10 +3,21 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 
 import { ApiError, describeProblem, getTree, sendEdit, sendTemplateAdd } from "../api-client/index";
-import { applyEdit, type Edit, type Node, type Tally, type TemplateAdd, type Tree, type TreeSummary } from "../../core/trees/index";
+import {
+  applyEdit,
+  type Applied,
+  type Edit,
+  type Node,
+  type Refusal,
+  type Tally,
+  type TemplateAdd,
+  type Tree,
+  type TreeSummary,
+} from "../../core/trees/index";
 
 const SAVE_PAUSE_MILLISECONDS = 800;
 const SAVE_FAILURE = "Couldn't save. Your last change was undone.";
+const RELOADING = "Still loading. Try again in a moment.";
 
 /** What the editor shows: loading, missing, failed, or a Tree to edit. */
 export type EditorState =
@@ -105,12 +116,13 @@ export const useTreeEditor = (treeId: string): TreeEditor => {
     window.clearTimeout(held.timer);
     heldText.current = undefined;
     queue(() => sendEdit(treeId, { type: "setText", nodeId: held.nodeId, text: held.text }), SAVE_FAILURE);
+    // The queued request now counts in place of the held text.
     setUnsavedCount((count) => count - 1);
   }, [treeId, queue]);
 
-  // Undefined while the Tree reloads; nothing applies then.
-  const applyToCopy = useCallback((change: Edit) => {
-    if (newestTree.current === undefined) return undefined;
+  // Nothing applies while the Tree reloads.
+  const applyToCopy = useCallback((change: Edit): Applied | Refusal => {
+    if (newestTree.current === undefined) return { ok: false, reason: RELOADING };
     const applied = applyEdit(newestTree.current, change);
     if (applied.ok) {
       newestTree.current = applied.tree;
@@ -124,8 +136,10 @@ export const useTreeEditor = (treeId: string): TreeEditor => {
       // Typed text goes first, so the API sees Edits in order.
       saveText();
       const applied = applyToCopy(change);
-      if (applied?.ok === false) setState(whenReady((ready) => ({ ...ready, problem: applied.reason })));
-      if (applied?.ok !== true) return false;
+      if (!applied.ok) {
+        setState(whenReady((ready) => ({ ...ready, problem: applied.reason })));
+        return false;
+      }
       queue(() => sendEdit(treeId, change), SAVE_FAILURE);
       return true;
     },
@@ -136,7 +150,7 @@ export const useTreeEditor = (treeId: string): TreeEditor => {
     (nodeId, text) => {
       if (heldText.current?.nodeId !== nodeId) saveText();
       const applied = applyToCopy({ type: "setText", nodeId, text });
-      if (applied?.ok !== true) return applied?.reason;
+      if (!applied.ok) return applied.reason;
       // Each keystroke restarts the pause; one request sends the text.
       if (heldText.current === undefined) setUnsavedCount((count) => count + 1);
       else window.clearTimeout(heldText.current.timer);
