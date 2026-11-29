@@ -8,16 +8,18 @@ import {
   useSensors,
   type DragEndEvent,
 } from "@dnd-kit/core";
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 
 import { listTrees } from "../api-client/index";
-import { placeOf, talliesOf, type Node, type TreeSummary } from "../../core/trees/index";
+import { isLeaf, placeOf, talliesOf, type Node, type Place, type TreeSummary } from "../../core/trees/index";
 import { ConfirmModal, NotFound, WriterPage } from "../frame/index";
 
+import { ChildCard } from "./ChildCard";
 import { EditorSidebar } from "./EditorSidebar";
+import { showNode, useFocusedId } from "./focus";
+import { FocusedNode } from "./FocusedNode";
 import { BIN_ID, moveForDrop, shelfId, templateAddForDrop } from "./moves";
-import { NodeItem } from "./NodeItem";
-import { useTreeEditor, type ApplyEdit, type AddFromTemplate, type EditorState } from "./use-tree-editor";
+import { useTreeEditor, type NodeActions, type TreeEditor } from "./use-tree-editor";
 
 // The bin measures zero until a drag shows it.
 const MEASURING = { droppable: { strategy: MeasuringStrategy.Always } };
@@ -33,22 +35,44 @@ const useShelf = (isStory: boolean): readonly TreeSummary[] => {
   return templates;
 };
 
-interface EditorProps {
-  readonly ready: Extract<EditorState, { status: "ready" }>;
-  readonly edit: ApplyEdit;
-  readonly addFromTemplate: AddFromTemplate;
+interface FocusViewProps {
+  readonly place: Place;
+  readonly actions: NodeActions;
 }
 
-const Editor = ({ ready, edit, addFromTemplate }: EditorProps) => {
+// The Node in focus, then its children as a list of cards.
+const FocusView = ({ place, actions }: FocusViewProps) => {
+  const { node } = place;
+  const isEmptyShown = node.children.length === 0 && !isLeaf(actions.tree.kind, place);
+  return (
+    <>
+      <FocusedNode place={place} actions={actions} />
+      {isEmptyShown ? <p className="card-description list-item">This node has no branches or leaves.</p> : null}
+      <ul className="list" aria-label={`Under ${node.name}`}>
+        {node.children.map((child) => (
+          <ChildCard key={child.id} node={child} actions={actions} />
+        ))}
+      </ul>
+    </>
+  );
+};
+
+interface EditorProps {
+  readonly ready: Extract<TreeEditor["state"], { status: "ready" }>;
+  readonly editor: TreeEditor;
+}
+
+const Editor = ({ ready, editor }: EditorProps) => {
   const { tree } = ready;
+  const { edit, addFromTemplate } = editor;
   const isStory = tree.kind === "story";
   const templates = useShelf(isStory);
   const tallies = useMemo(() => (isStory ? talliesOf(tree) : undefined), [isStory, tree]);
+  // An address naming no Node shows the Root.
+  const focus = placeOf(tree, useFocusedId()) ?? { node: tree.root, parent: undefined, level: 1 };
   const [draggedNode, setDraggedNode] = useState<Node>();
   const [draggedName, setDraggedName] = useState<string>();
   const [doomed, setDoomed] = useState<Node>();
-  const [heldDrafts, setHeldDrafts] = useState(0);
-  const holdDraft = useCallback((change: 1 | -1) => setHeldDrafts((held) => held + change), []);
   const sensors = useSensors(useSensor(PointerSensor, { activationConstraint: { distance: 10 } }));
 
   const startDrag = (draggedId: string) => {
@@ -82,7 +106,20 @@ const Editor = ({ ready, edit, addFromTemplate }: EditorProps) => {
 
   const confirmDelete = (node: Node) => {
     setDoomed(undefined);
+    // Deleting the Node in focus shows its parent.
+    if (node.id === focus.node.id && focus.parent !== undefined) showNode(focus.parent.id);
     edit({ type: "remove", nodeId: node.id });
+  };
+
+  const actions: NodeActions = {
+    tree,
+    edit,
+    writeText: editor.writeText,
+    saveText: editor.saveText,
+    askDelete: setDoomed,
+    tallies,
+    templates,
+    addFromTemplate,
   };
 
   return (
@@ -97,16 +134,10 @@ const Editor = ({ ready, edit, addFromTemplate }: EditorProps) => {
       <EditorSidebar tree={tree} templates={templates} isBinShown={draggedNode !== undefined} />
       <main className="page container">
         <p className="page-meta" role="status">
-          {ready.unsavedEdits + heldDrafts > 0 ? "Saving…" : "Saved"}
+          {editor.isSaving ? "Saving…" : "Saved"}
         </p>
         {ready.problem === undefined ? null : <p role="alert">{ready.problem}</p>}
-        <ul className="list" key={ready.loadCount} aria-label={tree.root.name}>
-          <NodeItem
-            node={tree.root}
-            isRoot
-            actions={{ tree, edit, askDelete: setDoomed, holdDraft, tallies, templates, addFromTemplate }}
-          />
-        </ul>
+        <FocusView key={`${focus.node.id} ${ready.loadCount}`} place={focus} actions={actions} />
       </main>
       {/* The overlay flies back after a drop; it must not catch clicks. */}
       <DragOverlay style={{ pointerEvents: "none" }}>
@@ -125,9 +156,10 @@ const Editor = ({ ready, edit, addFromTemplate }: EditorProps) => {
 };
 
 const LoadedEditor = ({ treeId }: { readonly treeId: string }) => {
-  const { state, edit, addFromTemplate } = useTreeEditor(treeId);
+  const editor = useTreeEditor(treeId);
+  const { state } = editor;
   if (state.status === "ready") {
-    return <Editor ready={state} edit={edit} addFromTemplate={addFromTemplate} />;
+    return <Editor ready={state} editor={editor} />;
   }
   if (state.status === "missing") {
     return <NotFound />;

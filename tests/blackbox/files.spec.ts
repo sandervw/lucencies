@@ -8,7 +8,7 @@ import {
   importFile,
   sampleStory,
 } from "./file-actions";
-import { makeTemplate, namesUnder, nodeItem, openDetails } from "./template-actions";
+import { goBack, makeTemplate, namesUnder, openNode } from "./template-actions";
 
 /** Opens the listed copy that is not at the given path. */
 async function openOtherCopy(page: Page, listName: string, name: string, originalPath: string): Promise<void> {
@@ -20,9 +20,8 @@ async function openOtherCopy(page: Page, listName: string, name: string, origina
   await page.goto(copyPath!);
 }
 
-/** Expects a node's text box to hold the text. */
+/** Expects a node on the screen to hold the text. */
 async function expectText(page: Page, name: string, text: string): Promise<void> {
-  await openDetails(page, name);
   await expect(page.getByRole("textbox", { name: `Text of ${name}`, exact: true })).toHaveValue(text);
 }
 
@@ -61,12 +60,13 @@ test("UC-39 Import a Story", async ({ page }) => {
   await importFile(page, file.name, "text/markdown", file.text);
   await openOtherCopy(page, "Stories", "Tale", originalPath);
   await expect(page.getByRole("textbox", { name: "Name of Tale", exact: true })).toBeVisible({ timeout: 15_000 });
-  expect(await namesUnder(page, "Tale")).toEqual(["Part", "Scene", "Ending"]);
-  await expect(nodeItem(nodeItem(page, "Part"), "Scene")).toBeVisible();
+  expect(await namesUnder(page, "Tale")).toEqual(["Part", "Ending"]);
   await expectText(page, "Tale", sampleStory.rootText);
   await expectText(page, "Part", sampleStory.branchText);
-  await expectText(page, "Scene", sampleStory.sceneText);
   await expectText(page, "Ending", sampleStory.endingText);
+  await openNode(page, "Part");
+  expect(await namesUnder(page, "Part")).toEqual(["Scene"]);
+  await expectText(page, "Scene", sampleStory.sceneText);
 });
 
 test("UC-40 Import plain text", async ({ page }) => {
@@ -81,7 +81,6 @@ test("UC-40 Import plain text", async ({ page }) => {
   const leaves = page.getByRole("checkbox", { name: /^Done: / });
   await expect(leaves).toHaveCount(1);
   const leafName = ((await leaves.getAttribute("aria-label")) ?? "").replace(/^Done: /, "");
-  await openDetails(page, leafName);
   const leafText = await page.getByRole("textbox", { name: `Text of ${leafName}`, exact: true }).inputValue();
   expect(leafText.trim()).toBe(words);
 });
@@ -104,12 +103,14 @@ test("UC-42 Import a Template", async ({ page }) => {
   await importFile(page, file.name, "application/json", file.text);
   await openOtherCopy(page, "Templates", "Outline", originalPath);
   await expect(page.getByRole("textbox", { name: "Name of Outline", exact: true })).toBeVisible({ timeout: 15_000 });
-  expect(await namesUnder(page, "Outline")).toEqual(["Act One", "Beat", "Act Two"]);
-  await expect(nodeItem(nodeItem(page, "Act One"), "Beat")).toBeVisible();
+  expect(await namesUnder(page, "Outline")).toEqual(["Act One", "Act Two"]);
   await expectText(page, "Act One", "Setup notes");
+  await openNode(page, "Act One");
+  expect(await namesUnder(page, "Act One")).toEqual(["Beat"]);
   await expectText(page, "Beat", "Beat notes");
   await expect(page.getByRole("textbox", { name: "Word weight of Act One", exact: true })).toHaveValue("40");
-  await openDetails(page, "Act Two");
+  await goBack(page, "Outline");
+  await openNode(page, "Act Two");
   await expect(page.getByRole("textbox", { name: "Word weight of Act Two", exact: true })).toHaveValue("60");
 });
 

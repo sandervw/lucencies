@@ -8,7 +8,9 @@ Actors: **Visitor** (no account), **Free writer** (signed in), **Paid writer** (
 
 Terms: a **Template** and a **Story** are trees of nodes. The top node is the **root**. A Template holds only **branches**, which group and carry notes. In a Story, every node added starts as a **leaf**, which holds the writing; a leaf that gets a child becomes a branch, and is a leaf again when its last child goes. A Story started from a Template is edited like any other. The free plan stores 25,000 words across all Stories; the paid plan stores 2,000,000.
 
-A node's details hold tap controls: buttons to move it up, down, in (under the node above), and out (after its parent), and to delete it. A phone uses those where a use case says drag.
+The editor shows one node at a time, the node in focus: its name, text, and controls, with its children listed below it as cards. A card shows the child's name and text; its arrow opens that child, and a link on the node in focus goes back to its parent. A Template or Story opens on its root. To open a node means to put it in focus.
+
+The node in focus holds tap controls: buttons to move it up, down, in (under the node above), and out (after its parent), and to delete it. A phone uses those where a use case says drag.
 
 | Area | File | UC IDs |
 |---|---|---|

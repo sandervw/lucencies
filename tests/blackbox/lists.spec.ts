@@ -2,7 +2,7 @@ import { expect, type Page, test } from "@playwright/test";
 import { signUpAndVerify } from "./account-actions";
 import { writeText } from "./file-actions";
 import { addLeaf, makeStory } from "./story-actions";
-import { finishDrag, isPhone, makeTemplate, namesUnder, openDetails, startDrag, waitForSaved } from "./template-actions";
+import { finishDrag, isPhone, makeTemplate, namesUnder, startDrag, waitForSaved } from "./template-actions";
 
 /** Makes a Story with one leaf that holds three words. */
 async function makeShortStory(page: Page, name: string): Promise<void> {
@@ -25,7 +25,6 @@ test("UC-33 Search Templates", async ({ page }) => {
   await makeTemplate(page, "Hero's Journey");
   await makeTemplate(page, "Three Acts");
   // Node text mentions hero, which search must ignore.
-  await openDetails(page, "Three Acts");
   await page.getByRole("textbox", { name: "Text of Three Acts" }).fill("A hero rises");
   await waitForSaved(page);
 
@@ -102,6 +101,5 @@ test("UC-36 Restore a Story", async ({ page }) => {
   await listed.click();
   await expect(page.getByRole("textbox", { name: "Name of Shelved", exact: true })).toBeVisible({ timeout: 15_000 });
   expect(await namesUnder(page, "Shelved")).toEqual(["Scene"]);
-  await openDetails(page, "Scene");
   await expect(page.getByRole("textbox", { name: "Text of Scene", exact: true })).toHaveValue("One two three");
 });

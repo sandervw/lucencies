@@ -1,11 +1,9 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import type { ChangeEvent, KeyboardEvent } from "react";
 
-import { NO_ROOM_REFUSAL, countWords, mayHoldWords, type Node, type Tree } from "../../core/trees/index";
+import type { Node, Tree } from "../../core/trees/index";
 
 import type { ApplyEdit, NodeActions } from "./use-tree-editor";
-
-const SAVE_PAUSE_MILLISECONDS = 800;
 
 const blurOnEnter = (event: KeyboardEvent<HTMLInputElement>) => {
   if (event.key === "Enter") event.currentTarget.blur();
@@ -42,35 +40,17 @@ interface TextFieldProps {
   readonly actions: NodeActions;
 }
 
-/** A Node's text; a Full Leaf refuses every added word. */
+/** A Node's text; every keystroke goes to the editor's Tree. */
 export const TextField = ({ node, actions }: TextFieldProps) => {
-  const { edit, holdDraft, tree } = actions;
-  const [draft, setDraft] = useState(node.text);
-  const [isRefused, setRefused] = useState(false);
-  // Saved after a pause in typing, and when the Writer leaves.
-  useEffect(() => {
-    if (draft === node.text) return undefined;
-    holdDraft(1);
-    const save = () => edit({ type: "setText", nodeId: node.id, text: draft });
-    const timer = window.setTimeout(save, SAVE_PAUSE_MILLISECONDS);
-    return () => {
-      window.clearTimeout(timer);
-      holdDraft(-1);
-    };
-  }, [draft, node.id, node.text, edit, holdDraft]);
-  const commit = () => {
-    if (draft !== node.text) edit({ type: "setText", nodeId: node.id, text: draft });
-  };
+  const [refusal, setRefusal] = useState<string>();
   const change = (event: ChangeEvent<HTMLTextAreaElement>) => {
     const field = event.currentTarget;
-    const isAllowed = mayHoldWords(tree, node.id, countWords(draft), countWords(field.value));
-    setRefused(!isAllowed);
-    if (isAllowed) {
-      setDraft(field.value);
-      return;
-    }
+    const typedLength = field.value.length;
+    const reason = actions.writeText(node.id, field.value);
+    setRefusal(reason);
+    if (reason === undefined) return;
     // The refused words vanish; the caret returns to where they went.
-    const caret = field.selectionStart - (field.value.length - draft.length);
+    const caret = field.selectionStart - (typedLength - node.text.length);
     window.requestAnimationFrame(() => field.setSelectionRange(caret, caret));
   };
   const isLeaf = actions.tallies?.get(node.id)?.isLeaf === true;
@@ -81,11 +61,11 @@ export const TextField = ({ node, actions }: TextFieldProps) => {
         aria-label={`Text of ${node.name}`}
         placeholder={isLeaf ? "Write here" : "Notes"}
         rows={isLeaf ? 6 : 3}
-        value={draft}
+        value={node.text}
         onChange={change}
-        onBlur={commit}
+        onBlur={actions.saveText}
       />
-      {isRefused ? <p role="alert">{NO_ROOM_REFUSAL}</p> : null}
+      {refusal === undefined ? null : <p role="alert">{refusal}</p>}
     </>
   );
 };

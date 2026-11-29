@@ -9,13 +9,13 @@ Expected: A new Story shows in the Stories list with the Template's name. Opened
 Expected: The Story shows in the list and holds the new nodes, a branch with one leaf.
 
 **UC-23 Add from a Template.** Pre: a Story and a Template. Steps: Open the Story and drag the Template onto one of its nodes.
-Expected: The Template's whole tree shows under that node, with the same empty leaves as in UC-21.
+Expected: That node, opened, lists the Template's root. The Template's whole tree sits under it, with the same empty leaves as in UC-21.
 
 **UC-24 Set a word limit.** Pre: a Story whose root has two branches weighted 60 and 40, each with one leaf. Steps: Set the Story's word limit to 1,000.
-Expected: The branches show limits of 600 and 400, and each leaf shows its branch's limit.
+Expected: The branches show limits of 600 and 400, and each leaf, in its branch's list, shows its branch's limit.
 
 **UC-25 Write in a leaf.** Steps: Type twenty words into a leaf, click away, and reload.
-Expected: The leaf's word count shows 20, and so do its parents' counts. The text is kept after the reload.
+Expected: The leaf's word count rises with each word typed and reaches 20, and so do its parents' counts. The text is kept after the reload.
 
 **UC-26 Hard stop.** Pre: a leaf with a word limit of 10. Steps: Type ten words, then keep typing. Delete two words and type three.
 Expected: The eleventh word is refused. After deleting, two more words are accepted and the third is refused.

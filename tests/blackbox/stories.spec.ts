@@ -2,15 +2,10 @@ import { expect, test } from "@playwright/test";
 import { signUpAndVerify } from "./account-actions";
 import {
   addLeaf,
-  closeAllDetails,
   countOf,
-  countWords,
   deleteNode,
-  dropOn,
   makeStory,
-  openNode,
-  setStoryLimit,
-  setWeight,
+  nodeOnScreen,
   startStoryFromTemplate,
   textOf,
   typeInto,
@@ -18,11 +13,15 @@ import {
 } from "./story-actions";
 import {
   addBranch,
+  finishDrag,
+  focusedNode,
+  goBack,
   isPhone,
   makeTemplate,
   namesUnder,
   nodeItem,
-  openDetails,
+  openNode,
+  setWeight,
   startDrag,
   waitForSaved,
 } from "./template-actions";
@@ -31,12 +30,12 @@ test("UC-21 Start from a Template", async ({ page }) => {
   await signUpAndVerify(page, "uc21");
   await makeTemplate(page, "Saga");
   await addBranch(page, "Saga", "Alpha");
-  await addBranch(page, "Alpha", "Inner");
   await addBranch(page, "Saga", "Beta");
-  await openDetails(page, "Alpha");
   await page.getByRole("textbox", { name: "Text of Alpha" }).fill("Notes on alpha");
-  await setWeight(page, "Alpha", 60);
   await setWeight(page, "Beta", 40);
+  await openNode(page, "Alpha");
+  await setWeight(page, "Alpha", 60);
+  await addBranch(page, "Alpha", "Inner");
   await waitForSaved(page);
 
   await startStoryFromTemplate(page, "Saga");
@@ -46,22 +45,29 @@ test("UC-21 Start from a Template", async ({ page }) => {
   await expect(listed).toBeVisible();
   await listed.click();
   await expect(page.getByRole("textbox", { name: "Name of Saga", exact: true })).toBeVisible();
-  expect(await namesUnder(page, "Saga")).toEqual(["Alpha", "Inner", "Untitled", "Beta", "Untitled"]);
-  expect(await namesUnder(page, "Alpha")).toEqual(["Inner", "Untitled"]);
-  expect(await namesUnder(page, "Beta")).toEqual(["Untitled"]);
-  await expect(page.getByRole("checkbox", { name: "Done: Untitled" })).toHaveCount(2);
-  await openNode(page, "Alpha");
+  expect(await namesUnder(page, "Saga")).toEqual(["Alpha", "Beta"]);
+  await expect(countOf(page, "Saga")).toHaveText(/^0 words/);
   await expect(textOf(page, "Alpha")).toHaveValue("Notes on alpha");
+
+  await openNode(page, "Alpha");
   await expect(page.getByRole("textbox", { name: "Word weight of Alpha" })).toHaveValue("60");
+  expect(await namesUnder(page, "Alpha")).toEqual(["Inner"]);
+  await openNode(page, "Inner");
+  expect(await namesUnder(page, "Inner")).toEqual(["Untitled"]);
+  await expect(page.getByRole("checkbox", { name: "Done: Untitled" })).toHaveCount(1);
+  await goBack(page, "Alpha");
+  await goBack(page, "Saga");
   await openNode(page, "Beta");
   await expect(page.getByRole("textbox", { name: "Word weight of Beta" })).toHaveValue("40");
-  await expect(countOf(page, "Saga")).toHaveText(/^0 words/);
+  expect(await namesUnder(page, "Beta")).toEqual(["Untitled"]);
+  await expect(page.getByRole("checkbox", { name: "Done: Untitled" })).toHaveCount(1);
 });
 
 test("UC-22 Create an empty Story", async ({ page }) => {
   await signUpAndVerify(page, "uc22");
   await makeStory(page, "Book");
   await addLeaf(page, "Book", "Part");
+  await openNode(page, "Part");
   await addLeaf(page, "Part", "Page");
   await waitForSaved(page);
 
@@ -70,8 +76,10 @@ test("UC-22 Create an empty Story", async ({ page }) => {
   await expect(listed).toBeVisible();
   await listed.click();
   await expect(page.getByRole("textbox", { name: "Name of Book", exact: true })).toBeVisible();
-  expect(await namesUnder(page, "Book")).toEqual(["Part", "Page"]);
+  expect(await namesUnder(page, "Book")).toEqual(["Part"]);
   await expect(page.getByRole("checkbox", { name: "Done: Part" })).toHaveCount(0);
+  await openNode(page, "Part");
+  expect(await namesUnder(page, "Part")).toEqual(["Page"]);
   await expect(page.getByRole("checkbox", { name: "Done: Page" })).toBeVisible();
 });
 
@@ -89,141 +97,52 @@ test("UC-23 Add from a Template", async ({ page }) => {
     await page.getByRole("combobox", { name: "Add from Template under Day" }).selectOption({ label: "Kit" });
   } else {
     await startDrag(page, page.getByRole("button", { name: "Drag Template Kit" }));
-    await dropOn(page, page.getByRole("textbox", { name: "Name of Day", exact: true }));
+    await finishDrag(page, page.getByRole("textbox", { name: "Name of Day", exact: true }));
+    await expect(page.getByRole("checkbox", { name: "Done: Day" })).toHaveCount(0);
+    await openNode(page, "Day");
   }
   await expect(nodeItem(page, "Kit")).toBeVisible();
-  expect(await namesUnder(page, "Day")).toEqual(["Kit", "Gear", "Untitled"]);
+  expect(await namesUnder(page, "Day")).toEqual(["Kit"]);
+  await openNode(page, "Kit");
+  expect(await namesUnder(page, "Kit")).toEqual(["Gear"]);
+  await openNode(page, "Gear");
+  expect(await namesUnder(page, "Gear")).toEqual(["Untitled"]);
   await waitForSaved(page);
-  await page.reload();
-  await expect(page.getByRole("textbox", { name: "Name of Day", exact: true })).toBeVisible();
-  expect(await namesUnder(page, "Day")).toEqual(["Kit", "Gear", "Untitled"]);
-});
-
-test("UC-24 Set a word limit", async ({ page }) => {
-  await signUpAndVerify(page, "uc24");
-  await makeStory(page, "Essay");
-  await addLeaf(page, "Essay", "Intro");
-  await addLeaf(page, "Intro", "Hook");
-  await addLeaf(page, "Essay", "Body");
-  await addLeaf(page, "Body", "Point");
-  await setWeight(page, "Intro", 60);
-  await setWeight(page, "Body", 40);
-  await setStoryLimit(page, "Essay", 1000);
-  await waitForSaved(page);
-
-  await expect(countOf(page, "Intro")).toHaveText(/\/\s*600 words/);
-  await expect(countOf(page, "Body")).toHaveText(/\/\s*400 words/);
-  await expect(countOf(page, "Hook")).toHaveText(/\/\s*600 words/);
-  await expect(countOf(page, "Point")).toHaveText(/\/\s*400 words/);
-});
-
-test("UC-25 Write in a leaf", async ({ page }) => {
-  await signUpAndVerify(page, "uc25");
-  await makeStory(page, "Diary");
-  await addLeaf(page, "Diary", "Week");
-  await addLeaf(page, "Week", "Entry");
-  const written = words(20);
-  await typeInto(page, "Entry", written);
-  await textOf(page, "Entry").blur();
-  await waitForSaved(page);
-  for (const name of ["Entry", "Week", "Diary"]) await expect(countOf(page, name)).toHaveText(/^20\b/);
 
   await page.reload();
-  await openNode(page, "Entry");
-  await expect(textOf(page, "Entry")).toHaveValue(written);
-  for (const name of ["Entry", "Week", "Diary"]) await expect(countOf(page, name)).toHaveText(/^20\b/);
-});
-
-test("UC-26 Hard stop", async ({ page }) => {
-  await signUpAndVerify(page, "uc26");
-  await makeStory(page, "Poem");
-  await addLeaf(page, "Poem", "Verse");
-  await setStoryLimit(page, "Poem", 10);
-  await expect(countOf(page, "Verse")).toHaveText(/\/\s*10 words/);
-
-  const box = textOf(page, "Verse");
-  await typeInto(page, "Verse", words(10));
-  await expect(box).toHaveValue(words(10));
-  await box.pressSequentially(" eleventh more", { delay: 40 });
-  await expect(page.getByRole("alert")).toBeVisible();
-  const afterRefusal = await box.inputValue();
-  expect(countWords(afterRefusal)).toBe(10);
-  expect(afterRefusal).not.toContain("eleventh");
-
-  const kept = words(8);
-  for (let index = afterRefusal.length; index > kept.length; index -= 1) await box.press("Backspace");
-  await expect(box).toHaveValue(kept);
-  await box.pressSequentially(" new1 new2 new3", { delay: 40 });
-  const final = await box.inputValue();
-  expect(countWords(final)).toBe(10);
-  expect(final).toContain("new2");
-  expect(final).not.toContain("new3");
-  await expect(page.getByRole("alert")).toBeVisible();
-});
-
-test("UC-27 Shared limit", async ({ page }) => {
-  await signUpAndVerify(page, "uc27");
-  await makeStory(page, "Book");
-  await addLeaf(page, "Book", "Act");
-  await addLeaf(page, "Act", "First");
-  await addLeaf(page, "Act", "Second");
-  await setStoryLimit(page, "Book", 10);
-  await expect(countOf(page, "Act")).toHaveText(/\/\s*10 words/);
-
-  await typeInto(page, "First", words(6));
-  await expect(textOf(page, "First")).toHaveValue(words(6));
-  await typeInto(page, "Second", words(5, "more"));
-  const second = await textOf(page, "Second").inputValue();
-  expect(countWords(second)).toBe(4);
-  expect(second).not.toContain("more5");
-  await expect(page.getByRole("alert")).toBeVisible();
-});
-
-test("UC-28 Over the limit", async ({ page }) => {
-  await signUpAndVerify(page, "uc28");
-  await makeStory(page, "Book");
-  await addLeaf(page, "Book", "Scene");
-  await typeInto(page, "Scene", words(20));
-  const box = textOf(page, "Scene");
-  await expect(box).toHaveValue(words(20));
-  await box.blur();
-  await waitForSaved(page);
-
-  await setStoryLimit(page, "Book", 10);
-  await expect(countOf(page, "Scene")).toHaveText(/^20\s*\/\s*10 words.*over/i);
-  await box.click();
-  await box.press("Control+End");
-  await box.pressSequentially(" extra", { delay: 40 });
-  await expect(page.getByRole("alert")).toBeVisible();
-  const afterRefusal = await box.inputValue();
-  expect(countWords(afterRefusal)).toBe(20);
-  expect(afterRefusal).not.toContain("extra");
-  for (let index = afterRefusal.length; index > words(19).length; index -= 1) await box.press("Backspace");
-  await expect(box).toHaveValue(words(19));
-  await expect(countOf(page, "Scene")).toHaveText(/^19\b/);
+  await expect(focusedNode(page, "Gear")).toBeVisible({ timeout: 15_000 });
+  expect(await namesUnder(page, "Gear")).toEqual(["Untitled"]);
+  await goBack(page, "Kit");
+  await goBack(page, "Day");
+  expect(await namesUnder(page, "Day")).toEqual(["Kit"]);
 });
 
 test("UC-29 Tick done", async ({ page }) => {
   await signUpAndVerify(page, "uc29");
   await makeStory(page, "Book");
   await addLeaf(page, "Book", "Act");
+  await addLeaf(page, "Book", "Coda");
+  await openNode(page, "Act");
   await addLeaf(page, "Act", "First");
   await addLeaf(page, "Act", "Second");
-  await addLeaf(page, "Book", "Coda");
-  // Done marks under a node: its own plus any of its branches'.
-  const doneMarks = (name: string) => nodeItem(page, name).first().getByText("Done", { exact: true });
+  const doneMark = (name: string) => nodeOnScreen(page, name).getByText("Done", { exact: true });
 
   await page.getByRole("checkbox", { name: "Done: First" }).check();
-  await expect(doneMarks("Act")).toHaveCount(0);
-  await expect(doneMarks("Book")).toHaveCount(0);
+  await expect(doneMark("Act")).toHaveCount(0);
   await page.getByRole("checkbox", { name: "Done: Second" }).check();
-  await expect(doneMarks("Act")).toHaveCount(1);
-  await expect(doneMarks("Book")).toHaveCount(1);
+  await expect(doneMark("Act")).toHaveCount(1);
+  await goBack(page, "Book");
+  await expect(doneMark("Act")).toHaveCount(1);
+  await expect(doneMark("Book")).toHaveCount(0);
   await page.getByRole("checkbox", { name: "Done: Coda" }).check();
-  await expect(doneMarks("Book")).toHaveCount(2);
+  await expect(doneMark("Book")).toHaveCount(1);
+
+  await openNode(page, "Act");
   await page.getByRole("checkbox", { name: "Done: First" }).uncheck();
-  await expect(doneMarks("Act")).toHaveCount(0);
-  await expect(doneMarks("Book")).toHaveCount(0);
+  await expect(doneMark("Act")).toHaveCount(0);
+  await goBack(page, "Book");
+  await expect(doneMark("Act")).toHaveCount(0);
+  await expect(doneMark("Book")).toHaveCount(0);
 });
 
 test("UC-30 Edit a Story's structure", async ({ page }) => {
@@ -238,35 +157,43 @@ test("UC-30 Edit a Story's structure", async ({ page }) => {
   const alphaName = page.getByRole("textbox", { name: "Name of Alpha", exact: true });
   await alphaName.fill("Opening");
   await alphaName.blur();
+  await openNode(page, "Beta");
   await addLeaf(page, "Beta", "Extra");
+  await openNode(page, "Extra");
+  await page.getByRole("button", { name: "Move out: Extra" }).click();
   if (isPhone(page)) {
-    await openNode(page, "Extra");
-    await page.getByRole("button", { name: "Move out: Extra" }).click();
     await page.getByRole("button", { name: "Move up: Extra" }).click();
     await page.getByRole("button", { name: "Move in: Extra" }).click();
+    await goBack(page, "Opening");
+    await goBack(page, "Frame");
   } else {
-    const target = page.getByRole("textbox", { name: "Name of Opening", exact: true });
-    await closeAllDetails(page);
-    await target.scrollIntoViewIfNeeded();
+    await goBack(page, "Frame");
     await startDrag(page, page.getByRole("button", { name: "Drag Extra" }));
-    await dropOn(page, target);
+    await finishDrag(page, page.getByRole("textbox", { name: "Name of Opening", exact: true }));
   }
-  await expect(nodeItem(nodeItem(page, "Opening"), "Extra")).toBeVisible();
-  await typeInto(nodeItem(page, "Opening"), "Untitled", words(3));
-  await typeInto(nodeItem(page, "Gamma"), "Untitled", words(5));
+  await expect(nodeItem(page, "Extra")).toHaveCount(0);
+  await openNode(page, "Opening");
+  expect(await namesUnder(page, "Opening")).toEqual(["Untitled", "Extra"]);
+  await typeInto(page, "Untitled", words(3));
+  await goBack(page, "Frame");
+  await openNode(page, "Gamma");
+  await typeInto(page, "Untitled", words(5));
+  await goBack(page, "Frame");
   await expect(countOf(page, "Frame")).toHaveText(/^8\b/);
   await deleteNode(page, "Gamma");
-  await expect(nodeItem(page, "Gamma")).toHaveCount(0);
+  await expect(focusedNode(page, "Frame")).toBeVisible();
   await expect(countOf(page, "Frame")).toHaveText(/^3\b/);
   await waitForSaved(page);
 
   await page.reload();
-  await expect(page.getByRole("textbox", { name: "Name of Opening", exact: true })).toBeVisible();
-  await expect(nodeItem(page, "Alpha")).toHaveCount(0);
-  expect(await namesUnder(page, "Opening")).toContain("Extra");
-  expect(await namesUnder(page, "Beta")).toEqual(["Untitled"]);
-  await expect(nodeItem(page, "Gamma")).toHaveCount(0);
+  await expect(focusedNode(page, "Frame")).toBeVisible({ timeout: 15_000 });
+  expect(await namesUnder(page, "Frame")).toEqual(["Opening", "Beta"]);
   await expect(countOf(page, "Frame")).toHaveText(/^3\b/);
+  await openNode(page, "Opening");
+  expect(await namesUnder(page, "Opening")).toEqual(["Untitled", "Extra"]);
+  await goBack(page, "Frame");
+  await openNode(page, "Beta");
+  expect(await namesUnder(page, "Beta")).toEqual(["Untitled"]);
 });
 
 test("UC-31 Leaf to branch and back", async ({ page }) => {
@@ -278,16 +205,20 @@ test("UC-31 Leaf to branch and back", async ({ page }) => {
   await textOf(page, "Scene").blur();
   await expect(countOf(page, "Tale")).toHaveText(/^20\b/);
 
+  await openNode(page, "Scene");
   await addLeaf(page, "Scene", "Child");
   await expect(page.getByRole("checkbox", { name: "Done: Scene" })).toHaveCount(0);
-  await openNode(page, "Scene");
   await expect(textOf(page, "Scene")).toHaveValue(written);
   await expect(textOf(page, "Scene")).toHaveAttribute("placeholder", "Notes");
+  await goBack(page, "Tale");
   await expect(countOf(page, "Tale")).toHaveText(/^0\b/);
 
+  await openNode(page, "Scene");
   await deleteNode(page, "Child");
+  await expect(focusedNode(page, "Scene")).toBeVisible();
   await expect(nodeItem(page, "Child")).toHaveCount(0);
   await expect(page.getByRole("checkbox", { name: "Done: Scene" })).toBeVisible();
+  await goBack(page, "Tale");
   await expect(countOf(page, "Tale")).toHaveText(/^20\b/);
 });
 

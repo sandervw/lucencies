@@ -26,7 +26,7 @@ Current state and next work. Rewrite this file (`.claude/skills/handoff/SKILL.md
 - The licence. `README.md` and `package.json` say ISC.
 - Sharing a Story or Template, text search, and touch-first drag and drop.
 - Google sign-in is built and off; it turns on when the CEO's Google OAuth client is set as `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET`.
-- `sparse.css` has no small-screen layout until #13; a phone cuts the tree editor off below level 3.
+- `sparse.css` has no small-screen layout until #13.
 - A paste that passes a Leaf's Room is refused whole.
 - Node text is a plain text box; TipTap is in the architecture but not installed.
 
@@ -51,3 +51,5 @@ Current state and next work. Rewrite this file (`.claude/skills/handoff/SKILL.md
 - Run a black-box spec against a Preview with `BASE_URL=<preview url> npm run test:blackbox`.
 - The Turnstile widget `Lucencies` allows `lucencies.com` and `sam-vanwilligen.workers.dev`; its site key is in `src/web/frame/Turnstile.tsx`.
 - `frontend/.env` and `backend/.env` hold the first version's secrets, untracked.
+- The first version's source is in git history: `git show 0083b21^:frontend/src/<path>`. Read its screen before building or changing one here.
+- The editor's child list scrolls in its own box; a spec's drop follows its target with `finishDrag`.

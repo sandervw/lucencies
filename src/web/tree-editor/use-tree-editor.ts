@@ -5,17 +5,23 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { ApiError, describeProblem, getTree, sendEdit, sendTemplateAdd } from "../api-client/index";
 import { applyEdit, type Edit, type Node, type Tally, type TemplateAdd, type Tree, type TreeSummary } from "../../core/trees/index";
 
+const SAVE_PAUSE_MILLISECONDS = 800;
+const SAVE_FAILURE = "Couldn't save. Your last change was undone.";
+
 /** What the editor shows: loading, missing, failed, or a Tree to edit. */
 export type EditorState =
   | Readonly<{ status: "loading" }>
   | Readonly<{ status: "missing" }>
   | Readonly<{ status: "failed" }>
-  | Readonly<{ status: "ready"; tree: Tree; loadCount: number; unsavedEdits: number; problem: string | undefined }>;
+  | Readonly<{ status: "ready"; tree: Tree; loadCount: number; problem: string | undefined }>;
 
 type Ready = Extract<EditorState, { status: "ready" }>;
 
 /** Apply an Edit to the copy; true when core allowed it. */
 export type ApplyEdit = (edit: Edit) => boolean;
+
+/** Put typed text in the copy; returns the reason if refused. */
+export type WriteText = (nodeId: string, text: string) => string | undefined;
 
 /** Add from Template; the API copies, then the Tree reloads. */
 export type AddFromTemplate = (add: TemplateAdd) => void;
@@ -24,9 +30,10 @@ export type AddFromTemplate = (add: TemplateAdd) => void;
 export interface NodeActions {
   readonly tree: Tree;
   readonly edit: ApplyEdit;
+  readonly writeText: WriteText;
+  /** Send typed text now, without waiting for a pause. */
+  readonly saveText: () => void;
   readonly askDelete: (node: Node) => void;
-  /** Counts text typed but not yet sent. */
-  readonly holdDraft: (change: 1 | -1) => void;
   /** A Story's Tallies by Node ID; a Template has none. */
   readonly tallies: ReadonlyMap<string, Tally> | undefined;
   /** The Templates a Story may add from. */
@@ -34,17 +41,30 @@ export interface NodeActions {
   readonly addFromTemplate: AddFromTemplate;
 }
 
+/** The editor's state and the ways to change its Tree. */
+export type TreeEditor = Readonly<{
+  state: EditorState;
+  isSaving: boolean;
+  edit: ApplyEdit;
+  writeText: WriteText;
+  saveText: () => void;
+  addFromTemplate: AddFromTemplate;
+}>;
+
+// Text typed into one Node and not yet sent.
+type HeldText = Readonly<{ nodeId: string; text: string; timer: number }>;
+
 const whenReady = (change: (ready: Ready) => EditorState) => (state: EditorState) =>
   state.status === "ready" ? change(state) : state;
 
 /** Load a Tree; apply each Edit, then send it. */
-export const useTreeEditor = (
-  treeId: string,
-): Readonly<{ state: EditorState; edit: ApplyEdit; addFromTemplate: AddFromTemplate }> => {
+export const useTreeEditor = (treeId: string): TreeEditor => {
   const [state, setState] = useState<EditorState>({ status: "loading" });
+  const [unsavedCount, setUnsavedCount] = useState(0);
   // The newest copy; Edits in one tick build on it.
   const newestTree = useRef<Tree>(undefined);
   const sending = useRef(Promise.resolve());
+  const heldText = useRef<HeldText>(undefined);
   const loadCount = useRef(0);
 
   const load = useCallback(
@@ -53,7 +73,7 @@ export const useTreeEditor = (
         const tree = await getTree(treeId);
         newestTree.current = tree;
         loadCount.current += 1;
-        setState({ status: "ready", tree, loadCount: loadCount.current, unsavedEdits: 0, problem });
+        setState({ status: "ready", tree, loadCount: loadCount.current, problem });
       } catch (error) {
         const isMissing = error instanceof ApiError && error.status === 404;
         if (!isMissing) console.error(`Couldn't load tree ${treeId}`, error);
@@ -67,44 +87,78 @@ export const useTreeEditor = (
     void load(undefined);
   }, [load]);
 
+  // Requests go one at a time; a failed one reloads the Tree.
+  const queue = useCallback(
+    (request: () => Promise<void>, failure: string) => {
+      setUnsavedCount((count) => count + 1);
+      sending.current = sending.current
+        .then(request)
+        .catch((error: unknown) => load(describeProblem(error, failure)))
+        .finally(() => setUnsavedCount((count) => count - 1));
+    },
+    [load],
+  );
+
+  const saveText = useCallback(() => {
+    const held = heldText.current;
+    if (held === undefined) return;
+    window.clearTimeout(held.timer);
+    heldText.current = undefined;
+    queue(() => sendEdit(treeId, { type: "setText", nodeId: held.nodeId, text: held.text }), SAVE_FAILURE);
+    setUnsavedCount((count) => count - 1);
+  }, [treeId, queue]);
+
+  // Undefined while the Tree reloads; nothing applies then.
+  const applyToCopy = useCallback((change: Edit) => {
+    if (newestTree.current === undefined) return undefined;
+    const applied = applyEdit(newestTree.current, change);
+    if (applied.ok) {
+      newestTree.current = applied.tree;
+      setState(whenReady((ready) => ({ ...ready, tree: applied.tree, problem: undefined })));
+    }
+    return applied;
+  }, []);
+
   const edit = useCallback<ApplyEdit>(
     (change) => {
-      if (newestTree.current === undefined) return false;
-      const applied = applyEdit(newestTree.current, change);
-      if (!applied.ok) {
-        setState(whenReady((ready) => ({ ...ready, problem: applied.reason })));
-        return false;
-      }
-      newestTree.current = applied.tree;
-      setState(
-        whenReady((ready) => ({ ...ready, tree: applied.tree, unsavedEdits: ready.unsavedEdits + 1, problem: undefined })),
-      );
-      // A refused or failed save reloads the Tree the API holds.
-      sending.current = sending.current
-        .then(() => sendEdit(treeId, change))
-        .then(
-          () => setState(whenReady((ready) => ({ ...ready, unsavedEdits: ready.unsavedEdits - 1 }))),
-          (error: unknown) => load(describeProblem(error, "Couldn't save. Your last change was undone.")),
-        );
+      // Typed text goes first, so the API sees Edits in order.
+      saveText();
+      const applied = applyToCopy(change);
+      if (applied?.ok === false) setState(whenReady((ready) => ({ ...ready, problem: applied.reason })));
+      if (applied?.ok !== true) return false;
+      queue(() => sendEdit(treeId, change), SAVE_FAILURE);
       return true;
     },
-    [treeId, load],
+    [treeId, queue, saveText, applyToCopy],
+  );
+
+  const writeText = useCallback<WriteText>(
+    (nodeId, text) => {
+      if (heldText.current?.nodeId !== nodeId) saveText();
+      const applied = applyToCopy({ type: "setText", nodeId, text });
+      if (applied?.ok !== true) return applied?.reason;
+      // Each keystroke restarts the pause; one request sends the text.
+      if (heldText.current === undefined) setUnsavedCount((count) => count + 1);
+      else window.clearTimeout(heldText.current.timer);
+      heldText.current = { nodeId, text, timer: window.setTimeout(saveText, SAVE_PAUSE_MILLISECONDS) };
+      return undefined;
+    },
+    [saveText, applyToCopy],
   );
 
   const addFromTemplate = useCallback<AddFromTemplate>(
     (add) => {
+      saveText();
       // No Edit applies until the copied Nodes are loaded.
       newestTree.current = undefined;
-      setState(whenReady((ready) => ({ ...ready, unsavedEdits: ready.unsavedEdits + 1, problem: undefined })));
-      sending.current = sending.current
-        .then(() => sendTemplateAdd(treeId, add))
-        .then(
-          () => load(undefined),
-          (error: unknown) => load(describeProblem(error, "Couldn't add the Template. Try again.")),
-        );
+      const copyThenLoad = async () => {
+        await sendTemplateAdd(treeId, add);
+        await load(undefined);
+      };
+      queue(copyThenLoad, "Couldn't add the Template. Try again.");
     },
-    [treeId, load],
+    [treeId, load, queue, saveText],
   );
 
-  return { state, edit, addFromTemplate };
+  return { state, isSaving: unsavedCount > 0, edit, writeText, saveText, addFromTemplate };
 };

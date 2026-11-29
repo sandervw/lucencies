@@ -1,21 +1,12 @@
 import { readFile } from "node:fs/promises";
 import { expect, type Page } from "@playwright/test";
 import { addLeaf, makeStory } from "./story-actions";
-import { addBranch, makeTemplate, openDetails, waitForSaved } from "./template-actions";
+import { addBranch, goBack, makeTemplate, openNode, setWeight, waitForSaved } from "./template-actions";
 
-/** Types text into a node's text box. */
+/** Types text into the text box of a node on the screen. */
 export async function writeText(page: Page, name: string, text: string): Promise<void> {
-  await openDetails(page, name);
   const box = page.getByRole("textbox", { name: `Text of ${name}`, exact: true });
   await box.fill(text);
-  await box.blur();
-}
-
-// Sets a node's word weight.
-async function setWeight(page: Page, name: string, weight: string): Promise<void> {
-  await openDetails(page, name);
-  const box = page.getByRole("textbox", { name: `Word weight of ${name}`, exact: true });
-  await box.fill(weight);
   await box.blur();
 }
 
@@ -32,12 +23,14 @@ export const sampleStory = {
 export async function buildSampleStory(page: Page): Promise<void> {
   await makeStory(page, sampleStory.name);
   await addLeaf(page, "Tale", "Part");
-  await addLeaf(page, "Part", "Scene");
   await addLeaf(page, "Tale", "Ending");
   await writeText(page, "Tale", sampleStory.rootText);
+  await writeText(page, "Ending", sampleStory.endingText);
+  await openNode(page, "Part");
+  await addLeaf(page, "Part", "Scene");
   await writeText(page, "Part", sampleStory.branchText);
   await writeText(page, "Scene", sampleStory.sceneText);
-  await writeText(page, "Ending", sampleStory.endingText);
+  await goBack(page, "Tale");
   await waitForSaved(page);
 }
 
@@ -45,12 +38,14 @@ export async function buildSampleStory(page: Page): Promise<void> {
 export async function buildSampleTemplate(page: Page): Promise<void> {
   await makeTemplate(page, "Outline");
   await addBranch(page, "Outline", "Act One");
-  await addBranch(page, "Act One", "Beat");
   await addBranch(page, "Outline", "Act Two");
+  await setWeight(page, "Act Two", 60);
+  await openNode(page, "Act One");
   await writeText(page, "Act One", "Setup notes");
-  await setWeight(page, "Act One", "40");
+  await setWeight(page, "Act One", 40);
+  await addBranch(page, "Act One", "Beat");
   await writeText(page, "Beat", "Beat notes");
-  await setWeight(page, "Act Two", "60");
+  await goBack(page, "Outline");
   await waitForSaved(page);
 }
 

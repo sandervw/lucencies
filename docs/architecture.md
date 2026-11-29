@@ -24,7 +24,8 @@ Neither context imports the other. A shell calls contexts in turn and passes pla
 ## 2. Data flows
 
 - **Edit:** the web applies a core edit to its copy and sends the same edit to the API. The API loads the Tree's outline (every column but text), applies the same core edit, and writes the changed rows. A refused edit returns the reason and the web reloads the Tree.
-- **Write:** saving a Leaf's text sends the text; core counts the words and checks Room, and `accounts` gives the Word allowance. The store applies that number as a condition of the write, in one statement.
+- **Focus:** the tree editor shows one Node, named by the address's hash, with its children as cards; no hash shows the Root.
+- **Write:** each keystroke applies a set-text Edit to the web's copy, and the text is sent after a pause in typing. Core counts the words and checks Room, and `accounts` gives the Word allowance. The store applies that number as a condition of the write, in one statement.
 - **Start from Template:** the API loads the Template, core builds the Story with its Blank leaves, and the store inserts it with no allowance check.
 - **Add from Template:** the API loads the Story's outline and the Template, core copies the Template under the Node, and the web reloads the Story.
 - **Export:** no server call; core turns the loaded Tree into a Story file or Template file and the browser downloads it.
