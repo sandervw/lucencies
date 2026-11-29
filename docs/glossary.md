@@ -23,6 +23,7 @@ The ubiquitous language of Lucencies, one line per term, grouped by bounded cont
 - **Full:** a Leaf with no Room; it accepts only edits that lower its Word count.
 - **Over:** a Leaf whose Word count is above its Word limit, after an import, a lowered limit, or a Branch turning back into a Leaf.
 - **Done:** a Leaf the Writer ticked; a Branch or Story is Done when every Leaf under it is.
+- **Tally:** what a Story shows beside a Node: its Word count, Word limit, Room, Done, and whether it has Room, is Full, or is Over.
 - **Archive:** the list of Stories a Writer moved out of the Stories list. To archive a Story moves it there, and to restore it moves it back.
 - **Edit:** one change to a Tree, applied by core.
 - **Refusal:** core's answer to an Edit that breaks a rule, carrying the reason.

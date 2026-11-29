@@ -26,6 +26,7 @@ Neither context imports the other. A shell calls contexts in turn and passes pla
 - **Edit:** the web applies a core edit to its copy and sends the same edit to the API. The API loads the Tree's outline (every column but text), applies the same core edit, and writes the changed rows. A refused edit returns the reason and the web reloads the Tree.
 - **Write:** saving a Leaf's text sends the text; core counts the words and checks Room, and `accounts` gives the Word allowance. The store applies that number as a condition of the write, in one statement.
 - **Start from Template:** the API loads the Template, core builds the Story with its Blank leaves, and the store inserts it with no allowance check.
+- **Add from Template:** the API loads the Story's outline and the Template, core copies the Template under the Node, and the web reloads the Story.
 - **Export:** no server call; core turns the loaded Tree into a Story file or Template file and the browser downloads it.
 - **Import:** core parses the file in the browser to show errors early; the API parses the same input again before storing it.
 - **Sample:** core runs in the browser on a bundled Story; nothing is sent.
@@ -34,12 +35,12 @@ Neither context imports the other. A shell calls contexts in turn and passes pla
 ## 3. Domain model (Trees)
 
 - **Tree:** `id`, `kind` (`template` or `story`), `formatVersion`, the Root, and for a Story `wordLimit` (optional) and `archived`.
-- **Node:** `id`, `name` (1 to 120 characters, trimmed), `text` (Markdown without headings), `wordWeight` (1 to 100, default 100), ordered `children`, and for a Story's Leaf `done`.
+- **Node:** `id`, `name` (1 to 120 characters, trimmed), `text` (Markdown without headings), `wordCount` (the words in its own text), `wordWeight` (1 to 100, default 100), ordered `children`, and for a Story's Leaf `done`.
 - **Root, Branch, Leaf:** read from the Tree's kind and shape, never stored. The Root has no parent. In a Template every other Node is a Branch. In a Story a Node with children is a Branch and one without is a Leaf.
 - **Template copy:** Start and Add from Template copy every Node and put one Blank leaf under each Node that had no children. A copy that would pass level 6 or the Node cap is refused.
 - **Invariants:** one Root; no Node below level 6 in a Story or level 5 in a Template; at most 500 Nodes in a Tree; a Node's text is at most 100 KB in a Story and 4 KB in a Template.
 - **Words:** a word is a run of non-space characters, and only a Leaf's text counts. A Leaf that gains a child keeps its text as a note, stops counting, and loses its Done tick. A Branch that loses its last child counts again, which may leave it Over; removing and moving are never refused for that. Word limits, Room, Full, Over, and a Branch's Done are computed from the Tree and never stored.
-- **Edits:** each Edit is one of add (always a new Leaf), rename, move, remove (with descendants), set text, set Word weight, tick Done, set a Story's Word limit, archive, restore. Each returns a new Tree or a Refusal. Setting text is refused when it raises a Full or Over Leaf's Word count.
+- **Edits:** each Edit is one of add (always a new Leaf), rename, move, remove (with descendants), set text, set Word weight, tick Done, set a Story's Word limit, archive, restore. Each returns a new Tree or a Refusal. Setting text is refused when it adds words past a Leaf's Room; a paste that passes it is refused whole.
 - **Format versions:** `formats/` holds one reader per version; each turns stored rows or a Template file into the current Tree. Writers always write the current version. Once a Writer's Tree is saved under a version, that reader is frozen and any change to what a stored Node means adds a new version.
 
 ## 4. Storage (D1)
@@ -54,7 +55,7 @@ Timestamps are INTEGER epoch ms; IDs are TEXT; foreign keys cascade on delete. D
 | `nodes` | `id`, `tree_id`, `owner_id`, `parent_id`, `position`, `name`, `text`, `word_weight`, `word_count`, `done` | FK trees, user, parent node; `(tree_id, parent_id, position)` |
 | `processed_webhook_events` | `event_id`, `type`, `received_at` | PK `event_id` |
 
-`nodes.word_count` counts a Node's own text and is written with it; `trees.word_count` sums the Leaves and is rewritten by every edit that changes it. The Word total is the sum of `trees.word_count` over a Writer's Stories. Schema changes ship as Drizzle migrations; a change to a stored Node's meaning also adds a Format version.
+`nodes.word_count` counts a Node's own text and is written with it; `trees.word_count` sums the Leaves and is summed again in SQL by every save. The Word total is the sum of `trees.word_count` over a Writer's Stories. Schema changes ship as Drizzle migrations; a change to a stored Node's meaning also adds a Format version.
 
 The Tree cap is 200 Templates and 200 Stories on every Plan; `accounts` owns it and answers whether a Writer may add a Tree.
 
@@ -68,10 +69,11 @@ JSON; errors are `{ error: { code, message } }`; missing or foreign objects retu
 | GET | `/api/sign-in-options` | none | Whether Google sign-in is on |
 | GET | `/api/me` | session | Plan, Billing period, Word total, Word allowance |
 | DELETE | `/api/me` | session | Typed confirmation; cancels billing first, deletes nothing if that fails |
-| GET | `/api/trees?kind=&archived=` | session | Owner filter; Roots only |
-| POST | `/api/trees` | session | An empty Tree, a Story from a Template, or an imported Tree; size cap, core parse, Tree cap, allowance |
+| GET | `/api/trees?kind=&archived=` | session | Owner filter; Roots only, each with its Word count |
+| POST | `/api/trees` | session | An empty Tree, a Story from the Owner's Template, or an imported file; 2 MB cap, core parse, Tree cap for the kind made, allowance |
 | GET, DELETE | `/api/trees/:id` | session | Owner |
 | PATCH | `/api/trees/:id` | session | Owner; one core edit; allowance when words rise |
+| POST | `/api/trees/:id/template-copies` | session | Owner of the Story and the Template; Add from Template |
 | POST | `/api/billing/checkout` | session | `accounts` allows a verified Writer on the free Plan; `interval`; returns the Checkout URL |
 | POST | `/api/billing/portal` | session | Has a Stripe customer; returns the portal URL |
 | POST | `/api/webhooks/stripe` | signature | Raw body, idempotent |
@@ -92,7 +94,7 @@ src/
     main.tsx            picks a screen from the path
     landing/ lists/ tree-editor/ account/ pricing/ legal/
     api-client/         the only fetch calls
-    frame/              top bar, theme toggle, Turnstile
+    frame/              top bar, theme toggle, Turnstile, icons
     sparse.css          the only stylesheet
   api/                  Hono entry, routes/, guards/, stores/, auth/
   db/                   schema.ts, auth-schema.ts

@@ -27,7 +27,8 @@ A node's details hold tap controls: buttons to move it up, down, in (under the n
 - `npm run dev` serves the app at `http://localhost:5173`, and the bot check always passes there.
 - Mail is captured: `GET /api/local-mail?to=<address>` returns `{ "mail": [{ "to", "subject", "text" }] }`, oldest first.
 - Sign-up, log-in, and reset attempts are limited per client address. Each test sends its own `cf-connecting-ip` request header.
-- UC-10 runs only on production. The Story steps of UC-19 and UC-20 wait for Stories.
+- UC-10 runs only on production. The word-total checks of UC-32 and UC-35 wait for the Account page.
+- Type into a leaf with a word limit key by key; a paste that passes the limit is refused whole.
 
 ## Not covered
 
