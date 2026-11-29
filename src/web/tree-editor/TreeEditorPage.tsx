@@ -108,7 +108,10 @@ const Editor = ({ ready, edit, addFromTemplate }: EditorProps) => {
           />
         </ul>
       </main>
-      <DragOverlay>{draggedName === undefined ? null : <div className="card container">{draggedName}</div>}</DragOverlay>
+      {/* The overlay flies back after a drop; it must not catch clicks. */}
+      <DragOverlay style={{ pointerEvents: "none" }}>
+        {draggedName === undefined ? null : <div className="card container">{draggedName}</div>}
+      </DragOverlay>
       {doomed === undefined ? null : (
         <ConfirmModal
           question={`Delete "${doomed.name}" and everything under it?`}
