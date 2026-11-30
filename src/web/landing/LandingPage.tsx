@@ -14,28 +14,19 @@ export function LandingPage({ sample }: { readonly sample: ReactNode }): React.R
     <Frame session={session}>
       <main className="page container page-scroll">
         <div className="page-text">
-          <h1 className="page-title">Lucencies - a writing tool</h1>
-          <p>
-            <strong>Grow Templates</strong> in a tree-like structure: a root, branches, <em>leaves</em>
-          </p>
-          <p>
-            Drag and drop a template to <strong>Start Writing</strong>
-          </p>
-          <p>
-            <strong>Compose &amp; Edit</strong> directly within the tool
-          </p>
+          <h1 className="page-title">Lucencies</h1>
+          <p>Create outline Templates; give your Stories structure.</p>
+          <p>Try it out in the sample below.</p>
         </div>
         {sample}
         <div className="page-text">
           <h2 className="page-title">Features</h2>
           <ol>
-            <li>Reusable outline templates</li>
-            <li>Tree-based organization</li>
+            <li>Drag-and-drop reusable Templates</li>
+            <li>Tree-based Story structure</li>
             <li>Wordcount limits and tracking</li>
             <li>File downloads</li>
           </ol>
-          <h2 className="page-title">To Begin</h2>
-          <p>Sign in or create an account.</p>
           <div className="display-flex gap-medium">
             <a className="btn" href="/signup">
               Sign up

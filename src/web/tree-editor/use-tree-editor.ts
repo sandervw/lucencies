@@ -86,16 +86,23 @@ export const useTreeEditor = (treeId: string): TreeEditor => {
   const sending = useRef(Promise.resolve());
   const heldText = useRef<HeldText>(undefined);
   const loadCount = useRef(0);
+  const startedLoads = useRef(0);
 
   const load = useCallback(
     async (problem: Refused | undefined) => {
+      startedLoads.current += 1;
+      const started = startedLoads.current;
+      // An older load must not overwrite a newer one's Tree.
+      const isNewest = () => started === startedLoads.current;
       try {
         const [tree, usage] = await Promise.all([getTree(treeId), getMe()]);
+        if (!isNewest()) return;
         newestTree.current = tree;
         storedWords.current = { plan: usage.plan, total: usage.wordTotal };
         loadCount.current += 1;
         setState({ status: "ready", tree, loadCount: loadCount.current, problem });
       } catch (error) {
+        if (!isNewest()) return;
         const isMissing = error instanceof ApiError && error.status === 404;
         if (!isMissing) console.error(`Couldn't load tree ${treeId}`, error);
         setState({ status: isMissing ? "missing" : "failed" });

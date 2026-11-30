@@ -2,11 +2,11 @@ import { expect, test } from "@playwright/test";
 import { signUpAndVerify } from "./account-actions";
 import { countOf, countWords, textOf, typeInto, words } from "./story-actions";
 
-const sampleRoot = "The keeper's letter";
+const sampleRoot = "My First Story";
 
 test("UC-01 Landing page", async ({ page }) => {
   await page.goto("/");
-  await expect(page.getByRole("heading", { level: 1 })).toContainText(/Lucencies.*writing tool/);
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Lucencies");
   const sample = page.getByRole("region", { name: "Sample Story" });
   await expect(sample.getByRole("textbox", { name: "Text of Ending", exact: true })).toBeEditable();
   const menu = page.getByRole("navigation", { name: "Main" });
@@ -19,14 +19,14 @@ test("UC-02 Play with the sample", async ({ page }) => {
   await page.goto("/");
   const leaf = textOf(page, "Ending");
   await expect(countOf(page, "Ending")).toHaveText(/^0\s*\/\s*15 words$/);
-  await expect(countOf(page, sampleRoot)).toHaveText(/^23\s*\/\s*60 words$/);
+  await expect(countOf(page, sampleRoot)).toHaveText(/^20\s*\/\s*60 words$/);
 
   await typeInto(page, "Ending", "word1");
   await expect(countOf(page, "Ending")).toHaveText(/^1\s*\//);
-  await expect(countOf(page, sampleRoot)).toHaveText(/^24\s*\//);
+  await expect(countOf(page, sampleRoot)).toHaveText(/^21\s*\//);
   await leaf.pressSequentially(words(15).slice("word1".length), { delay: 40 });
   await expect(countOf(page, "Ending")).toHaveText(/^15\s*\/\s*15 words$/);
-  await expect(countOf(page, sampleRoot)).toHaveText(/^38\s*\//);
+  await expect(countOf(page, sampleRoot)).toHaveText(/^35\s*\//);
 
   await leaf.pressSequentially(" extra more", { delay: 40 });
   const afterRefusal = await leaf.inputValue();
@@ -45,7 +45,7 @@ test("UC-02 Play with the sample", async ({ page }) => {
   await page.reload();
   await expect(textOf(page, "Ending")).toHaveValue("");
   await expect(countOf(page, "Ending")).toHaveText(/^0\s*\/\s*15 words$/);
-  await expect(countOf(page, sampleRoot)).toHaveText(/^23\s*\/\s*60 words$/);
+  await expect(countOf(page, sampleRoot)).toHaveText(/^20\s*\/\s*60 words$/);
   await expect(page.getByRole("checkbox", { name: "Done: Ending" })).not.toBeChecked();
 });
 

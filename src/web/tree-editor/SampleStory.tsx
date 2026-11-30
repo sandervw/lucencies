@@ -56,7 +56,7 @@ export const SampleStory = () => {
     // A block, so the child list grows instead of scrolling.
     <section aria-label="Sample Story">
       <div className="card-header">
-        <span className="card-description flex-child-grow">Try it here. Nothing you type is saved.</span>
+        <span className="flex-child-grow" />
         <a className="btn" href={SIGN_UP}>
           Save
         </a>

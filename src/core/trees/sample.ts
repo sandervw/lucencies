@@ -19,21 +19,15 @@ const opening: Node = {
   done: true,
 };
 
-const middle: Node = {
-  ...sampleNode("sample-middle", "Middle", "What the letter asks of her.", 50),
-  children: [
-    sampleNode("sample-turn", "Turn", "She read it twice, then climbed the stairs.", 50),
-    sampleNode("sample-choice", "Choice", "", 50),
-  ],
-};
+const middle = sampleNode("sample-middle", "Middle", "Describe what the letter asks.", 50);
 
 const ending = sampleNode("sample-ending", "Ending", "", 25);
 
 const root: Node = {
   ...sampleNode(
     "sample-root",
-    "The keeper's letter",
-    "A sample Story. Each leaf has a word limit; tick a leaf when it is done.",
+    "My First Story",
+    "Each leaf below has a limit derived from the parent. Ticking a leaf marks it as done.",
     DEFAULT_WORD_WEIGHT,
   ),
   children: [opening, middle, ending],
