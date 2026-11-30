@@ -1,0 +1,75 @@
+import { readFile } from "node:fs/promises";
+import { expect, type Page } from "@playwright/test";
+import { addLeaf, makeStory } from "./story-actions";
+import { addBranch, goBack, makeTemplate, openNode, setWeight, waitForSaved } from "./template-actions";
+
+/** Types text into the text box of a node on the screen. */
+export async function writeText(page: Page, name: string, text: string): Promise<void> {
+  const box = page.getByRole("textbox", { name: `Text of ${name}`, exact: true });
+  await box.fill(text);
+  await box.blur();
+}
+
+/** The sample Story: Tale > Part > Scene, then Tale > Ending. */
+export const sampleStory = {
+  name: "Tale",
+  rootText: "Opening notes",
+  branchText: "Part notes",
+  sceneText: "Alpha beta gamma",
+  endingText: "The end",
+};
+
+/** Builds the sample Story with branches and leaves that hold text. */
+export async function buildSampleStory(page: Page): Promise<void> {
+  await makeStory(page, sampleStory.name);
+  await addLeaf(page, "Tale", "Part");
+  await addLeaf(page, "Tale", "Ending");
+  await writeText(page, "Tale", sampleStory.rootText);
+  await writeText(page, "Ending", sampleStory.endingText);
+  await openNode(page, "Part");
+  await addLeaf(page, "Part", "Scene");
+  await writeText(page, "Part", sampleStory.branchText);
+  await writeText(page, "Scene", sampleStory.sceneText);
+  await goBack(page, "Tale");
+  await waitForSaved(page);
+}
+
+/** Builds Outline > Act One > Beat, then Outline > Act Two. */
+export async function buildSampleTemplate(page: Page): Promise<void> {
+  await makeTemplate(page, "Outline");
+  await addBranch(page, "Outline", "Act One");
+  await addBranch(page, "Outline", "Act Two");
+  await setWeight(page, "Act Two", 60);
+  await openNode(page, "Act One");
+  await writeText(page, "Act One", "Setup notes");
+  await setWeight(page, "Act One", 40);
+  await addBranch(page, "Act One", "Beat");
+  await writeText(page, "Beat", "Beat notes");
+  await goBack(page, "Outline");
+  await waitForSaved(page);
+}
+
+/** Clicks a download button; returns the file's name and text. */
+export async function downloadFrom(page: Page, buttonName: string): Promise<{ name: string; text: string }> {
+  const downloading = page.waitForEvent("download");
+  await page.getByRole("button", { name: buttonName, exact: true }).click();
+  const download = await downloading;
+  const path = await download.path();
+  return { name: download.suggestedFilename(), text: await readFile(path, "utf8") };
+}
+
+/** Imports a file through the list's Import button. */
+export async function importFile(page: Page, name: string, mimeType: string, text: string): Promise<void> {
+  const choosing = page.waitForEvent("filechooser");
+  await page.getByRole("button", { name: "Import", exact: true }).click();
+  const chooser = await choosing;
+  await chooser.setFiles({ name, mimeType, buffer: Buffer.from(text, "utf8") });
+}
+
+/** Returns the lines of a file that hold something. */
+export function filledLines(text: string): string[] {
+  return text
+    .split(/\r?\n/)
+    .map((line) => line.trim())
+    .filter((line) => line !== "");
+}

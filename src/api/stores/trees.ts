@@ -1,14 +1,15 @@
 // Trees and their Nodes in D1; every function takes the Owner first.
 
-import { and, count, desc, eq, sql, type SQL } from "drizzle-orm";
+import { and, asc, count, desc, eq, inArray, isNotNull, isNull, sql, type SQL } from "drizzle-orm";
 import type { BatchItem } from "drizzle-orm/batch";
 import { drizzle, type DrizzleD1Database } from "drizzle-orm/d1";
 
 import {
   readStoredTree,
   storedNodesOf,
-  type Edit,
+  wordCountOf,
   type StoredNode,
+  type TemplateBranch,
   type Tree,
   type TreeKind,
   type TreeSummary,
@@ -17,11 +18,60 @@ import { nodes, trees } from "../../db/schema";
 
 type Statement = BatchItem<"sqlite">;
 type NodeText = typeof nodes.text | SQL.Aliased<string>;
+type Owned = Readonly<{ ownerId: string; treeId: string }>;
+type NodeChanges = Partial<Omit<StoredNode, "id">>;
+
+// D1 binds at most 100 parameters in one statement.
+const BOUND_PARAMETER_CAP = 99;
 
 const ownedTree = (ownerId: string, treeId: string) => and(eq(trees.ownerId, ownerId), eq(trees.id, treeId));
 const ownedNodes = (ownerId: string, treeId: string) => and(eq(nodes.ownerId, ownerId), eq(nodes.treeId, treeId));
-const ownedNode = (ownerId: string, treeId: string, nodeId: string) =>
-  and(ownedNodes(ownerId, treeId), eq(nodes.id, nodeId));
+const ownedNode = (owned: Owned, nodeId: string) => and(ownedNodes(owned.ownerId, owned.treeId), eq(nodes.id, nodeId));
+
+function chunked<Item>(items: readonly Item[], size: number): Item[][] {
+  return Array.from({ length: Math.ceil(items.length / size) }, (_, index) =>
+    items.slice(index * size, (index + 1) * size),
+  );
+}
+
+// Parents come before children, so each chunk's parents already exist.
+function insertNodes(connection: DrizzleD1Database, owned: Owned, rows: readonly StoredNode[]): Statement[] {
+  const values = rows.map((row) => ({ ...row, ...owned }));
+  const [first] = values;
+  if (first === undefined) {
+    return [];
+  }
+  const rowsPerStatement = Math.floor(BOUND_PARAMETER_CAP / Object.keys(first).length);
+  return chunked(values, rowsPerStatement).map((chunk) => connection.insert(nodes).values(chunk));
+}
+
+// Two parameters name the Owner and Tree; the rest name Nodes.
+function deleteNodes(connection: DrizzleD1Database, owned: Owned, nodeIds: readonly string[]): Statement[] {
+  return chunked(nodeIds, BOUND_PARAMETER_CAP - 2).map((chunk) =>
+    connection.delete(nodes).where(and(ownedNodes(owned.ownerId, owned.treeId), inArray(nodes.id, chunk))),
+  );
+}
+
+// The stored columns, except text, that differ between two rows.
+function changedColumns(before: StoredNode, after: StoredNode): NodeChanges {
+  return {
+    ...(after.parentId === before.parentId ? {} : { parentId: after.parentId }),
+    ...(after.position === before.position ? {} : { position: after.position }),
+    ...(after.name === before.name ? {} : { name: after.name }),
+    ...(after.wordWeight === before.wordWeight ? {} : { wordWeight: after.wordWeight }),
+    ...(after.wordCount === before.wordCount ? {} : { wordCount: after.wordCount }),
+    ...(after.done === before.done ? {} : { done: after.done }),
+  };
+}
+
+// Sums Leaf rows in SQL, so concurrent saves cannot leave it stale.
+function leafWordSum(owned: Owned): SQL<number> {
+  return sql<number>`case when ${trees.kind} = 'story' then (
+    select coalesce(sum(leaf.word_count), 0) from nodes leaf
+    where leaf.tree_id = ${owned.treeId} and leaf.owner_id = ${owned.ownerId} and leaf.parent_id is not null
+      and not exists (select 1 from nodes child where child.tree_id = leaf.tree_id and child.parent_id = leaf.id)
+  ) else 0 end`;
+}
 
 /** The Owner's Trees of one kind, newest first; Roots only. */
 export async function listTrees(
@@ -30,10 +80,29 @@ export async function listTrees(
   wanted: Readonly<{ kind: TreeKind; archived: boolean }>,
 ): Promise<TreeSummary[]> {
   return drizzle(database)
-    .select({ id: trees.id, kind: trees.kind, name: trees.name, updatedAt: trees.updatedAt })
+    .select({
+      id: trees.id,
+      kind: trees.kind,
+      rootId: nodes.id,
+      name: trees.name,
+      text: nodes.text,
+      wordCount: trees.wordCount,
+      updatedAt: trees.updatedAt,
+    })
     .from(trees)
+    .innerJoin(nodes, and(eq(nodes.treeId, trees.id), isNull(nodes.parentId)))
     .where(and(eq(trees.ownerId, ownerId), eq(trees.kind, wanted.kind), eq(trees.archived, wanted.archived)))
     .orderBy(desc(trees.updatedAt));
+}
+
+/** Every Node under the Roots of the Owner's Templates. */
+export async function listTemplateBranches(ownerId: string, database: D1Database): Promise<TemplateBranch[]> {
+  return drizzle(database)
+    .select({ id: nodes.id, templateId: nodes.treeId, name: nodes.name, text: nodes.text })
+    .from(nodes)
+    .innerJoin(trees, eq(trees.id, nodes.treeId))
+    .where(and(eq(trees.ownerId, ownerId), eq(trees.kind, "template"), isNotNull(nodes.parentId)))
+    .orderBy(desc(trees.updatedAt), asc(trees.id), asc(nodes.parentId), asc(nodes.position));
 }
 
 /** How many Trees of one kind the Owner holds. */
@@ -48,7 +117,7 @@ export async function countTrees(ownerId: string, database: D1Database, kind: Tr
 /** Store a new Tree and its Nodes for the Owner. */
 export async function insertTree(ownerId: string, database: D1Database, tree: Tree, now: number): Promise<void> {
   const connection = drizzle(database);
-  const rows = storedNodesOf(tree).map((row) => ({ ...row, treeId: tree.id, ownerId }));
+  const owned = { ownerId, treeId: tree.id };
   await connection.batch([
     connection.insert(trees).values({
       id: tree.id,
@@ -56,10 +125,13 @@ export async function insertTree(ownerId: string, database: D1Database, tree: Tr
       kind: tree.kind,
       name: tree.root.name,
       formatVersion: tree.formatVersion,
+      wordLimit: tree.wordLimit,
+      wordCount: wordCountOf(tree),
+      archived: tree.archived,
       createdAt: now,
       updatedAt: now,
     }),
-    connection.insert(nodes).values(rows),
+    ...insertNodes(connection, owned, storedNodesOf(tree)),
   ]);
 }
 
@@ -67,7 +139,13 @@ async function readTree(ownerId: string, database: D1Database, treeId: string, t
   const connection = drizzle(database);
   const [treeRows, nodeRows] = await connection.batch([
     connection
-      .select({ id: trees.id, kind: trees.kind, formatVersion: trees.formatVersion })
+      .select({
+        id: trees.id,
+        kind: trees.kind,
+        formatVersion: trees.formatVersion,
+        wordLimit: trees.wordLimit,
+        archived: trees.archived,
+      })
       .from(trees)
       .where(ownedTree(ownerId, treeId)),
     connection
@@ -78,6 +156,8 @@ async function readTree(ownerId: string, database: D1Database, treeId: string, t
         name: nodes.name,
         text,
         wordWeight: nodes.wordWeight,
+        wordCount: nodes.wordCount,
+        done: nodes.done,
       })
       .from(nodes)
       .where(ownedNodes(ownerId, treeId)),
@@ -96,63 +176,41 @@ export function loadOutline(ownerId: string, database: D1Database, treeId: strin
   return readTree(ownerId, database, treeId, sql<string>`''`.as("text"));
 }
 
-// The write an Edit needs beyond moving rows to new places.
-function editStatement(
-  connection: DrizzleD1Database,
-  owned: Readonly<{ ownerId: string; treeId: string }>,
-  edit: Edit,
-  row: StoredNode | undefined,
-): Statement | undefined {
-  const target = ownedNode(owned.ownerId, owned.treeId, edit.nodeId);
-  if (edit.type === "remove") {
-    return connection.delete(nodes).where(target);
-  }
-  if (row === undefined) {
-    throw new Error(`Edit ${edit.type} left no node ${edit.nodeId} in tree ${owned.treeId}`);
-  }
-  switch (edit.type) {
-    case "add":
-      return connection.insert(nodes).values({ ...row, ...owned });
-    case "rename":
-      return connection.update(nodes).set({ name: row.name }).where(target);
-    case "setText":
-      return connection.update(nodes).set({ text: row.text }).where(target);
-    case "setWordWeight":
-      return connection.update(nodes).set({ wordWeight: row.wordWeight }).where(target);
-    case "move":
-      return undefined;
-  }
-}
-
-/** Write what one applied Edit changed, in a single batch. */
-export async function saveEdit(
+/** Write how an outline changed; text only for textNodeId and new Nodes. */
+export async function saveTree(
   ownerId: string,
   database: D1Database,
-  change: Readonly<{ before: Tree; after: Tree; edit: Edit; now: number }>,
+  change: Readonly<{ before: Tree; after: Tree; textNodeId: string | undefined; now: number }>,
 ): Promise<void> {
   const connection = drizzle(database);
   const owned = { ownerId, treeId: change.after.id };
-  const placesBefore = new Map(storedNodesOf(change.before).map((row) => [row.id, row]));
-  const rows = storedNodesOf(change.after);
-  const hasNewPlace = (row: StoredNode): boolean => {
-    const was = placesBefore.get(row.id);
-    return was !== undefined && (was.parentId !== row.parentId || was.position !== row.position);
-  };
-  const placeStatements = rows.filter(hasNewPlace).map((row) =>
-    connection
-      .update(nodes)
-      .set({ parentId: row.parentId, position: row.position })
-      .where(ownedNode(ownerId, owned.treeId, row.id)),
-  );
-  const editRow = rows.find((row) => row.id === change.edit.nodeId);
-  const edited = editStatement(connection, owned, change.edit, editRow);
+  const rowsBefore = new Map(storedNodesOf(change.before).map((row) => [row.id, row]));
+  const rowsAfter = storedNodesOf(change.after);
+  const afterIds = new Set(rowsAfter.map((row) => row.id));
+  const updates = rowsAfter.flatMap((row) => {
+    const was = rowsBefore.get(row.id);
+    if (was === undefined) {
+      return [];
+    }
+    const columns = { ...changedColumns(was, row), ...(row.id === change.textNodeId ? { text: row.text } : {}) };
+    const isUnchanged = Object.keys(columns).length === 0;
+    return isUnchanged ? [] : [connection.update(nodes).set(columns).where(ownedNode(owned, row.id))];
+  });
+  // The Word count is summed last, after every Node row is written.
   await connection.batch([
     connection
       .update(trees)
-      .set({ name: change.after.root.name, updatedAt: change.now })
+      .set({
+        name: change.after.root.name,
+        wordLimit: change.after.wordLimit,
+        archived: change.after.archived,
+        updatedAt: change.now,
+      })
       .where(ownedTree(ownerId, owned.treeId)),
-    ...placeStatements,
-    ...(edited === undefined ? [] : [edited]),
+    ...deleteNodes(connection, owned, [...rowsBefore.keys()].filter((nodeId) => !afterIds.has(nodeId))),
+    ...insertNodes(connection, owned, rowsAfter.filter((row) => !rowsBefore.has(row.id))),
+    ...updates,
+    connection.update(trees).set({ wordCount: leafWordSum(owned) }).where(ownedTree(ownerId, owned.treeId)),
   ]);
 }
 

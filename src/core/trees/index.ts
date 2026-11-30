@@ -1,8 +1,24 @@
-// The Trees context: shapes, Edits, Levels, caps, and Format versions.
+// The Trees context: shapes, Edits, words, starts, files, and Format versions.
 
-export { applyEdit, editSchema, newTreeSchema, startTree } from "./edits";
-export type { Applied, Edit, Refusal, TreeStart } from "./edits";
-export { readStoredTree, storedNodesOf } from "./formats/index";
+export { applyEdit, editSchema } from "./edits";
+export type { Edit } from "./edits";
+export { readStoredTree, readTemplateFile, storedNodesOf, templateFileOf } from "./formats/index";
 export type { StoredNode, StoredTree } from "./formats/index";
-export { NAME_LENGTH_CAP, TREE_KINDS, placeOf, treeSchema, treeSummarySchema } from "./tree";
-export type { Node, Place, Tree, TreeKind, TreeSummary } from "./tree";
+export type { Applied, NextId, Refusal } from "./refusals";
+export { addFromTemplate, kindMadeBy, newTreeSchema, startTree, storyFromTemplate, templateAddSchema } from "./starts";
+export type { NewTree, TemplateAdd } from "./starts";
+export { fileNameOf, readStoryFile, storyFileTextOnly, storyFileWithHeadings } from "./story-file";
+export {
+  NAME_LENGTH_CAP,
+  TREE_KINDS,
+  addedTypeOf,
+  createdNameOf,
+  isLeaf,
+  placeOf,
+  templateBranchSchema,
+  treeSchema,
+  treeSummarySchema,
+} from "./tree";
+export type { CreatedType, Node, Place, TemplateBranch, Tree, TreeKind, TreeSummary } from "./tree";
+export { talliesOf, wordCountOf } from "./words";
+export type { Fill, Tally } from "./words";

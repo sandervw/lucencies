@@ -14,7 +14,8 @@ The ubiquitous language of Lucencies, one line per term, grouped by bounded cont
 - **Template:** a reusable Tree of Branches, with no Leaves, that gives a Story its structure, notes, and Word weights.
 - **Story:** a Tree that holds the writing; started empty, from a Template, or from a Story file.
 - **Start from Template:** copy a whole Template into a new Story, adding one Blank leaf under each Node that has no children.
-- **Add from Template:** copy a whole Template under a Node of an existing Story, the same way.
+- **Add from Template:** copy one Node of a Template, with everything under it, under a Node of an existing Story, the same way.
+- **Shelf:** the Template Nodes the right sidebar offers to copy: whole Templates on the Stories list, and every Template Branch in a Story's editor.
 - **Blank leaf:** the empty Leaf, named "Untitled", that a Template copy adds.
 - **Word count:** the words in a Leaf's text; a Branch's or Story's count is the sum of its Leaves.
 - **Word limit:** the most words a Node may hold; the Writer sets a Story's, and every other Node's is its parent's limit times its Word weight.
@@ -23,6 +24,8 @@ The ubiquitous language of Lucencies, one line per term, grouped by bounded cont
 - **Full:** a Leaf with no Room; it accepts only edits that lower its Word count.
 - **Over:** a Leaf whose Word count is above its Word limit, after an import, a lowered limit, or a Branch turning back into a Leaf.
 - **Done:** a Leaf the Writer ticked; a Branch or Story is Done when every Leaf under it is.
+- **Fill:** whether a Node has Room, is Full, or is Over.
+- **Tally:** what a Story shows beside a Node: its Word count, Word limit, Room, Fill, and Done.
 - **Archive:** the list of Stories a Writer moved out of the Stories list. To archive a Story moves it there, and to restore it moves it back.
 - **Edit:** one change to a Tree, applied by core.
 - **Refusal:** core's answer to an Edit that breaks a rule, carrying the reason.

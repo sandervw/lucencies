@@ -7,7 +7,8 @@ import { apiRequest, ignoreBody } from "./request";
 
 const socialBody = validation.object({ url: validation.string() });
 const signInOptionsBody = validation.object({ google: validation.boolean() });
-const sessionBody = validation.object({ user: validation.object({ email: validation.string() }) }).nullable();
+const sessionUser = validation.object({ email: validation.string(), name: validation.string() });
+const sessionBody = validation.object({ user: sessionUser }).nullable();
 
 // Where verification links land.
 const VERIFIED_PATH = "/email-verified";
@@ -19,7 +20,7 @@ export type Session =
   | Readonly<{ status: "loading" }>
   | Readonly<{ status: "visitor" }>
   | Readonly<{ status: "failed" }>
-  | Readonly<{ status: "signed-in"; email: string }>;
+  | Readonly<{ status: "signed-in"; email: string; name: string }>;
 
 /** Email and password, and the bot check's token. */
 export interface Credentials {
@@ -30,7 +31,7 @@ export interface Credentials {
 
 async function loadSession(): Promise<Session> {
   const session = await apiRequest("/api/auth/get-session", (body) => sessionBody.parse(body));
-  return session === null ? { status: "visitor" } : { status: "signed-in", email: session.user.email };
+  return session === null ? { status: "visitor" } : { status: "signed-in", ...session.user };
 }
 
 /** The viewer's session, loaded once per page. */

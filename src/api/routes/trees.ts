@@ -1,23 +1,68 @@
-// /api/trees: a Writer's Templates, each request scoped to its Owner.
+// /api/trees: a Writer's Templates and Stories, each scoped to its Owner.
 
 import { Hono } from "hono";
 import * as validation from "zod";
 
 import { TREE_CAP, mayAddTree } from "../../core/accounts/index";
-import { TREE_KINDS, applyEdit, editSchema, newTreeSchema, startTree } from "../../core/trees/index";
+import {
+  TREE_KINDS,
+  addFromTemplate,
+  applyEdit,
+  editSchema,
+  kindMadeBy,
+  newTreeSchema,
+  readStoryFile,
+  readTemplateFile,
+  startTree,
+  storyFromTemplate,
+  templateAddSchema,
+  type Applied,
+  type NewTree,
+  type Refusal,
+  type TreeKind,
+} from "../../core/trees/index";
 import { NOT_FOUND, apiError } from "../api-error";
 import type { AppEnvironment } from "../app-environment";
 import { capBodySize, describeIssues, parseBody } from "../guards/request-body";
 import { requireWriter } from "../guards/session";
-import { countTrees, deleteTree, insertTree, listTrees, loadOutline, loadTree, saveEdit } from "../stores/trees";
+import {
+  countTrees,
+  deleteTree,
+  insertTree,
+  listTemplateBranches,
+  listTrees,
+  loadOutline,
+  loadTree,
+  saveTree,
+} from "../stores/trees";
 
 // A full Node text, JSON-escaped, fits with room to spare.
 const BODY_BYTE_CAP = 256 * 1024;
+// An imported Story or Template file, JSON-escaped.
+const NEW_TREE_BYTE_CAP = 2 * 1024 * 1024;
+
+const KIND_NAMES: Readonly<Record<TreeKind, string>> = { template: "Templates", story: "Stories" };
 
 const listQuery = validation.object({
   kind: validation.enum(TREE_KINDS),
   archived: validation.enum(["true", "false"]).default("false"),
 });
+
+const nextId = (): string => crypto.randomUUID();
+
+// The new Tree, a Refusal, or undefined when the Template is missing.
+async function makeTree(ownerId: string, database: D1Database, start: NewTree): Promise<Applied | Refusal | undefined> {
+  switch (start.from) {
+    case "blank":
+      return startTree(start, nextId);
+    case "template": {
+      const template = await loadTree(ownerId, database, start.templateId);
+      return template === undefined ? undefined : storyFromTemplate(template, nextId);
+    }
+    case "file":
+      return start.kind === "story" ? readStoryFile(start, nextId) : readTemplateFile(start.text, nextId);
+  }
+}
 
 /** Routes mounted at /api/trees. */
 export const treeRoutes = new Hono<AppEnvironment>()
@@ -31,21 +76,31 @@ export const treeRoutes = new Hono<AppEnvironment>()
     const found = await listTrees(context.get("writer").id, context.env.DATABASE, wanted);
     return context.json({ trees: found });
   })
-  .post("/", capBodySize(BODY_BYTE_CAP), async (context) => {
+  .post("/", capBodySize(NEW_TREE_BYTE_CAP), async (context) => {
     const body = await parseBody(context.req.raw, newTreeSchema);
     if (!body.ok) {
       return context.json(apiError("invalid_request", body.reason), 400);
     }
     const ownerId = context.get("writer").id;
-    const started = startTree({ treeId: crypto.randomUUID(), rootId: crypto.randomUUID(), ...body.value });
-    if (!started.ok) {
-      return context.json(apiError("refused", started.reason), 422);
+    const database = context.env.DATABASE;
+    const kind = kindMadeBy(body.value);
+    if (!mayAddTree(await countTrees(ownerId, database, kind))) {
+      const message = `You can keep ${TREE_CAP} ${KIND_NAMES[kind]}. Delete one to add another.`;
+      return context.json(apiError("tree_cap", message), 409);
     }
-    if (!mayAddTree(await countTrees(ownerId, context.env.DATABASE, body.value.kind))) {
-      return context.json(apiError("tree_cap", `You can keep ${TREE_CAP} Templates. Delete one to add another.`), 409);
+    const made = await makeTree(ownerId, database, body.value);
+    if (made === undefined) {
+      return context.json(NOT_FOUND, 404);
     }
-    await insertTree(ownerId, context.env.DATABASE, started.tree, Date.now());
-    return context.json(started.tree, 201);
+    if (!made.ok) {
+      return context.json(apiError("refused", made.reason), 422);
+    }
+    await insertTree(ownerId, database, made.tree, Date.now());
+    return context.json(made.tree, 201);
+  })
+  .get("/template-branches", async (context) => {
+    const branches = await listTemplateBranches(context.get("writer").id, context.env.DATABASE);
+    return context.json({ branches });
   })
   .get("/:id", async (context) => {
     const tree = await loadTree(context.get("writer").id, context.env.DATABASE, context.req.param("id"));
@@ -61,11 +116,34 @@ export const treeRoutes = new Hono<AppEnvironment>()
     if (before === undefined) {
       return context.json(NOT_FOUND, 404);
     }
-    const applied = applyEdit(before, body.value);
+    const edit = body.value;
+    const applied = applyEdit(before, edit);
     if (!applied.ok) {
       return context.json(apiError("refused", applied.reason), 422);
     }
-    await saveEdit(ownerId, context.env.DATABASE, { before, after: applied.tree, edit: body.value, now: Date.now() });
+    const textNodeId = edit.type === "setText" ? edit.nodeId : undefined;
+    await saveTree(ownerId, context.env.DATABASE, { before, after: applied.tree, textNodeId, now: Date.now() });
+    return context.body(null, 204);
+  })
+  .post("/:id/template-copies", capBodySize(BODY_BYTE_CAP), async (context) => {
+    const body = await parseBody(context.req.raw, templateAddSchema);
+    if (!body.ok) {
+      return context.json(apiError("invalid_request", body.reason), 400);
+    }
+    const ownerId = context.get("writer").id;
+    const database = context.env.DATABASE;
+    const [before, template] = await Promise.all([
+      loadOutline(ownerId, database, context.req.param("id")),
+      loadTree(ownerId, database, body.value.templateId),
+    ]);
+    if (before === undefined || template === undefined) {
+      return context.json(NOT_FOUND, 404);
+    }
+    const applied = addFromTemplate(before, template, body.value, nextId);
+    if (!applied.ok) {
+      return context.json(apiError("refused", applied.reason), 422);
+    }
+    await saveTree(ownerId, database, { before, after: applied.tree, textNodeId: undefined, now: Date.now() });
     return context.body(null, 204);
   })
   .delete("/:id", async (context) => {

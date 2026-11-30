@@ -9,15 +9,15 @@ Current state and next work. Rewrite this file (`.claude/skills/handoff/SKILL.md
 
 ## State
 
-- Accounts (#7) and Templates (#8) are live: sign up, verify, log in, reset, the Templates list, and the tree editor. The Stories page is empty.
+- Accounts (#7), Templates (#8), Stories (#9), and export and import (#10) are live: Start and Add from Template, word limits with the hard stop, Done, the Archive, Story files, and Template files.
 - Production is `https://lucencies.sam-vanwilligen.workers.dev` with the `lucencies` D1; Previews share the `lucencies-preview` D1. Both hold the first migration and their three secrets. `docs/deployment.md` describes both.
 - Mail sends from `mail.lucencies.com` through Resend, with the sending-only key `lucencies-worker`.
 - The first version still runs on the `leaves` Worker and MongoDB Atlas; nothing deploys to it. The launch issue deletes it.
-- The backlog is issues #9 to #14, labeled `mvp`, in build order.
+- The backlog is issues #11 to #14, labeled `mvp`, in build order.
 
 ## Next
 
-1. #9 Stories. It reuses `src/web/tree-editor/` and `src/core/trees/`, adds word counts, limits, and Done, and fills the Stories page and the Story steps of UC-19 and UC-20.
+1. #11 Landing page, Sample, and legal pages, batched with #12 Billing once the CEO's Stripe account exists. #12 adds the Account page, which the word-total checks of UC-32 and UC-35 wait for.
 
 `docs/ceo-todo.md` lists what each issue needs from the CEO first. #13 waits on the CEO's visual direction; make no mockup before it.
 
@@ -26,7 +26,10 @@ Current state and next work. Rewrite this file (`.claude/skills/handoff/SKILL.md
 - The licence. `README.md` and `package.json` say ISC.
 - Sharing a Story or Template, text search, and touch-first drag and drop.
 - Google sign-in is built and off; it turns on when the CEO's Google OAuth client is set as `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET`.
-- `sparse.css` has no small-screen layout until #13; a phone cuts the tree editor off below level 3.
+- `sparse.css` has no small-screen layout until #13. On a phone the right sidebar is off the screen. The specs run at desktop width.
+- A paste that passes a Leaf's Room is refused whole.
+- The differences from the first version the CEO has left in place: plain text boxes, export buttons, Blank leaves in a Template copy, the short left sidebar, the level limits, and the Done tick.
+- Node text is a plain text box; TipTap is in the architecture but not installed.
 
 ## Gotchas
 
@@ -40,9 +43,15 @@ Current state and next work. Rewrite this file (`.claude/skills/handoff/SKILL.md
 - After a change to `wrangler.jsonc`, run `npm run types` and commit `worker-configuration.d.ts`; `npm run typecheck` fails on a stale one.
 - A binding goes in `wrangler.jsonc` twice: at the top level and under `previews`.
 - A schema change needs `npm run db:generate`, then the migration on the Preview D1 (`docs/deployment.md`), then the CEO's yes for production.
-- D1 allows 100 bound parameters a statement; a store that inserts many Nodes at once must chunk them.
+- D1 allows 100 bound parameters a statement; `src/api/stores/trees.ts` chunks its inserts and deletes.
+- The edit hook also fails a boolean parameter and a function past complexity 8.
+- A black-box spec types into a limited Leaf with `pressSequentially`; `fill` is a paste.
+- Add from Template has its own route, and the editor reloads the Story after it.
 - The black-box specs for accounts run on a local host only.
 - dnd-kit swallows a click for 50 ms after a drop; a spec's next click uses `delay`.
 - Run a black-box spec against a Preview with `BASE_URL=<preview url> npm run test:blackbox`.
 - The Turnstile widget `Lucencies` allows `lucencies.com` and `sam-vanwilligen.workers.dev`; its site key is in `src/web/frame/Turnstile.tsx`.
 - `frontend/.env` and `backend/.env` hold the first version's secrets, untracked.
+- The first version's source is in git history: `git show 0083b21^:frontend/src/<path>`. Read its screen before building or changing one here.
+- The editor's child list scrolls in its own box; a spec's drop follows its target with `finishDrag`.
+- Vite can keep serving a stale module after many edits; restart `npm run dev`.

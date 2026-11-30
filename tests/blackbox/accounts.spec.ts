@@ -11,6 +11,9 @@ import {
   submitSignUp,
   useOwnClientAddress,
 } from "./account-actions";
+import { writeText } from "./file-actions";
+import { addLeaf, makeStory } from "./story-actions";
+import { waitForSaved } from "./template-actions";
 
 test("UC-04 Sign up with email", async ({ page }) => {
   await useOwnClientAddress(page);
@@ -108,4 +111,20 @@ test("UC-12 No Google on previews", async ({ page }) => {
   await forgetSession(page);
   await submitLogIn(page, address, startingPassword);
   await expect(page).toHaveURL(/\/stories$/);
+});
+
+test("UC-13 Another writer's address", async ({ page }) => {
+  await signUpAndVerify(page, "uc13-first");
+  await makeStory(page, "Private Tale");
+  await addLeaf(page, "Private Tale", "Hidden Scene");
+  await writeText(page, "Hidden Scene", "Secret words here");
+  await waitForSaved(page);
+  const storyAddress = page.url();
+
+  await forgetSession(page);
+  await signUpAndVerify(page, "uc13-second");
+  await page.goto(storyAddress);
+  await expect(page.getByText(/not found/i)).toBeVisible();
+  await expect(page.getByText(/Private Tale|Hidden Scene|Secret words/)).toHaveCount(0);
+  await expect(page.getByRole("textbox", { name: /Private Tale|Hidden Scene/ })).toHaveCount(0);
 });

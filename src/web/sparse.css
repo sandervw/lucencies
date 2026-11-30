@@ -677,6 +677,13 @@ svg:hover {
 .drop-over {
   background-color: var(--color-accent);
 }
+/* A leaf's word count: lit when full, red when over its limit */
+[data-fill="full"] {
+  color: var(--color-accent);
+}
+[data-fill="over"] {
+  color: var(--color-danger);
+}
 /* Placeholder styling */
 .ProseMirror p.is-editor-empty:first-child::before,
 ::placeholder {

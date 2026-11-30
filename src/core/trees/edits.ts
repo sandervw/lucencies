@@ -3,21 +3,36 @@
 import * as validation from "zod";
 
 import {
-  CURRENT_FORMAT_VERSION,
+  GONE,
+  LEVEL_REFUSALS,
+  NODE_CAP_REFUSAL,
+  NO_ROOM_REFUSAL,
+  WORD_WEIGHT_REFUSAL,
+  checkedName,
+  passesByteCap,
+  refuse,
+  textRefusal,
+  wordWeightSchema,
+  type Applied,
+  type Refusal,
+} from "./refusals";
+import {
   DEEPEST_LEVEL,
-  DEFAULT_WORD_WEIGHT,
-  NAME_LENGTH_CAP,
   NODE_CAP,
   TEXT_BYTE_CAPS,
   UNTITLED,
+  WORD_LIMIT_CAP,
+  blankNode,
   countNodes,
   holdsNode,
+  isLeaf,
   levelsSpanned,
   placeOf,
+  replaceNode,
   type Node,
   type Tree,
-  type TreeKind,
 } from "./tree";
+import { countWords, mayHoldWords } from "./words";
 
 const nodeId = validation.uuid();
 
@@ -34,44 +49,31 @@ export const editSchema = validation.discriminatedUnion("type", [
   validation.strictObject({ type: validation.literal("remove"), nodeId }),
   validation.strictObject({ type: validation.literal("setText"), nodeId, text: validation.string() }),
   validation.strictObject({ type: validation.literal("setWordWeight"), nodeId, wordWeight: validation.number() }),
+  validation.strictObject({ type: validation.literal("setDone"), nodeId, done: validation.boolean() }),
+  validation.strictObject({ type: validation.literal("setWordLimit"), wordLimit: validation.number().nullable() }),
+  validation.strictObject({ type: validation.literal("archive") }),
+  validation.strictObject({ type: validation.literal("restore") }),
 ]);
 
 /** One change to a Tree, applied by core. */
 export type Edit = validation.infer<typeof editSchema>;
 
-/** Core's answer to an Edit that breaks a rule. */
-export type Refusal = Readonly<{ ok: false; reason: string }>;
+type NodeEdit = Extract<Edit, { nodeId: string }>;
+type StoryEdit = Exclude<Edit, NodeEdit>;
 
-/** The new Tree an allowed Edit makes. */
-export type Applied = Readonly<{ ok: true; tree: Tree }>;
-
-const GONE = "That node is no longer in the tree.";
-const LEVEL_REFUSALS: Readonly<Record<TreeKind, string>> = {
-  template: "A Template goes down to five levels.",
-  story: "A Story goes down to six levels.",
-};
-
-const refuse = (reason: string): Refusal => ({ ok: false, reason });
 const withRoot = (tree: Tree, root: Node): Applied => ({ ok: true, tree: { ...tree, root } });
-
-function replaceNode(node: Node, replacedId: string, change: (found: Node) => Node): Node {
-  if (node.id === replacedId) {
-    return change(node);
-  }
-  return { ...node, children: node.children.map((child) => replaceNode(child, replacedId, change)) };
-}
 
 function withoutNode(node: Node, removedId: string): Node {
   const kept = node.children.filter((child) => child.id !== removedId);
   return { ...node, children: kept.map((child) => withoutNode(child, removedId)) };
 }
 
-// A trimmed name, or the Refusal for an empty or long one.
-function checkedName(name: string): string | Refusal {
-  const trimmed = name.trim();
-  const isAllowed = trimmed.length >= 1 && trimmed.length <= NAME_LENGTH_CAP;
-  return isAllowed ? trimmed : refuse(`A name has 1 to ${NAME_LENGTH_CAP} characters.`);
-}
+// A Node that gains a child loses its Done tick.
+const withChild = (parent: Node, child: Node, position: number): Node => ({
+  ...parent,
+  done: false,
+  children: parent.children.toSpliced(position, 0, child),
+});
 
 function add(tree: Tree, edit: Extract<Edit, { type: "add" }>): Applied | Refusal {
   const parent = placeOf(tree, edit.parentId);
@@ -82,14 +84,16 @@ function add(tree: Tree, edit: Extract<Edit, { type: "add" }>): Applied | Refusa
     return refuse("That node is already in the tree.");
   }
   if (countNodes(tree.root) >= NODE_CAP) {
-    return refuse(`A tree holds at most ${NODE_CAP} nodes.`);
+    return refuse(NODE_CAP_REFUSAL);
   }
   if (parent.level >= DEEPEST_LEVEL[tree.kind]) {
     return refuse(LEVEL_REFUSALS[tree.kind]);
   }
-  const added: Node = { id: edit.nodeId, name: UNTITLED, text: "", wordWeight: DEFAULT_WORD_WEIGHT, children: [] };
-  const root = replaceNode(tree.root, edit.parentId, (found) => ({ ...found, children: [...found.children, added] }));
-  return withRoot(tree, root);
+  const added = blankNode(edit.nodeId, UNTITLED);
+  return withRoot(
+    tree,
+    replaceNode(tree.root, edit.parentId, (found) => withChild(found, added, found.children.length)),
+  );
 }
 
 function rename(tree: Tree, edit: Extract<Edit, { type: "rename" }>): Applied | Refusal {
@@ -119,8 +123,11 @@ function move(tree: Tree, edit: Extract<Edit, { type: "move" }>): Applied | Refu
     return refuse(LEVEL_REFUSALS[tree.kind]);
   }
   // A position past the end lands the Node last.
-  const place = (found: Node): Node => ({ ...found, children: found.children.toSpliced(edit.position, 0, moved.node) });
-  return withRoot(tree, replaceNode(withoutNode(tree.root, edit.nodeId), edit.parentId, place));
+  const lifted = withoutNode(tree.root, edit.nodeId);
+  return withRoot(
+    tree,
+    replaceNode(lifted, edit.parentId, (found) => withChild(found, moved.node, edit.position)),
+  );
 }
 
 function remove(tree: Tree, edit: Extract<Edit, { type: "remove" }>): Applied | Refusal {
@@ -132,22 +139,42 @@ function remove(tree: Tree, edit: Extract<Edit, { type: "remove" }>): Applied | 
 
 function setText(tree: Tree, edit: Extract<Edit, { type: "setText" }>): Applied | Refusal {
   const byteCap = TEXT_BYTE_CAPS[tree.kind];
-  if (new TextEncoder().encode(edit.text).length > byteCap) {
-    return refuse(`A node's text holds at most ${byteCap / 1024} KB here.`);
+  if (passesByteCap(edit.text, byteCap)) {
+    return refuse(textRefusal(byteCap));
   }
-  return withRoot(tree, replaceNode(tree.root, edit.nodeId, (found) => ({ ...found, text: edit.text })));
+  const wordCount = countWords(edit.text);
+  const wordsBefore = placeOf(tree, edit.nodeId)?.node.wordCount ?? 0;
+  if (!mayHoldWords(tree, edit.nodeId, wordsBefore, wordCount)) {
+    return refuse(NO_ROOM_REFUSAL);
+  }
+  return withRoot(tree, replaceNode(tree.root, edit.nodeId, (found) => ({ ...found, text: edit.text, wordCount })));
 }
 
 function setWordWeight(tree: Tree, edit: Extract<Edit, { type: "setWordWeight" }>): Applied | Refusal {
   const { wordWeight } = edit;
-  const isAllowed = Number.isInteger(wordWeight) && wordWeight >= 1 && wordWeight <= 100;
-  if (!isAllowed) {
-    return refuse("A word weight is a whole number from 1 to 100.");
+  if (!wordWeightSchema.safeParse(wordWeight).success) {
+    return refuse(WORD_WEIGHT_REFUSAL);
   }
   return withRoot(tree, replaceNode(tree.root, edit.nodeId, (found) => ({ ...found, wordWeight })));
 }
 
-function applyKnown(tree: Tree, edit: Edit): Applied | Refusal {
+function setDone(tree: Tree, edit: Extract<Edit, { type: "setDone" }>): Applied | Refusal {
+  const place = placeOf(tree, edit.nodeId);
+  if (place === undefined || !isLeaf(tree.kind, place)) {
+    return refuse("Only a Story's leaf can be ticked done.");
+  }
+  return withRoot(tree, replaceNode(tree.root, edit.nodeId, (found) => ({ ...found, done: edit.done })));
+}
+
+function setWordLimit(story: Tree, wordLimit: number | null): Applied | Refusal {
+  const isAllowed = wordLimit === null || (Number.isInteger(wordLimit) && wordLimit >= 1 && wordLimit <= WORD_LIMIT_CAP);
+  if (!isAllowed) {
+    return refuse(`A word limit is a whole number from 1 to ${WORD_LIMIT_CAP.toLocaleString("en-US")}.`);
+  }
+  return { ok: true, tree: { ...story, wordLimit } };
+}
+
+function applyToNode(tree: Tree, edit: NodeEdit): Applied | Refusal {
   switch (edit.type) {
     case "add":
       return add(tree, edit);
@@ -161,29 +188,32 @@ function applyKnown(tree: Tree, edit: Edit): Applied | Refusal {
       return setText(tree, edit);
     case "setWordWeight":
       return setWordWeight(tree, edit);
+    case "setDone":
+      return setDone(tree, edit);
+  }
+}
+
+function applyToStory(tree: Tree, edit: StoryEdit): Applied | Refusal {
+  if (tree.kind !== "story") {
+    return refuse("Only a Story has a word limit and an archive.");
+  }
+  switch (edit.type) {
+    case "setWordLimit":
+      return setWordLimit(tree, edit.wordLimit);
+    case "archive":
+      return { ok: true, tree: { ...tree, archived: true } };
+    case "restore":
+      return { ok: true, tree: { ...tree, archived: false } };
   }
 }
 
 /** Apply one Edit; the Tree is never changed in place. */
 export function applyEdit(tree: Tree, edit: Edit): Applied | Refusal {
-  if (placeOf(tree, edit.nodeId) === undefined && edit.type !== "add") {
+  if (!("nodeId" in edit)) {
+    return applyToStory(tree, edit);
+  }
+  if (edit.type !== "add" && placeOf(tree, edit.nodeId) === undefined) {
     return refuse(GONE);
   }
-  return applyKnown(tree, edit);
-}
-
-/** What a Writer sends to start a Template. */
-export const newTreeSchema = validation.strictObject({ kind: validation.literal("template"), name: validation.string() });
-
-/** The IDs, kind, and name a new Tree starts with. */
-export type TreeStart = Readonly<{ treeId: string; rootId: string; kind: TreeKind; name: string }>;
-
-/** A new Tree holding only its Root, or a Refusal. */
-export function startTree(start: TreeStart): Applied | Refusal {
-  const name = checkedName(start.name);
-  if (typeof name !== "string") {
-    return name;
-  }
-  const root: Node = { id: start.rootId, name, text: "", wordWeight: DEFAULT_WORD_WEIGHT, children: [] };
-  return { ok: true, tree: { id: start.treeId, kind: start.kind, formatVersion: CURRENT_FORMAT_VERSION, root } };
+  return applyToNode(tree, edit);
 }

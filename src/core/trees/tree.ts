@@ -14,11 +14,20 @@ export type Node = Readonly<{
   name: string;
   text: string;
   wordWeight: number;
+  wordCount: number;
+  done: boolean;
   children: readonly Node[];
 }>;
 
 /** A Root and all its descendants, owned by one Writer. */
-export type Tree = Readonly<{ id: string; kind: TreeKind; formatVersion: number; root: Node }>;
+export type Tree = Readonly<{
+  id: string;
+  kind: TreeKind;
+  formatVersion: number;
+  wordLimit: number | null;
+  archived: boolean;
+  root: Node;
+}>;
 
 /** A Node, its parent, and its Level; the Root is level 1. */
 export type Place = Readonly<{ node: Node; parent: Node | undefined; level: number }>;
@@ -38,38 +47,69 @@ export const NAME_LENGTH_CAP = 120;
 /** The most bytes a Node's text may take, by kind of Tree. */
 export const TEXT_BYTE_CAPS: Readonly<Record<TreeKind, number>> = { template: 4 * 1024, story: 100 * 1024 };
 
+/** The highest Word limit a Writer may set on a Story. */
+export const WORD_LIMIT_CAP = 10_000_000;
+
 /** A new Node's Word weight. */
 export const DEFAULT_WORD_WEIGHT = 100;
 
 /** The name a new Node starts with. */
 export const UNTITLED = "Untitled";
 
+/** What a create card makes: a Root, a Leaf, or a Branch. */
+export type CreatedType = "root" | "leaf" | "branch";
+
+/** What a Node added to a Tree of this kind starts as. */
+export const addedTypeOf = (kind: TreeKind): CreatedType => (kind === "story" ? "leaf" : "branch");
+
+/** The name a create card gives: the typed one, or "New leaf". */
+export const createdNameOf = (typedName: string, type: CreatedType): string =>
+  typedName.trim() === "" ? `New ${type}` : typedName;
+
 const nodeSchema: validation.ZodType<Node> = validation.strictObject({
   id: validation.string(),
   name: validation.string(),
   text: validation.string(),
   wordWeight: validation.number(),
+  wordCount: validation.number(),
+  done: validation.boolean(),
   get children() {
     return validation.array(nodeSchema);
   },
 });
 
-/** A Tree in a list: its Root's name, never its Nodes. */
+/** A Tree in a list: its Root's name and text only. */
 export const treeSummarySchema = validation.strictObject({
   id: validation.string(),
   kind: validation.enum(TREE_KINDS),
+  rootId: validation.string(),
   name: validation.string(),
+  text: validation.string(),
+  wordCount: validation.number(),
   updatedAt: validation.number(),
 });
 
-/** One row of the Templates or Stories list. */
+/** One card of the Templates or Stories list. */
 export type TreeSummary = validation.infer<typeof treeSummarySchema>;
+
+/** One Node under a Template's Root, as a Story's shelf lists it. */
+export const templateBranchSchema = validation.strictObject({
+  id: validation.string(),
+  templateId: validation.string(),
+  name: validation.string(),
+  text: validation.string(),
+});
+
+/** A Template Node a Writer may copy into a Story. */
+export type TemplateBranch = validation.infer<typeof templateBranchSchema>;
 
 /** A Tree as the API sends it. */
 export const treeSchema: validation.ZodType<Tree> = validation.strictObject({
   id: validation.string(),
   kind: validation.enum(TREE_KINDS),
   formatVersion: validation.number(),
+  wordLimit: validation.number().nullable(),
+  archived: validation.boolean(),
   root: nodeSchema,
 });
 
@@ -89,6 +129,29 @@ function placeUnder(node: Node, parent: Node | undefined, level: number, nodeId:
 /** Where a Node sits in a Tree; undefined when absent. */
 export function placeOf(tree: Tree, nodeId: string): Place | undefined {
   return placeUnder(tree.root, undefined, 1, nodeId);
+}
+
+/** A new Node with no text, at the default Word weight. */
+export function blankNode(id: string, name: string): Node {
+  return { id, name, text: "", wordWeight: DEFAULT_WORD_WEIGHT, wordCount: 0, done: false, children: [] };
+}
+
+/** A Tree of the current Format version around a Root. */
+export function treeAround(id: string, kind: TreeKind, root: Node): Tree {
+  return { id, kind, formatVersion: CURRENT_FORMAT_VERSION, wordLimit: null, archived: false, root };
+}
+
+/** True for a Story's Node under the Root with no children. */
+export function isLeaf(kind: TreeKind, place: Place): boolean {
+  return kind === "story" && place.parent !== undefined && place.node.children.length === 0;
+}
+
+/** The Node rebuilt with one descendant changed. */
+export function replaceNode(node: Node, replacedId: string, change: (found: Node) => Node): Node {
+  if (node.id === replacedId) {
+    return change(node);
+  }
+  return { ...node, children: node.children.map((child) => replaceNode(child, replacedId, change)) };
 }
 
 /** True when the Node or a descendant has this ID. */
