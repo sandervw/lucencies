@@ -17,6 +17,20 @@ import {
   verifyEmail,
 } from "./auth-requests";
 
+const clockMinute = (): number => Math.floor(Date.now() / 60_000);
+
+// The limiter counts by clock minute; a run crossing one starts over.
+const elevenWrongSignIns = async (): Promise<number[]> => {
+  const startMinute = clockMinute();
+  const email = freshEmail("limited");
+  const clientIp = freshIp();
+  const statuses: number[] = [];
+  for (let attempt = 0; attempt < 11; attempt += 1) {
+    statuses.push((await signIn(email, "not the password", clientIp)).status);
+  }
+  return clockMinute() === startMinute ? statuses : elevenWrongSignIns();
+};
+
 describe("sign-up", () => {
   it("ignores plan and Stripe fields", async () => {
     const email = freshEmail("plan");
@@ -98,13 +112,7 @@ describe("sessions", () => {
   });
 
   it("refuse the eleventh attempt from one address within a minute", async () => {
-    const email = freshEmail("limited");
-    const clientIp = freshIp();
-    const statuses: number[] = [];
-
-    for (let attempt = 0; attempt < 11; attempt += 1) {
-      statuses.push((await signIn(email, "not the password", clientIp)).status);
-    }
+    const statuses = await elevenWrongSignIns();
 
     expect(statuses.slice(0, 10)).toEqual(Array.from({ length: 10 }, () => 401));
     expect(statuses[10]).toBe(429);
