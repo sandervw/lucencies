@@ -3,7 +3,15 @@
 import { Hono } from "hono";
 import * as validation from "zod";
 
-import { TREE_CAP, allowanceRefusalFor, mayAddTree, wordAllowanceFor, type Plan } from "../../core/accounts/index";
+import {
+  TREE_CAP,
+  addsWords,
+  allowanceRefusalFor,
+  mayAddTree,
+  wordAllowanceFor,
+  type Plan,
+  type WordChange,
+} from "../../core/accounts/index";
 import {
   TREE_KINDS,
   addFromTemplate,
@@ -33,7 +41,6 @@ import { getBillingAccount } from "../stores/billing-accounts";
 import {
   countTrees,
   deleteTree,
-  insertImportedStory,
   insertTree,
   listTemplateBranches,
   listTrees,
@@ -68,35 +75,46 @@ async function planOf(ownerId: string, database: D1Database): Promise<Plan> {
   return account.plan;
 }
 
-// Store a new Tree; an imported Story must fit the Word allowance.
-async function storeNewTree(ownerId: string, database: D1Database, start: NewTree, tree: Tree) {
-  if (start.from !== "file" || tree.kind !== "story") {
-    await insertTree(ownerId, database, tree, Date.now());
-    return undefined;
-  }
-  const plan = await planOf(ownerId, database);
-  const imported = { story: tree, wordAllowance: wordAllowanceFor(plan), now: Date.now() };
-  return (await insertImportedStory(ownerId, database, imported)) ? undefined : allowanceRefusal(plan);
+// The Plan when a write adds words and must fit the allowance.
+async function planIfAddingWords(ownerId: string, database: D1Database, change: WordChange) {
+  return addsWords(change) ? planOf(ownerId, database) : undefined;
 }
 
-// Save an applied Edit; rising text must fit the Word allowance.
+function wordCountAt(tree: Tree, nodeId: string): number {
+  const place = placeOf(tree, nodeId);
+  if (place === undefined) {
+    throw new Error(`Node ${nodeId} is missing from the edited Tree`);
+  }
+  return place.node.wordCount;
+}
+
+// Store a new Tree; an imported Story must fit the Word allowance.
+async function storeNewTree(ownerId: string, database: D1Database, start: NewTree, tree: Tree) {
+  const words = { before: 0, after: wordCountOf(tree) };
+  const plan = start.from === "file" ? await planIfAddingWords(ownerId, database, words) : undefined;
+  const wordAllowance = plan === undefined ? undefined : wordAllowanceFor(plan);
+  const wasStored = await insertTree(ownerId, database, { tree, wordAllowance, now: Date.now() });
+  return wasStored || plan === undefined ? undefined : allowanceRefusal(plan);
+}
+
+// Save an applied Edit; one that adds words must fit the allowance.
 async function storeEdit(ownerId: string, database: D1Database, change: Readonly<{ before: Tree; after: Tree; edit: Edit }>) {
   const { before, after, edit } = change;
-  if (edit.type !== "setText") {
-    await saveTree(ownerId, database, { before, after, now: Date.now() });
-    return undefined;
-  }
-  const plan = await planOf(ownerId, database);
-  const wasSaved = await saveText(ownerId, database, {
-    treeId: before.id,
-    nodeId: edit.nodeId,
-    text: edit.text,
-    wordCount: placeOf(after, edit.nodeId)?.node.wordCount ?? 0,
-    wordsRise: wordCountOf(after) > wordCountOf(before),
-    wordAllowance: wordAllowanceFor(plan),
-    now: Date.now(),
-  });
-  return wasSaved ? undefined : allowanceRefusal(plan);
+  const plan = await planIfAddingWords(ownerId, database, { before: wordCountOf(before), after: wordCountOf(after) });
+  const wordAllowance = plan === undefined ? undefined : wordAllowanceFor(plan);
+  const now = Date.now();
+  const wasSaved =
+    edit.type === "setText"
+      ? await saveText(ownerId, database, {
+          treeId: before.id,
+          nodeId: edit.nodeId,
+          text: edit.text,
+          wordCount: wordCountAt(after, edit.nodeId),
+          wordAllowance,
+          now,
+        })
+      : await saveTree(ownerId, database, { before, after, wordAllowance, now });
+  return wasSaved || plan === undefined ? undefined : allowanceRefusal(plan);
 }
 
 // The new Tree, a Refusal, or undefined when the Template is missing.
@@ -192,7 +210,7 @@ export const treeRoutes = new Hono<AppEnvironment>()
     if (!applied.ok) {
       return context.json(apiError("refused", applied.reason), 422);
     }
-    await saveTree(ownerId, database, { before, after: applied.tree, now: Date.now() });
+    await saveTree(ownerId, database, { before, after: applied.tree, wordAllowance: undefined, now: Date.now() });
     return context.body(null, 204);
   })
   .delete("/:id", async (context) => {

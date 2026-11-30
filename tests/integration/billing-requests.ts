@@ -39,7 +39,7 @@ export function fakeSubscription(subscriptionId: string, writerId: string, statu
     object: "subscription",
     status,
     customer: `cus_${subscriptionId}`,
-    metadata: { userId: writerId },
+    metadata: { userId: writerId, origin: ORIGIN },
     cancel_at: null,
     cancel_at_period_end: false,
     items: { object: "list", data: [item] },

@@ -138,9 +138,8 @@ export const useTreeEditor = (treeId: string): TreeEditor => {
     const applied = applyEdit(before, change);
     if (!applied.ok) return refusedFor(applied.reason);
     const total = stored.total + wordCountOf(applied.tree) - wordCountOf(before);
-    // The API checks typed text the same way; other Edits store.
-    const isTyping = change.type === "setText";
-    if (isTyping && !fitsAllowance(stored.plan, { before: stored.total, after: total })) {
+    // The API refuses the same Edits, as a condition of its write.
+    if (!fitsAllowance(stored.plan, { before: stored.total, after: total })) {
       return allowanceRefused(stored.plan);
     }
     storedWords.current = { plan: stored.plan, total };

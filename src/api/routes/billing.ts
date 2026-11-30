@@ -35,7 +35,8 @@ async function checkoutUrlFor(environment: CloudflareBindings, request: Checkout
       managed_payments: { enabled: true },
       line_items: [{ price: await priceIdFor(environment, interval), quantity: 1 }],
       client_reference_id: ownerId,
-      subscription_data: { metadata: { userId: ownerId } },
+      // The origin lets each environment ignore another's Subscriptions.
+      subscription_data: { metadata: { userId: ownerId, origin } },
       success_url: `${origin}/account?checkout=complete`,
       cancel_url: `${origin}/pricing`,
       ...customer,

@@ -6,12 +6,14 @@ import type { Stripe } from "stripe";
 import {
   billingPeriodFrom,
   needsCancellation,
+  parseSubscriptionStatus,
   shouldApplySubscription,
   subscriptionUpdateFor,
   type BillingPeriod,
 } from "../../core/accounts/index";
 import { apiError } from "../api-error";
 import type { AppEnvironment } from "../app-environment";
+import { capBodySize } from "../guards/request-body";
 import {
   applySubscription,
   getBillingAccount,
@@ -50,21 +52,29 @@ function billingPeriodOf(subscription: Stripe.Subscription): BillingPeriod {
   });
 }
 
+// Stripe events are small; this leaves ample room.
+const BODY_BYTE_CAP = 1024 * 1024;
+
+type Delivery = Readonly<{ subscriptionId: string; origin: string; record: WebhookEventRecord }>;
+
 // Apply fresh Subscription state; false when it names no Writer.
-async function settleSubscription(
-  environment: CloudflareBindings,
-  subscriptionId: string,
-  record: WebhookEventRecord,
-): Promise<boolean> {
+async function settleSubscription(environment: CloudflareBindings, delivery: Delivery): Promise<boolean> {
+  const { subscriptionId, origin, record } = delivery;
   // Fetching fresh state makes delivery order irrelevant.
   const stripe = createStripe(environment);
   const subscription = await stripe.subscriptions.retrieve(subscriptionId);
+  // Environments share one Stripe sandbox; act only on our own.
+  if (subscription.metadata["origin"] !== origin) {
+    await recordEvent(record, environment.DATABASE);
+    return true;
+  }
   const ownerId = subscription.metadata["userId"];
   if (!ownerId) {
     return false;
   }
   const account = await getBillingAccount(ownerId, environment.DATABASE);
-  const incoming = { subscriptionId, status: subscription.status };
+  const status = parseSubscriptionStatus(subscription.status);
+  const incoming = { subscriptionId, status };
   // A deleted Writer's Subscription must stop billing; a failed cancel retries.
   if (!account && needsCancellation(incoming)) {
     await stripe.subscriptions.cancel(subscriptionId);
@@ -76,7 +86,7 @@ async function settleSubscription(
   const update = subscriptionUpdateFor({
     stripeCustomerId: customerIdOf(subscription),
     subscriptionId,
-    status: subscription.status,
+    status,
     period: billingPeriodOf(subscription),
   });
   await applySubscription(ownerId, environment.DATABASE, update, record);
@@ -84,7 +94,7 @@ async function settleSubscription(
 }
 
 /** Routes mounted at /api/webhooks/stripe. */
-export const stripeWebhookRoutes = new Hono<AppEnvironment>().post("/", async (context) => {
+export const stripeWebhookRoutes = new Hono<AppEnvironment>().post("/", capBodySize(BODY_BYTE_CAP), async (context) => {
   const signature = context.req.header("stripe-signature");
   if (!signature) {
     return context.json(apiError("invalid_signature", "stripe-signature header is missing."), 400);
@@ -104,7 +114,8 @@ export const stripeWebhookRoutes = new Hono<AppEnvironment>().post("/", async (c
     await recordEvent(record, database);
     return context.json({ received: true });
   }
-  if (!(await settleSubscription(context.env, subscriptionId, record))) {
+  const origin = new URL(context.req.url).origin;
+  if (!(await settleSubscription(context.env, { subscriptionId, origin, record }))) {
     return context.json(apiError("unknown_owner", `Subscription ${subscriptionId} has no metadata.userId.`), 422);
   }
   return context.json({ received: true });

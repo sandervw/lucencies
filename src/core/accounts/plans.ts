@@ -21,14 +21,17 @@ export function wordAllowanceFor(plan: Plan): number {
   return WORD_ALLOWANCES[plan];
 }
 
-/** The words a Writer may still add under their Plan. */
-export function allowanceLeft(plan: Plan, wordTotal: number): number {
-  return Math.max(0, wordAllowanceFor(plan) - wordTotal);
+/** A count of words before and after a change. */
+export type WordChange = Readonly<{ before: number; after: number }>;
+
+/** True when a change raises the words stored. */
+export function addsWords(change: WordChange): boolean {
+  return change.after > change.before;
 }
 
-/** Whether a write may store: it adds no words, or fits. */
-export function fitsAllowance(plan: Plan, totals: Readonly<{ before: number; after: number }>): boolean {
-  return totals.after <= totals.before || totals.after <= wordAllowanceFor(plan);
+/** Whether a change to the Word total may store. */
+export function fitsAllowance(plan: Plan, totals: WordChange): boolean {
+  return !addsWords(totals) || totals.after <= wordAllowanceFor(plan);
 }
 
 /** A whole number as shown to a Writer, like 25,000. */

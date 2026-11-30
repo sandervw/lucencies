@@ -3,7 +3,13 @@
 import { and, eq, sql } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/d1";
 
-import { parsePlan, type StoredBilling, type SubscriptionUpdate } from "../../core/accounts/index";
+import {
+  parsePlan,
+  parseSubscriptionStatus,
+  type StoredBilling,
+  type SubscriptionStatus,
+  type SubscriptionUpdate,
+} from "../../core/accounts/index";
 import { processedWebhookEvents, trees, user } from "../../db/schema";
 
 /** One Writer's billing facts, as stored on their user row. */
@@ -13,7 +19,7 @@ export type BillingAccount = StoredBilling &
     isEmailVerified: boolean;
     stripeCustomerId: string | null;
     subscriptionId: string | null;
-    status: string | null;
+    status: SubscriptionStatus | null;
   }>;
 
 /** A Stripe event, recorded so a redelivery is skipped. */
@@ -35,7 +41,11 @@ export async function getBillingAccount(ownerId: string, database: D1Database): 
     })
     .from(user)
     .where(eq(user.id, ownerId));
-  return row ? { ...row, plan: parsePlan(row.plan) } : undefined;
+  if (!row) {
+    return undefined;
+  }
+  const status = row.status === null ? null : parseSubscriptionStatus(row.status);
+  return { ...row, plan: parsePlan(row.plan), status };
 }
 
 /** The Word total: words across the Writer's Stories, archived included. */

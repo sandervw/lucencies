@@ -79,6 +79,16 @@ describe("POST /api/webhooks/stripe", () => {
       billingPeriod: { periodEnd: PERIOD_END_SECONDS * 1000, cancelAtPeriodEnd: true },
     });
   });
+
+  it("leaves another environment's Subscription alone", async () => {
+    const subscription = storedSubscription(freshId("elsewhere"), "active");
+    subscription.metadata = { ...subscription.metadata, origin: "https://other.example" };
+
+    const response = await deliverEvent(subscriptionEvent(freshId("evt"), "customer.subscription.created", subscription));
+
+    expect(response.status).toBe(200);
+    expect(fakeStripe.subscriptions.get(subscription.id)?.status).toBe("active");
+  });
 });
 
 describe("POST /api/billing/checkout", () => {
@@ -92,6 +102,7 @@ describe("POST /api/billing/checkout", () => {
     expect(form?.get("managed_payments[enabled]")).toBe("true");
     expect(form?.get("line_items[0][price]")).toBe("price_paid_yearly");
     expect(form?.get("subscription_data[metadata][userId]")).toBe(writer.id);
+    expect(form?.get("subscription_data[metadata][origin]")).toBe("http://localhost");
     expect(form?.get("success_url")).toBe("http://localhost/account?checkout=complete");
     expect(form?.get("cancel_url")).toBe("http://localhost/pricing");
   });

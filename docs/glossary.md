@@ -44,6 +44,7 @@ The ubiquitous language of Lucencies, one line per term, grouped by bounded cont
 - **Tree cap:** the most Trees a Writer may hold on any Plan, 200 Templates and 200 Stories.
 - **Price:** what the paid Plan costs, $5 for a monthly Interval and $48 for a yearly one.
 - **Subscription:** the recurring payment, held at Stripe, whose status decides the Plan.
+- **Billable:** a Subscription whose status can still charge; deleting an account cancels it first.
 - **Interval:** monthly or yearly billing.
 - **Billing period:** a paid Subscription's Interval, its period end, and whether billing stops at that end.
 - **Lapsed writer:** a Writer whose paid Subscription ended; everything stays readable, exportable, and deletable, and adding words past the free Word allowance is refused.

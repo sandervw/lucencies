@@ -20,13 +20,44 @@ export const PAID_PRICE_DOLLARS: Readonly<Record<BillingInterval, number>> = {
   yearly: 48,
 };
 
+/** Every status Stripe gives a Subscription. */
+export const SUBSCRIPTION_STATUSES = [
+  "incomplete",
+  "incomplete_expired",
+  "trialing",
+  "active",
+  "past_due",
+  "canceled",
+  "unpaid",
+  "paused",
+] as const;
+
+/** A Subscription's status at Stripe. */
+export type SubscriptionStatus = (typeof SUBSCRIPTION_STATUSES)[number];
+
 // Past due keeps access while Stripe retries the payment.
-const PAID_STATUSES = new Set(["active", "trialing", "past_due"]);
-// These statuses can still bill, so deletion cancels them first.
-const BILLABLE_STATUSES = new Set(["active", "trialing", "past_due", "unpaid", "paused", "incomplete"]);
+const PAID_STATUSES: ReadonlySet<SubscriptionStatus> = new Set(["active", "trialing", "past_due"]);
+// A Billable Subscription can still charge; deletion cancels it first.
+const BILLABLE_STATUSES: ReadonlySet<SubscriptionStatus> = new Set([
+  "active",
+  "trialing",
+  "past_due",
+  "unpaid",
+  "paused",
+  "incomplete",
+]);
 
 /** The stored Subscription facts a Writer's row carries. */
-export type SubscriptionState = Readonly<{ subscriptionId: string | null; status: string | null }>;
+export type SubscriptionState = Readonly<{ subscriptionId: string | null; status: SubscriptionStatus | null }>;
+
+/** Read a Subscription status, rejecting one Stripe never sends. */
+export function parseSubscriptionStatus(value: unknown): SubscriptionStatus {
+  const status = SUBSCRIPTION_STATUSES.find((known) => known === value);
+  if (status === undefined) {
+    throw new Error(`Unknown subscription status: ${String(value)}`);
+  }
+  return status;
+}
 
 /** A Subscription that deletion must cancel: it has an id. */
 export type BillableSubscription = SubscriptionState & Readonly<{ subscriptionId: string }>;
@@ -36,15 +67,15 @@ export type SubscriptionUpdate = Readonly<{
   plan: Plan;
   stripeCustomerId: string;
   subscriptionId: string;
-  status: string;
+  status: SubscriptionStatus;
   period: BillingPeriod;
 }>;
 
 /** A Writer as checkout sees them. */
 export type CheckoutWriter = SubscriptionState & Readonly<{ plan: Plan; isEmailVerified: boolean }>;
 
-function planFromSubscription(status: string): Plan {
-  return PAID_STATUSES.has(status) ? "paid" : "free";
+function planFromSubscription(status: SubscriptionStatus | null): Plan {
+  return status !== null && PAID_STATUSES.has(status) ? "paid" : "free";
 }
 
 /** The row update for fresh Subscription facts; the Plan follows status. */
@@ -55,13 +86,13 @@ export function subscriptionUpdateFor(facts: Omit<SubscriptionUpdate, "plan">): 
 /** False when an ended, older Subscription would overwrite a newer one. */
 export function shouldApplySubscription(current: SubscriptionState, incoming: SubscriptionState): boolean {
   const isOtherSubscription = current.subscriptionId !== null && current.subscriptionId !== incoming.subscriptionId;
-  const grantsNothing = planFromSubscription(incoming.status ?? "") === "free";
+  const grantsNothing = planFromSubscription(incoming.status) === "free";
   return !(isOtherSubscription && grantsNothing);
 }
 
 /** True when deletion must cancel the stored Subscription first. */
 export function needsCancellation(stored: SubscriptionState): stored is BillableSubscription {
-  return stored.subscriptionId !== null && BILLABLE_STATUSES.has(stored.status ?? "");
+  return stored.subscriptionId !== null && stored.status !== null && BILLABLE_STATUSES.has(stored.status);
 }
 
 /** True for a Plan that has a paid Plan above it. */

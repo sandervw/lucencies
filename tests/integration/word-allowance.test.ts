@@ -60,6 +60,23 @@ describe("the Word allowance", () => {
     expect(await storyCount(writer.id)).toBe(storiesBefore);
   });
 
+  it("refuses a noted Branch that would count by losing its child, changing nothing", async () => {
+    const writer = await testWriter("branch");
+    const story = await makeTree(writer.cookie, { from: "blank", kind: "story", name: "Notes" });
+    const branch = await addNode(writer.cookie, story.id, story.root.id, "Part");
+    const child = await addNode(writer.cookie, story.id, branch, "Scene");
+    expect((await sendEdit(writer.cookie, story.id, { type: "setText", nodeId: branch, text: wordsOf(20) })).status).toBe(204);
+    await fillerStory(writer, 24_990);
+    const before = await loadTree(writer.cookie, story.id);
+
+    const response = await sendEdit(writer.cookie, story.id, { type: "remove", nodeId: child });
+
+    expect(response.status).toBe(422);
+    expect(await response.json()).toEqual(FREE_REFUSAL);
+    expect(await loadTree(writer.cookie, story.id)).toEqual(before);
+    expect(await meOf(writer)).toMatchObject({ wordTotal: 24_990 });
+  });
+
   it("lets a Lapsed writer over the allowance edit down, read, and delete", async () => {
     const writer = await testWriter("lapsed");
     const subscriptionId = freshId("sub");
