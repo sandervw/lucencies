@@ -77,6 +77,22 @@ describe("the Word allowance", () => {
     expect(await meOf(writer)).toMatchObject({ wordTotal: 24_990 });
   });
 
+  it("keeps the allowance when a Branch gets text as its only child goes", async () => {
+    const writer = await testWriter("branchrace");
+    const story = await makeTree(writer.cookie, { from: "blank", kind: "story", name: "Race" });
+    const branch = await addNode(writer.cookie, story.id, story.root.id, "Part");
+    const child = await addNode(writer.cookie, story.id, branch, "Scene");
+    await fillerStory(writer, 25_000);
+
+    const responses = await Promise.all([
+      sendEdit(writer.cookie, story.id, { type: "setText", nodeId: branch, text: wordsOf(20) }),
+      sendEdit(writer.cookie, story.id, { type: "remove", nodeId: child }),
+    ]);
+
+    expect(responses.map((response) => response.status)).toContain(422);
+    expect(await meOf(writer)).toMatchObject({ wordTotal: 25_000 });
+  });
+
   it("lets a Lapsed writer over the allowance edit down, read, and delete", async () => {
     const writer = await testWriter("lapsed");
     const subscriptionId = freshId("sub");

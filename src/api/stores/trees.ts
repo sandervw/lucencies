@@ -1,5 +1,5 @@
 // Trees and their Nodes in D1; every function takes the Owner first.
-// A given Word allowance guards a write's batch in SQL.
+// The Word allowance guards every write's batch in SQL.
 
 import { and, asc, count, desc, eq, inArray, isNotNull, isNull, sql, type SQL } from "drizzle-orm";
 import type { BatchItem } from "drizzle-orm/batch";
@@ -16,7 +16,7 @@ import {
   type TreeSummary,
 } from "../../core/trees/index";
 import { nodes, trees } from "../../db/schema";
-import { batchWithinAllowance, type Batch } from "./word-allowance";
+import { batchWithinAllowance, type Batch, type WordLimits } from "./word-allowance";
 
 type Statement = BatchItem<"sqlite">;
 type NodeText = typeof nodes.text | SQL.Aliased<string>;
@@ -139,11 +139,11 @@ function insertStatements(connection: DrizzleD1Database, ownerId: string, tree: 
 export async function insertTree(
   ownerId: string,
   database: D1Database,
-  inserted: Readonly<{ tree: Tree; wordAllowance: number | undefined; now: number }>,
+  inserted: Readonly<{ tree: Tree; limits: WordLimits; now: number }>,
 ): Promise<boolean> {
   const connection = drizzle(database);
   const batch = insertStatements(connection, ownerId, inserted.tree, inserted.now);
-  return batchWithinAllowance(connection, ownerId, batch, inserted.wordAllowance);
+  return batchWithinAllowance(connection, ownerId, batch, inserted.limits);
 }
 
 async function readTree(ownerId: string, database: D1Database, treeId: string, text: NodeText) {
@@ -191,7 +191,7 @@ export function loadOutline(ownerId: string, database: D1Database, treeId: strin
 export async function saveTree(
   ownerId: string,
   database: D1Database,
-  change: Readonly<{ before: Tree; after: Tree; wordAllowance: number | undefined; now: number }>,
+  change: Readonly<{ before: Tree; after: Tree; limits: WordLimits; now: number }>,
 ): Promise<boolean> {
   const connection = drizzle(database);
   const owned = { ownerId, treeId: change.after.id };
@@ -223,7 +223,7 @@ export async function saveTree(
     ...updates,
     connection.update(trees).set({ wordCount: leafWordSum(owned) }).where(ownedTree(ownerId, owned.treeId)),
   ];
-  return batchWithinAllowance(connection, ownerId, batch, change.wordAllowance);
+  return batchWithinAllowance(connection, ownerId, batch, change.limits);
 }
 
 /** A set-text Edit's new text, and the allowance it must fit. */
@@ -232,7 +232,7 @@ export type TextWrite = Readonly<{
   nodeId: string;
   text: string;
   wordCount: number;
-  wordAllowance: number | undefined;
+  limits: WordLimits;
   now: number;
 }>;
 
@@ -250,7 +250,7 @@ export async function saveText(ownerId: string, database: D1Database, write: Tex
       .set({ updatedAt: write.now, wordCount: leafWordSum(owned) })
       .where(ownedTree(ownerId, write.treeId)),
   ];
-  return batchWithinAllowance(connection, ownerId, batch, write.wordAllowance);
+  return batchWithinAllowance(connection, ownerId, batch, write.limits);
 }
 
 /** Delete the Owner's Tree and its Nodes; false when none was theirs. */

@@ -64,7 +64,9 @@ async function settleSubscription(environment: CloudflareBindings, delivery: Del
   const stripe = createStripe(environment);
   const subscription = await stripe.subscriptions.retrieve(subscriptionId);
   // Environments share one Stripe sandbox; act only on our own.
-  if (subscription.metadata["origin"] !== origin) {
+  const startedAt = subscription.metadata["origin"];
+  if (startedAt !== origin) {
+    console.warn(`Ignoring Subscription ${subscriptionId}: started at ${String(startedAt)}, this site is ${origin}`);
     await recordEvent(record, environment.DATABASE);
     return true;
   }
