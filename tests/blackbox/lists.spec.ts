@@ -1,5 +1,6 @@
 import { expect, type Page, test } from "@playwright/test";
 import { signUpAndVerify } from "./account-actions";
+import { expectWordTotal } from "./billing-actions";
 import { writeText } from "./file-actions";
 import { addLeaf, makeStory, pressArchiveIcon } from "./story-actions";
 import { makeTemplate, namesUnder, openTree, waitForSaved } from "./template-actions";
@@ -52,6 +53,9 @@ test("UC-34 Search the Archive", async ({ page }) => {
 test("UC-35 Archive a Story", async ({ page }) => {
   await signUpAndVerify(page, "uc35");
   await makeShortStory(page, "Old Draft");
+  await expectWordTotal(page, 3);
+  await page.goto("/stories");
+  await openTree(page, "Stories", "Old Draft");
   await pressArchiveIcon(page, "Archive");
   const stories = page.getByRole("list", { name: "Stories", exact: true });
   await expect(page.getByRole("heading", { name: "Stories" })).toBeVisible();
@@ -63,7 +67,7 @@ test("UC-35 Archive a Story", async ({ page }) => {
   await page.goto("/archive");
   const archive = page.getByRole("list", { name: "Archive", exact: true });
   await expect(archive.getByRole("link", { name: "Old Draft", exact: true })).toBeVisible();
-  // The Account page's word total waits for the Account page (README).
+  await expectWordTotal(page, 3);
 });
 
 test("UC-36 Restore a Story", async ({ page }) => {

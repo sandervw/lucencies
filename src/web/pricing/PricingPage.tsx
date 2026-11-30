@@ -1,0 +1,102 @@
+import { useState } from "react";
+import type { ReactNode } from "react";
+
+import {
+  PAID_PRICE_DOLLARS,
+  canUpgradeFrom,
+  formatWords,
+  wordAllowanceFor,
+  type BillingInterval,
+} from "../../core/accounts/index";
+import { describeProblem, startCheckout, useAccount, useSession } from "../api-client/index";
+import { Frame } from "../frame/index";
+
+const INTERVAL_LABELS: Readonly<Record<BillingInterval, string>> = {
+  monthly: `Monthly, $${PAID_PRICE_DOLLARS.monthly}`,
+  yearly: `Yearly, $${PAID_PRICE_DOLLARS.yearly}`,
+};
+
+const SignUpLink = () => (
+  <a className="btn" href="/signup">
+    Sign up
+  </a>
+);
+
+// The checkout buttons, or a note for a paid Writer.
+const WriterUpgrade = () => {
+  const { account } = useAccount();
+  const [problem, setProblem] = useState<string>();
+  if (account.status !== "ready") return null;
+  if (!canUpgradeFrom(account.usage.plan)) {
+    return (
+      <a className="link" href="/account">
+        This is your plan. Manage it on your Account page.
+      </a>
+    );
+  }
+  const choose = (interval: BillingInterval) =>
+    startCheckout(interval).catch((error: unknown) => setProblem(describeProblem(error, "Couldn't open checkout. Try again.")));
+  return (
+    <>
+      <div className="display-flex gap-medium">
+        <button className="btn" type="button" onClick={() => choose("monthly")}>
+          {INTERVAL_LABELS.monthly}
+        </button>
+        <button className="btn" type="button" onClick={() => choose("yearly")}>
+          {INTERVAL_LABELS.yearly}
+        </button>
+      </div>
+      {problem === undefined ? null : <p role="alert">{problem}</p>}
+    </>
+  );
+};
+
+interface PlanCardProps {
+  readonly title: string;
+  readonly price: string;
+  readonly words: number;
+  readonly children: ReactNode;
+}
+
+const PlanCard = ({ title, price, words, children }: PlanCardProps) => (
+  <section className="container card padding-medium flex-child-grow display-flex-column gap-medium" aria-label={`${title} plan`}>
+    <h2 className="page-title">{title}</h2>
+    <p>{price}</p>
+    <ul className="list">
+      <li>{formatWords(words)} words across all your Stories</li>
+      <li>Export and import: free</li>
+    </ul>
+    {children}
+  </section>
+);
+
+/** Pricing: the free and paid Plans, and the way to upgrade. */
+export const PricingPage = () => {
+  const session = useSession();
+  const isWriter = session.status === "signed-in";
+  const isVisitor = session.status === "visitor";
+  return (
+    <Frame session={session}>
+      <main className="page container">
+        <h1 className="page-title">Pricing</h1>
+        <p className="page-meta">Write for free. Pay only when you store more words.</p>
+        <div className="display-flex gap-large">
+          <PlanCard title="Free" price="$0" words={wordAllowanceFor("free")}>
+            {isVisitor ? <SignUpLink /> : null}
+          </PlanCard>
+          <PlanCard
+            title="Paid"
+            price={`$${PAID_PRICE_DOLLARS.monthly} a month or $${PAID_PRICE_DOLLARS.yearly} a year`}
+            words={wordAllowanceFor("paid")}
+          >
+            {isVisitor ? <SignUpLink /> : null}
+            {isWriter ? <WriterUpgrade /> : null}
+          </PlanCard>
+        </div>
+        <p className="page-meta">
+          Cancel anytime and keep the paid plan to the end of the period. Export and import stay free on every plan.
+        </p>
+      </main>
+    </Frame>
+  );
+};

@@ -22,6 +22,9 @@ const WriterLinks = ({ name }: { readonly name: string }) => {
       <a className="link" href="/templates">
         Templates
       </a>
+      <a className="link" href="/account">
+        Account
+      </a>
       <span>Welcome, {name}</span>
       <button className="btn" type="button" onClick={leave}>
         Log out
@@ -40,8 +43,23 @@ const VisitorLinks = () => (
     <a className="btn" href="/signup">
       Sign up
     </a>
+    <a className="link" href="/pricing">
+      Pricing
+    </a>
     <ThemeToggle />
   </div>
+);
+
+// Terms and Privacy for Visitors; Writer screens keep their height.
+const LegalFooter = () => (
+  <footer className="display-flex-center gap-medium padding-small" aria-label="Legal">
+    <a className="link card-description" href="/terms">
+      Terms
+    </a>
+    <a className="link card-description" href="/privacy">
+      Privacy
+    </a>
+  </footer>
 );
 
 interface FrameProps {
@@ -61,6 +79,7 @@ export const Frame = ({ session, children }: FrameProps) => (
       {session.status === "visitor" ? <VisitorLinks /> : null}
     </nav>
     <div className="app-content">{children}</div>
+    {session.status === "visitor" ? <LegalFooter /> : null}
   </div>
 );
 

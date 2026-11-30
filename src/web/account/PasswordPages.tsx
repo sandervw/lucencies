@@ -3,7 +3,7 @@ import type { FormEvent } from "react";
 
 import { ApiError, describeProblem, requestPasswordReset, resetPassword } from "../api-client/index";
 
-import { AccountPage, useBotCheck } from "./AccountPage";
+import { FormPage, useBotCheck } from "./FormPage";
 import { ResendButton } from "./ResendButton";
 
 /** Ask for a reset link, then "Check your email". */
@@ -27,7 +27,7 @@ export const ForgotPasswordPage = () => {
 
   if (sentTo !== undefined) {
     return (
-      <AccountPage title="Check your email">
+      <FormPage title="Check your email">
         <div className="display-flex-column gap-medium">
           <p>If {sentTo} has an account, a reset link is on its way.</p>
           <ResendButton send={(token) => requestPasswordReset(sentTo, token)} />
@@ -35,12 +35,12 @@ export const ForgotPasswordPage = () => {
             Back to log in
           </a>
         </div>
-      </AccountPage>
+      </FormPage>
     );
   }
 
   return (
-    <AccountPage title="Forgot password">
+    <FormPage title="Forgot password">
       <form className="display-flex-column gap-medium" onSubmit={submit}>
         <p>We&apos;ll email you a reset link.</p>
         <input
@@ -62,7 +62,7 @@ export const ForgotPasswordPage = () => {
           Back to log in
         </a>
       </form>
-    </AccountPage>
+    </FormPage>
   );
 };
 
@@ -96,28 +96,28 @@ export const ResetPasswordPage = () => {
 
   if (step === "expired") {
     return (
-      <AccountPage title="Reset password">
+      <FormPage title="Reset password">
         <p className="page-meta" role="alert">
           This link has expired.
         </p>
         <a className="link" href="/forgot-password">
           Send a new link
         </a>
-      </AccountPage>
+      </FormPage>
     );
   }
   if (step === "done") {
     return (
-      <AccountPage title="Reset password">
+      <FormPage title="Reset password">
         <p className="page-meta">Your new password is set.</p>
         <a className="link" href="/login">
           Log in
         </a>
-      </AccountPage>
+      </FormPage>
     );
   }
   return (
-    <AccountPage title="Reset password">
+    <FormPage title="Reset password">
       <form className="display-flex-column gap-medium" onSubmit={submit}>
         <input
           className="input font-medium"
@@ -135,6 +135,6 @@ export const ResetPasswordPage = () => {
           Set password
         </button>
       </form>
-    </AccountPage>
+    </FormPage>
   );
 };

@@ -25,14 +25,15 @@ Neither context imports the other. A shell calls contexts in turn and passes pla
 
 - **Edit:** the web applies a core edit to its copy and sends the same edit to the API. The API loads the Tree's outline (every column but text), applies the same core edit, and writes the changed rows. A refused edit returns the reason and the web reloads the Tree.
 - **Focus:** the tree editor shows one Node, named by the address's hash, with its children as cards; no hash shows the Root.
-- **Write:** each keystroke applies a set-text Edit to the web's copy, and the text is sent after a pause in typing. Core counts the words and checks Room, and `accounts` gives the Word allowance. The store applies that number as a condition of the write, in one statement.
-- **Start from Template:** the API loads the Template, core builds the Story with its Blank leaves, and the store inserts it with no allowance check.
+- **Write:** each keystroke applies a set-text Edit to the web's copy, and the text is sent after a pause in typing. Core counts the words and checks Room. Before every Tree write the API reads the Writer's Plan and Story word total in one query. `accounts` turns them into the Word ceiling (`wordCeilingFor`). The batch's last statement fails when the final total is above it, and D1 rolls the whole batch back.
+- **Start from Template:** the API loads the Template, core builds the Story with its Blank leaves, and the store inserts it. It adds no counted words.
 - **Add from Template:** the API loads the Story's outline and the Template, core copies the chosen Template Node under the Story's Node, and the web reloads the Story.
 - **Create:** a dropped create card sends an add Edit, then a rename, then a set-text; on a list it creates the Tree, then sets its Root's text.
 - **Export:** no server call; core turns the loaded Tree into a Story file or Template file and the browser downloads it.
-- **Import:** core parses the file in the browser to show errors early; the API parses the same input again before storing it.
+- **Import:** core parses the file in the browser to show errors early; the API parses the same input again before storing it. An imported Story is inserted under the same allowance statement, so a refused import stores nothing.
 - **Sample:** core runs in the browser on a bundled Story; nothing is sent.
-- **Upgrade:** checkout makes a Stripe Checkout Session with the Writer's ID. The webhook refetches the Subscription, and `accounts` maps its status to the Plan.
+- **Upgrade:** checkout makes a Stripe Checkout Session with Managed Payments, putting the Writer's ID and the site's origin in the Subscription's metadata. The webhook refetches the Subscription and acts only when its `origin` is the webhook's own; production, Previews, and local share one Stripe sandbox. `accounts` maps the status to the Plan and Billing period.
+- **Delete account:** a billable Subscription is cancelled first; if Stripe refuses, nothing is deleted. Deleting the `user` row cascades to everything owned.
 
 ## 3. Domain model (Trees)
 
@@ -75,11 +76,11 @@ JSON; errors are `{ error: { code, message } }`; missing or foreign objects retu
 | GET | `/api/trees/template-branches` | session | Owner filter; every Node under the Roots of the Owner's Templates |
 | POST | `/api/trees` | session | An empty Tree, a Story from the Owner's Template, or an imported file; 2 MB cap, core parse, Tree cap for the kind made, allowance |
 | GET, DELETE | `/api/trees/:id` | session | Owner |
-| PATCH | `/api/trees/:id` | session | Owner; one core edit; allowance when words rise |
-| POST | `/api/trees/:id/template-copies` | session | Owner of the Story and the Template; Add from Template, naming the Template Node |
+| PATCH | `/api/trees/:id` | session | Owner; one core edit; Word allowance guard on the write |
+| POST | `/api/trees/:id/template-copies` | session | Owner of the Story and the Template; Add from Template, naming the Template Node; Word allowance guard on the write |
 | POST | `/api/billing/checkout` | session | `accounts` allows a verified Writer on the free Plan; `interval`; returns the Checkout URL |
 | POST | `/api/billing/portal` | session | Has a Stripe customer; returns the portal URL |
-| POST | `/api/webhooks/stripe` | signature | Raw body, idempotent |
+| POST | `/api/webhooks/stripe` | signature | 1 MB cap, raw body, idempotent, own origin only |
 | GET | `/api/local-mail?to=` | none | Local host without `RESEND_API_KEY` only; returns captured auth mail |
 
 ## 6. Folder layout
@@ -92,7 +93,7 @@ src/
     trees/
       index.ts          public: Tree and Node types, edits, word rules, files, sample
       formats/          one reader per Format version
-    accounts/index.ts   public: Plan, allowances, prices, subscription mapping, MeResponse
+    accounts/index.ts   public: Plan, allowances, prices, subscription mapping, Billing period, deletion, MeResponse
   web/                  React SPA (Vite)
     main.tsx            picks a screen from the path
     landing/ lists/ tree-editor/ account/ pricing/ legal/
@@ -117,7 +118,7 @@ Each `src/api/stores/` function takes the Owner's `ownerId` first. A screen impo
 - **Auth.** Better Auth, pinned exactly; a session starts only after email verification; `HttpOnly`, `Secure`, `SameSite=Lax` cookies. Google links to a password account only when both verified the same email. Google is off without its secrets and on previews.
 - **Ownership and allowance.** Server-side on every route, tested with a second Writer.
 - **Input.** Body size is checked before parsing; core parsers reject unknown keys, bad numbers, and Trees past the Node or Level caps. Node text renders through the editor only; no `dangerouslySetInnerHTML`.
-- **Webhooks.** Raw-body signature, dedupe on event ID, state fetched fresh. Live keys in production; test keys on previews and locally.
+- **Webhooks.** Body capped at 1 MB, raw-body signature, dedupe on event ID, state fetched fresh, and only Subscriptions whose metadata names this origin. Every site uses the sandbox key until launch.
 - **Test keys.** Turnstile uses Cloudflare's test keys on local hosts only. Local hosts capture mail when `RESEND_API_KEY` is unset; deployed hosts fail on a missing secret.
 - **Hosts.** Production answers only on its own origin; its old versions' URLs get 404.
 - **Secrets.** `BETTER_AUTH_SECRET`, `RESEND_API_KEY`, `TURNSTILE_SECRET_KEY`, `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET`, and optional `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET`, set with `wrangler secret put`. Never in `wrangler.jsonc`.

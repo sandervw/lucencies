@@ -4,7 +4,6 @@ import {
   MeasuringStrategy,
   PointerSensor,
   pointerWithin,
-  useDroppable,
   useSensor,
   useSensors,
   type DragEndEvent,
@@ -12,7 +11,7 @@ import {
 import { useEffect, useMemo, useState } from "react";
 
 import { listTemplateBranches } from "../api-client/index";
-import { addedTypeOf, createdNameOf, isLeaf, placeOf, talliesOf, type Place, type Tree } from "../../core/trees/index";
+import { addedTypeOf, createdNameOf, placeOf, talliesOf, type Place, type Tree } from "../../core/trees/index";
 import {
   CREATE_ID,
   ConfirmModal,
@@ -24,11 +23,11 @@ import {
   type Shelved,
 } from "../frame/index";
 
-import { ChildCard, DropGap } from "./ChildCard";
+import { ChildList } from "./ChildCard";
 import { EditorSidebar } from "./EditorSidebar";
 import { useFocusedId } from "./focus";
 import { FocusedNode } from "./FocusedNode";
-import { END_ID, LIST_ID, beforeId } from "./moves";
+import { RefusalLine } from "./RefusalLine";
 import { useFocusChanges } from "./use-focus-changes";
 import { useTreeEditor, type NodeActions, type TreeEditor } from "./use-tree-editor";
 
@@ -47,38 +46,6 @@ const useShelf = (isStory: boolean): readonly Shelved[] => {
     );
   }, [isStory]);
   return shelf;
-};
-
-interface ChildListProps {
-  readonly place: Place;
-  readonly actions: NodeActions;
-}
-
-// The children as cards; the whole list takes a drop.
-const ChildList = ({ place, actions }: ChildListProps) => {
-  const drop = useDroppable({ id: LIST_ID });
-  const { children } = place.node;
-  const isEmptyShown = children.length === 0 && !isLeaf(actions.tree.kind, place);
-  return (
-    <ul className="list flex-child-grow" aria-label={`Under ${place.node.name}`} ref={drop.setNodeRef}>
-      {isEmptyShown ? (
-        <li role="presentation" className="card-description list-item">
-          This node has no branches or leaves.
-        </li>
-      ) : null}
-      {children.map((child) => (
-        <li key={child.id} aria-label={child.name}>
-          <DropGap dropId={beforeId(child.id)} />
-          <ChildCard node={child} actions={actions} />
-        </li>
-      ))}
-      {children.length === 0 ? null : (
-        <li role="presentation">
-          <DropGap dropId={END_ID} />
-        </li>
-      )}
-    </ul>
-  );
 };
 
 interface DraggedCardProps {
@@ -119,7 +86,6 @@ const Editor = ({ ready, editor }: EditorProps) => {
   const [draggedId, setDraggedId] = useState("");
   const changes = useFocusChanges({ tree, focus, editor, draft });
   const sensors = useSensors(useSensor(PointerSensor, { activationConstraint: { distance: 10 } }));
-  const problem = changes.problem ?? ready.problem;
 
   const drop = (event: DragEndEvent) => {
     setDraggedId("");
@@ -142,7 +108,7 @@ const Editor = ({ ready, editor }: EditorProps) => {
         <p className="page-meta" role="status">
           {editor.isSaving ? "Saving…" : "Saved"}
         </p>
-        {problem === undefined ? null : <p role="alert">{problem}</p>}
+        {changes.problem === undefined ? <RefusalLine refused={ready.problem} /> : <p role="alert">{changes.problem}</p>}
         <FocusedNode
           key={`${focus.node.id} ${ready.loadCount}`}
           place={focus}

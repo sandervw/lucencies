@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 
 import { describeProblem } from "../api-client/index";
 
-import { useBotCheck } from "./AccountPage";
+import { useBotCheck } from "./FormPage";
 
 const COOLDOWN_SECONDS = 60;
 

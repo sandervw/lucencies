@@ -3,7 +3,7 @@ import type { FormEvent } from "react";
 
 import { describeProblem, resendVerification, signUp } from "../api-client/index";
 
-import { AccountPage, rememberEmail, rememberedEmail, useBotCheck } from "./AccountPage";
+import { FormPage, rememberEmail, rememberedEmail, useBotCheck } from "./FormPage";
 import { GoogleButton } from "./GoogleButton";
 import { ResendButton } from "./ResendButton";
 
@@ -19,9 +19,9 @@ const CheckEmail = ({ email }: { readonly email: string }) => (
 
 /** The "Check your email" screen reached by address, as after a reload. */
 export const CheckEmailPage = () => (
-  <AccountPage title="Check your email">
+  <FormPage title="Check your email">
     <CheckEmail email={rememberedEmail()} />
-  </AccountPage>
+  </FormPage>
 );
 
 /** Sign up with email, then "Check your email" on the same screen. */
@@ -48,14 +48,14 @@ export const SignupPage = () => {
 
   if (sentTo !== undefined) {
     return (
-      <AccountPage title="Check your email">
+      <FormPage title="Check your email">
         <CheckEmail email={sentTo} />
-      </AccountPage>
+      </FormPage>
     );
   }
 
   return (
-    <AccountPage title="Sign up">
+    <FormPage title="Sign up">
       <form className="display-flex-column gap-medium" onSubmit={submit}>
         <input
           className="input font-medium"
@@ -88,6 +88,6 @@ export const SignupPage = () => {
           Have an account? Log in
         </a>
       </form>
-    </AccountPage>
+    </FormPage>
   );
 };

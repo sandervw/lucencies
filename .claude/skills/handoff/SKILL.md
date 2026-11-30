@@ -10,16 +10,19 @@ Current state and next work. Rewrite this file (`.claude/skills/handoff/SKILL.md
 ## State
 
 - Accounts (#7), Templates (#8), Stories (#9), and export and import (#10) are live: Start and Add from Template, word limits with the hard stop, Done, the Archive, Story files, and Template files.
-- Production is `https://lucencies.sam-vanwilligen.workers.dev` with the `lucencies` D1; Previews share the `lucencies-preview` D1. Both hold the first migration and their three secrets. `docs/deployment.md` describes both.
+- The landing page, Sample, Terms, Privacy (#11), Pricing, the Account page, billing, and account deletion (#12) are on the `billing-and-landing` branch.
+- Production is `https://lucencies.sam-vanwilligen.workers.dev` with the `lucencies` D1; Previews share the `lucencies-preview` D1. Both hold their secrets; the Preview D1 holds both migrations. `docs/deployment.md` describes both.
 - Mail sends from `mail.lucencies.com` through Resend, with the sending-only key `lucencies-worker`.
 - The first version still runs on the `leaves` Worker and MongoDB Atlas; nothing deploys to it. The launch issue deletes it.
-- The backlog is issues #11 to #14, labeled `mvp`, in build order.
+- Billing runs on the sandbox of the `Lucencies` Stripe account, in production too, until launch. `docs/deployment.md` lists what it holds.
+- The backlog is issues #13 and #14, labeled `mvp`, in build order.
 
 ## Next
 
-1. #11 Landing page, Sample, and legal pages, batched with #12 Billing once the CEO's Stripe account exists. #12 adds the Account page, which the word-total checks of UC-32 and UC-35 wait for.
+1. Merge the `billing-and-landing` PR: the production D1 needs migration `0001` first, with the CEO's yes.
+2. #13 waits on the CEO's visual direction; make no mockup before it.
 
-`docs/ceo-todo.md` lists what each issue needs from the CEO first. #13 waits on the CEO's visual direction; make no mockup before it.
+`docs/ceo-todo.md` lists what each issue needs from the CEO first.
 
 ## Parked
 
@@ -49,6 +52,8 @@ Current state and next work. Rewrite this file (`.claude/skills/handoff/SKILL.md
 - Add from Template has its own route, and the editor reloads the Story after it.
 - The black-box specs for accounts run on a local host only.
 - dnd-kit swallows a click for 50 ms after a drop; a spec's next click uses `delay`.
+- The user signs in to Stripe with Google; only the Claude in Chrome extension reaches its dashboard.
+- `.dev.vars` holds the Stripe sandbox key, untracked. Stripe's webhooks never reach a local host.
 - Run a black-box spec against a Preview with `BASE_URL=<preview url> npm run test:blackbox`.
 - The Turnstile widget `Lucencies` allows `lucencies.com` and `sam-vanwilligen.workers.dev`; its site key is in `src/web/frame/Turnstile.tsx`.
 - `frontend/.env` and `backend/.env` hold the first version's secrets, untracked.

@@ -3,7 +3,7 @@
 import { Hono } from "hono";
 import * as validation from "zod";
 
-import { TREE_CAP, mayAddTree } from "../../core/accounts/index";
+import { TREE_CAP, allowanceRefusalFor, mayAddTree, wordCeilingFor, type Plan } from "../../core/accounts/index";
 import {
   TREE_KINDS,
   addFromTemplate,
@@ -11,14 +11,17 @@ import {
   editSchema,
   kindMadeBy,
   newTreeSchema,
+  placeOf,
   readStoryFile,
   readTemplateFile,
   startTree,
   storyFromTemplate,
   templateAddSchema,
   type Applied,
+  type Edit,
   type NewTree,
   type Refusal,
+  type Tree,
   type TreeKind,
 } from "../../core/trees/index";
 import { NOT_FOUND, apiError } from "../api-error";
@@ -33,8 +36,10 @@ import {
   listTrees,
   loadOutline,
   loadTree,
+  saveText,
   saveTree,
 } from "../stores/trees";
+import { planAndWordTotalOf } from "../stores/word-allowance";
 
 // A full Node text, JSON-escaped, fits with room to spare.
 const BODY_BYTE_CAP = 256 * 1024;
@@ -49,6 +54,48 @@ const listQuery = validation.object({
 });
 
 const nextId = (): string => crypto.randomUUID();
+
+const allowanceRefusal = (plan: Plan) => apiError("word_allowance", allowanceRefusalFor(plan));
+
+// The Plan for a refusal, and the limits guarding every write.
+async function limitsOf(ownerId: string, database: D1Database) {
+  const { plan, wordTotal } = await planAndWordTotalOf(ownerId, database);
+  return { plan, limits: { wordCeiling: wordCeilingFor(plan, wordTotal) } };
+}
+
+function wordCountAt(tree: Tree, nodeId: string): number {
+  const place = placeOf(tree, nodeId);
+  if (place === undefined) {
+    throw new Error(`Node ${nodeId} is missing from the edited Tree`);
+  }
+  return place.node.wordCount;
+}
+
+// Store a new Tree; false when it would break the Word allowance.
+async function storeNewTree(ownerId: string, database: D1Database, tree: Tree) {
+  const { plan, limits } = await limitsOf(ownerId, database);
+  const wasStored = await insertTree(ownerId, database, { tree, limits, now: Date.now() });
+  return wasStored ? undefined : allowanceRefusal(plan);
+}
+
+// Save an applied Edit; false when it would break the Word allowance.
+async function storeEdit(ownerId: string, database: D1Database, change: Readonly<{ before: Tree; after: Tree; edit: Edit }>) {
+  const { before, after, edit } = change;
+  const { plan, limits } = await limitsOf(ownerId, database);
+  const now = Date.now();
+  const wasSaved =
+    edit.type === "setText"
+      ? await saveText(ownerId, database, {
+          treeId: before.id,
+          nodeId: edit.nodeId,
+          text: edit.text,
+          wordCount: wordCountAt(after, edit.nodeId),
+          limits,
+          now,
+        })
+      : await saveTree(ownerId, database, { before, after, limits, now });
+  return wasSaved ? undefined : allowanceRefusal(plan);
+}
 
 // The new Tree, a Refusal, or undefined when the Template is missing.
 async function makeTree(ownerId: string, database: D1Database, start: NewTree): Promise<Applied | Refusal | undefined> {
@@ -95,8 +142,8 @@ export const treeRoutes = new Hono<AppEnvironment>()
     if (!made.ok) {
       return context.json(apiError("refused", made.reason), 422);
     }
-    await insertTree(ownerId, database, made.tree, Date.now());
-    return context.json(made.tree, 201);
+    const refusal = await storeNewTree(ownerId, database, made.tree);
+    return refusal === undefined ? context.json(made.tree, 201) : context.json(refusal, 422);
   })
   .get("/template-branches", async (context) => {
     const branches = await listTemplateBranches(context.get("writer").id, context.env.DATABASE);
@@ -112,7 +159,8 @@ export const treeRoutes = new Hono<AppEnvironment>()
       return context.json(apiError("invalid_request", body.reason), 400);
     }
     const ownerId = context.get("writer").id;
-    const before = await loadOutline(ownerId, context.env.DATABASE, context.req.param("id"));
+    const database = context.env.DATABASE;
+    const before = await loadOutline(ownerId, database, context.req.param("id"));
     if (before === undefined) {
       return context.json(NOT_FOUND, 404);
     }
@@ -121,9 +169,8 @@ export const treeRoutes = new Hono<AppEnvironment>()
     if (!applied.ok) {
       return context.json(apiError("refused", applied.reason), 422);
     }
-    const textNodeId = edit.type === "setText" ? edit.nodeId : undefined;
-    await saveTree(ownerId, context.env.DATABASE, { before, after: applied.tree, textNodeId, now: Date.now() });
-    return context.body(null, 204);
+    const refusal = await storeEdit(ownerId, database, { before, after: applied.tree, edit });
+    return refusal === undefined ? context.body(null, 204) : context.json(refusal, 422);
   })
   .post("/:id/template-copies", capBodySize(BODY_BYTE_CAP), async (context) => {
     const body = await parseBody(context.req.raw, templateAddSchema);
@@ -143,8 +190,9 @@ export const treeRoutes = new Hono<AppEnvironment>()
     if (!applied.ok) {
       return context.json(apiError("refused", applied.reason), 422);
     }
-    await saveTree(ownerId, database, { before, after: applied.tree, textNodeId: undefined, now: Date.now() });
-    return context.body(null, 204);
+    const { plan, limits } = await limitsOf(ownerId, database);
+    const wasSaved = await saveTree(ownerId, database, { before, after: applied.tree, limits, now: Date.now() });
+    return wasSaved ? context.body(null, 204) : context.json(allowanceRefusal(plan), 422);
   })
   .delete("/:id", async (context) => {
     const wasDeleted = await deleteTree(context.get("writer").id, context.env.DATABASE, context.req.param("id"));

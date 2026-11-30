@@ -1,10 +1,11 @@
 import { useDraggable, useDroppable } from "@dnd-kit/core";
 
-import type { Node } from "../../core/trees/index";
+import { isLeaf, type Node, type Place } from "../../core/trees/index";
 
 import { DragHandle } from "../frame/index";
 
 import { focusAddress } from "./focus";
+import { END_ID, LIST_ID, beforeId } from "./moves";
 import { TextField } from "./NodeFields";
 import { TallyMarks } from "./TallyMarks";
 import type { NodeActions } from "./use-tree-editor";
@@ -39,5 +40,37 @@ export const ChildCard = ({ node, actions }: ChildCardProps) => {
       </div>
       <TextField node={node} actions={actions} />
     </div>
+  );
+};
+
+interface ChildListProps {
+  readonly place: Place;
+  readonly actions: NodeActions;
+}
+
+/** The children as cards; the whole list takes a drop. */
+export const ChildList = ({ place, actions }: ChildListProps) => {
+  const drop = useDroppable({ id: LIST_ID });
+  const { children } = place.node;
+  const isEmptyShown = children.length === 0 && !isLeaf(actions.tree.kind, place);
+  return (
+    <ul className="list flex-child-grow" aria-label={`Under ${place.node.name}`} ref={drop.setNodeRef}>
+      {isEmptyShown ? (
+        <li role="presentation" className="card-description list-item">
+          This node has no branches or leaves.
+        </li>
+      ) : null}
+      {children.map((child) => (
+        <li key={child.id} aria-label={child.name}>
+          <DropGap dropId={beforeId(child.id)} />
+          <ChildCard node={child} actions={actions} />
+        </li>
+      ))}
+      {children.length === 0 ? null : (
+        <li role="presentation">
+          <DropGap dropId={END_ID} />
+        </li>
+      )}
+    </ul>
   );
 };

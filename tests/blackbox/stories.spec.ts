@@ -1,5 +1,6 @@
 import { expect, test } from "@playwright/test";
 import { signUpAndVerify } from "./account-actions";
+import { expectWordTotal } from "./billing-actions";
 import {
   addLeaf,
   countOf,
@@ -210,6 +211,7 @@ test("UC-32 Delete a Story", async ({ page }) => {
   await textOf(page, "Scene").blur();
   await waitForSaved(page);
   await makeStory(page, "Kept");
+  await expectWordTotal(page, 3);
 
   await page.goto("/stories");
   const stories = page.getByRole("list", { name: "Stories", exact: true });
@@ -221,5 +223,5 @@ test("UC-32 Delete a Story", async ({ page }) => {
   await page.reload();
   await expect(stories.getByRole("link", { name: "Kept", exact: true })).toBeVisible();
   await expect(stories.getByRole("link", { name: "Gone", exact: true })).toHaveCount(0);
-  // The Account page's word total waits for the Account page (README).
+  await expectWordTotal(page, 0);
 });

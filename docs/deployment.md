@@ -69,9 +69,15 @@ Production secrets are set with `npx wrangler secret put NAME`, and Preview secr
 | `BETTER_AUTH_SECRET` | A long random string that signs sessions; different in production and Previews |
 | `TURNSTILE_SECRET_KEY` | The secret of the `Lucencies` Turnstile widget, whose site key is in `src/web/frame/Turnstile.tsx` |
 | `RESEND_API_KEY` | A Resend key that may send from `mail.lucencies.com` |
+| `STRIPE_SECRET_KEY` | The sandbox key of the `Lucencies` Stripe account, in production and Previews alike until launch |
+| `STRIPE_WEBHOOK_SECRET` | The signing secret of the Stripe webhook endpoint at `/api/webhooks/stripe`, which sends `checkout.session.completed` and `customer.subscription.*` |
 | `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | Optional; Google sign-in stays off without both, and on every Preview |
 
-Local hosts need no secrets: sessions use a local-only secret, the bot check uses Cloudflare's test keys, and mail is captured at `/api/local-mail`.
+Local hosts need no secrets for auth: sessions use a local-only secret, the bot check uses Cloudflare's test keys, and mail is captured at `/api/local-mail`. Billing locally reads `STRIPE_SECRET_KEY` from `.dev.vars`; Stripe's webhooks do not reach a local host.
+
+## Stripe
+
+The `Lucencies` account sits in the OddsCo organization. Its sandbox holds the product `Lucencies Paid`, two Prices with lookup keys `paid_monthly` and `paid_yearly`, a saved billing portal that cancels at the period's end, and one webhook endpoint each for production and for the Preview under test. A Preview on another branch needs its own endpoint and `STRIPE_WEBHOOK_SECRET`.
 
 ## The first version
 
