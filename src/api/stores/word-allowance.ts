@@ -1,5 +1,4 @@
 // The Word allowance guard: a last batch statement that fails past it.
-// A Writer over the allowance may still lower or keep the total.
 
 import { eq, sql, type SQL } from "drizzle-orm";
 import type { BatchItem } from "drizzle-orm/batch";
@@ -21,8 +20,8 @@ function storyWordTotal(ownerId: string): SQL<number> {
     where story.owner_id = ${ownerId} and story.kind = 'story')`;
 }
 
-/** The allowance and the Word total read before a write. */
-export type WordLimits = Readonly<{ wordAllowance: number; wordTotalBefore: number }>;
+/** The Word ceiling core gives for one write. */
+export type WordLimits = Readonly<{ wordCeiling: number }>;
 
 /** The Owner's Plan and Story Word total, in one query. */
 export async function planAndWordTotalOf(
@@ -39,11 +38,10 @@ export async function planAndWordTotalOf(
   return { plan: parsePlan(row.plan), wordTotal: row.wordTotal };
 }
 
-// Fails, rolling the batch back, when the final total breaks fitsAllowance.
+// Fails, rolling the batch back, when the final total passes the ceiling.
 // It reads the Owner's own user row, which always exists.
 function allowanceGuard(connection: DrizzleD1Database, ownerId: string, limits: WordLimits): Statement {
-  const total = storyWordTotal(ownerId);
-  const isOver = sql`${total} > ${limits.wordAllowance} and ${total} > ${limits.wordTotalBefore}`;
+  const isOver = sql`${storyWordTotal(ownerId)} > ${limits.wordCeiling}`;
   const guard = sql`json_extract('{}', case when ${isOver} then ${GUARD_MARK} else '$' end)`;
   return connection.select({ guard }).from(user).where(eq(user.id, ownerId));
 }

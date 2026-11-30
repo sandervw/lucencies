@@ -3,7 +3,7 @@
 import { Hono } from "hono";
 import * as validation from "zod";
 
-import { TREE_CAP, allowanceRefusalFor, mayAddTree, wordAllowanceFor, type Plan } from "../../core/accounts/index";
+import { TREE_CAP, allowanceRefusalFor, mayAddTree, wordCeilingFor, type Plan } from "../../core/accounts/index";
 import {
   TREE_KINDS,
   addFromTemplate,
@@ -60,7 +60,7 @@ const allowanceRefusal = (plan: Plan) => apiError("word_allowance", allowanceRef
 // The Plan for a refusal, and the limits guarding every write.
 async function limitsOf(ownerId: string, database: D1Database) {
   const { plan, wordTotal } = await planAndWordTotalOf(ownerId, database);
-  return { plan, limits: { wordAllowance: wordAllowanceFor(plan), wordTotalBefore: wordTotal } };
+  return { plan, limits: { wordCeiling: wordCeilingFor(plan, wordTotal) } };
 }
 
 function wordCountAt(tree: Tree, nodeId: string): number {

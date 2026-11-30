@@ -25,7 +25,7 @@ Neither context imports the other. A shell calls contexts in turn and passes pla
 
 - **Edit:** the web applies a core edit to its copy and sends the same edit to the API. The API loads the Tree's outline (every column but text), applies the same core edit, and writes the changed rows. A refused edit returns the reason and the web reloads the Tree.
 - **Focus:** the tree editor shows one Node, named by the address's hash, with its children as cards; no hash shows the Root.
-- **Write:** each keystroke applies a set-text Edit to the web's copy, and the text is sent after a pause in typing. Core counts the words and checks Room. Before every Tree write the API reads the Writer's Plan and Story word total in one query. The batch's last statement fails when the final total is above both the Word allowance and that earlier total (`accounts`' `fitsAllowance`, on the live rows), and D1 rolls the whole batch back. A save that lowers or keeps the total passes.
+- **Write:** each keystroke applies a set-text Edit to the web's copy, and the text is sent after a pause in typing. Core counts the words and checks Room. Before every Tree write the API reads the Writer's Plan and Story word total in one query. `accounts` turns them into the Word ceiling (`wordCeilingFor`). The batch's last statement fails when the final total is above it, and D1 rolls the whole batch back.
 - **Start from Template:** the API loads the Template, core builds the Story with its Blank leaves, and the store inserts it. It adds no counted words.
 - **Add from Template:** the API loads the Story's outline and the Template, core copies the chosen Template Node under the Story's Node, and the web reloads the Story.
 - **Create:** a dropped create card sends an add Edit, then a rename, then a set-text; on a list it creates the Tree, then sets its Root's text.
@@ -76,8 +76,8 @@ JSON; errors are `{ error: { code, message } }`; missing or foreign objects retu
 | GET | `/api/trees/template-branches` | session | Owner filter; every Node under the Roots of the Owner's Templates |
 | POST | `/api/trees` | session | An empty Tree, a Story from the Owner's Template, or an imported file; 2 MB cap, core parse, Tree cap for the kind made, allowance |
 | GET, DELETE | `/api/trees/:id` | session | Owner |
-| PATCH | `/api/trees/:id` | session | Owner; one core edit; allowance on any edit that raises the words |
-| POST | `/api/trees/:id/template-copies` | session | Owner of the Story and the Template; Add from Template, naming the Template Node |
+| PATCH | `/api/trees/:id` | session | Owner; one core edit; Word allowance guard on the write |
+| POST | `/api/trees/:id/template-copies` | session | Owner of the Story and the Template; Add from Template, naming the Template Node; Word allowance guard on the write |
 | POST | `/api/billing/checkout` | session | `accounts` allows a verified Writer on the free Plan; `interval`; returns the Checkout URL |
 | POST | `/api/billing/portal` | session | Has a Stripe customer; returns the portal URL |
 | POST | `/api/webhooks/stripe` | signature | 1 MB cap, raw body, idempotent, own origin only |

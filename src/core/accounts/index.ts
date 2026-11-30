@@ -20,7 +20,6 @@ export type { MeResponse, StoredBilling } from "./me-response";
 export {
   PLANS,
   TREE_CAP,
-  addsWords,
   allowanceRefusalFor,
   fitsAllowance,
   formatWords,
@@ -28,5 +27,6 @@ export {
   mayAddTree,
   parsePlan,
   wordAllowanceFor,
+  wordCeilingFor,
 } from "./plans";
-export type { Plan, WordChange } from "./plans";
+export type { Plan } from "./plans";

@@ -21,17 +21,14 @@ export function wordAllowanceFor(plan: Plan): number {
   return WORD_ALLOWANCES[plan];
 }
 
-/** A count of words before and after a change. */
-export type WordChange = Readonly<{ before: number; after: number }>;
-
-/** True when a change raises the words stored. */
-export function addsWords(change: WordChange): boolean {
-  return change.after > change.before;
+/** The Word ceiling: the most words a write may leave stored. */
+export function wordCeilingFor(plan: Plan, wordTotalBefore: number): number {
+  return Math.max(wordAllowanceFor(plan), wordTotalBefore);
 }
 
 /** Whether a change to the Word total may store. */
-export function fitsAllowance(plan: Plan, totals: WordChange): boolean {
-  return !addsWords(totals) || totals.after <= wordAllowanceFor(plan);
+export function fitsAllowance(plan: Plan, totals: Readonly<{ before: number; after: number }>): boolean {
+  return totals.after <= wordCeilingFor(plan, totals.before);
 }
 
 /** A whole number as shown to a Writer, like 25,000. */
