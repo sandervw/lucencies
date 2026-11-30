@@ -1,52 +1,106 @@
-import { useState } from "react";
-import type { ReactNode } from "react";
+import { useEffect, useState } from "react";
 
-import { useSession } from "../api-client/index";
-import { Frame, Turnstile } from "../frame/index";
+import { canUpgradeFrom, formatWords, isPaid, type BillingPeriod, type MeResponse } from "../../core/accounts/index";
+import { describeProblem, openBillingPortal, useAccount } from "../api-client/index";
+import { WriterPage } from "../frame/index";
 
-interface AccountPageProps {
-  readonly title: string;
-  readonly children: ReactNode;
-}
+import { DeleteAccount } from "./DeleteAccount";
 
-/** A titled account form under the top bar. */
-export const AccountPage = ({ title, children }: AccountPageProps) => (
-  <Frame session={useSession()}>
-    <main className="page container">
-      <h1 className="page-title">{title}</h1>
-      {children}
-    </main>
-  </Frame>
-);
+const CHECK_PAUSE_MILLISECONDS = 2000;
+const CHECK_CAP = 15;
+const SUBSCRIPTION_NOTE = "Your subscription will be cancelled.";
 
-/** A bot-check box, its token, and a renew action. */
-export const useBotCheck = () => {
-  const [token, setToken] = useState<string>();
-  const [round, setRound] = useState(0);
-  const renew = () => {
-    setToken(undefined);
-    setRound((current) => current + 1);
-  };
-  return { token, renew, box: <Turnstile key={round} onToken={setToken} /> };
+const dateFormat = new Intl.DateTimeFormat("en-US", { day: "numeric", month: "long", year: "numeric" });
+
+const cameFromCheckout = (): boolean => new URLSearchParams(window.location.search).get("checkout") === "complete";
+
+const periodText = ({ interval, periodEnd, cancelAtPeriodEnd }: BillingPeriod): string => {
+  const end = dateFormat.format(periodEnd);
+  return cancelAtPeriodEnd
+    ? `Paid plan, ${interval} billing. Paid until ${end}; it will not renew.`
+    : `Paid plan, ${interval} billing. Renews on ${end}.`;
 };
 
-const EMAIL_KEY = "lucencies-pending-email";
+const planText = (usage: MeResponse): string => {
+  if (usage.billingPeriod !== null) return periodText(usage.billingPeriod);
+  return isPaid(usage.plan) ? "Paid plan." : "Free plan.";
+};
 
-/** Remember the address a link went to, for the check screen. */
-export function rememberEmail(email: string): void {
-  try {
-    window.sessionStorage.setItem(EMAIL_KEY, email);
-  } catch (error) {
-    console.warn("Could not remember the address for this tab", error);
+const PlanAction = ({ usage, onProblem }: { readonly usage: MeResponse; readonly onProblem: (text: string) => void }) => {
+  if (canUpgradeFrom(usage.plan)) {
+    return (
+      <a className="btn" href="/pricing">
+        Upgrade
+      </a>
+    );
   }
-}
+  const manage = () =>
+    openBillingPortal().catch((error: unknown) => onProblem(describeProblem(error, "Couldn't open billing. Try again.")));
+  return (
+    <button className="btn" type="button" onClick={manage}>
+      Manage billing
+    </button>
+  );
+};
 
-/** The remembered address, or "your email" when none is stored. */
-export function rememberedEmail(): string {
-  try {
-    return window.sessionStorage.getItem(EMAIL_KEY) ?? "your email";
-  } catch (error) {
-    console.warn("Could not read the remembered address", error);
-    return "your email";
-  }
-}
+const AccountFacts = ({ usage }: { readonly usage: MeResponse }) => {
+  const [problem, setProblem] = useState<string>();
+  const [isDeleting, setDeleting] = useState(false);
+  return (
+    <>
+      <p className="page-meta" data-testid="plan">
+        {planText(usage)}
+      </p>
+      <p className="page-meta" data-testid="words">
+        {formatWords(usage.wordTotal)} of {formatWords(usage.wordAllowance)} words stored, across all Stories and the
+        Archive.
+      </p>
+      {problem === undefined ? null : <p role="alert">{problem}</p>}
+      <div className="display-flex gap-medium">
+        <PlanAction usage={usage} onProblem={setProblem} />
+        <button className="btn-danger" type="button" onClick={() => setDeleting(true)}>
+          Delete account
+        </button>
+      </div>
+      {isDeleting ? (
+        <DeleteAccount
+          subscriptionNote={isPaid(usage.plan) ? SUBSCRIPTION_NOTE : undefined}
+          onCancel={() => setDeleting(false)}
+        />
+      ) : null}
+    </>
+  );
+};
+
+const AccountBody = () => {
+  const { account, reload } = useAccount();
+  const [checkCount, setCheckCount] = useState(0);
+  // The webhook can land after the Writer returns from checkout.
+  const isAwaitingUpgrade =
+    cameFromCheckout() && account.status === "ready" && !isPaid(account.usage.plan) && checkCount < CHECK_CAP;
+
+  useEffect(() => {
+    if (!isAwaitingUpgrade) return undefined;
+    const timer = window.setTimeout(() => {
+      setCheckCount((count) => count + 1);
+      reload();
+    }, CHECK_PAUSE_MILLISECONDS);
+    return () => window.clearTimeout(timer);
+  }, [isAwaitingUpgrade, checkCount, reload]);
+
+  return (
+    <main className="page container">
+      <h1 className="page-title">Account</h1>
+      {account.status === "failed" ? <p role="alert">Couldn&apos;t load your account. Reload to try again.</p> : null}
+      {isAwaitingUpgrade ? <p role="status">Finishing your upgrade…</p> : null}
+      {account.status === "ready" && !isAwaitingUpgrade ? <AccountFacts usage={account.usage} /> : null}
+    </main>
+  );
+};
+
+/** The Account page: Plan, Word total, billing, and deletion. */
+export const AccountPage = () => (
+  <WriterPage>
+    <AccountBody />
+  </WriterPage>
+);

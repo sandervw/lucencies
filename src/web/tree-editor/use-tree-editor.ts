@@ -2,27 +2,47 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 
-import { ApiError, describeProblem, getTree, sendEdit, sendTemplateAdd } from "../api-client/index";
-import { applyEdit, type Edit, type Tally, type TemplateAdd, type Tree } from "../../core/trees/index";
+import { ApiError, describeProblem, getMe, getTree, sendEdit, sendTemplateAdd } from "../api-client/index";
+import { allowanceRefusalFor, canUpgradeFrom, fitsAllowance, type Plan } from "../../core/accounts/index";
+import { applyEdit, wordCountOf, type Edit, type Tally, type TemplateAdd, type Tree } from "../../core/trees/index";
 
 const SAVE_PAUSE_MILLISECONDS = 800;
 const SAVE_FAILURE = "Couldn't save. Your last change was undone.";
 const RELOADING = "Still loading. Try again in a moment.";
+
+/** Why a change did not apply; an allowance one offers Pricing. */
+export type Refused = Readonly<{ reason: string; offersPricing: boolean }>;
+
+const refusedFor = (reason: string): Refused => ({ reason, offersPricing: false });
+
+const allowanceRefused = (plan: Plan): Refused => ({
+  reason: allowanceRefusalFor(plan),
+  offersPricing: canUpgradeFrom(plan),
+});
+
+// A failed request as a problem line; the API names the allowance.
+const refusedBy = (error: unknown, failure: string, plan: Plan | undefined): Refused => {
+  const isAllowance = error instanceof ApiError && error.code === "word_allowance";
+  return isAllowance && plan !== undefined ? allowanceRefused(plan) : refusedFor(describeProblem(error, failure));
+};
+
+// The Writer's Plan and Word total, kept current as this Tree changes.
+type StoredWords = Readonly<{ plan: Plan; total: number }>;
 
 /** What the editor shows: loading, missing, failed, or a Tree to edit. */
 export type EditorState =
   | Readonly<{ status: "loading" }>
   | Readonly<{ status: "missing" }>
   | Readonly<{ status: "failed" }>
-  | Readonly<{ status: "ready"; tree: Tree; loadCount: number; problem: string | undefined }>;
+  | Readonly<{ status: "ready"; tree: Tree; loadCount: number; problem: Refused | undefined }>;
 
 type Ready = Extract<EditorState, { status: "ready" }>;
 
 /** Apply an Edit to the copy; true when core allowed it. */
 export type ApplyEdit = (edit: Edit) => boolean;
 
-/** Put typed text in the copy; returns the reason if refused. */
-export type WriteText = (nodeId: string, text: string) => string | undefined;
+/** Put typed text in the copy; returns why if refused. */
+export type WriteText = (nodeId: string, text: string) => Refused | undefined;
 
 /** Add from Template; the API copies, then the Tree reloads. */
 export type AddFromTemplate = (add: TemplateAdd) => void;
@@ -62,15 +82,17 @@ export const useTreeEditor = (treeId: string): TreeEditor => {
   const [unsavedCount, setUnsavedCount] = useState(0);
   // The newest copy; Edits in one tick build on it.
   const newestTree = useRef<Tree>(undefined);
+  const storedWords = useRef<StoredWords>(undefined);
   const sending = useRef(Promise.resolve());
   const heldText = useRef<HeldText>(undefined);
   const loadCount = useRef(0);
 
   const load = useCallback(
-    async (problem: string | undefined) => {
+    async (problem: Refused | undefined) => {
       try {
-        const tree = await getTree(treeId);
+        const [tree, usage] = await Promise.all([getTree(treeId), getMe()]);
         newestTree.current = tree;
+        storedWords.current = { plan: usage.plan, total: usage.wordTotal };
         loadCount.current += 1;
         setState({ status: "ready", tree, loadCount: loadCount.current, problem });
       } catch (error) {
@@ -92,7 +114,7 @@ export const useTreeEditor = (treeId: string): TreeEditor => {
       setUnsavedCount((count) => count + 1);
       sending.current = sending.current
         .then(request)
-        .catch((error: unknown) => load(describeProblem(error, failure)))
+        .catch((error: unknown) => load(refusedBy(error, failure, storedWords.current?.plan)))
         .finally(() => setUnsavedCount((count) => count - 1));
     },
     [load],
@@ -109,10 +131,19 @@ export const useTreeEditor = (treeId: string): TreeEditor => {
   }, [treeId, queue]);
 
   // Returns why the change did not apply, if it did not.
-  const applyToCopy = useCallback((change: Edit): string | undefined => {
-    if (newestTree.current === undefined) return RELOADING;
-    const applied = applyEdit(newestTree.current, change);
-    if (!applied.ok) return applied.reason;
+  const applyToCopy = useCallback((change: Edit): Refused | undefined => {
+    const before = newestTree.current;
+    const stored = storedWords.current;
+    if (before === undefined || stored === undefined) return refusedFor(RELOADING);
+    const applied = applyEdit(before, change);
+    if (!applied.ok) return refusedFor(applied.reason);
+    const total = stored.total + wordCountOf(applied.tree) - wordCountOf(before);
+    // The API checks typed text the same way; other Edits store.
+    const isTyping = change.type === "setText";
+    if (isTyping && !fitsAllowance(stored.plan, { before: stored.total, after: total })) {
+      return allowanceRefused(stored.plan);
+    }
+    storedWords.current = { plan: stored.plan, total };
     newestTree.current = applied.tree;
     setState(whenReady((ready) => ({ ...ready, tree: applied.tree, problem: undefined })));
     return undefined;

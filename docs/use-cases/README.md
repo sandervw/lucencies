@@ -29,7 +29,8 @@ Every signed-in screen has a right sidebar. Its create card takes a name and a t
 - `npm run dev` serves the app at `http://localhost:5173`, and the bot check always passes there.
 - Mail is captured: `GET /api/local-mail?to=<address>` returns `{ "mail": [{ "to", "subject", "text" }] }`, oldest first.
 - Sign-up, log-in, and reset attempts are limited per client address. Each test sends its own `cf-connecting-ip` request header.
-- UC-10 runs only on production. The word-total checks of UC-32 and UC-35 wait for the Account page.
+- UC-10 runs only on production.
+- For UC-48 and UC-49 a spec checks that choosing a plan leads to Stripe Checkout, and for UC-50 that billing opens from the Account page. UC-52 runs by hand on a Preview.
 - The specs run at desktop width; the phone layout is UC-54.
 - Type into a leaf with a word limit key by key; a paste that passes the limit is refused whole.
 

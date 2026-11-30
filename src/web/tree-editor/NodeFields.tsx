@@ -3,7 +3,8 @@ import type { ChangeEvent, KeyboardEvent } from "react";
 
 import type { Node, Tree } from "../../core/trees/index";
 
-import type { ApplyEdit, NodeActions } from "./use-tree-editor";
+import { RefusalLine } from "./RefusalLine";
+import type { ApplyEdit, NodeActions, Refused } from "./use-tree-editor";
 
 const blurOnEnter = (event: KeyboardEvent<HTMLInputElement>) => {
   if (event.key === "Enter") event.currentTarget.blur();
@@ -42,13 +43,13 @@ interface TextFieldProps {
 
 /** A Node's text; every keystroke goes to the editor's Tree. */
 export const TextField = ({ node, actions }: TextFieldProps) => {
-  const [refusal, setRefusal] = useState<string>();
+  const [refusal, setRefusal] = useState<Refused>();
   const change = (event: ChangeEvent<HTMLTextAreaElement>) => {
     const field = event.currentTarget;
     const typedLength = field.value.length;
-    const reason = actions.writeText(node.id, field.value);
-    setRefusal(reason);
-    if (reason === undefined) return;
+    const refused = actions.writeText(node.id, field.value);
+    setRefusal(refused);
+    if (refused === undefined) return;
     // The refused words vanish; the caret returns to where they went.
     const caret = field.selectionStart - (typedLength - node.text.length);
     window.requestAnimationFrame(() => field.setSelectionRange(caret, caret));
@@ -65,7 +66,7 @@ export const TextField = ({ node, actions }: TextFieldProps) => {
         onChange={change}
         onBlur={actions.saveText}
       />
-      {refusal === undefined ? null : <p role="alert">{refusal}</p>}
+      <RefusalLine refused={refusal} />
     </>
   );
 };

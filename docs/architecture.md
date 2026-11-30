@@ -30,9 +30,10 @@ Neither context imports the other. A shell calls contexts in turn and passes pla
 - **Add from Template:** the API loads the Story's outline and the Template, core copies the chosen Template Node under the Story's Node, and the web reloads the Story.
 - **Create:** a dropped create card sends an add Edit, then a rename, then a set-text; on a list it creates the Tree, then sets its Root's text.
 - **Export:** no server call; core turns the loaded Tree into a Story file or Template file and the browser downloads it.
-- **Import:** core parses the file in the browser to show errors early; the API parses the same input again before storing it.
+- **Import:** core parses the file in the browser to show errors early; the API parses the same input again before storing it. An imported Story is inserted, and the batch's last statement deletes it when the Word total passes the allowance; the batch is one transaction.
 - **Sample:** core runs in the browser on a bundled Story; nothing is sent.
-- **Upgrade:** checkout makes a Stripe Checkout Session with the Writer's ID. The webhook refetches the Subscription, and `accounts` maps its status to the Plan.
+- **Upgrade:** checkout makes a Stripe Checkout Session with Managed Payments and the Writer's ID in the Subscription's metadata. The webhook refetches the Subscription, and `accounts` maps its status to the Plan and Billing period.
+- **Delete account:** a billable Subscription is cancelled first; if Stripe refuses, nothing is deleted. Deleting the `user` row cascades to everything owned.
 
 ## 3. Domain model (Trees)
 

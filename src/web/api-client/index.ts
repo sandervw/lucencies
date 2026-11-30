@@ -1,5 +1,7 @@
 // The only door to the API for screens and the frame.
 
+export { deleteAccount, getMe, openBillingPortal, startCheckout, useAccount } from "./account";
+export type { Account } from "./account";
 export {
   continueWithGoogle,
   logIn,

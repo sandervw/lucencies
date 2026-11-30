@@ -24,7 +24,13 @@
   },
   // Production: `wrangler secret put`; previews: `wrangler preview base-config secret put`.
   "secrets": {
-    "required": ["BETTER_AUTH_SECRET", "RESEND_API_KEY", "TURNSTILE_SECRET_KEY"]
+    "required": [
+      "BETTER_AUTH_SECRET",
+      "RESEND_API_KEY",
+      "TURNSTILE_SECRET_KEY",
+      "STRIPE_SECRET_KEY",
+      "STRIPE_WEBHOOK_SECRET"
+    ]
   },
   // Guarded auth posts per IP and path; signed-in requests per Writer.
   "ratelimits": [

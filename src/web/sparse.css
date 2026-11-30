@@ -667,6 +667,10 @@ svg:hover {
   CUSTOM STYLES
   - Library/module-specific sparse styling
   ============================================*/
+/* A long page scrolls inside the app content */
+.page-scroll {
+  overflow-y: auto;
+}
 /* Tree editor drop targets: lit while a dragged node is over them */
 .drop-gap {
   height: var(--medium);

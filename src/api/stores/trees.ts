@@ -1,6 +1,7 @@
 // Trees and their Nodes in D1; every function takes the Owner first.
+// Writes that add Story words check the Word allowance in SQL.
 
-import { and, asc, count, desc, eq, inArray, isNotNull, isNull, sql, type SQL } from "drizzle-orm";
+import { and, asc, count, desc, eq, inArray, isNotNull, isNull, or, sql, type SQL } from "drizzle-orm";
 import type { BatchItem } from "drizzle-orm/batch";
 import { drizzle, type DrizzleD1Database } from "drizzle-orm/d1";
 
@@ -73,6 +74,12 @@ function leafWordSum(owned: Owned): SQL<number> {
   ) else 0 end`;
 }
 
+// The Owner's Word total, read inside the statement that needs it.
+function storyWordTotal(ownerId: string): SQL<number> {
+  return sql<number>`(select coalesce(sum(story.word_count), 0) from trees story
+    where story.owner_id = ${ownerId} and story.kind = 'story')`;
+}
+
 /** The Owner's Trees of one kind, newest first; Roots only. */
 export async function listTrees(
   ownerId: string,
@@ -114,11 +121,9 @@ export async function countTrees(ownerId: string, database: D1Database, kind: Tr
   return row?.treeCount ?? 0;
 }
 
-/** Store a new Tree and its Nodes for the Owner. */
-export async function insertTree(ownerId: string, database: D1Database, tree: Tree, now: number): Promise<void> {
-  const connection = drizzle(database);
+function insertStatements(connection: DrizzleD1Database, ownerId: string, tree: Tree, now: number) {
   const owned = { ownerId, treeId: tree.id };
-  await connection.batch([
+  return [
     connection.insert(trees).values({
       id: tree.id,
       ownerId,
@@ -132,7 +137,38 @@ export async function insertTree(ownerId: string, database: D1Database, tree: Tr
       updatedAt: now,
     }),
     ...insertNodes(connection, owned, storedNodesOf(tree)),
+  ] as const;
+}
+
+/** Store a new Tree and its Nodes for the Owner. */
+export async function insertTree(ownerId: string, database: D1Database, tree: Tree, now: number): Promise<void> {
+  const connection = drizzle(database);
+  await connection.batch(insertStatements(connection, ownerId, tree, now));
+}
+
+/** Store an imported Story; false, storing nothing, past the allowance. */
+export async function insertImportedStory(
+  ownerId: string,
+  database: D1Database,
+  imported: Readonly<{ story: Tree; wordAllowance: number; now: number }>,
+): Promise<boolean> {
+  const { story, wordAllowance, now } = imported;
+  if (wordCountOf(story) === 0) {
+    await insertTree(ownerId, database, story, now);
+    return true;
+  }
+  const connection = drizzle(database);
+  // One transaction: no reader sees a Story the last statement removes.
+  const overAllowance = sql`${storyWordTotal(ownerId)} > ${wordAllowance}`;
+  const results = await connection.batch([
+    ...insertStatements(connection, ownerId, story, now),
+    connection
+      .delete(trees)
+      .where(and(ownedTree(ownerId, story.id), overAllowance))
+      .returning({ id: trees.id }),
   ]);
+  const removed = results.at(-1);
+  return Array.isArray(removed) && removed.length === 0;
 }
 
 async function readTree(ownerId: string, database: D1Database, treeId: string, text: NodeText) {
@@ -176,11 +212,11 @@ export function loadOutline(ownerId: string, database: D1Database, treeId: strin
   return readTree(ownerId, database, treeId, sql<string>`''`.as("text"));
 }
 
-/** Write how an outline changed; text only for textNodeId and new Nodes. */
+/** Write how an outline changed; text only for new Nodes. */
 export async function saveTree(
   ownerId: string,
   database: D1Database,
-  change: Readonly<{ before: Tree; after: Tree; textNodeId: string | undefined; now: number }>,
+  change: Readonly<{ before: Tree; after: Tree; now: number }>,
 ): Promise<void> {
   const connection = drizzle(database);
   const owned = { ownerId, treeId: change.after.id };
@@ -192,7 +228,7 @@ export async function saveTree(
     if (was === undefined) {
       return [];
     }
-    const columns = { ...changedColumns(was, row), ...(row.id === change.textNodeId ? { text: row.text } : {}) };
+    const columns = changedColumns(was, row);
     const isUnchanged = Object.keys(columns).length === 0;
     return isUnchanged ? [] : [connection.update(nodes).set(columns).where(ownedNode(owned, row.id))];
   });
@@ -212,6 +248,39 @@ export async function saveTree(
     ...updates,
     connection.update(trees).set({ wordCount: leafWordSum(owned) }).where(ownedTree(ownerId, owned.treeId)),
   ]);
+}
+
+/** A set-text Edit's new text, and the allowance rising words must fit. */
+export type TextWrite = Readonly<{
+  treeId: string;
+  nodeId: string;
+  text: string;
+  wordCount: number;
+  wordsRise: boolean;
+  wordAllowance: number;
+  now: number;
+}>;
+
+/** Write one Node's text; false, writing nothing, past the allowance. */
+export async function saveText(ownerId: string, database: D1Database, write: TextWrite): Promise<boolean> {
+  const connection = drizzle(database);
+  const owned = { ownerId, treeId: write.treeId };
+  // Lowering or keeping the count passes, even over the allowance.
+  const keepsCount = sql`${write.wordCount} <= ${nodes.wordCount}`;
+  const fitsAllowance = sql`${storyWordTotal(ownerId)} - ${nodes.wordCount} + ${write.wordCount} <= ${write.wordAllowance}`;
+  const allowanceCondition = write.wordsRise ? or(keepsCount, fitsAllowance) : undefined;
+  const [written] = await connection.batch([
+    connection
+      .update(nodes)
+      .set({ text: write.text, wordCount: write.wordCount })
+      .where(and(ownedNode(owned, write.nodeId), allowanceCondition))
+      .returning({ id: nodes.id }),
+    connection
+      .update(trees)
+      .set({ updatedAt: write.now, wordCount: leafWordSum(owned) })
+      .where(ownedTree(ownerId, write.treeId)),
+  ]);
+  return written.length > 0;
 }
 
 /** Delete the Owner's Tree and its Nodes; false when none was theirs. */

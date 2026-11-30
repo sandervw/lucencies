@@ -1,4 +1,4 @@
-// Drizzle tables for D1: Better Auth's, then Trees and their Nodes.
+// Drizzle tables for D1: Better Auth's, Trees, Nodes, webhook events.
 
 import { sql } from "drizzle-orm";
 import { check, index, integer, sqliteTable, text, type AnySQLiteColumn } from "drizzle-orm/sqlite-core";
@@ -52,3 +52,10 @@ export const nodes = sqliteTable(
   },
   (table) => [index("nodes_tree_place_index").on(table.treeId, table.parentId, table.position)],
 );
+
+/** One row per handled Stripe event, so a redelivery is skipped. */
+export const processedWebhookEvents = sqliteTable("processed_webhook_events", {
+  eventId: text("event_id").primaryKey(),
+  type: text("type").notNull(),
+  receivedAt: integer("received_at").notNull(),
+});

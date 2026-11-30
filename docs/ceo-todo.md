@@ -6,10 +6,6 @@ Things only the CEO can do: accounts, logins, payments, approvals. The CTO reads
 
 - [ ] Give the visual direction for the stained-glass look and the stained-glass leaf logo: prompts, references, or sketches.
 
-## Before the billing issue
-
-- [ ] Create a Stripe account for Lucencies under the oddsco organization, with Managed Payments on, and tell the CTO it exists.
-
 ## Before Google sign-in turns on
 
 - [ ] Create a Google OAuth client for `lucencies.com` in the Google Cloud console, or sit in while the CTO does it in your browser.

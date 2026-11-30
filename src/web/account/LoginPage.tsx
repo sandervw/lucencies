@@ -3,7 +3,7 @@ import type { FormEvent } from "react";
 
 import { ApiError, describeProblem, logIn } from "../api-client/index";
 
-import { AccountPage, useBotCheck } from "./AccountPage";
+import { FormPage, useBotCheck } from "./FormPage";
 import { GoogleButton } from "./GoogleButton";
 
 const WRONG = "Wrong email or password.";
@@ -36,7 +36,7 @@ export const LoginPage = () => {
   };
 
   return (
-    <AccountPage title="Log in">
+    <FormPage title="Log in">
       <form className="display-flex-column gap-medium" onSubmit={submit}>
         <input
           className="input font-medium"
@@ -71,6 +71,6 @@ export const LoginPage = () => {
           New here? Sign up
         </a>
       </form>
-    </AccountPage>
+    </FormPage>
   );
 };

@@ -7,6 +7,7 @@ export type { StoredNode, StoredTree } from "./formats/index";
 export type { Applied, NextId, Refusal } from "./refusals";
 export { addFromTemplate, kindMadeBy, newTreeSchema, startTree, storyFromTemplate, templateAddSchema } from "./starts";
 export type { NewTree, TemplateAdd } from "./starts";
+export { SAMPLE_STORY } from "./sample";
 export { fileNameOf, readStoryFile, storyFileTextOnly, storyFileWithHeadings } from "./story-file";
 export {
   NAME_LENGTH_CAP,

@@ -2,11 +2,15 @@ import { StrictMode } from "react";
 import type { ReactElement } from "react";
 import { createRoot } from "react-dom/client";
 
-import { CheckEmailPage, EmailVerifiedPage, ForgotPasswordPage, LoginPage, ResetPasswordPage, SignupPage } from "./account/index";
+import { AccountPage, CheckEmailPage, EmailVerifiedPage, ForgotPasswordPage, LoginPage, ResetPasswordPage, SignupPage } from "./account/index";
 import { NotFoundPage } from "./frame/index";
 import { LandingPage } from "./landing/LandingPage";
+import { PrivacyPage } from "./legal/PrivacyPage";
+import { TermsPage } from "./legal/TermsPage";
 import { ArchivePage, StoriesPage } from "./lists/StoriesPage";
 import { TemplatesPage } from "./lists/TemplatesPage";
+import { PricingPage } from "./pricing/PricingPage";
+import { SampleStory } from "./tree-editor/SampleStory";
 import { TreeEditorPage } from "./tree-editor/TreeEditorPage";
 import "./sparse.css";
 
@@ -16,7 +20,11 @@ if (rootElement === null) {
 }
 
 const SCREENS: Readonly<Record<string, () => ReactElement>> = {
-  "/": () => <LandingPage />,
+  "/": () => <LandingPage sample={<SampleStory />} />,
+  "/terms": () => <TermsPage />,
+  "/privacy": () => <PrivacyPage />,
+  "/pricing": () => <PricingPage />,
+  "/account": () => <AccountPage />,
   "/signup": () => <SignupPage />,
   "/check-email": () => <CheckEmailPage />,
   "/email-verified": () => <EmailVerifiedPage />,

@@ -5,7 +5,10 @@ import type { AppEnvironment } from "./app-environment";
 import { googleKeysFor } from "./auth/google";
 import { isProductionHost } from "./hosts";
 import { authRoutes } from "./routes/auth";
+import { billingRoutes } from "./routes/billing";
 import { localMailRoutes } from "./routes/local-mail";
+import { meRoutes } from "./routes/me";
+import { stripeWebhookRoutes } from "./routes/stripe-webhooks";
 import { treeRoutes } from "./routes/trees";
 
 const app = new Hono<AppEnvironment>();
@@ -37,7 +40,10 @@ app.get("/api/sign-in-options", (context) => context.json({ google: googleKeysFo
 
 app.route("/api/auth", authRoutes);
 app.route("/api/local-mail", localMailRoutes);
+app.route("/api/me", meRoutes);
 app.route("/api/trees", treeRoutes);
+app.route("/api/billing", billingRoutes);
+app.route("/api/webhooks/stripe", stripeWebhookRoutes);
 
 /** The Worker entry; tests call its request(). */
 export default app;
