@@ -102,9 +102,9 @@ export const useTreeEditor = (treeId: string): TreeEditor => {
         loadCount.current += 1;
         setState({ status: "ready", tree, loadCount: loadCount.current, problem });
       } catch (error) {
-        if (!isNewest()) return;
         const isMissing = error instanceof ApiError && error.status === 404;
         if (!isMissing) console.error(`Couldn't load tree ${treeId}`, error);
+        if (!isNewest()) return;
         setState({ status: isMissing ? "missing" : "failed" });
       }
     },
