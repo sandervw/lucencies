@@ -29,25 +29,25 @@ export interface Carrying {
   readonly endDrag: (cardId: string, targetId: string | undefined) => void;
 }
 
+// The one card carried, and whether a drag or tap holds it.
+type Carried = Readonly<{ cardId: string; by: "drag" | "tap" }>;
+
 /** The carrying state of one screen; `land` makes each drop's change. */
 export const useCarrying = (land: Land): Carrying => {
-  const [draggedId, setDraggedId] = useState<string>();
-  const [heldId, setHeldId] = useState<string>();
+  const [carried, setCarried] = useState<Carried>();
+  const putBack = () => setCarried(undefined);
   return {
-    carriedId: draggedId ?? heldId,
-    isDragging: draggedId !== undefined,
-    toggle: (cardId) => setHeldId(heldId === cardId ? undefined : cardId),
+    carriedId: carried?.cardId,
+    isDragging: carried?.by === "drag",
+    toggle: (cardId) => setCarried(carried?.cardId === cardId ? undefined : { cardId, by: "tap" }),
     place: (targetId) => {
-      setHeldId(undefined);
-      if (heldId !== undefined) land(heldId, targetId);
+      putBack();
+      if (carried !== undefined) land(carried.cardId, targetId);
     },
-    putBack: () => setHeldId(undefined),
-    startDrag: (cardId) => {
-      setHeldId(undefined);
-      setDraggedId(cardId);
-    },
+    putBack,
+    startDrag: (cardId) => setCarried({ cardId, by: "drag" }),
     endDrag: (cardId, targetId) => {
-      setDraggedId(undefined);
+      putBack();
       if (targetId !== undefined) land(cardId, targetId);
     },
   };
