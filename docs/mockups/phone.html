@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Lucencies mockup: phone layout</title>
+    <style>
+      body {
+        margin: 0;
+        padding: 24px;
+        background: #26262b;
+        color: #eee;
+        font-family: arial, sans-serif;
+      }
+      .phones {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 24px;
+      }
+      figure {
+        margin: 0;
+      }
+      figcaption {
+        margin-bottom: 8px;
+        font-size: 14px;
+      }
+      iframe {
+        border: 6px solid #000;
+        border-radius: 22px;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="phones">
+      <figure>
+        <figcaption>Story editor</figcaption>
+        <iframe title="Story editor" src="editor.html?bare" width="390" height="800"></iframe>
+      </figure>
+      <figure>
+        <figcaption>Holding a leaf: tap a spot, the bin, or Put back</figcaption>
+        <iframe title="Holding a leaf: tap a spot, the bin, or Put back" src="editor.html?bare&carry=old" width="390" height="800"></iframe>
+      </figure>
+      <figure>
+        <figcaption>Stories, holding a new story</figcaption>
+        <iframe title="Stories, holding a new story" src="stories.html?bare&carry=new" width="390" height="800"></iframe>
+      </figure>
+      <figure>
+        <figcaption>Dark</figcaption>
+        <iframe title="Dark" src="editor.html?bare&carry=new&theme=dark" width="390" height="800"></iframe>
+      </figure>
+    </div>
+  </body>
+</html>
