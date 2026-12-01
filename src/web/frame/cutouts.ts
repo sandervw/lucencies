@@ -133,16 +133,18 @@ export function drawCutouts(): void {
     drawCutout(box, seed);
   };
   const sizes = new ResizeObserver((entries) => entries.forEach((entry) => draw(entry.target)));
+  const watchBox = (node: Node): void => {
+    if (node instanceof Element && node.matches(CUT)) sizes.observe(node);
+  };
   const watch = (node: Node): void => {
-    if (!(node instanceof Element)) return;
-    if (node.matches(CUT)) sizes.observe(node);
-    node.querySelectorAll(CUT).forEach((box) => sizes.observe(box));
+    watchBox(node);
+    if (node instanceof Element) node.querySelectorAll(CUT).forEach(watchBox);
   };
   const changes = new MutationObserver((records) => {
     for (const record of records) {
       // A theme switch repaints every box; a class change, one.
       if (record.attributeName === "data-theme") document.querySelectorAll(CUT).forEach(draw);
-      if (record.attributeName === "class" && record.target instanceof Element && record.target.matches(CUT)) sizes.observe(record.target);
+      if (record.attributeName === "class") watchBox(record.target);
       record.addedNodes.forEach(watch);
     }
   });
