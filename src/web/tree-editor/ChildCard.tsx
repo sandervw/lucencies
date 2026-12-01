@@ -54,23 +54,26 @@ export const ChildList = ({ place, actions }: ChildListProps) => {
   const { children } = place.node;
   const isEmptyShown = children.length === 0 && !isLeaf(actions.tree.kind, place);
   return (
-    <ul className="list flex-child-grow" aria-label={`Under ${place.node.name}`} ref={drop.setNodeRef}>
-      {isEmptyShown ? (
-        <li role="presentation" className="card container card-description">
-          This node has no branches or leaves.
-        </li>
-      ) : null}
-      {children.map((child) => (
-        <li key={child.id} aria-label={child.name}>
-          <DropGap dropId={beforeId(child.id)} />
-          <ChildCard node={child} actions={actions} />
-        </li>
-      ))}
-      {children.length === 0 ? null : (
-        <li role="presentation">
-          <DropGap dropId={END_ID} />
-        </li>
-      )}
-    </ul>
+    // The scroll box wraps the drop target, so a drag scrolls it.
+    <div className="list flex-child-grow">
+      <ul className="list" aria-label={`Under ${place.node.name}`} ref={drop.setNodeRef}>
+        {isEmptyShown ? (
+          <li role="presentation" className="card container card-description">
+            This node has no branches or leaves.
+          </li>
+        ) : null}
+        {children.map((child) => (
+          <li key={child.id} aria-label={child.name}>
+            <DropGap dropId={beforeId(child.id)} />
+            <ChildCard node={child} actions={actions} />
+          </li>
+        ))}
+        {children.length === 0 ? null : (
+          <li role="presentation">
+            <DropGap dropId={END_ID} />
+          </li>
+        )}
+      </ul>
+    </div>
   );
 };

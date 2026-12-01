@@ -568,6 +568,11 @@ input[type="checkbox"]:checked::after {
 .list:hover {
   scrollbar-color: var(--color-muted) transparent;
 }
+/* A list inside a scrolling list fills it and never scrolls itself */
+.list .list {
+  min-height: var(--percent-100);
+  overflow-y: visible;
+}
 .list-item {
   padding: var(--small) var(--medium);
 }
@@ -785,8 +790,7 @@ input[type="checkbox"]:checked::after {
 /* Tree editor drop targets: lit while a dragged node is over them */
 .drop-gap {
   height: var(--medium);
-  margin-top: calc(var(--small) * -1);
-  margin-bottom: calc(var(--small) * -1);
+  margin-bottom: calc(var(--medium) * -1);
   border-radius: var(--small);
   transition: var(--transition-fast);
 }
