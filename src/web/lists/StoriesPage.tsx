@@ -31,7 +31,7 @@ const StoriesList = () => {
         </div>
       }
       side={
-        <a className="link list-item" href="/archive">
+        <a className="btn-plain" href="/archive">
           Archive
         </a>
       }
@@ -46,7 +46,7 @@ const ArchiveList = () => (
     list={useTreeList("archive")}
     kind="story"
     side={
-      <a className="link list-item" href="/stories">
+      <a className="btn-plain" href="/stories">
         Stories
       </a>
     }

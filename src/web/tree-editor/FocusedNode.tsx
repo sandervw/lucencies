@@ -51,7 +51,7 @@ const FocusIcons = ({ place, actions, onToggleArchive }: FocusedNodeProps) => {
   const { parent } = place;
   const isStoryRoot = parent === undefined && tree.kind === "story";
   return (
-    <div className="display-flex-column gap-small padding-small">
+    <>
       <a
         className="icon display-inline-block"
         href={parent === undefined ? listPathOf(tree) : focusAddress(parent.id)}
@@ -64,7 +64,7 @@ const FocusIcons = ({ place, actions, onToggleArchive }: FocusedNodeProps) => {
           <Icon name={tree.archived ? "restore" : "archive"} />
         </button>
       ) : null}
-    </div>
+    </>
   );
 };
 
@@ -75,22 +75,20 @@ export const FocusedNode = ({ place, actions, onToggleArchive }: FocusedNodeProp
   const drag = useDraggable({ id: node.id });
   return (
     <section
-      className="card container display-flex"
+      className="card container display-flex-column gap-small"
       aria-label={node.name}
       ref={drag.setNodeRef}
       style={drag.isDragging ? { opacity: 0.5 } : undefined}
     >
-      <FocusIcons place={place} actions={actions} onToggleArchive={onToggleArchive} />
-      <div className="display-flex-column gap-small flex-child-grow">
-        <div className="card-header">
-          <DragHandle label={`Drag ${node.name}`} drag={drag} />
-          <NameField node={node} edit={actions.edit} />
-          <span className="card-description">{typeOf(actions.tree, place)}</span>
-          {tally === undefined ? null : <TallyMarks node={node} tally={tally} edit={actions.edit} />}
-        </div>
-        <TextField node={node} actions={actions} />
-        <NumberField place={place} actions={actions} />
+      <div className="card-header">
+        <FocusIcons place={place} actions={actions} onToggleArchive={onToggleArchive} />
+        <DragHandle label={`Drag ${node.name}`} drag={drag} />
+        <NameField node={node} edit={actions.edit} />
+        <span className="card-description">{typeOf(actions.tree, place)}</span>
+        {tally === undefined ? null : <TallyMarks node={node} tally={tally} edit={actions.edit} />}
       </div>
+      <TextField node={node} actions={actions} />
+      <NumberField place={place} actions={actions} />
     </section>
   );
 };

@@ -1,0 +1,252 @@
+/* The signed-off look: hand-cut cels over a painted background. */
+@import url("https://fonts.googleapis.com/css2?family=Grandstander:wght@800&family=Poppins:wght@400;600&display=swap");
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  font-family: "Poppins", arial, sans-serif;
+}
+:root {
+  --gap: 1.5rem;
+  --gap-small: 0.75rem;
+}
+[data-theme="light"] {
+  --color-text: #2f2118;
+  --color-ink: #2f2118;
+  --color-cel: #fff6df;
+  --color-accent: #e4572e;
+  --color-muted: #8c7b68;
+  --color-danger: #b3202f;
+}
+[data-theme="dark"] {
+  --color-text: #f6edd5;
+  --color-ink: #080b1d;
+  --color-cel: #35416f;
+  --color-accent: #f4c04a;
+  --color-muted: #a3abcf;
+  --color-danger: #ff7a70;
+}
+
+/*============================================
+  BACKGROUND: one painting behind every screen
+  ============================================*/
+body {
+  min-height: 100vh;
+  color: var(--color-text);
+  font-size: 15px;
+  background: center / cover fixed no-repeat;
+}
+[data-theme="light"] body {
+  background-image: url("../../src/web/backgrounds/woodland-light.jpg");
+}
+[data-theme="dark"] body {
+  background-image: url("../../src/web/backgrounds/woodland-dark.jpg");
+}
+
+/*============================================
+  LAYOUT: a top bar over three columns
+  ============================================*/
+.frame {
+  max-width: 80rem;
+  margin: 0 auto;
+  padding: var(--gap);
+  display: grid;
+  gap: var(--gap);
+}
+.columns {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr) 18rem;
+  gap: var(--gap);
+  align-items: start;
+}
+.stack {
+  display: grid;
+  gap: var(--gap-small);
+  align-content: start;
+  list-style: none;
+  padding: 0;
+}
+.row {
+  display: flex;
+  align-items: center;
+  gap: var(--gap-small);
+}
+.grow {
+  flex: 1;
+  min-width: 0;
+}
+
+/*============================================
+  BOXES: sketch.js draws each one's cut-out behind it
+  ============================================*/
+.panel,
+.chip {
+  position: relative;
+  isolation: isolate;
+  border: none;
+}
+.panel {
+  padding: 20px;
+}
+.chip {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 48px;
+  padding: 10px 18px;
+  background: none;
+  color: var(--color-ink);
+  cursor: pointer;
+}
+.chip.plain {
+  color: var(--color-text);
+}
+.chip:hover {
+  filter: brightness(1.1);
+}
+/* The saving status: a tag stuck on the focused card's corner. */
+.sticker {
+  position: absolute;
+  top: -40px;
+  right: 16px;
+  cursor: default;
+}
+.sketch {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.sketch .line {
+  fill: var(--color-ink);
+}
+.sketch .fill {
+  fill: var(--color-cel);
+}
+.chip:not(.plain) .sketch .fill {
+  fill: var(--color-accent);
+}
+
+/*============================================
+  ICONS: flat accent shapes with an ink outline
+  ============================================*/
+.shapes {
+  position: absolute;
+  width: 0;
+  height: 0;
+}
+.icon {
+  width: 34px;
+  height: 34px;
+  flex: none;
+  overflow: visible;
+  fill: var(--color-accent);
+  stroke: var(--color-ink);
+  stroke-width: 1.4;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+.icon.leaf {
+  width: 52px;
+  height: 52px;
+  stroke-width: 1.2;
+}
+.icon.move {
+  width: 38px;
+  height: 38px;
+  stroke-width: 1;
+}
+[data-theme="light"] .icon.sun,
+[data-theme="dark"] .icon.moon {
+  display: none;
+}
+a,
+.icon-button {
+  display: inline-flex;
+  border: none;
+  padding: 0;
+  background: none;
+  color: inherit;
+  text-decoration: none;
+  cursor: pointer;
+}
+a:hover,
+.wordmark,
+[data-fill="full"] {
+  color: var(--color-accent);
+}
+.icon-button:hover {
+  transform: translateY(-2px);
+}
+.tick {
+  appearance: none;
+  width: 32px;
+  height: 32px;
+  flex: none;
+  border: 3px solid var(--color-ink);
+  border-radius: 7px 10px 6px 9px;
+  background: var(--color-cel);
+  cursor: pointer;
+}
+.tick:checked {
+  background: var(--color-accent);
+}
+.tick:checked::after {
+  content: "";
+  display: block;
+  width: 8px;
+  height: 15px;
+  margin: 1px auto 0;
+  border: solid var(--color-ink);
+  border-width: 0 4px 4px 0;
+  transform: rotate(40deg);
+}
+
+/*============================================
+  LETTERING: labels in the heading font, writing in the body font
+  ============================================*/
+.name,
+a,
+nav > span,
+.chip,
+.wordmark > span {
+  font-family: "Grandstander", arial, sans-serif;
+  font-weight: 800;
+  font-size: 1.1rem;
+}
+.wordmark > span {
+  font-size: 2.9rem;
+  line-height: 1;
+}
+.muted {
+  color: var(--color-muted);
+  font-size: 0.85rem;
+  white-space: nowrap;
+}
+.name,
+.field {
+  width: 100%;
+  border: none;
+  outline: none;
+  color: inherit;
+}
+.name {
+  background: none;
+}
+.field {
+  display: block;
+  border-radius: 6px;
+  padding: 0.6rem 0.75rem;
+  background-color: color-mix(in srgb, var(--color-ink) 10%, transparent);
+  font-size: inherit;
+  line-height: 1.6;
+  resize: none;
+}
+.field:focus {
+  outline: 2px solid var(--color-accent);
+}
+::placeholder {
+  color: var(--color-muted);
+}

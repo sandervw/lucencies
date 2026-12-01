@@ -19,7 +19,7 @@ Current state and next work. Rewrite this file (`.claude/skills/handoff/SKILL.md
 
 ## Next
 
-1. #13 waits on the CEO's visual direction; make no mockup before it.
+1. #13: the signed-off look is built into every screen on the `visual-mockups` branch. The CEO checks its Preview against `/docs/mockups/editor.html` before the merge. Still open in #13: the phone layout with tap controls (UC-54) and the top bar marking the current page (UC-55); each needs a mockup the CEO signs off first.
 2. #14 Launch: live Stripe keys and prices replace the sandbox, and the `privacy@lucencies.com` mailbox on the legal pages must exist.
 
 `docs/ceo-todo.md` lists what each issue needs from the CEO first.
@@ -62,3 +62,6 @@ Current state and next work. Rewrite this file (`.claude/skills/handoff/SKILL.md
 - The first version's source is in git history: `git show 0083b21^:frontend/src/<path>`. Read its screen before building or changing one here.
 - The editor's child list scrolls in its own box; a spec's drop follows its target with `finishDrag`.
 - Vite can keep serving a stale module after many edits; restart `npm run dev`.
+- `src/web/frame/cutouts.ts` paints every `.container`, button, modal, and search list as a background image. A new kind of box needs its class in `CUT` there and its two colours in `sparse.css`.
+- A cut-out's shape sits a few pixels inside its box.
+- Generate a new background painting with the `image` skill.

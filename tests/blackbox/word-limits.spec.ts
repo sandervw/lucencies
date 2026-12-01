@@ -14,7 +14,7 @@ import {
 import { addBranch, focusedNode, goBack, makeTemplate, openNode, setWeight, waitForSaved } from "./template-actions";
 
 // The danger colour a count takes when its leaf is over.
-const OVER_COLOUR = "rgb(196, 30, 58)";
+const OVER_COLOUR = "rgb(255, 122, 112)";
 
 test("UC-24 Set a word limit", async ({ page }) => {
   await signUpAndVerify(page, "uc24");

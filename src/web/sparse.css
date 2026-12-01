@@ -5,7 +5,7 @@
 3. There are no ems - only rems. `No Exceptions.`
 4. There are no more than 3 distinct 'types' of a class. `No Exceptions.`
 5. There are 4 percentages: 25%, 50%, 75%, 100%. `No Exceptions.`
-6. There are 2 colors: 'copper' and 'danger'. `No Exceptions.`
+6. There are 2 colors: 'accent' and 'danger'. `No Exceptions.`
 7. There may be no more than 2 classes applied to any element. `No Exceptions.`
 8. There is only one animation speed. `No Exceptions.`
 9. There is only one border radius. `No Exceptions.`
@@ -13,8 +13,8 @@
 
 `No Exceptions.` */
 
-/* Poppins and Baskervville */
-@import url("https://fonts.googleapis.com/css2?family=Baskervville&family=Poppins:wght@300;500;700&family=VT323&display=swap");
+/* Poppins for writing, Grandstander for labels */
+@import url("https://fonts.googleapis.com/css2?family=Grandstander:wght@800&family=Poppins:wght@400;700&display=swap");
 
 /*============================================
   RESET
@@ -22,6 +22,7 @@
 *,
 *::before,
 *::after {
+  box-sizing: border-box;
   font-family: "poppins", arial, sans-serif;
   color: var(--color-text-primary);
   text-decoration: none;
@@ -33,45 +34,51 @@ body,
 #root {
   height: var(--percent-100);
 }
+/* One painting behind every screen */
+body {
+  font-size: var(--text-medium);
+  background: center / cover fixed no-repeat;
+}
+[data-theme="dark"] body {
+  background-image: url("./backgrounds/woodland-dark.jpg");
+}
+[data-theme="light"] body {
+  background-image: url("./backgrounds/woodland-light.jpg");
+}
 
 /*============================================
   VARIABLES
   ============================================*/
 :root {
-  /* Color palette */
-  --color-white: #faf9f5;
-  --color-black: #262624;
-  --color-gray: #7b7b7b;
-  --color-copper: #b87333;
-  --color-red: #c41e3a;
-  /* Color Usage */
-  --color-accent: var(--color-copper);
-  --color-placeholder: var(--color-gray);
-  --color-danger: var(--color-red);
-  --color-text-primary: var(--color-white);
-  --color-bg-primary: var(--color-black);
-  background-color: var(--color-bg-primary);
+  background-color: var(--color-cel);
   /* Sizes */
   --xsmall: 0.25rem;
   --small: 0.5rem;
   --medium: 1rem;
   --large: 1.5rem;
   --xlarge: 2rem;
+  /* Text sizes */
+  --text-small: 0.85rem;
+  --text-medium: 0.95rem;
+  --text-label: 1.1rem;
+  --text-title: 1.5rem;
+  --text-wordmark: 3rem;
   /* Percentages */
   --percent-25: 25%;
   --percent-50: 50%;
   --percent-75: 75%;
   --percent-100: 100%;
   /* Font weights */
-  --weight-light: 300;
-  --weight-medium: 500;
-  --weight-bold: 700;
+  --weight-normal: 400;
+  --weight-heavy: 800;
   /* Line heights */
-  --line-height-tight: 1.2;
-  --line-height-normal: 1.5;
+  --line-height-tight: 1;
+  --line-height-normal: 1.6;
   --line-height-loose: 1.8;
   /* Borders */
-  --border-width: 1px;
+  --border-width: 3px;
+  /* Layout */
+  --width-page: 80rem;
   /* Z-index layers */
   --z-base: 0;
   --z-overlay: 100;
@@ -80,16 +87,30 @@ body,
   --z-hoverable: 400;
   /* Transitions */
   --transition-fast: 0.15s ease;
+  --brighten: 1.1;
 }
 
+:root,
 [data-theme="dark"] {
-  --color-text-primary: var(--color-white);
-  --color-bg-primary: var(--color-black);
+  /* Surfaces: the cel, its ink line, and a text box on it */
+  --color-cel: #35416f;
+  --color-ink: #080b1d;
+  --color-field: color-mix(in srgb, var(--color-ink) 10%, transparent);
+  /* Text */
+  --color-text-primary: #f6edd5;
+  --color-muted: #a3abcf;
+  /* Signals */
+  --color-accent: #f4c04a;
+  --color-danger: #ff7a70;
 }
 
 [data-theme="light"] {
-  --color-text-primary: var(--color-black);
-  --color-bg-primary: var(--color-white);
+  --color-cel: #fff6df;
+  --color-ink: #2f2118;
+  --color-text-primary: #2f2118;
+  --color-muted: #8c7b68;
+  --color-accent: #e4572e;
+  --color-danger: #b3202f;
 }
 
 /*============================================
@@ -131,13 +152,13 @@ body,
   FONT UTILITIES
   ============================================*/
 .font-small {
-  font-size: var(--small);
+  font-size: var(--text-small);
 }
 .font-medium {
-  font-size: var(--medium);
+  font-size: var(--text-medium);
 }
 .font-large {
-  font-size: var(--large);
+  font-size: var(--text-title);
 }
 .font-italic {
   font-style: italic;
@@ -381,56 +402,94 @@ body,
 }
 
 /*============================================
-  SVG-ICON STYLES
+  LETTERING: labels take the heading font
+  ============================================*/
+.btn,
+.btn-plain,
+.btn-danger,
+.link,
+.input-stretch,
+.navbar-title,
+.navbar span,
+.page-title {
+  font-family: "grandstander", arial, sans-serif;
+  font-weight: var(--weight-heavy);
+  font-size: var(--text-label);
+}
+
+/*============================================
+  CUT-OUTS: frame/cutouts.ts paints each box's hand-cut shape
+  - It reads the two colours here and sets the background image
+  ============================================*/
+.container,
+.btn,
+.btn-plain,
+.btn-danger,
+.modal,
+.floatable {
+  --cut-ink: var(--color-ink);
+  --cut-paint: var(--color-cel);
+  border: none;
+  background: center / var(--percent-100) var(--percent-100) no-repeat;
+}
+.btn {
+  --cut-paint: var(--color-accent);
+}
+
+/*============================================
+  SVG-ICON STYLES: flat accent shapes with an ink outline
   ============================================*/
 .icon {
-  width: var(--large);
-  height: var(--large);
+  flex: none;
   padding: 0;
   border: none;
   background-color: transparent;
+  cursor: pointer;
   transition: var(--transition-fast);
 }
 svg {
-  fill: var(--color-text-primary);
-  transition: var(--transition-fast);
-}
-.icon.expanded {
-  transform: rotate(90deg);
-}
-svg:hover {
+  display: block;
+  flex: none;
+  width: var(--xlarge);
+  height: var(--xlarge);
+  overflow: visible;
   fill: var(--color-accent);
+  stroke: var(--color-ink);
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+.icon:hover {
+  transform: translateY(calc(var(--xsmall) * -0.5));
 }
 
 /*============================================
   BUTTON UTILITIES
   ============================================*/
 .btn,
-.btn-color,
+.btn-plain,
 .btn-danger {
-  padding: var(--medium);
-  border: var(--border-width) solid var(--color-gray);
-  border-radius: var(--medium);
-  background-color: transparent;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--large);
+  color: var(--color-ink);
   cursor: pointer;
   transition: var(--transition-fast);
-  font-size: var(--medium);
 }
-.btn-color {
-  border-color: var(--color-accent);
-  color: var(--color-accent);
-  transition: none;
+.btn-plain {
+  color: var(--color-text-primary);
 }
 .btn-danger {
-  border-color: var(--color-danger);
+  --cut-ink: var(--color-danger);
   color: var(--color-danger);
-  transition: none;
 }
-.btn:hover {
-  border-color: var(--color-accent);
-  color: var(--color-accent);
+.btn:hover,
+.btn-plain:hover,
+.btn-danger:hover {
+  filter: brightness(var(--brighten));
 }
 .btn:disabled,
+.btn-danger:disabled,
 .icon:disabled {
   opacity: var(--percent-50);
   cursor: default;
@@ -445,28 +504,56 @@ svg:hover {
 .input-stretch {
   min-width: 0;
   padding: var(--small) var(--medium);
-  border: var(--border-width) solid var(--color-gray);
-  border-radius: var(--medium);
-  background-color: transparent;
+  border: none;
+  border-radius: var(--small);
+  background-color: var(--color-field);
+  font-size: var(--text-medium);
+  line-height: var(--line-height-normal);
   transition: var(--transition-fast);
   outline: none;
-  &::placeholder {
-    color: var(--color-placeholder);
-  }
 }
 .input-center {
   text-align: center;
 }
+/* A name: written straight onto its card */
 .input-stretch {
   flex: 1;
+  padding: 0;
+  background-color: transparent;
+  font-size: var(--text-label);
 }
-.input:focus {
-  border-color: var(--color-accent);
+.input:focus,
+.input-center:focus {
+  outline: var(--border-width) solid var(--color-accent);
 }
 /* Common placeholder styling */
 ::placeholder {
-  color: var(--color-placeholder);
+  color: var(--color-muted);
   pointer-events: none;
+}
+/* A tick box: inked, and filled with the accent when ticked */
+input[type="checkbox"] {
+  appearance: none;
+  flex: none;
+  width: var(--xlarge);
+  height: var(--xlarge);
+  border: var(--border-width) solid var(--color-ink);
+  border-radius: var(--small);
+  background-color: var(--color-cel);
+  cursor: pointer;
+}
+input[type="checkbox"]:checked {
+  background-color: var(--color-accent);
+}
+input[type="checkbox"]:checked::after {
+  content: "";
+  display: block;
+  width: var(--small);
+  height: var(--medium);
+  margin: 0 auto;
+  border: solid var(--color-ink);
+  border-width: 0 var(--xsmall) var(--xsmall) 0;
+  transform: rotate(40deg);
 }
 
 /*============================================
@@ -479,7 +566,12 @@ svg:hover {
   scrollbar-color: transparent transparent;
 }
 .list:hover {
-  scrollbar-color: var(--color-placeholder) transparent;
+  scrollbar-color: var(--color-muted) transparent;
+}
+/* A list inside a scrolling list fills it and never scrolls itself */
+.list .list {
+  min-height: var(--percent-100);
+  overflow-y: visible;
 }
 .list-item {
   padding: var(--small) var(--medium);
@@ -502,10 +594,7 @@ svg:hover {
   left: var(--percent-50);
   transform: translate(-50%, -50%);
   z-index: var(--z-modal);
-  padding: var(--large);
-  border: var(--border-width) solid var(--color-gray);
-  border-radius: var(--medium);
-  background-color: var(--color-bg-primary);
+  padding: var(--xlarge);
 }
 .modal-backdrop {
   position: fixed;
@@ -514,7 +603,7 @@ svg:hover {
   width: var(--percent-100);
   height: var(--percent-100);
   z-index: var(--z-overlay);
-  background-color: var(--color-black);
+  background-color: var(--color-ink);
   opacity: var(--percent-75);
 }
 
@@ -534,12 +623,20 @@ svg:hover {
 .floatable {
   position: absolute;
   z-index: var(--z-hoverable);
-  background-color: var(--color-bg-primary);
 }
 .expandable.revealed,
 .floatable.revealed {
   opacity: 1;
   max-height: var(--percent-100);
+}
+/* A revealed floatable grows to fit what it lists */
+.floatable.revealed {
+  min-width: var(--percent-100);
+  max-height: none;
+  padding: var(--large);
+}
+.floatable .link {
+  white-space: nowrap;
 }
 /* .expandable and .floatable must be child of .hover-trigger */
 .hover-trigger:hover .expandable,
@@ -549,22 +646,11 @@ svg:hover {
 }
 
 /*============================================
-  CONTAINER: A basic building block component in sparse
-  ============================================*/
-.container {
-  margin: var(--medium);
-  border: var(--border-width) solid var(--color-gray);
-  border-radius: var(--medium);
-  background-color: transparent;
-}
-
-/*============================================
   CARD: A single item of content
   - Text, image, title, etc. 
   ============================================*/
 .card {
-  padding: var(--small);
-  background-color: var(--color-bg-primary);
+  padding: var(--xlarge);
 }
 .card-header {
   display: flex;
@@ -576,7 +662,8 @@ svg:hover {
   color: var(--color-accent);
 }
 .card-description {
-  color: var(--color-gray);
+  color: var(--color-muted);
+  font-size: var(--text-small);
 }
 
 /*============================================
@@ -584,16 +671,25 @@ svg:hover {
   - Use for website title, nav links, searchbar, notifications, etc.
   ============================================*/
 .navbar {
-  padding: var(--medium) var(--large);
+  padding: var(--large) var(--xlarge);
   display: flex;
   flex-wrap: wrap;
+  align-items: center;
   justify-content: space-between;
+  gap: var(--medium);
 }
 .navbar-title {
-  font-weight: var(--weight-bold);
-  font-size: var(--xlarge);
+  display: flex;
+  align-items: center;
+  gap: var(--small);
+  font-size: var(--text-wordmark);
+  line-height: var(--line-height-tight);
   color: var(--color-accent);
   cursor: pointer;
+}
+.navbar-title svg {
+  width: var(--text-wordmark);
+  height: var(--text-wordmark);
 }
 
 /*============================================
@@ -607,6 +703,7 @@ svg:hover {
 }
 /* Trash Zone only shows when dragging a draggable */
 .trash-zone {
+  --cut-ink: var(--color-danger);
   padding: var(--large);
   transition: var(--transition-fast);
   display: flex;
@@ -614,7 +711,6 @@ svg:hover {
   align-items: center;
   justify-content: center;
   min-height: var(--percent-25);
-  border-color: var(--color-danger);
 }
 .trash-zone svg {
   fill: var(--color-danger);
@@ -625,19 +721,23 @@ svg:hover {
   - Articles, main writing area, feed, pictures, etc.
   ============================================*/
 .page {
-  padding: var(--large);
+  position: relative;
+  min-width: 0;
+  min-height: 0;
   display: flex;
   flex-direction: column;
   flex: 1;
 }
+/* A page of reading sits on one cut-out */
+.page.container {
+  padding: var(--xlarge);
+}
 .page-title {
-  font-size: var(--large);
-  font-weight: var(--weight-bold);
+  font-size: var(--text-title);
   margin-bottom: var(--small);
 }
 .page-meta {
-  color: var(--color-gray);
-  font-size: var(--medium);
+  color: var(--color-muted);
   margin-bottom: var(--large);
 }
 .page-text p {
@@ -650,17 +750,21 @@ svg:hover {
   - Uses flex to constrain height and enable sidebar scrolling
   ============================================*/
 .app-layout {
-  width: var(--percent-75);
+  width: var(--percent-100);
+  max-width: var(--width-page);
   height: var(--percent-100);
   margin-left: auto;
   margin-right: auto;
+  padding: var(--large);
   display: flex;
   flex-direction: column;
+  gap: var(--small);
 }
 .app-content {
   flex: 1;
+  min-height: 0;
   display: flex;
-  overflow: hidden;
+  gap: var(--small);
 }
 
 /*============================================
@@ -670,12 +774,24 @@ svg:hover {
 /* A long page scrolls inside the app content */
 .page-scroll {
   overflow-y: auto;
+  scrollbar-color: var(--color-muted) transparent;
+}
+/* The saving status: a tag stuck on the focused card's corner */
+.sticker {
+  position: absolute;
+  top: calc(var(--xlarge) * -1);
+  right: var(--large);
+  z-index: var(--z-base);
+  cursor: default;
+}
+.sticker:hover {
+  filter: none;
 }
 /* Tree editor drop targets: lit while a dragged node is over them */
 .drop-gap {
   height: var(--medium);
   margin-bottom: calc(var(--medium) * -1);
-  border-radius: var(--medium);
+  border-radius: var(--small);
   transition: var(--transition-fast);
 }
 .drop-over {
@@ -691,7 +807,7 @@ svg:hover {
 /* Placeholder styling */
 .ProseMirror p.is-editor-empty:first-child::before,
 ::placeholder {
-  color: var(--color-placeholder);
+  color: var(--color-muted);
   pointer-events: none;
 }
 .ProseMirror p.is-editor-empty:first-child::before {

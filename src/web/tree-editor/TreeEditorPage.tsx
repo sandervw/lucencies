@@ -29,7 +29,7 @@ import { useFocusedId } from "./focus";
 import { FocusedNode } from "./FocusedNode";
 import { RefusalLine } from "./RefusalLine";
 import { useFocusChanges } from "./use-focus-changes";
-import { useTreeEditor, type NodeActions, type TreeEditor } from "./use-tree-editor";
+import { useTreeEditor, type NodeActions, type Refused, type TreeEditor } from "./use-tree-editor";
 
 // The bin measures zero until a drag shows it.
 const MEASURING = { droppable: { strategy: MeasuringStrategy.Always } };
@@ -62,6 +62,18 @@ const DraggedCard = ({ draggedId, tree, shelf, createdName }: DraggedCardProps) 
   const shelvedName = shelf.find((shelved) => shelved.nodeId === shelvedId)?.name;
   const name = draggedId === CREATE_ID ? createdName : (placeOf(tree, draggedId)?.node.name ?? shelvedName);
   return name === undefined ? null : <div className="card container">{name}</div>;
+};
+
+interface ProblemProps {
+  readonly refused: Refused | undefined;
+  /** What went wrong with a change; shown instead of the refusal. */
+  readonly problem: string | undefined;
+}
+
+// What went wrong, on its own card above the Node in focus.
+const Problem = ({ refused, problem }: ProblemProps) => {
+  if (refused === undefined && problem === undefined) return null;
+  return <div className="card container">{problem === undefined ? <RefusalLine refused={refused} /> : <p role="alert">{problem}</p>}</div>;
 };
 
 const deleteQuestion = (tree: Tree, focus: Place): string =>
@@ -104,11 +116,11 @@ const Editor = ({ ready, editor }: EditorProps) => {
       onDragCancel={() => setDraggedId("")}
     >
       <EditorSidebar tree={tree} isBinShown={placeOf(tree, draggedId) !== undefined} />
-      <main className="page container">
-        <p className="page-meta" role="status">
+      <main className="page">
+        <p className="btn-plain sticker" role="status">
           {editor.isSaving ? "Saving…" : "Saved"}
         </p>
-        {changes.problem === undefined ? <RefusalLine refused={ready.problem} /> : <p role="alert">{changes.problem}</p>}
+        <Problem refused={ready.problem} problem={changes.problem} />
         <FocusedNode
           key={`${focus.node.id} ${ready.loadCount}`}
           place={focus}
@@ -143,11 +155,14 @@ const LoadedEditor = ({ treeId }: { readonly treeId: string }) => {
   if (state.status === "missing") {
     return <NotFound />;
   }
-  return (
-    <main className="page container">
-      {state.status === "failed" ? <p role="alert">Couldn&apos;t load this page. Reload it.</p> : null}
-    </main>
-  );
+  if (state.status === "failed") {
+    return (
+      <main className="page container">
+        <p role="alert">Couldn&apos;t load this page. Reload it.</p>
+      </main>
+    );
+  }
+  return <main className="page" />;
 };
 
 /** The tree editor for one Template or Story. */

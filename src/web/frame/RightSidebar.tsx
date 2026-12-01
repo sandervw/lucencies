@@ -95,7 +95,7 @@ interface RightSidebarProps extends CreateCardProps {
 
 /** The create card, then the Templates to drag into a Story. */
 export const RightSidebar = ({ shelf, ...create }: RightSidebarProps) => (
-  <aside className="sidebar container">
+  <aside className="sidebar min-width-25">
     <CreateCard {...create} />
     <ul className="list" aria-label="Shelf">
       {shelf.map((shelved) => (

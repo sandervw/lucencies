@@ -3,7 +3,7 @@ import type { ReactElement } from "react";
 import { createRoot } from "react-dom/client";
 
 import { AccountPage, CheckEmailPage, EmailVerifiedPage, ForgotPasswordPage, LoginPage, ResetPasswordPage, SignupPage } from "./account/index";
-import { NotFoundPage } from "./frame/index";
+import { NotFoundPage, drawCutouts } from "./frame/index";
 import { LandingPage } from "./landing/LandingPage";
 import { PrivacyPage } from "./legal/PrivacyPage";
 import { TermsPage } from "./legal/TermsPage";
@@ -41,4 +41,5 @@ const treeId = /^\/(?:templates|stories)\/([^/]+)$/.exec(path)?.[1];
 const listedScreen = SCREENS[path] ?? (() => <NotFoundPage />);
 const screen = treeId === undefined ? listedScreen : () => <TreeEditorPage treeId={treeId} />;
 
+drawCutouts();
 createRoot(rootElement).render(<StrictMode>{screen()}</StrictMode>);
