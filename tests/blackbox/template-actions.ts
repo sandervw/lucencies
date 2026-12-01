@@ -92,12 +92,12 @@ export function cardHandle(page: Page, name: string): Locator {
   return childList(page).getByRole("button", { name: `Drag ${name}`, exact: true });
 }
 
-/** Returns the strip after the last card under the node in focus. */
+/** Returns the landing spot after the last card, shown while carrying. */
 export function endOfList(page: Page): Locator {
-  return childList(page).locator("li[role=presentation] > div");
+  return childList(page).getByRole("button", { name: "Place here", exact: true }).last();
 }
 
-/** Returns the bin, which shows while a card is dragged. */
+/** Returns the bin, which shows while a card is carried. */
 export function bin(page: Page): Locator {
   return page.getByLabel("Bin", { exact: true });
 }
@@ -138,5 +138,5 @@ export async function setWeight(page: Page, name: string, weight: number): Promi
 
 /** Waits until the editor reports its latest change as saved. */
 export async function waitForSaved(page: Page): Promise<void> {
-  await expect(page.getByRole("main").getByRole("status")).toHaveText("Saved");
+  await expect(page.getByRole("main")).toHaveAttribute("data-saving", "false");
 }

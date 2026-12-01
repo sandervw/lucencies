@@ -15,22 +15,21 @@ Current state and next work. Rewrite this file (`.claude/skills/handoff/SKILL.md
 - Mail sends from `mail.lucencies.com` through Resend, with the sending-only key `lucencies-worker`.
 - The first version still runs on the `leaves` Worker and MongoDB Atlas; nothing deploys to it. The launch issue deletes it.
 - Billing runs on the sandbox of the `Lucencies` Stripe account, in production too, until launch: a test card buys the paid plan there. `docs/deployment.md` lists what it holds.
-- The cel look is live on every screen in both themes; `docs/mockups/editor.html` is the look the CEO signed off.
-- The backlog is issues #13 and #14, labeled `mvp`, in build order.
+- The cel look is live on every screen in both themes, with a phone layout. `docs/mockups/` holds the looks the CEO signed off.
+- The backlog is issue #14, labeled `mvp`.
 
 ## Next
 
-1. #13: the phone layout with tap controls (UC-54) and the top bar marking the current page (UC-55). Each needs a mockup the CEO signs off first.
-2. #14 Launch: live Stripe keys and prices replace the sandbox, and the `privacy@lucencies.com` mailbox on the legal pages must exist.
+1. #14 Launch: live Stripe keys and prices replace the sandbox, and the `privacy@lucencies.com` mailbox on the legal pages must exist.
 
 `docs/ceo-todo.md` lists what each issue needs from the CEO first.
 
 ## Parked
 
 - The licence. `README.md` and `package.json` say ISC.
-- Sharing a Story or Template, text search, and touch-first drag and drop.
+- Sharing a Story or Template, and text search.
 - Google sign-in is built and off; it turns on when the CEO's Google OAuth client is set as `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET`.
-- `sparse.css` has no small-screen layout until #13. On a phone the right sidebar is off the screen. The specs run at desktop width.
+- The phone layout is checked only in an emulated phone.
 - A paste that passes a Leaf's Room is refused whole.
 - The differences from the first version the CEO has left in place: plain text boxes, export buttons, Blank leaves in a Template copy, the short left sidebar, the level limits, and the Done tick.
 - Node text is a plain text box; TipTap is in the architecture but not installed.
@@ -62,6 +61,9 @@ Current state and next work. Rewrite this file (`.claude/skills/handoff/SKILL.md
 - `frontend/.env` and `backend/.env` hold the first version's secrets, untracked.
 - The first version's source is in git history: `git show 0083b21^:frontend/src/<path>`. Read its screen before building or changing one here.
 - The editor's child list scrolls in its own box; a spec's drop follows its target with `finishDrag`.
+- The editor shows no saving status; a spec waits on `data-saving` on the editor's `main`.
+- UC-54 runs in the `phone` Playwright project; every other spec runs in `desktop`.
+- A landing spot's colours change with its class; `cutouts.ts` repaints a box when its class changes.
 - Vite can keep serving a stale module after many edits; restart `npm run dev`.
 - `src/web/frame/cutouts.ts` paints every `.container`, button, modal, and search list as a background image. A new kind of box needs its class in `CUT` there and its two colours in `sparse.css`.
 - A cut-out's shape sits a few pixels inside its box.

@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Lucencies mockup: Stories list</title>
+    <link rel="stylesheet" href="mockup.css" />
+  </head>
+  <body>
+    <div class="frame">
+      <nav class="panel row" aria-label="Main">
+        <a class="wordmark row" href="#">
+          <svg class="icon leaf" aria-hidden="true"><use href="icons.svg#leaf" /></svg>
+          <span>Lucencies</span>
+        </a>
+        <input class="field grow" type="search" aria-label="Search" placeholder="Search..." />
+        <a href="#" aria-current="page">Stories</a>
+        <a href="#">Templates</a>
+        <a href="#">Account</a>
+        <span>Welcome, Sam</span>
+        <button class="chip" type="button">Log out</button>
+        <button class="icon-button" id="theme" type="button" aria-label="Switch theme">
+          <svg class="icon sun" aria-hidden="true"><use href="icons.svg#sun" /></svg>
+          <svg class="icon moon" aria-hidden="true"><use href="icons.svg#moon" /></svg>
+        </button>
+      </nav>
+
+      <div class="columns">
+        <aside class="stack">
+          <a class="chip plain" href="#">Archive</a>
+          <div class="panel bin" aria-label="Bin"><svg class="icon" aria-hidden="true"><use href="icons.svg#bin" /></svg></div>
+        </aside>
+
+        <main class="stack">
+          <section class="panel stack">
+            <h1 class="title">Stories</h1>
+            <div class="row"><button class="chip" type="button">Import</button></div>
+          </section>
+
+          <ul class="stack" aria-label="Stories">
+            <li class="slot new-only">
+              <div class="panel landing"><svg class="icon" aria-hidden="true"><use href="icons.svg#plus" /></svg><span>Place here</span></div>
+              <div class="panel ghost for-new">New story</div>
+            </li>
+            <li class="panel stack held-old" aria-label="The Lighthouse">
+              <div class="row">
+                <button class="icon-button" type="button" aria-label="Drag The Lighthouse">
+                  <svg class="icon move" aria-hidden="true"><use href="icons.svg#move" /></svg>
+                </button>
+                <a class="grow" href="#">The Lighthouse</a>
+              </div>
+              <textarea class="field" aria-label="Text of The Lighthouse" rows="3">
+A keeper, a storm, and a stranger who should not have been able to cross the causeway.</textarea
+              >
+            </li>
+            <li class="panel stack" aria-label="Salt road">
+              <div class="row">
+                <button class="icon-button" type="button" aria-label="Drag Salt road">
+                  <svg class="icon move" aria-hidden="true"><use href="icons.svg#move" /></svg>
+                </button>
+                <a class="grow" href="#">Salt road</a>
+              </div>
+              <textarea class="field" aria-label="Text of Salt road" rows="3">
+Two sisters carry their mother's ashes to the sea, and argue the whole way.</textarea
+              >
+            </li>
+          </ul>
+        </main>
+
+        <aside class="stack">
+          <div class="panel stack held-new">
+            <div class="row">
+              <button class="icon-button" type="button" aria-label="Drag New story">
+                  <svg class="icon move" aria-hidden="true"><use href="icons.svg#move" /></svg>
+                </button>
+              <input class="name grow" aria-label="New story name" placeholder="New story" />
+            </div>
+            <textarea class="field" aria-label="New story text" placeholder="Write something here..." rows="3"></textarea>
+          </div>
+          <ul class="stack" aria-label="Shelf">
+            <li class="panel stack" aria-label="Template Three acts">
+              <div class="row">
+                <button class="icon-button" type="button" aria-label="Drag Template Three acts">
+                  <svg class="icon move" aria-hidden="true"><use href="icons.svg#move" /></svg>
+                </button>
+                <a href="#">Three acts</a>
+              </div>
+              <textarea class="field" aria-label="Text of Template Three acts" rows="3">
+Setup, confrontation, resolution.</textarea
+              >
+            </li>
+          </ul>
+        </aside>
+      </div>
+    </div>
+
+    <div class="panel row tray" aria-label="Holding">
+      <button class="icon-button bin-button for-old" type="button" aria-label="Delete The Lighthouse">
+        <svg class="icon" aria-hidden="true"><use href="icons.svg#bin" /></svg>
+      </button>
+      <span class="grow muted for-new">Holding <strong>New story</strong></span>
+      <span class="grow muted for-old">Holding <strong>The Lighthouse</strong></span>
+      <button class="chip plain" type="button">Put back</button>
+    </div>
+    <div class="switches" aria-label="Mockup switches">
+      <button type="button" data-pick="">Nothing held</button>
+      <button type="button" data-pick="new">Holding a new card</button>
+      <button type="button" data-pick="old">Holding an old card</button>
+    </div>
+
+    <script src="sketch.js"></script>
+    <script src="states.js"></script>
+  </body>
+</html>

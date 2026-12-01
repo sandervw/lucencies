@@ -8,7 +8,7 @@ import { BIN_ID, CREATE_ID, shelvedOf, type Draft } from "../frame/index";
 
 import { showNode } from "./focus";
 import { listPathOf } from "./FocusedNode";
-import { moveForDrop } from "./moves";
+import { moveForDrop, positionForDrop } from "./moves";
 import type { TreeEditor } from "./use-tree-editor";
 
 interface Wanted {
@@ -20,7 +20,7 @@ interface Wanted {
 
 /** The changes made from the Node in focus, and their problem line. */
 export interface FocusChanges {
-  readonly drop: (draggedId: string, targetId: string) => void;
+  readonly drop: (cardId: string, targetId: string) => void;
   readonly toggleArchive: () => void;
   readonly isAskingDelete: boolean;
   readonly deleteFocus: () => void;
@@ -61,38 +61,40 @@ export const useFocusChanges = ({ tree, focus, editor, draft }: Wanted): FocusCh
   };
 
   // The create card's Node: added, then named, then given its text.
-  const addDrafted = () => {
+  const addDrafted = (position: number) => {
     const nodeId = crypto.randomUUID();
-    if (!edit({ type: "add", parentId: focus.node.id, nodeId })) return;
+    if (!edit({ type: "add", parentId: focus.node.id, nodeId, position })) return;
     edit({ type: "rename", nodeId, name: createdNameOf(draft.name, addedTypeOf(tree.kind)) });
     if (draft.text !== "") edit({ type: "setText", nodeId, text: draft.text });
   };
 
   // The Node in focus asks first; a child goes at once.
-  const bin = (draggedId: string) => {
-    if (draggedId === focus.node.id) {
+  const bin = (cardId: string) => {
+    if (cardId === focus.node.id) {
       setAskingDelete(true);
-    } else if (focus.node.children.some((child) => child.id === draggedId)) {
-      edit({ type: "remove", nodeId: draggedId });
+    } else if (focus.node.children.some((child) => child.id === cardId)) {
+      edit({ type: "remove", nodeId: cardId });
     }
   };
 
-  const drop = (draggedId: string, targetId: string) => {
+  const drop = (cardId: string, targetId: string) => {
     if (targetId === BIN_ID) {
-      bin(draggedId);
+      bin(cardId);
       return;
     }
-    if (draggedId === CREATE_ID) {
-      addDrafted();
+    // A new card lands where it is placed.
+    const position = positionForDrop(focus.node.children, targetId);
+    if (cardId === CREATE_ID) {
+      addDrafted(position);
       return;
     }
-    const shelved = shelvedOf(draggedId);
+    const shelved = shelvedOf(cardId);
     if (shelved !== undefined) {
-      const add = { parentId: focus.node.id, templateId: shelved.templateId, branchId: shelved.nodeId };
+      const add = { parentId: focus.node.id, templateId: shelved.templateId, branchId: shelved.nodeId, position };
       editor.addFromTemplate(add);
       return;
     }
-    const move = moveForDrop(focus.node, draggedId, targetId);
+    const move = moveForDrop(focus.node, cardId, targetId);
     if (move !== undefined) edit(move);
   };
 

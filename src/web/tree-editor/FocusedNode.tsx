@@ -2,7 +2,7 @@ import { useDraggable } from "@dnd-kit/core";
 
 import { isLeaf, type Place, type Tree } from "../../core/trees/index";
 
-import { DragHandle, Icon } from "../frame/index";
+import { DragHandle, Icon, useCarriedClass } from "../frame/index";
 
 import { focusAddress } from "./focus";
 import { NameField, TextField, WordLimitField, WordWeightField } from "./NodeFields";
@@ -73,16 +73,12 @@ export const FocusedNode = ({ place, actions, onToggleArchive }: FocusedNodeProp
   const { node } = place;
   const tally = actions.tallies?.get(node.id);
   const drag = useDraggable({ id: node.id });
+  const carried = useCarriedClass(node.id);
   return (
-    <section
-      className="card container display-flex-column gap-small"
-      aria-label={node.name}
-      ref={drag.setNodeRef}
-      style={drag.isDragging ? { opacity: 0.5 } : undefined}
-    >
+    <section className={`card container display-flex-column gap-small${carried}`} aria-label={node.name} ref={drag.setNodeRef}>
       <div className="card-header">
         <FocusIcons place={place} actions={actions} onToggleArchive={onToggleArchive} />
-        <DragHandle label={`Drag ${node.name}`} drag={drag} />
+        <DragHandle label={`Drag ${node.name}`} cardId={node.id} drag={drag} />
         <NameField node={node} edit={actions.edit} />
         <span className="card-description">{typeOf(actions.tree, place)}</span>
         {tally === undefined ? null : <TallyMarks node={node} tally={tally} edit={actions.edit} />}

@@ -21,6 +21,7 @@ import {
   countNodes,
   levelsSpanned,
   placeOf,
+  positionSchema,
   replaceNode,
   treeAround,
   type Node,
@@ -58,6 +59,8 @@ export const templateAddSchema = validation.strictObject({
   parentId: validation.uuid(),
   templateId: validation.uuid(),
   branchId: validation.uuid(),
+  /** The copy's place among the children; left out, it goes last. */
+  position: positionSchema.optional(),
 });
 
 /** The Node to copy under, and the Template Node to copy. */
@@ -119,7 +122,7 @@ export function addFromTemplate(story: Tree, template: Tree, add: TemplateAdd, n
   const root = replaceNode(story.root, add.parentId, (found) => ({
     ...found,
     done: false,
-    children: [...found.children, copy],
+    children: found.children.toSpliced(add.position ?? found.children.length, 0, copy),
   }));
   return { ok: true, tree: { ...story, root } };
 }

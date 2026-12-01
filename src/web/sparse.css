@@ -37,13 +37,7 @@ body,
 /* One painting behind every screen */
 body {
   font-size: var(--text-medium);
-  background: center / cover fixed no-repeat;
-}
-[data-theme="dark"] body {
-  background-image: url("./backgrounds/woodland-dark.jpg");
-}
-[data-theme="light"] body {
-  background-image: url("./backgrounds/woodland-light.jpg");
+  background: var(--painting) center / cover fixed no-repeat;
 }
 
 /*============================================
@@ -102,6 +96,7 @@ body {
   /* Signals */
   --color-accent: #f4c04a;
   --color-danger: #ff7a70;
+  --painting: url("./backgrounds/woodland-dark.jpg");
 }
 
 [data-theme="light"] {
@@ -111,6 +106,7 @@ body {
   --color-muted: #8c7b68;
   --color-accent: #e4572e;
   --color-danger: #b3202f;
+  --painting: url("./backgrounds/woodland-light.jpg");
 }
 
 /*============================================
@@ -411,6 +407,8 @@ body {
 .input-stretch,
 .navbar-title,
 .navbar span,
+.landing span,
+.seam span,
 .page-title {
   font-family: "grandstander", arial, sans-serif;
   font-weight: var(--weight-heavy);
@@ -426,14 +424,23 @@ body {
 .btn-plain,
 .btn-danger,
 .modal,
-.floatable {
+.floatable,
+.landing,
+.seam {
   --cut-ink: var(--color-ink);
   --cut-paint: var(--color-cel);
   border: none;
   background: center / var(--percent-100) var(--percent-100) no-repeat;
 }
-.btn {
+.btn,
+.over {
   --cut-paint: var(--color-accent);
+}
+/* A landing spot is a dotted outline until a card is over it */
+.landing:not(.over),
+.seam:not(.over) {
+  --cut-ink: var(--color-accent);
+  --cut-line: dotted;
 }
 
 /*============================================
@@ -691,17 +698,41 @@ input[type="checkbox"]:checked::after {
   width: var(--text-wordmark);
   height: var(--text-wordmark);
 }
+.navbar-links {
+  display: flex;
+  align-items: center;
+  gap: var(--medium);
+}
+/* The current page: a brush stroke under its link */
+.navbar [aria-current="page"] {
+  position: relative;
+}
+.navbar [aria-current="page"]::after {
+  content: "";
+  position: absolute;
+  top: var(--percent-100);
+  left: calc(var(--xsmall) * -1);
+  right: calc(var(--xsmall) * -1);
+  height: calc(var(--small) + var(--xsmall));
+  border: var(--border-width) solid var(--color-ink);
+  border-radius: var(--small);
+  background-color: var(--color-accent);
+  transform: rotate(-1.5deg);
+}
 
 /*============================================
   SIDEBAR: A component that spans the side of the page
   - Use for navigation links, user profile, filters, etc.
   ============================================*/
-.sidebar {
-  max-width: var(--percent-25);
+.sidebar,
+.sidebar-links {
   display: flex;
   flex-direction: column;
 }
-/* Trash Zone only shows when dragging a draggable */
+.sidebar {
+  max-width: var(--percent-25);
+}
+/* Trash Zone only shows while a card it takes is carried */
 .trash-zone {
   --cut-ink: var(--color-danger);
   padding: var(--large);
@@ -711,8 +742,10 @@ input[type="checkbox"]:checked::after {
   align-items: center;
   justify-content: center;
   min-height: var(--percent-25);
+  cursor: pointer;
 }
-.trash-zone svg {
+.trash-zone svg,
+.tray .icon svg {
   fill: var(--color-danger);
 }
 
@@ -776,26 +809,54 @@ input[type="checkbox"]:checked::after {
   overflow-y: auto;
   scrollbar-color: var(--color-muted) transparent;
 }
-/* The saving status: a tag stuck on the focused card's corner */
-.sticker {
-  position: absolute;
-  top: calc(var(--xlarge) * -1);
-  right: var(--large);
+/* A carried card dims where it was picked up */
+.carried {
+  opacity: var(--percent-50);
+}
+/* Landing spots: where a carried card may be placed */
+.landing,
+.seam {
+  position: relative;
   z-index: var(--z-base);
-  cursor: default;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--small);
+  width: var(--percent-100);
+  min-height: calc(var(--xlarge) * 2);
+  padding: var(--medium);
+  cursor: pointer;
 }
-.sticker:hover {
-  filter: none;
+.over span {
+  color: var(--color-ink);
 }
-/* Tree editor drop targets: lit while a dragged node is over them */
-.drop-gap {
-  height: var(--medium);
-  margin-bottom: calc(var(--medium) * -1);
-  border-radius: var(--small);
-  transition: var(--transition-fast);
+.over svg {
+  fill: var(--color-cel);
 }
-.drop-over {
-  background-color: var(--color-accent);
+/* What is held; only a phone shows it */
+.tray {
+  display: none;
+}
+/* With a pointer, a seam is a dotted line until the pointer reaches it */
+@media (min-width: 40.01rem) {
+  .seam {
+    margin: calc(var(--small) * -1) 0;
+  }
+  .seam:not(.over) {
+    height: var(--medium);
+    min-height: 0;
+    padding: 0;
+    background: repeating-linear-gradient(90deg, var(--color-accent) 0 var(--medium), transparent var(--medium) var(--large))
+      center / var(--percent-100) var(--xsmall) no-repeat;
+  }
+  .seam:not(.over) > * {
+    display: none;
+  }
+  /* The list reaches up, so its first seam is not cut off */
+  .page > .list {
+    margin-top: calc(var(--small) * -1);
+    padding-top: var(--small);
+  }
 }
 /* A leaf's word count: lit when full, red when over its limit */
 [data-fill="full"] {
@@ -812,4 +873,119 @@ input[type="checkbox"]:checked::after {
 }
 .ProseMirror p.is-editor-empty:first-child::before {
   content: attr(data-placeholder);
+}
+
+/*============================================
+  PHONE: one column, and the page itself scrolls
+  ============================================*/
+@media (max-width: 40rem) {
+  html,
+  body,
+  #root,
+  .app-layout {
+    height: auto;
+    min-height: var(--percent-100);
+  }
+  /* A phone cannot fix a background; pin the painting instead */
+  body {
+    background: none;
+  }
+  body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    background: var(--painting) center / cover no-repeat;
+  }
+  .app-layout {
+    padding: var(--small);
+  }
+  .app-layout:has(.tray) {
+    padding-bottom: calc(var(--xlarge) * 3);
+  }
+  .app-content {
+    flex-direction: column;
+  }
+  .list,
+  .page-scroll {
+    overflow-y: visible;
+  }
+  .card,
+  .page.container {
+    padding: var(--large);
+  }
+  .card-header {
+    flex-wrap: wrap;
+  }
+  /* A reading page stacks what sat side by side */
+  .page.container .display-flex {
+    flex-direction: column;
+  }
+  .card-header .input-stretch {
+    flex-basis: var(--percent-50);
+  }
+  /* The top bar: wordmark, then links, then search */
+  .navbar {
+    padding: var(--large);
+    column-gap: var(--small);
+  }
+  .navbar .btn {
+    padding: var(--medium);
+  }
+  .navbar-title {
+    flex: 1;
+    font-size: var(--xlarge);
+  }
+  .navbar-title svg {
+    width: var(--xlarge);
+    height: var(--xlarge);
+  }
+  .navbar-links {
+    display: contents;
+  }
+  .navbar::after {
+    content: "";
+    order: 1;
+    flex-basis: var(--percent-100);
+    margin-top: calc(var(--medium) * -1);
+  }
+  /* A Visitor's two buttons share the links' row */
+  .navbar .link,
+  .navbar a.btn,
+  .navbar .icon {
+    order: 2;
+  }
+  .navbar .icon {
+    margin-left: auto;
+  }
+  .navbar .position-relative,
+  .navbar [role="alert"] {
+    order: 3;
+    flex-basis: var(--percent-100);
+  }
+  .greeting {
+    display: none;
+  }
+  /* The left sidebar is a row of buttons; the bin moves to the tray */
+  .sidebar {
+    max-width: none;
+  }
+  .sidebar-links {
+    flex-direction: row;
+    flex-wrap: wrap;
+  }
+  .trash-zone {
+    display: none;
+  }
+  .tray {
+    position: fixed;
+    left: var(--small);
+    right: var(--small);
+    bottom: var(--small);
+    z-index: var(--z-nav);
+    display: flex;
+    align-items: center;
+    gap: var(--small);
+    padding: var(--large);
+  }
 }

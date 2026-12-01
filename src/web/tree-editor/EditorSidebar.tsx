@@ -44,7 +44,7 @@ interface EditorSidebarProps {
 /** Left of the Tree: the way back, export, and the bin. */
 export const EditorSidebar = ({ tree, isBinShown }: EditorSidebarProps) => (
   <aside className="sidebar">
-    <div className="display-flex-column">
+    <div className="sidebar-links">
       <a className="btn-plain" href={listPathOf(tree)}>
         {tree.kind === "story" ? "Stories" : "Templates"}
       </a>
