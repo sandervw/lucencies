@@ -15,11 +15,12 @@ Current state and next work. Rewrite this file (`.claude/skills/handoff/SKILL.md
 - Mail sends from `mail.lucencies.com` through Resend, with the sending-only key `lucencies-worker`.
 - The first version still runs on the `leaves` Worker and MongoDB Atlas; nothing deploys to it. The launch issue deletes it.
 - Billing runs on the sandbox of the `Lucencies` Stripe account, in production too, until launch: a test card buys the paid plan there. `docs/deployment.md` lists what it holds.
+- The cel look is live on every screen in both themes; `docs/mockups/editor.html` is the look the CEO signed off.
 - The backlog is issues #13 and #14, labeled `mvp`, in build order.
 
 ## Next
 
-1. #13: the signed-off look is built into every screen on the `visual-mockups` branch. The CEO checks its Preview against `/docs/mockups/editor.html` before the merge. Still open in #13: the phone layout with tap controls (UC-54) and the top bar marking the current page (UC-55); each needs a mockup the CEO signs off first.
+1. #13: the phone layout with tap controls (UC-54) and the top bar marking the current page (UC-55). Each needs a mockup the CEO signs off first.
 2. #14 Launch: live Stripe keys and prices replace the sandbox, and the `privacy@lucencies.com` mailbox on the legal pages must exist.
 
 `docs/ceo-todo.md` lists what each issue needs from the CEO first.
