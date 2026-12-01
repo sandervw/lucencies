@@ -19,10 +19,10 @@ export const Searchbar = () => {
   const wanted = search.trim().toLowerCase();
   const found = wanted === "" ? [] : trees.filter((tree) => tree.name.toLowerCase().includes(wanted));
   return (
-    <div className="position-relative">
+    <div className="position-relative flex-child-grow">
       <div className="z-nav">
         <input
-          className="input font-large"
+          className="input width-100"
           type="search"
           aria-label="Search"
           placeholder="Search..."

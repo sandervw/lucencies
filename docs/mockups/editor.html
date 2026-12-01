@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Lucencies mockup: Story editor, the signed-off look</title>
+    <link rel="stylesheet" href="mockup.css" />
+  </head>
+  <body>
+    <svg class="shapes" aria-hidden="true">
+      <symbol id="leaf" viewBox="0 0 24 24">
+        <path d="M3.6 20.4 C3.2 10.4 9.8 3.4 20.6 3.6 C20.8 14.2 14.2 20.8 3.6 20.4 Z" />
+        <path d="M3.6 20.4 L14.2 9.8" fill="none" />
+      </symbol>
+      <symbol id="back" viewBox="0 0 24 24">
+        <path d="M2.4 12.3 L10.9 4.2 L11.2 8.9 L21.4 9.3 L21 15.2 L11.1 14.9 L11.4 19.9 Z" />
+      </symbol>
+      <symbol id="move" viewBox="0 0 24 24">
+        <path
+          d="M12.1 0.9 L15.8 5.9 L13.4 5.7 L13.6 10.6 L18.1 10.4 L18.3 8.2 L23.1 12.1 L18.1 15.8 L18.3 13.4 L13.4 13.6 L13.6 18.1 L15.8 18.3 L11.9 23.1 L8.2 18.1 L10.6 18.3 L10.4 13.4 L5.9 13.6 L5.7 15.8 L0.9 11.9 L5.9 8.2 L5.7 10.6 L10.6 10.4 L10.4 5.9 L8.2 5.7 Z"
+        />
+      </symbol>
+      <symbol id="sun" viewBox="0 0 24 24">
+        <polygon
+          points="22.5,12 18.5,14.7 19.4,19.4 14.7,18.5 12,22.5 9.3,18.5 4.6,19.4 5.5,14.7 1.5,12 5.5,9.3 4.6,4.6 9.3,5.5 12,1.5 14.7,5.5 19.4,4.6 18.5,9.3"
+        />
+        <circle cx="12" cy="12" r="4.3" />
+      </symbol>
+      <symbol id="moon" viewBox="0 0 24 24">
+        <path d="M20.2 14.6 A9 9 0 1 1 9.4 3.8 A7.2 7.2 0 0 0 20.2 14.6 Z" />
+      </symbol>
+    </svg>
+
+    <div class="frame">
+      <nav class="panel row" aria-label="Main">
+        <a class="wordmark row" href="#">
+          <svg class="icon leaf" aria-hidden="true"><use href="#leaf" /></svg>
+          <span>Lucencies</span>
+        </a>
+        <input class="field grow" type="search" aria-label="Search" placeholder="Search..." />
+        <a href="#">Stories</a>
+        <a href="#">Templates</a>
+        <a href="#">Account</a>
+        <span>Welcome, Sam</span>
+        <button class="chip" type="button">Log out</button>
+        <button class="icon-button" id="theme" type="button" aria-label="Switch theme">
+          <svg class="icon sun" aria-hidden="true"><use href="#sun" /></svg>
+          <svg class="icon moon" aria-hidden="true"><use href="#moon" /></svg>
+        </button>
+      </nav>
+
+      <div class="columns">
+        <aside class="stack">
+          <a class="chip plain" href="#">Stories</a>
+          <button class="chip" type="button">Export with headings</button>
+          <button class="chip" type="button">Export text only</button>
+        </aside>
+
+        <main class="stack">
+          <section class="panel stack" aria-label="Act One">
+            <p class="chip plain sticker" role="status">Saved</p>
+            <div class="row">
+              <a class="icon-button" href="#" aria-label="Back">
+                <svg class="icon" aria-hidden="true"><use href="#back" /></svg>
+              </a>
+              <button class="icon-button" type="button" aria-label="Drag Act One">
+                <svg class="icon move" aria-hidden="true"><use href="#move" /></svg>
+              </button>
+              <input class="name grow" aria-label="Name of Act One" value="Act One" />
+              <span class="muted">Branch</span>
+              <span class="muted">594 / 1,000 words</span>
+            </div>
+            <textarea class="field" aria-label="Text of Act One" placeholder="Notes" rows="3">
+The keeper is alone when the storm brings a stranger. By the end of the act he has agreed to something he does not understand.</textarea
+            >
+          </section>
+
+          <ul class="stack" aria-label="Under Act One">
+            <li class="panel stack" aria-label="The storm">
+              <div class="row">
+                <button class="icon-button" type="button" aria-label="Drag The storm">
+                  <svg class="icon move" aria-hidden="true"><use href="#move" /></svg>
+                </button>
+                <a class="grow" href="#">The storm</a>
+                <span class="muted" data-fill="full">250 / 250 words</span>
+                <input class="tick" type="checkbox" aria-label="Done: The storm" checked />
+              </div>
+              <textarea class="field" aria-label="Text of The storm" placeholder="Write here" rows="6">
+The wind came up the cliff before the rain did. Osk heard it in the lamp room first, a low note in the glass, and by the time he had climbed down to latch the shutters the sea had gone the colour of slate.</textarea
+              >
+            </li>
+            <li class="panel stack" aria-label="A knock at the door">
+              <div class="row">
+                <button class="icon-button" type="button" aria-label="Drag A knock at the door">
+                  <svg class="icon move" aria-hidden="true"><use href="#move" /></svg>
+                </button>
+                <a class="grow" href="#">A knock at the door</a>
+                <span class="muted">344 / 500 words</span>
+                <input class="tick" type="checkbox" aria-label="Done: A knock at the door" />
+              </div>
+              <textarea class="field" aria-label="Text of A knock at the door" placeholder="Write here" rows="6">
+Nobody knocks at a lighthouse. Boats signal, gulls shriek, the supply man shouts from the landing; but nobody walks the causeway at high water and raps three times on the oak.</textarea
+              >
+            </li>
+          </ul>
+        </main>
+
+        <aside class="stack">
+          <div class="panel stack">
+            <div class="row">
+              <button class="icon-button" type="button" aria-label="Drag New leaf">
+                <svg class="icon move" aria-hidden="true"><use href="#move" /></svg>
+              </button>
+              <input class="name grow" aria-label="New leaf name" placeholder="New leaf" />
+            </div>
+            <textarea class="field" aria-label="New leaf text" placeholder="Write something here..." rows="3"></textarea>
+          </div>
+          <ul class="stack" aria-label="Shelf">
+            <li class="panel stack" aria-label="Template Inciting incident">
+              <div class="row">
+                <button class="icon-button" type="button" aria-label="Drag Template Inciting incident">
+                  <svg class="icon move" aria-hidden="true"><use href="#move" /></svg>
+                </button>
+                <a href="#">Inciting incident</a>
+              </div>
+              <textarea class="field" aria-label="Text of Template Inciting incident" rows="3">
+Something arrives that the hero cannot ignore.</textarea
+              >
+            </li>
+          </ul>
+        </aside>
+      </div>
+    </div>
+
+    <script src="sketch.js"></script>
+    <script>
+      // The sun or moon switches theme.
+      document.querySelector("#theme").addEventListener("click", () => {
+        const root = document.documentElement;
+        root.dataset.theme = root.dataset.theme === "light" ? "dark" : "light";
+      });
+    </script>
+  </body>
+</html>

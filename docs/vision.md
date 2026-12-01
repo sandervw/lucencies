@@ -17,6 +17,6 @@ Lucencies is a web app, at `lucencies.com`, for writing fiction inside a structu
 
 **Not in the MVP:** sharing or collaboration, search inside text, touch-first drag and drop, and any data from the first version.
 
-**Brand:** hold a leaf to the light and its veins show; Lucencies does that for a story's structure. The parts keep their tree names (root, branch, leaf). The look is stained glass, and the logo idea is a stained-glass leaf; the CEO gives the visual direction before any mockup.
+**Brand:** hold a leaf to the light and its veins show; Lucencies does that for a story's structure. The parts keep their tree names (root, branch, leaf). The look is the classic cartoon cel over a painted background: flat, hand-cut cels with an uneven ink line, on a grainy, minimal woodland painting. `docs/mockups/editor.html` is the look the CEO signed off; every screen follows it.
 
 **Devices:** desktop first; a phone gets its layout with the visual design.

@@ -240,14 +240,16 @@ export const ListScreen = ({ title, list, kind, tools, side, shelf }: ListScreen
       onDragEnd={drop}
       onDragCancel={() => setDraggedId(undefined)}
     >
-      <aside className="sidebar container">
+      <aside className="sidebar">
         {side}
         <Bin isShown={draggedTree !== undefined} />
       </aside>
-      <main className="page container">
-        <h1 className="page-title">{title}</h1>
-        {tools}
-        {list.problem === undefined ? null : <p role="alert">{list.problem}</p>}
+      <main className="page">
+        <div className="card container display-flex-column gap-small">
+          <h1 className="page-title">{title}</h1>
+          {tools}
+          {list.problem === undefined ? null : <p role="alert">{list.problem}</p>}
+        </div>
         <DropList title={title}>
           {trees.map((tree) => (
             <TreeCard key={tree.id} tree={tree} list={list} />

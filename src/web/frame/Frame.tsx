@@ -4,6 +4,7 @@ import type { ReactNode } from "react";
 import { describeProblem, logOut, useSession } from "../api-client/index";
 import type { Session } from "../api-client/index";
 
+import { Icon } from "./icons";
 import { Searchbar } from "./Searchbar";
 import { ThemeToggle } from "./ThemeToggle";
 
@@ -53,10 +54,10 @@ const VisitorLinks = () => (
 // Terms and Privacy for Visitors; Writer screens keep their height.
 const LegalFooter = () => (
   <footer className="display-flex-center gap-medium padding-small" aria-label="Legal">
-    <a className="link card-description" href="/terms">
+    <a className="btn-plain" href="/terms">
       Terms
     </a>
-    <a className="link card-description" href="/privacy">
+    <a className="btn-plain" href="/privacy">
       Privacy
     </a>
   </footer>
@@ -72,6 +73,7 @@ export const Frame = ({ session, children }: FrameProps) => (
   <div className="app-layout">
     <nav className="navbar container" aria-label="Main">
       <a className="navbar-title" href="/">
+        <Icon name="leaf" />
         Lucencies
       </a>
       {session.status === "signed-in" ? <Searchbar /> : null}

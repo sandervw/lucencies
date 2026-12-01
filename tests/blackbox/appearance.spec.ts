@@ -1,8 +1,8 @@
 import { expect, type Page, test } from "@playwright/test";
 import { signUpAndVerify } from "./account-actions";
 
-const DARK_BACKGROUND = "rgb(38, 38, 36)";
-const LIGHT_BACKGROUND = "rgb(250, 249, 245)";
+const DARK_BACKGROUND = "rgb(53, 65, 111)";
+const LIGHT_BACKGROUND = "rgb(255, 246, 223)";
 
 /** Expects the page behind every screen to have the colour. */
 async function expectBackground(page: Page, colour: string): Promise<void> {

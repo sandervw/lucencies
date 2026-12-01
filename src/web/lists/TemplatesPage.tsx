@@ -15,7 +15,7 @@ const TemplatesList = () => {
         </div>
       }
       side={
-        <a className="link list-item" href="/stories">
+        <a className="btn-plain" href="/stories">
           Stories
         </a>
       }

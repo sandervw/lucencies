@@ -1,0 +1,155 @@
+// Hand-cut boxes: each panel and button gets its own inked outline.
+
+// What gets a cut-out; sparse.css gives each its two colours.
+const CUT = ".container, .btn, .btn-plain, .btn-danger, .modal, .floatable";
+const LINE = 4;
+const SPACING = 45;
+const RIPPLE = 1.6;
+// Room round a cut-out, so a bowed edge is never clipped.
+const MARGIN = 7;
+const SEED_RANGE = 4294967296;
+
+type Random = () => number;
+type Point = readonly [number, number];
+type Size = Readonly<{ width: number; height: number }>;
+type Corner = Readonly<{
+  radiusX: number;
+  radiusY: number;
+  strayX: number;
+  strayY: number;
+  bow: number;
+  phase: number;
+}>;
+
+// A repeatable random source, so a resized box keeps its shape.
+function randomFrom(seed: number): Random {
+  let state = seed;
+  return () => {
+    state = (state * 1664525 + 1013904223) % SEED_RANGE;
+    return state / SEED_RANGE;
+  };
+}
+
+// Each corner's shape, and the bow of the edge after it.
+function cutCorners(random: Random, shortSide: number): readonly Corner[] {
+  const stray = Math.min(1, shortSide / 110);
+  const roundness = () => Math.min(6 + random() * 24, shortSide / 2 - 2);
+  return [0, 1, 2, 3].map(() => ({
+    radiusX: roundness(),
+    radiusY: roundness(),
+    strayX: random() * 8 * stray,
+    strayY: random() * 8 * stray,
+    bow: (random() * 9 - 3) * stray,
+    phase: random() * 6,
+  }));
+}
+
+// The corner points round a box, clockwise from the top left.
+function cornerPoints(size: Size, corners: readonly Corner[], inset: number, shake: Random): Point[] {
+  const points: Point[] = [];
+  corners.forEach((corner, index) => {
+    const radiusX = Math.max(corner.radiusX - inset, 3);
+    const radiusY = Math.max(corner.radiusY - inset, 3);
+    const fromLeft = MARGIN + inset + corner.strayX + radiusX;
+    const fromTop = MARGIN + inset + corner.strayY + radiusY;
+    const centreX = index === 1 || index === 2 ? size.width - fromLeft : fromLeft;
+    const centreY = index >= 2 ? size.height - fromTop : fromTop;
+    for (const step of [0, 1, 2, 3]) {
+      const angle = ((180 + 90 * index + 30 * step) * Math.PI) / 180;
+      points.push([centreX + radiusX * Math.cos(angle) + shake(), centreY + radiusY * Math.sin(angle) + shake()]);
+    }
+  });
+  return points;
+}
+
+// Points along each edge, so it bows, ripples and wavers.
+function withEdgePoints(points: readonly Point[], corners: readonly Corner[], shake: Random): Point[] {
+  return points.flatMap(([startX, startY], index): Point[] => {
+    const [nextX, nextY] = points[(index + 1) % points.length] ?? [startX, startY];
+    const length = Math.hypot(nextX - startX, nextY - startY);
+    const corner = corners[(index - 3) / 4];
+    // Every fourth point ends a corner; an edge follows it.
+    if (corner === undefined || length < 12) return [[startX, startY]];
+    const stops = Math.max(2, Math.floor(length / SPACING));
+    const along = Array.from({ length: stops }, (_, stop): Point => {
+      const share = (stop + 1) / (stops + 1);
+      const swell = corner.bow * Math.sin(Math.PI * share) + RIPPLE * Math.sin(corner.phase + (share * length) / 40);
+      return [
+        startX + (nextX - startX) * share + ((nextY - startY) / length) * swell + shake(),
+        startY + (nextY - startY) * share - ((nextX - startX) / length) * swell + shake(),
+      ];
+    });
+    return [[startX, startY], ...along];
+  });
+}
+
+// One closed, smooth path through the points.
+function smoothPath(points: readonly Point[]): string {
+  const pointAt = (index: number): Point => points[(index + points.length) % points.length] ?? [0, 0];
+  const heading = (index: number): Point => {
+    const [beforeX, beforeY] = pointAt(index - 1);
+    const [afterX, afterY] = pointAt(index + 1);
+    const length = Math.hypot(afterX - beforeX, afterY - beforeY);
+    return [(afterX - beforeX) / length, (afterY - beforeY) / length];
+  };
+  const curves = points.map(([startX, startY], index) => {
+    const [nextX, nextY] = pointAt(index + 1);
+    const reach = Math.hypot(nextX - startX, nextY - startY) / 3;
+    const [leaveX, leaveY] = heading(index);
+    const [arriveX, arriveY] = heading(index + 1);
+    const numbers = [startX + leaveX * reach, startY + leaveY * reach, nextX - arriveX * reach, nextY - arriveY * reach, nextX, nextY];
+    return `C${numbers.map((number) => number.toFixed(1)).join(" ")}`;
+  });
+  const [firstX, firstY] = pointAt(0);
+  return `M${firstX.toFixed(1)} ${firstY.toFixed(1)}${curves.join("")}Z`;
+}
+
+// Paint one box: an ink shape with a paint shape inside it.
+function drawCutout(box: HTMLElement, seed: number): void {
+  const size = { width: box.offsetWidth, height: box.offsetHeight };
+  const shortSide = Math.min(size.width, size.height) - 2 * MARGIN;
+  if (shortSide < MARGIN) return;
+  const random = randomFrom(seed);
+  const corners = cutCorners(random, shortSide);
+  const colours = getComputedStyle(box);
+  const shape = (inset: number, wobble: number, colour: string): string => {
+    const shake = () => (random() - 0.5) * 2 * wobble;
+    const path = smoothPath(withEdgePoints(cornerPoints(size, corners, inset, shake), corners, shake));
+    return `<path d="${path}" fill="${colours.getPropertyValue(colour).trim()}"/>`;
+  };
+  // Two unlike outlines leave an ink line of uneven weight.
+  const shapes = shape(0, 1.2, "--cut-ink") + shape(LINE, 1, "--cut-paint");
+  const picture = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${size.width} ${size.height}" preserveAspectRatio="none">${shapes}</svg>`;
+  box.style.backgroundImage = `url("data:image/svg+xml,${encodeURIComponent(picture)}")`;
+}
+
+/** Keep every cut-out drawn as boxes appear, resize, and change theme. */
+export function drawCutouts(): void {
+  const seeds = new WeakMap<Element, number>();
+  const draw = (box: Element): void => {
+    if (!(box instanceof HTMLElement)) return;
+    const seed = seeds.get(box) ?? Math.floor(Math.random() * SEED_RANGE);
+    seeds.set(box, seed);
+    drawCutout(box, seed);
+  };
+  const sizes = new ResizeObserver((entries) => entries.forEach((entry) => draw(entry.target)));
+  const watch = (node: Node): void => {
+    if (!(node instanceof Element)) return;
+    if (node.matches(CUT)) sizes.observe(node);
+    node.querySelectorAll(CUT).forEach((box) => sizes.observe(box));
+  };
+  const changes = new MutationObserver((records) => {
+    for (const record of records) {
+      // A theme switch repaints every box; a class change, one.
+      if (record.attributeName === "data-theme") document.querySelectorAll(CUT).forEach(draw);
+      if (record.attributeName === "class" && record.target instanceof Element && record.target.matches(CUT)) sizes.observe(record.target);
+      record.addedNodes.forEach(watch);
+    }
+  });
+  changes.observe(document.documentElement, {
+    childList: true,
+    subtree: true,
+    attributeFilter: ["class", "data-theme"],
+  });
+  watch(document.body);
+}

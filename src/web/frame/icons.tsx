@@ -1,23 +1,59 @@
-// The app's icons, drawn inline so they take the theme's colours.
+// The app's icons: flat accent shapes that sparse.css outlines in ink.
 
-const ICON_PATHS = {
-  drag: "M160-360v-80h640v80H160Zm0-160v-80h640v80H160Z",
-  bin: "M280-120q-33 0-56.5-23.5T200-200v-520h-40v-80h200v-40h240v40h200v80h-40v520q0 33-23.5 56.5T680-120H280Zm400-600H280v520h400v-520ZM360-280h80v-360h-80v360Zm160 0h80v-360h-80v360ZM280-720v520-520Z",
-  back: "M360-240 120-480l240-240 56 56-144 144h488v-160h80v240H272l144 144-56 56Z",
-  archive:
-    "m480-240 160-160-56-56-64 64v-168h-80v168l-64-64-56 56 160 160ZM200-640v440h560v-440H200Zm0 520q-33 0-56.5-23.5T120-200v-499q0-14 4.5-27t13.5-24l50-61q11-14 27.5-21.5T250-840h460q18 0 34.5 7.5T772-811l50 61q9 11 13.5 24t4.5 27v499q0 33-23.5 56.5T760-120H200Zm16-600h528l-34-40H250l-34 40Zm264 300Z",
-  restore:
-    "M480-560 320-400l56 56 64-64v168h80v-168l64 64 56-56-160-160Zm-280-80v440h560v-440H200Zm0 520q-33 0-56.5-23.5T120-200v-499q0-14 4.5-27t13.5-24l50-61q11-14 27.5-21.5T250-840h460q18 0 34.5 7.5T772-811l50 61q9 11 13.5 24t4.5 27v499q0 33-23.5 56.5T760-120H200Zm16-600h528l-34-40H250l-34 40Zm264 300Z",
-  sun: "M480-360q50 0 85-35t35-85q0-50-35-85t-85-35q-50 0-85 35t-35 85q0 50 35 85t85 35Zm0 80q-83 0-141.5-58.5T280-480q0-83 58.5-141.5T480-680q83 0 141.5 58.5T680-480q0 83-58.5 141.5T480-280ZM200-440H40v-80h160v80Zm720 0H760v-80h160v80ZM440-760v-160h80v160h-80Zm0 720v-160h80v160h-80ZM256-650l-101-97 57-59 96 100-52 56Zm492 496-97-101 53-55 101 97-57 59Zm-98-550 97-101 59 57-100 96-56-52ZM154-212l101-97 55 53-97 101-59-57Zm326-268Z",
-  moon: "M480-120q-150 0-255-105T120-480q0-150 105-255t255-105q14 0 27.5 1t26.5 3q-41 29-65.5 75.5T444-660q0 90 63 153t153 63q55 0 101-24.5t75-65.5q2 13 3 26.5t1 27.5q0 150-105 255T480-120Zm0-80q88 0 158-48.5T740-375q-20 5-40 8t-40 3q-123 0-209.5-86.5T364-660q0-20 3-40t8-40q-78 32-126.5 102T200-480q0 116 82 198t198 82Zm-10-270Z",
+import type { ReactNode } from "react";
+
+// A line inked onto a shape, never filled.
+const inked = (path: string): ReactNode => <path d={path} fill="none" />;
+
+// The box the archive and restore icons share.
+const box = (arrow: string): ReactNode => (
+  <>
+    <path d="M2.8 4.3 L21.2 3.9 L21.4 8.3 L2.6 8.5 Z" />
+    <path d="M4.2 8.5 L19.8 8.3 L19.6 20.6 L4.4 20.8 Z" />
+    {inked(arrow)}
+  </>
+);
+
+const ICONS = {
+  drag: (
+    <path
+      strokeWidth="1"
+      transform="translate(12 12) scale(1.12) translate(-12 -12)"
+      d="M12.1 0.9 L15.8 5.9 L13.4 5.7 L13.6 10.6 L18.1 10.4 L18.3 8.2 L23.1 12.1 L18.1 15.8 L18.3 13.4 L13.4 13.6 L13.6 18.1 L15.8 18.3 L11.9 23.1 L8.2 18.1 L10.6 18.3 L10.4 13.4 L5.9 13.6 L5.7 15.8 L0.9 11.9 L5.9 8.2 L5.7 10.6 L10.6 10.4 L10.4 5.9 L8.2 5.7 Z"
+    />
+  ),
+  bin: (
+    <>
+      {inked("M9.4 5.6 L9.7 3.4 L14.3 3.2 L14.6 5.5")}
+      <path d="M3.8 5.9 L20.2 5.5 L20.4 8.3 L3.6 8.6 Z" />
+      <path d="M5.6 8.6 L18.4 8.3 L17.4 21.3 L6.7 21.5 Z" />
+      {inked("M9.7 11.6 L10 18.4 M14.3 11.5 L14 18.3")}
+    </>
+  ),
+  back: <path d="M2.4 12.3 L10.9 4.2 L11.2 8.9 L21.4 9.3 L21 15.2 L11.1 14.9 L11.4 19.9 Z" />,
+  archive: box("M12 11.2 L12.1 17.4 M9.5 15 L12.1 17.6 L14.6 14.9"),
+  restore: box("M12.1 17.6 L12 11.3 M9.4 13.7 L12 11.1 L14.6 13.6"),
+  sun: (
+    <>
+      <polygon points="22.5,12 18.5,14.7 19.4,19.4 14.7,18.5 12,22.5 9.3,18.5 4.6,19.4 5.5,14.7 1.5,12 5.5,9.3 4.6,4.6 9.3,5.5 12,1.5 14.7,5.5 19.4,4.6 18.5,9.3" />
+      <circle cx="12" cy="12" r="4.3" />
+    </>
+  ),
+  moon: <path d="M20.2 14.6 A9 9 0 1 1 9.4 3.8 A7.2 7.2 0 0 0 20.2 14.6 Z" />,
+  leaf: (
+    <g strokeWidth="1.2">
+      <path d="M3.6 20.4 C3.2 10.4 9.8 3.4 20.6 3.6 C20.8 14.2 14.2 20.8 3.6 20.4 Z" />
+      {inked("M3.6 20.4 L14.2 9.8")}
+    </g>
+  ),
 } as const;
 
 /** The names of the icons the app draws. */
-export type IconName = keyof typeof ICON_PATHS;
+export type IconName = keyof typeof ICONS;
 
 /** One icon; its button carries the label. */
 export const Icon = ({ name }: { readonly name: IconName }) => (
-  <svg viewBox="0 -960 960 960" aria-hidden="true">
-    <path d={ICON_PATHS[name]} />
+  <svg viewBox="0 0 24 24" strokeWidth="1.4" aria-hidden="true">
+    {ICONS[name]}
   </svg>
 );

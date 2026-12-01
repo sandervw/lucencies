@@ -56,7 +56,7 @@ export const ChildList = ({ place, actions }: ChildListProps) => {
   return (
     <ul className="list flex-child-grow" aria-label={`Under ${place.node.name}`} ref={drop.setNodeRef}>
       {isEmptyShown ? (
-        <li role="presentation" className="card-description list-item">
+        <li role="presentation" className="card container card-description">
           This node has no branches or leaves.
         </li>
       ) : null}

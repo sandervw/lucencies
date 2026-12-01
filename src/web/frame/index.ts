@@ -2,6 +2,7 @@
 
 export { BIN_ID, Bin } from "./Bin";
 export { ConfirmModal } from "./ConfirmModal";
+export { drawCutouts } from "./cutouts";
 export { DragHandle } from "./DragHandle";
 export { Frame, NotFound, NotFoundPage, WriterPage } from "./Frame";
 export { Icon } from "./icons";
