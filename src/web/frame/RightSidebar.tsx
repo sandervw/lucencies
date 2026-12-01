@@ -6,6 +6,7 @@ import { useState } from "react";
 import { describeProblem, sendEdit } from "../api-client/index";
 import type { CreatedType } from "../../core/trees/index";
 
+import { useCarriedClass } from "./Carry";
 import { DragHandle } from "./DragHandle";
 import { SavedText } from "./SavedText";
 
@@ -37,11 +38,12 @@ interface CreateCardProps {
 
 const CreateCard = ({ type, draft, onChange }: CreateCardProps) => {
   const drag = useDraggable({ id: CREATE_ID });
+  const carried = useCarriedClass(CREATE_ID);
   const label = `New ${type}`;
   return (
-    <div className="card container display-flex-column gap-small" ref={drag.setNodeRef} style={drag.isDragging ? { opacity: 0.5 } : undefined}>
+    <div className={`card container display-flex-column gap-small${carried}`} ref={drag.setNodeRef}>
       <div className="card-header">
-        <DragHandle label={`Drag ${label}`} drag={drag} />
+        <DragHandle label={`Drag ${label}`} cardId={CREATE_ID} drag={drag} />
         <input
           className="input-stretch font-medium"
           aria-label={`${label} name`}
@@ -63,7 +65,9 @@ const CreateCard = ({ type, draft, onChange }: CreateCardProps) => {
 };
 
 const ShelfCard = ({ shelved }: { readonly shelved: Shelved }) => {
-  const drag = useDraggable({ id: shelfId(shelved) });
+  const cardId = shelfId(shelved);
+  const drag = useDraggable({ id: cardId });
+  const carried = useCarriedClass(cardId);
   const { templateId, nodeId, name } = shelved;
   const [problem, setProblem] = useState<string>();
   const save = (text: string) => {
@@ -73,10 +77,10 @@ const ShelfCard = ({ shelved }: { readonly shelved: Shelved }) => {
     );
   };
   return (
-    <li aria-label={`Template ${name}`} ref={drag.setNodeRef} style={drag.isDragging ? { opacity: 0.5 } : undefined}>
-      <div className="card container display-flex-column gap-small">
+    <li aria-label={`Template ${name}`} ref={drag.setNodeRef}>
+      <div className={`card container display-flex-column gap-small${carried}`}>
         <div className="card-header">
-          <DragHandle label={`Drag Template ${name}`} drag={drag} />
+          <DragHandle label={`Drag Template ${name}`} cardId={cardId} drag={drag} />
           <a className="link" href={`/templates/${templateId}#${nodeId}`}>
             {name}
           </a>

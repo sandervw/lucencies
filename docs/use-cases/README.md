@@ -12,6 +12,8 @@ The editor shows one node at a time, the node in focus: its name, text, and cont
 
 Every signed-in screen has a right sidebar. Its create card takes a name and a text, and is dragged into a list to create what it names: a Template or Story on a list, a branch in a Template, a leaf in a Story. Below it, Stories shows the Writer's Templates, and a Story's editor shows every branch of every Template; each is dragged into the list to copy it.
 
+A card is carried by a drag, or by a tap on its grip. While it is carried, landing spots show where it may go: a new Template or Story at the top of its list, and a node at any place among the children. A tap on a landing spot or the bin puts a tapped card down. A phone shows what is held, the bin, and Put back at the foot of the screen.
+
 | Area | File | UC IDs |
 |---|---|---|
 | Try it as a visitor | [visitor.md](visitor.md) | UC-01 to UC-03 |
@@ -31,7 +33,8 @@ Every signed-in screen has a right sidebar. Its create card takes a name and a t
 - Sign-up, log-in, and reset attempts are limited per client address. Each test sends its own `cf-connecting-ip` request header.
 - UC-10 runs only on production.
 - For UC-48 and UC-49 a spec checks that choosing a plan leads to Stripe Checkout; it answers `POST /api/billing/checkout` itself with `{ "url": ... }`. Paying, UC-50, and UC-52 run by hand on a Preview.
-- The specs run at desktop width; the phone layout is UC-54.
+- The specs run at desktop width; UC-54 runs on a phone.
+- The editor's `main` carries `data-saving`; it is `false` once every change is stored.
 - Type into a leaf with a word limit key by key; a paste that passes the limit is refused whole.
 
 ## Not covered

@@ -16,6 +16,8 @@ The ubiquitous language of Lucencies, one line per term, grouped by bounded cont
 - **Start from Template:** copy a whole Template into a new Story, adding one Blank leaf under each Node that has no children.
 - **Add from Template:** copy one Node of a Template, with everything under it, under a Node of an existing Story, the same way.
 - **Shelf:** the Template Nodes the right sidebar offers to copy: whole Templates on the Stories list, and every Template Branch in a Story's editor.
+- **Carry:** to hold a card by a drag, or by a tap on its grip, until it is placed, binned, or put back.
+- **Landing spot:** a place a carried card may go, shown only while a card is carried.
 - **Blank leaf:** the empty Leaf, named "Untitled", that a Template copy adds.
 - **Word count:** the words in a Leaf's text; a Branch's or Story's count is the sum of its Leaves.
 - **Word limit:** the most words a Node may hold; the Writer sets a Story's, and every other Node's is its parent's limit times its Word weight.

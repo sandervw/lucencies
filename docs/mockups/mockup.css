@@ -104,13 +104,6 @@ body {
 .chip:hover {
   filter: brightness(1.1);
 }
-/* The saving status: a tag stuck on the focused card's corner. */
-.sticker {
-  position: absolute;
-  top: -40px;
-  right: 16px;
-  cursor: default;
-}
 .sketch {
   position: absolute;
   inset: 0;

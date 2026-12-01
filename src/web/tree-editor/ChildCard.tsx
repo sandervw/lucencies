@@ -2,7 +2,7 @@ import { useDraggable, useDroppable } from "@dnd-kit/core";
 
 import { isLeaf, type Node, type Place } from "../../core/trees/index";
 
-import { DragHandle } from "../frame/index";
+import { DragHandle, LandingSpot, useCarriedClass, useCarry } from "../frame/index";
 
 import { focusAddress } from "./focus";
 import { END_ID, LIST_ID, beforeId } from "./moves";
@@ -10,10 +10,10 @@ import { TextField } from "./NodeFields";
 import { TallyMarks } from "./TallyMarks";
 import type { NodeActions } from "./use-tree-editor";
 
-/** A strip between cards; a card dropped here lands at this place. */
-export const DropGap = ({ dropId }: { readonly dropId: string }) => {
+// A seam between cards; a card placed here lands at this place.
+const Seam = ({ dropId }: { readonly dropId: string }) => {
   const drop = useDroppable({ id: dropId });
-  return <div ref={drop.setNodeRef} className={drop.isOver ? "drop-gap drop-over" : "drop-gap"} />;
+  return <LandingSpot dropId={dropId} shape="seam" isOver={drop.isOver} setDropNode={drop.setNodeRef} />;
 };
 
 interface ChildCardProps {
@@ -25,14 +25,11 @@ interface ChildCardProps {
 export const ChildCard = ({ node, actions }: ChildCardProps) => {
   const tally = actions.tallies?.get(node.id);
   const drag = useDraggable({ id: node.id });
+  const carried = useCarriedClass(node.id);
   return (
-    <div
-      className="card container display-flex-column gap-small"
-      ref={drag.setNodeRef}
-      style={drag.isDragging ? { opacity: 0.5 } : undefined}
-    >
+    <div className={`card container display-flex-column gap-small${carried}`} ref={drag.setNodeRef}>
       <div className="card-header">
-        <DragHandle label={`Drag ${node.name}`} drag={drag} />
+        <DragHandle label={`Drag ${node.name}`} cardId={node.id} drag={drag} />
         <a className="link flex-child-grow" href={focusAddress(node.id)}>
           {node.name}
         </a>
@@ -48,10 +45,13 @@ interface ChildListProps {
   readonly actions: NodeActions;
 }
 
-/** The children as cards; the whole list takes a drop. */
+/** The children as cards; a carried card shows where it may land. */
 export const ChildList = ({ place, actions }: ChildListProps) => {
   const drop = useDroppable({ id: LIST_ID });
+  const { carriedId } = useCarry();
   const { children } = place.node;
+  // The Node in focus goes only to the bin.
+  const isPlaceable = carriedId !== undefined && carriedId !== place.node.id;
   const isEmptyShown = children.length === 0 && !isLeaf(actions.tree.kind, place);
   return (
     // The scroll box wraps the drop target, so a drag scrolls it.
@@ -64,15 +64,15 @@ export const ChildList = ({ place, actions }: ChildListProps) => {
         ) : null}
         {children.map((child) => (
           <li key={child.id} aria-label={child.name}>
-            <DropGap dropId={beforeId(child.id)} />
+            {isPlaceable ? <Seam dropId={beforeId(child.id)} /> : null}
             <ChildCard node={child} actions={actions} />
           </li>
         ))}
-        {children.length === 0 ? null : (
+        {isPlaceable ? (
           <li role="presentation">
-            <DropGap dropId={END_ID} />
+            <Seam dropId={END_ID} />
           </li>
-        )}
+        ) : null}
       </ul>
     </div>
   );

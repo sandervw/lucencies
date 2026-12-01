@@ -8,6 +8,21 @@ import { Icon } from "./icons";
 import { Searchbar } from "./Searchbar";
 import { ThemeToggle } from "./ThemeToggle";
 
+// The top-bar link an address sits under; the Archive is Stories'.
+const sectionOf = (path: string): string => (path.startsWith("/archive") ? "/stories" : `/${path.split("/")[1] ?? ""}`);
+
+interface NavLinkProps {
+  readonly href: string;
+  readonly children: string;
+}
+
+// A top-bar link, marked when its page or list is shown.
+const NavLink = ({ href, children }: NavLinkProps) => (
+  <a className="link" href={href} aria-current={sectionOf(window.location.pathname) === href ? "page" : undefined}>
+    {children}
+  </a>
+);
+
 const WriterLinks = ({ name }: { readonly name: string }) => {
   const [problem, setProblem] = useState<string>();
   const leave = () =>
@@ -16,17 +31,11 @@ const WriterLinks = ({ name }: { readonly name: string }) => {
       (error: unknown) => setProblem(describeProblem(error, "Couldn't log out. Try again.")),
     );
   return (
-    <div className="display-flex-center gap-medium">
-      <a className="link" href="/stories">
-        Stories
-      </a>
-      <a className="link" href="/templates">
-        Templates
-      </a>
-      <a className="link" href="/account">
-        Account
-      </a>
-      <span>Welcome, {name}</span>
+    <div className="navbar-links">
+      <NavLink href="/stories">Stories</NavLink>
+      <NavLink href="/templates">Templates</NavLink>
+      <NavLink href="/account">Account</NavLink>
+      <span className="greeting">Welcome, {name}</span>
       <button className="btn" type="button" onClick={leave}>
         Log out
       </button>
@@ -37,16 +46,14 @@ const WriterLinks = ({ name }: { readonly name: string }) => {
 };
 
 const VisitorLinks = () => (
-  <div className="display-flex-center gap-medium">
+  <div className="navbar-links">
     <a className="btn" href="/login">
       Log in
     </a>
     <a className="btn" href="/signup">
       Sign up
     </a>
-    <a className="link" href="/pricing">
-      Pricing
-    </a>
+    <NavLink href="/pricing">Pricing</NavLink>
     <ThemeToggle />
   </div>
 );

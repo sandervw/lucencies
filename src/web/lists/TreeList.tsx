@@ -1,17 +1,6 @@
 // The pieces the Templates, Stories, and Archive lists share.
 
-import {
-  DndContext,
-  DragOverlay,
-  MeasuringStrategy,
-  PointerSensor,
-  pointerWithin,
-  useDraggable,
-  useDroppable,
-  useSensor,
-  useSensors,
-  type DragEndEvent,
-} from "@dnd-kit/core";
+import { useDraggable, useDroppable } from "@dnd-kit/core";
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { ChangeEvent, ReactNode } from "react";
 
@@ -36,19 +25,21 @@ import {
   BIN_ID,
   Bin,
   CREATE_ID,
+  CarryArea,
   ConfirmModal,
   DragHandle,
   EMPTY_DRAFT,
+  LandingSpot,
   RightSidebar,
   SavedText,
   shelvedOf,
+  useCarriedClass,
+  useCarrying,
   type Shelved,
 } from "../frame/index";
 
 const LIST_ID = "list";
 const KIND_NAMES: Readonly<Record<TreeKind, string>> = { template: "Template", story: "Story" };
-// The bin measures zero until a drag shows it.
-const MEASURING = { droppable: { strategy: MeasuringStrategy.Always } };
 
 /** One list of Trees, its problem line, and its changes. */
 export interface TreeList {
@@ -126,16 +117,17 @@ interface TreeCardProps {
 // One Tree: its name opens it; its Root's text is edited here.
 const TreeCard = ({ tree, list }: TreeCardProps) => {
   const drag = useDraggable({ id: tree.id });
+  const carried = useCarriedClass(tree.id);
   const save = (text: string) => {
     sendEdit(tree.id, { type: "setText", nodeId: tree.rootId, text }).catch((error: unknown) =>
       list.showProblem(describeProblem(error, "Couldn't save the text. Try again.")),
     );
   };
   return (
-    <li aria-label={tree.name} ref={drag.setNodeRef} style={drag.isDragging ? { opacity: 0.5 } : undefined}>
-      <div className="card container display-flex-column gap-small">
+    <li aria-label={tree.name} ref={drag.setNodeRef}>
+      <div className={`card container display-flex-column gap-small${carried}`}>
         <div className="card-header">
-          <DragHandle label={`Drag ${tree.name}`} drag={drag} />
+          <DragHandle label={`Drag ${tree.name}`} cardId={tree.id} drag={drag} />
           <a className="link" href={editorPath(tree)}>
             {tree.name}
           </a>
@@ -148,23 +140,30 @@ const TreeCard = ({ tree, list }: TreeCardProps) => {
 
 interface DropListProps {
   readonly title: string;
+  /** Whether a new card is carried, so its landing spot shows. */
+  readonly isSpotShown: boolean;
   readonly children: ReactNode;
 }
 
-// The list itself; a create card or Template is dropped here.
-const DropList = ({ title, children }: DropListProps) => {
+// The list itself; a new card lands at its top.
+const DropList = ({ title, isSpotShown, children }: DropListProps) => {
   const drop = useDroppable({ id: LIST_ID });
   return (
     <ul className="list flex-child-grow" aria-label={title} ref={drop.setNodeRef}>
+      {isSpotShown ? (
+        <li role="presentation">
+          <LandingSpot dropId={LIST_ID} shape="landing" isOver={drop.isOver} />
+        </li>
+      ) : null}
       {children}
     </ul>
   );
 };
 
-// The name the drag overlay shows.
-function draggedNameOf(draggedId: string, trees: readonly TreeSummary[], shelf: readonly Shelved[]): string | undefined {
-  const shelvedId = shelvedOf(draggedId)?.nodeId;
-  const tree = trees.find((other) => other.id === draggedId);
+// The name of a carried Tree or shelved Template.
+function carriedNameOf(carriedId: string, trees: readonly TreeSummary[], shelf: readonly Shelved[]): string | undefined {
+  const shelvedId = shelvedOf(carriedId)?.nodeId;
+  const tree = trees.find((other) => other.id === carriedId);
   return tree?.name ?? shelf.find((shelved) => shelved.nodeId === shelvedId)?.name;
 }
 
@@ -184,13 +183,8 @@ interface ListScreenProps {
 /** A list of Tree cards between its two sidebars. */
 export const ListScreen = ({ title, list, kind, tools, side, shelf }: ListScreenProps) => {
   const [draft, setDraft] = useState(EMPTY_DRAFT);
-  const [draggedId, setDraggedId] = useState<string>();
   const [doomed, setDoomed] = useState<TreeSummary>();
-  const sensors = useSensors(useSensor(PointerSensor, { activationConstraint: { distance: 10 } }));
   const trees = list.trees ?? [];
-  const draggedTree = trees.find((tree) => tree.id === draggedId);
-  const createdName = draggedId === CREATE_ID ? createdNameOf(draft.name, "root") : undefined;
-  const draggedName = createdName ?? draggedNameOf(draggedId ?? "", trees, shelf);
 
   const create = async (start: NewTree, text: string) => {
     try {
@@ -213,17 +207,14 @@ export const ListScreen = ({ title, list, kind, tools, side, shelf }: ListScreen
     list.reload();
   };
 
-  const drop = (event: DragEndEvent) => {
-    setDraggedId(undefined);
-    const targetId = event.over?.id;
-    const droppedId = String(event.active.id);
-    const tree = trees.find((other) => other.id === droppedId);
+  const land = (cardId: string, targetId: string) => {
+    const tree = trees.find((other) => other.id === cardId);
     if (tree !== undefined) {
       if (targetId === BIN_ID) setDoomed(tree);
       return;
     }
     if (targetId !== LIST_ID) return;
-    const shelved = shelvedOf(droppedId);
+    const shelved = shelvedOf(cardId);
     if (shelved === undefined) {
       void create({ from: "blank", kind, name: createdNameOf(draft.name, "root") }, draft.text);
     } else {
@@ -231,18 +222,17 @@ export const ListScreen = ({ title, list, kind, tools, side, shelf }: ListScreen
     }
   };
 
+  const carrying = useCarrying(land);
+  const { carriedId } = carrying;
+  const isTreeCarried = trees.some((tree) => tree.id === carriedId);
+  const createdName = carriedId === CREATE_ID ? createdNameOf(draft.name, "root") : undefined;
+  const carriedName = createdName ?? carriedNameOf(carriedId ?? "", trees, shelf);
+
   return (
-    <DndContext
-      sensors={sensors}
-      collisionDetection={pointerWithin}
-      measuring={MEASURING}
-      onDragStart={(event) => setDraggedId(String(event.active.id))}
-      onDragEnd={drop}
-      onDragCancel={() => setDraggedId(undefined)}
-    >
+    <CarryArea carrying={carrying} carriedName={carriedName} isBinnable={isTreeCarried}>
       <aside className="sidebar">
-        {side}
-        <Bin isShown={draggedTree !== undefined} />
+        <div className="sidebar-links">{side}</div>
+        <Bin isShown={isTreeCarried} />
       </aside>
       <main className="page">
         <div className="card container display-flex-column gap-small">
@@ -250,17 +240,13 @@ export const ListScreen = ({ title, list, kind, tools, side, shelf }: ListScreen
           {tools}
           {list.problem === undefined ? null : <p role="alert">{list.problem}</p>}
         </div>
-        <DropList title={title}>
+        <DropList title={title} isSpotShown={carriedId !== undefined && !isTreeCarried}>
           {trees.map((tree) => (
             <TreeCard key={tree.id} tree={tree} list={list} />
           ))}
         </DropList>
       </main>
       <RightSidebar type="root" draft={draft} onChange={setDraft} shelf={shelf} />
-      {/* The overlay flies back after a drop; it must not catch clicks. */}
-      <DragOverlay style={{ pointerEvents: "none" }}>
-        {draggedName === undefined ? null : <div className="card container">{draggedName}</div>}
-      </DragOverlay>
       {doomed === undefined ? null : (
         <ConfirmModal
           question={`Delete the ${KIND_NAMES[doomed.kind]} "${doomed.name}"? This cannot be undone.`}
@@ -269,6 +255,6 @@ export const ListScreen = ({ title, list, kind, tools, side, shelf }: ListScreen
           onCancel={() => setDoomed(undefined)}
         />
       )}
-    </DndContext>
+    </CarryArea>
   );
 };

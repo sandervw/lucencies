@@ -98,7 +98,7 @@ src/
     main.tsx            picks a screen from the path
     landing/ lists/ tree-editor/ account/ pricing/ legal/
     api-client/         the only fetch calls
-    frame/              top bar, search, theme toggle, bin, right sidebar, Turnstile, icons, cut-outs
+    frame/              top bar, search, theme toggle, carrying, landing spots, bin, right sidebar, Turnstile, icons, cut-outs
     backgrounds/        the painting behind every screen, one per theme
     sparse.css          the only stylesheet
   api/                  Hono entry, routes/, guards/, stores/, auth/
@@ -126,5 +126,4 @@ Each `src/api/stores/` function takes the Owner's `ownerId` first. A screen impo
 
 ## 8. Risks
 
-- **Touch drag and drop.** dnd-kit on phones may be unreliable.
 - **Mid-draft allowance wall.** A free Writer hits the Word allowance while writing. The refusal names the allowance and links to Pricing; export always works.

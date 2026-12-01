@@ -66,6 +66,9 @@ export const addedTypeOf = (kind: TreeKind): CreatedType => (kind === "story" ? 
 export const createdNameOf = (typedName: string, type: CreatedType): string =>
   typedName.trim() === "" ? `New ${type}` : typedName;
 
+/** A place among a Node's children; past the end means last. */
+export const positionSchema = validation.number().int().min(0);
+
 const nodeSchema: validation.ZodType<Node> = validation.strictObject({
   id: validation.string(),
   name: validation.string(),

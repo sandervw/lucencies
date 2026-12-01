@@ -15,8 +15,8 @@ Lucencies is a web app, at `lucencies.com`, for writing fiction inside a structu
 
 **Kept from the first version:** Template and Story trees, the editor that shows one node with its children listed below it, drag and drop, word weights that split a Story's limit down the tree, archive, done-marks, search by name from the top bar, and the dark and light themes.
 
-**Not in the MVP:** sharing or collaboration, search inside text, touch-first drag and drop, and any data from the first version.
+**Not in the MVP:** sharing or collaboration, search inside text, and any data from the first version.
 
-**Brand:** hold a leaf to the light and its veins show; Lucencies does that for a story's structure. The parts keep their tree names (root, branch, leaf). The look is the classic cartoon cel over a painted background: flat, hand-cut cels with an uneven ink line, on a grainy, minimal woodland painting. `docs/mockups/editor.html` is the look the CEO signed off; every screen follows it.
+**Brand:** hold a leaf to the light and its veins show; Lucencies does that for a story's structure. The parts keep their tree names (root, branch, leaf). The look is the classic cartoon cel over a painted background: flat, hand-cut cels with an uneven ink line, on a grainy, minimal woodland painting. `docs/mockups/` holds the looks the CEO signed off: the editor, a list, and the phone. Every screen follows them.
 
-**Devices:** desktop first; a phone gets its layout with the visual design.
+**Devices:** desktop first; a phone gets one column, and cards are moved by taps.

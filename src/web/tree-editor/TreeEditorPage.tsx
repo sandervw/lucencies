@@ -1,25 +1,17 @@
-import {
-  DndContext,
-  DragOverlay,
-  MeasuringStrategy,
-  PointerSensor,
-  pointerWithin,
-  useSensor,
-  useSensors,
-  type DragEndEvent,
-} from "@dnd-kit/core";
 import { useEffect, useMemo, useState } from "react";
 
 import { listTemplateBranches } from "../api-client/index";
 import { addedTypeOf, createdNameOf, placeOf, talliesOf, type Place, type Tree } from "../../core/trees/index";
 import {
   CREATE_ID,
+  CarryArea,
   ConfirmModal,
   EMPTY_DRAFT,
   NotFound,
   RightSidebar,
   WriterPage,
   shelvedOf,
+  useCarrying,
   type Shelved,
 } from "../frame/index";
 
@@ -30,9 +22,6 @@ import { FocusedNode } from "./FocusedNode";
 import { RefusalLine } from "./RefusalLine";
 import { useFocusChanges } from "./use-focus-changes";
 import { useTreeEditor, type NodeActions, type Refused, type TreeEditor } from "./use-tree-editor";
-
-// The bin measures zero until a drag shows it.
-const MEASURING = { droppable: { strategy: MeasuringStrategy.Always } };
 
 // A Story's shelf: every Node under the Roots of the Writer's Templates.
 const useShelf = (isStory: boolean): readonly Shelved[] => {
@@ -48,21 +37,20 @@ const useShelf = (isStory: boolean): readonly Shelved[] => {
   return shelf;
 };
 
-interface DraggedCardProps {
-  readonly draggedId: string;
+interface Carried {
+  readonly carriedId: string;
   readonly tree: Tree;
   readonly shelf: readonly Shelved[];
   /** The name the create card gives its Node. */
   readonly createdName: string;
 }
 
-// What follows the pointer: the dragged card's name.
-const DraggedCard = ({ draggedId, tree, shelf, createdName }: DraggedCardProps) => {
-  const shelvedId = shelvedOf(draggedId)?.nodeId;
+// The carried card's name; undefined while nothing is carried.
+function carriedNameOf({ carriedId, tree, shelf, createdName }: Carried): string | undefined {
+  const shelvedId = shelvedOf(carriedId)?.nodeId;
   const shelvedName = shelf.find((shelved) => shelved.nodeId === shelvedId)?.name;
-  const name = draggedId === CREATE_ID ? createdName : (placeOf(tree, draggedId)?.node.name ?? shelvedName);
-  return name === undefined ? null : <div className="card container">{name}</div>;
-};
+  return carriedId === CREATE_ID ? createdName : (placeOf(tree, carriedId)?.node.name ?? shelvedName);
+}
 
 interface ProblemProps {
   readonly refused: Refused | undefined;
@@ -95,31 +83,22 @@ const Editor = ({ ready, editor }: EditorProps) => {
   // An address naming no Node shows the Root.
   const focus = placeOf(tree, useFocusedId()) ?? { node: tree.root, parent: undefined, level: 1 };
   const [draft, setDraft] = useState(EMPTY_DRAFT);
-  const [draggedId, setDraggedId] = useState("");
   const changes = useFocusChanges({ tree, focus, editor, draft });
-  const sensors = useSensors(useSensor(PointerSensor, { activationConstraint: { distance: 10 } }));
-
-  const drop = (event: DragEndEvent) => {
-    setDraggedId("");
-    if (event.over !== null) changes.drop(String(event.active.id), String(event.over.id));
-  };
+  const carrying = useCarrying(changes.drop);
+  const carriedId = carrying.carriedId ?? "";
+  const isNodeCarried = placeOf(tree, carriedId) !== undefined;
+  const createdName = createdNameOf(draft.name, createdType);
 
   const actions: NodeActions = { tree, edit: editor.edit, writeText: editor.writeText, saveText: editor.saveText, tallies };
 
   return (
-    <DndContext
-      sensors={sensors}
-      collisionDetection={pointerWithin}
-      measuring={MEASURING}
-      onDragStart={(event) => setDraggedId(String(event.active.id))}
-      onDragEnd={drop}
-      onDragCancel={() => setDraggedId("")}
+    <CarryArea
+      carrying={carrying}
+      carriedName={carriedNameOf({ carriedId, tree, shelf, createdName })}
+      isBinnable={isNodeCarried}
     >
-      <EditorSidebar tree={tree} isBinShown={placeOf(tree, draggedId) !== undefined} />
-      <main className="page">
-        <p className="btn-plain sticker" role="status">
-          {editor.isSaving ? "Saving…" : "Saved"}
-        </p>
+      <EditorSidebar tree={tree} isBinShown={isNodeCarried} />
+      <main className="page" data-saving={editor.isSaving}>
         <Problem refused={ready.problem} problem={changes.problem} />
         <FocusedNode
           key={`${focus.node.id} ${ready.loadCount}`}
@@ -130,10 +109,6 @@ const Editor = ({ ready, editor }: EditorProps) => {
         <ChildList key={ready.loadCount} place={focus} actions={actions} />
       </main>
       <RightSidebar type={createdType} draft={draft} onChange={setDraft} shelf={shelf} />
-      {/* The overlay flies back after a drop; it must not catch clicks. */}
-      <DragOverlay style={{ pointerEvents: "none" }}>
-        <DraggedCard draggedId={draggedId} tree={tree} shelf={shelf} createdName={createdNameOf(draft.name, createdType)} />
-      </DragOverlay>
       {changes.isAskingDelete ? (
         <ConfirmModal
           question={deleteQuestion(tree, focus)}
@@ -142,7 +117,7 @@ const Editor = ({ ready, editor }: EditorProps) => {
           onCancel={changes.cancelDelete}
         />
       ) : null}
-    </DndContext>
+    </CarryArea>
   );
 };
 

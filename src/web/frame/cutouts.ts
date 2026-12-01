@@ -1,10 +1,13 @@
 // Hand-cut boxes: each panel and button gets its own inked outline.
 
 // What gets a cut-out; sparse.css gives each its two colours.
-const CUT = ".container, .btn, .btn-plain, .btn-danger, .modal, .floatable";
+const CUT = ".container, .btn, .btn-plain, .btn-danger, .modal, .floatable, .landing, .seam";
 const LINE = 4;
 const SPACING = 45;
 const RIPPLE = 1.6;
+// A dotted cut-out: a dashed line round see-through paint.
+const DOTTED = 'fill="none" stroke-width="3.5" stroke-linecap="round" stroke-dasharray="13 9"';
+const SEE_THROUGH = 0.6;
 // Room round a cut-out, so a bowed edge is never clipped.
 const MARGIN = 7;
 const SEED_RANGE = 4294967296;
@@ -108,17 +111,24 @@ function smoothPath(points: readonly Point[]): string {
 function drawCutout(box: HTMLElement, seed: number): void {
   const size = { width: box.offsetWidth, height: box.offsetHeight };
   const shortSide = Math.min(size.width, size.height) - 2 * MARGIN;
+  // A box too small to cut keeps no stale shape.
+  box.style.backgroundImage = "";
   if (shortSide < MARGIN) return;
   const random = randomFrom(seed);
   const corners = cutCorners(random, shortSide);
   const colours = getComputedStyle(box);
-  const shape = (inset: number, wobble: number, colour: string): string => {
+  const colourOf = (name: string): string => colours.getPropertyValue(name).trim();
+  const shape = (inset: number, wobble: number, paint: string): string => {
     const shake = () => (random() - 0.5) * 2 * wobble;
     const path = smoothPath(withEdgePoints(cornerPoints(size, corners, inset, shake), corners, shake));
-    return `<path d="${path}" fill="${colours.getPropertyValue(colour).trim()}"/>`;
+    return `<path d="${path}" ${paint}/>`;
   };
+  const ink = colourOf("--cut-ink");
+  const paint = colourOf("--cut-paint");
   // Two unlike outlines leave an ink line of uneven weight.
-  const shapes = shape(0, 1.2, "--cut-ink") + shape(LINE, 1, "--cut-paint");
+  const solid = () => shape(0, 1.2, `fill="${ink}"`) + shape(LINE, 1, `fill="${paint}"`);
+  const dotted = () => shape(LINE, 1, `fill="${paint}" fill-opacity="${SEE_THROUGH}"`) + shape(LINE / 2, 1, `stroke="${ink}" ${DOTTED}`);
+  const shapes = colourOf("--cut-line") === "dotted" ? dotted() : solid();
   const picture = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${size.width} ${size.height}" preserveAspectRatio="none">${shapes}</svg>`;
   box.style.backgroundImage = `url("data:image/svg+xml,${encodeURIComponent(picture)}")`;
 }
@@ -136,6 +146,11 @@ export function drawCutouts(): void {
   const watchBox = (node: Node): void => {
     if (node instanceof Element && node.matches(CUT)) sizes.observe(node);
   };
+  // A class may make a box a cut-out, or change its colours.
+  const repaint = (node: Node): void => {
+    watchBox(node);
+    if (node instanceof Element && node.matches(CUT)) draw(node);
+  };
   const watch = (node: Node): void => {
     watchBox(node);
     if (node instanceof Element) node.querySelectorAll(CUT).forEach(watchBox);
@@ -144,7 +159,7 @@ export function drawCutouts(): void {
     for (const record of records) {
       // A theme switch repaints every box; a class change, one.
       if (record.attributeName === "data-theme") document.querySelectorAll(CUT).forEach(draw);
-      if (record.attributeName === "class") watchBox(record.target);
+      if (record.attributeName === "class") repaint(record.target);
       record.addedNodes.forEach(watch);
     }
   });

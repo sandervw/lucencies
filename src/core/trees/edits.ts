@@ -28,6 +28,7 @@ import {
   isLeaf,
   levelsSpanned,
   placeOf,
+  positionSchema,
   replaceNode,
   type Node,
   type Tree,
@@ -38,13 +39,13 @@ const nodeId = validation.uuid();
 
 /** One change to a Tree, as sent to the API. */
 export const editSchema = validation.discriminatedUnion("type", [
-  validation.strictObject({ type: validation.literal("add"), parentId: nodeId, nodeId }),
+  validation.strictObject({ type: validation.literal("add"), parentId: nodeId, nodeId, position: positionSchema.optional() }),
   validation.strictObject({ type: validation.literal("rename"), nodeId, name: validation.string() }),
   validation.strictObject({
     type: validation.literal("move"),
     nodeId,
     parentId: nodeId,
-    position: validation.number().int().min(0),
+    position: positionSchema,
   }),
   validation.strictObject({ type: validation.literal("remove"), nodeId }),
   validation.strictObject({ type: validation.literal("setText"), nodeId, text: validation.string() }),
@@ -92,7 +93,7 @@ function add(tree: Tree, edit: Extract<Edit, { type: "add" }>): Applied | Refusa
   const added = blankNode(edit.nodeId, UNTITLED);
   return withRoot(
     tree,
-    replaceNode(tree.root, edit.parentId, (found) => withChild(found, added, found.children.length)),
+    replaceNode(tree.root, edit.parentId, (found) => withChild(found, added, edit.position ?? found.children.length)),
   );
 }
 
