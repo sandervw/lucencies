@@ -1,6 +1,7 @@
 // The Sample in the editor's look; core applies Edits, nothing is sent.
 
 import { useMemo, useRef, useState } from "react";
+import type { ReactNode } from "react";
 
 import { SAMPLE_STORY, applyEdit, placeOf, talliesOf, type Edit } from "../../core/trees/index";
 import { CarryArea, useCarrying } from "../frame/index";
@@ -11,10 +12,15 @@ import { FocusedNode } from "./FocusedNode";
 import { moveForDrop } from "./moves";
 import type { ApplyEdit, NodeActions, WriteText } from "./use-tree-editor";
 
-const SIGN_UP = "/signup";
+interface SampleStoryProps {
+  /** What the landing screen says above the Node in focus. */
+  readonly intro: ReactNode;
+  /** What the landing screen says below the Node's children. */
+  readonly outro: ReactNode;
+}
 
 /** The Sample Story, held only in this page's memory. */
-export const SampleStory = () => {
+export const SampleStory = ({ intro, outro }: SampleStoryProps) => {
   const [tree, setTree] = useState(SAMPLE_STORY);
   // The newest copy; Edits in one tick build on it.
   const newestTree = useRef(SAMPLE_STORY);
@@ -50,19 +56,13 @@ export const SampleStory = () => {
   const carriedName = placeOf(tree, carrying.carriedId ?? "")?.node.name;
 
   return (
-    // A block, so the child list grows instead of scrolling.
     <section aria-label="Sample Story">
-      <div className="card-header">
-        <span className="flex-child-grow" />
-        <a className="btn" href={SIGN_UP}>
-          Save
-        </a>
-      </div>
-      {problem === undefined ? null : <p role="alert">{problem}</p>}
       <CarryArea carrying={carrying} carriedName={carriedName} isBinnable={false}>
-        {/* Archiving needs an account, as saving does. */}
-        <FocusedNode key={focus.node.id} place={focus} actions={actions} onToggleArchive={() => window.location.assign(SIGN_UP)} />
-        <ChildList place={focus} actions={actions} />
+        <FocusedNode key={focus.node.id} place={focus} actions={actions} intro={intro}>
+          {problem === undefined ? null : <p role="alert">{problem}</p>}
+          <ChildList place={focus} actions={actions} />
+          {outro}
+        </FocusedNode>
       </CarryArea>
     </section>
   );

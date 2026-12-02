@@ -121,7 +121,8 @@ test("UC-29 Tick done", async ({ page }) => {
   await openNode(page, "Act");
   await addLeaf(page, "Act", "First");
   await addLeaf(page, "Act", "Second");
-  const doneMark = (name: string) => nodeOnScreen(page, name).getByText("Done", { exact: true });
+  // A node's own Done mark, not its children's.
+  const doneMark = (name: string) => nodeOnScreen(page, name).locator(":scope > :not(ul)").getByText("Done", { exact: true });
 
   await page.getByRole("checkbox", { name: "Done: First" }).check();
   await expect(doneMark("Act")).toHaveCount(0);

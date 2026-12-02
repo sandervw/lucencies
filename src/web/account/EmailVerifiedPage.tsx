@@ -32,7 +32,7 @@ export const EmailVerifiedPage = () => {
   const session = useSession();
   return (
     <Frame session={session}>
-      <main className="page container">
+      <main className="page-form container">
         <h1 className="page-title">Email verification</h1>
         {session.status === "loading" ? null : (
           <Outcome email={session.status === "signed-in" ? session.email : undefined} />

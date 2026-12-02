@@ -8,5 +8,5 @@ Expected: The page says what Lucencies is, shows a sample Story that can be edit
 **UC-02 Play with the sample.** Steps: Type in a sample leaf until its word limit is reached, keep typing, delete a word, then tick the leaf done. Reload the page.
 Expected: The leaf's word count and its parents' counts rise while typing. At the limit, new words are refused and deleting still works. The tick changes the visual display of the leaf. After the reload the sample is back to its starting state.
 
-**UC-03 Saving needs an account.** Steps: Choose to save the sample, then open the Stories address directly.
-Expected: Both lead to sign up or log in. Nothing from the sample is stored.
+**UC-03 Keeping needs an account.** Steps: Type in the sample, then open the Stories address directly.
+Expected: It leads to sign up or log in. Nothing from the sample is stored.

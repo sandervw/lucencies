@@ -15,7 +15,7 @@ Current state and next work. Rewrite this file (`.claude/skills/handoff/SKILL.md
 - Mail sends from `mail.lucencies.com` through Resend, with the sending-only key `lucencies-worker`.
 - The first version still runs on the `leaves` Worker and MongoDB Atlas; nothing deploys to it. The launch issue deletes it.
 - Billing runs on the sandbox of the `Lucencies` Stripe account, in production too, until launch: a test card buys the paid plan there. `docs/deployment.md` lists what it holds.
-- The cel look is live on every screen in both themes, with a phone layout. `docs/mockups/` holds the looks the CEO signed off.
+- The cel look is live on every screen in both themes, with a phone layout. `docs/mockups/` holds the cel look the CEO signed off; the app's layout differs from theirs.
 - The backlog is issue #14, labeled `mvp`.
 
 ## Next
@@ -31,7 +31,7 @@ Current state and next work. Rewrite this file (`.claude/skills/handoff/SKILL.md
 - Google sign-in is built and off; it turns on when the CEO's Google OAuth client is set as `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET`.
 - The phone layout is checked only in an emulated phone.
 - A paste that passes a Leaf's Room is refused whole.
-- The differences from the first version the CEO has left in place: plain text boxes, export buttons, Blank leaves in a Template copy, the short left sidebar, the level limits, and the Done tick.
+- The differences from the first version the CEO has left in place: plain text boxes, export buttons, Blank leaves in a Template copy, the level limits, and the Done tick.
 - Node text is a plain text box; TipTap is in the architecture but not installed.
 
 ## Gotchas
@@ -60,11 +60,15 @@ Current state and next work. Rewrite this file (`.claude/skills/handoff/SKILL.md
 - The Turnstile widget `Lucencies` allows `lucencies.com` and `sam-vanwilligen.workers.dev`; its site key is in `src/web/frame/Turnstile.tsx`.
 - `frontend/.env` and `backend/.env` hold the first version's secrets, untracked.
 - The first version's source is in git history: `git show 0083b21^:frontend/src/<path>`. Read its screen before building or changing one here.
-- The editor's child list scrolls in its own box; a spec's drop follows its target with `finishDrag`.
+- The page itself scrolls and both sidebars stick; a spec's drop follows its target with `finishDrag`.
+- The node in focus holds its children's cards; a spec reads its own marks through `:scope > :not(ul)`.
 - The editor shows no saving status; a spec waits on `data-saving` on the editor's `main`.
 - UC-54 runs in the `phone` Playwright project; every other spec runs in `desktop`.
 - A landing spot's colours change with its class; `cutouts.ts` repaints a box when its class changes.
 - Vite can keep serving a stale module after many edits; restart `npm run dev`.
 - `src/web/frame/cutouts.ts` paints every `.container`, button, modal, and search list as a background image. A new kind of box needs its class in `CUT` there and its two colours in `sparse.css`.
+- A `main` with `container` spaces its children by one rule in `sparse.css`; `page-reading` and `page-form` centre it, and `page` fills the centre column.
+- The landing page's words sit inside the Sample's card; `main.tsx` hands them to `SampleStory`.
+- Scrollbars are styled by `::-webkit-scrollbar`; a `scrollbar-color` on any box turns that styling off in Chrome.
 - A cut-out's shape sits a few pixels inside its box.
 - Generate a new background painting with the `image` skill.

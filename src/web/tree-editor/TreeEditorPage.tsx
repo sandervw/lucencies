@@ -20,7 +20,7 @@ import { EditorSidebar } from "./EditorSidebar";
 import { useFocusedId } from "./focus";
 import { FocusedNode } from "./FocusedNode";
 import { RefusalLine } from "./RefusalLine";
-import { useFocusChanges } from "./use-focus-changes";
+import { archiveMoveFor, useFocusChanges } from "./use-focus-changes";
 import { useTreeEditor, type NodeActions, type Refused, type TreeEditor } from "./use-tree-editor";
 
 // A Story's shelf: every Node under the Roots of the Writer's Templates.
@@ -87,6 +87,7 @@ const Editor = ({ ready, editor }: EditorProps) => {
   const carrying = useCarrying(changes.drop);
   const carriedId = carrying.carriedId ?? "";
   const isNodeCarried = placeOf(tree, carriedId) !== undefined;
+  const archiveMove = archiveMoveFor(tree, carrying.carriedId);
   const createdName = createdNameOf(draft.name, createdType);
 
   const actions: NodeActions = { tree, edit: editor.edit, writeText: editor.writeText, saveText: editor.saveText, tallies };
@@ -96,17 +97,14 @@ const Editor = ({ ready, editor }: EditorProps) => {
       carrying={carrying}
       carriedName={carriedNameOf({ carriedId, tree, shelf, createdName })}
       isBinnable={isNodeCarried}
+      archiveMove={archiveMove}
     >
-      <EditorSidebar tree={tree} isBinShown={isNodeCarried} />
+      <EditorSidebar tree={tree} archiveMove={archiveMove} isBinShown={isNodeCarried} />
       <main className="page" data-saving={editor.isSaving}>
         <Problem refused={ready.problem} problem={changes.problem} />
-        <FocusedNode
-          key={`${focus.node.id} ${ready.loadCount}`}
-          place={focus}
-          actions={actions}
-          onToggleArchive={changes.toggleArchive}
-        />
-        <ChildList key={ready.loadCount} place={focus} actions={actions} />
+        <FocusedNode key={`${focus.node.id} ${ready.loadCount}`} place={focus} actions={actions}>
+          <ChildList place={focus} actions={actions} />
+        </FocusedNode>
       </main>
       <RightSidebar type={createdType} draft={draft} onChange={setDraft} shelf={shelf} />
       {changes.isAskingDelete ? (
@@ -132,7 +130,7 @@ const LoadedEditor = ({ treeId }: { readonly treeId: string }) => {
   }
   if (state.status === "failed") {
     return (
-      <main className="page container">
+      <main className="page-form container">
         <p role="alert">Couldn&apos;t load this page. Reload it.</p>
       </main>
     );

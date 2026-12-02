@@ -14,11 +14,6 @@ const TemplatesList = () => {
           <ImportButton kind="template" list={list} />
         </div>
       }
-      side={
-        <a className="btn-plain" href="/stories">
-          Stories
-        </a>
-      }
       shelf={[]}
     />
   );

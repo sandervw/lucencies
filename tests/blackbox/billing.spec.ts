@@ -2,8 +2,8 @@ import { expect, type Page, test } from "@playwright/test";
 import { signUpAndVerify } from "./account-actions";
 import { expectWordTotal, freeAllowance, importWords, storyFile, stubCheckout } from "./billing-actions";
 import { downloadFrom, importFile, writeText } from "./file-actions";
-import { addLeaf, countWords, makeStory, pressArchiveIcon, startStoryFromTemplate, textOf, typeInto, words } from "./story-actions";
-import { makeTemplate, openTree, waitForSaved } from "./template-actions";
+import { addLeaf, countWords, makeStory, moveStory, startStoryFromTemplate, textOf, typeInto, words } from "./story-actions";
+import { makeTemplate, waitForSaved } from "./template-actions";
 
 const stripeCheckout = "https://checkout.stripe.com/c/pay/cs_test_lucencies";
 
@@ -34,8 +34,7 @@ test("UC-45 Word total", async ({ page }) => {
   await signUpAndVerify(page, "uc45");
   await importWords(page, "Kept", 7);
   await importWords(page, "Shelved", 5);
-  await openTree(page, "Stories", "Shelved");
-  await pressArchiveIcon(page, "Archive");
+  await moveStory(page, "Shelved", "Archive");
 
   await expectWordTotal(page, 12);
   await expect(page.getByRole("main")).toContainText(/free plan/i);

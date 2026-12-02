@@ -8,19 +8,32 @@ import { Icon } from "./icons";
 import { Searchbar } from "./Searchbar";
 import { ThemeToggle } from "./ThemeToggle";
 
-// The top-bar link an address sits under; the Archive is Stories'.
-const sectionOf = (path: string): string => (path.startsWith("/archive") ? "/stories" : `/${path.split("/")[1] ?? ""}`);
+// The link an address sits under; a Tree sits under its list.
+const sectionOf = (path: string): string => `/${path.split("/")[1] ?? ""}`;
 
 interface NavLinkProps {
   readonly href: string;
   readonly children: string;
 }
 
-// A top-bar link, marked when its page or list is shown.
+// A section's link, marked when its page or list shows.
 const NavLink = ({ href, children }: NavLinkProps) => (
   <a className="link" href={href} aria-current={sectionOf(window.location.pathname) === href ? "page" : undefined}>
     {children}
   </a>
+);
+
+/** The left sidebar: a Writer's sections, then a screen's own tools. */
+export const LeftSidebar = ({ children }: { readonly children?: ReactNode }) => (
+  <aside className="sidebar">
+    <nav className="sidebar-links container" aria-label="Sections">
+      <NavLink href="/stories">Stories</NavLink>
+      <NavLink href="/templates">Templates</NavLink>
+      <NavLink href="/archive">Archive</NavLink>
+      <NavLink href="/account">Account</NavLink>
+    </nav>
+    {children}
+  </aside>
 );
 
 const WriterLinks = ({ name }: { readonly name: string }) => {
@@ -32,9 +45,6 @@ const WriterLinks = ({ name }: { readonly name: string }) => {
     );
   return (
     <div className="navbar-links">
-      <NavLink href="/stories">Stories</NavLink>
-      <NavLink href="/templates">Templates</NavLink>
-      <NavLink href="/account">Account</NavLink>
       <span className="greeting">Welcome, {name}</span>
       <button className="btn" type="button" onClick={leave}>
         Log out
@@ -94,7 +104,7 @@ export const Frame = ({ session, children }: FrameProps) => (
 
 /** The message for an address where nothing lives. */
 export const NotFound = () => (
-  <main className="page container">
+  <main className="page-form container">
     <h1 className="page-title">Page not found</h1>
     <p className="page-meta">Nothing lives at this address.</p>
   </main>
@@ -108,7 +118,7 @@ export const NotFoundPage = () => (
 );
 
 const LoadFailed = () => (
-  <main className="page container">
+  <main className="page-form container">
     <p className="page-meta" role="alert">
       Couldn&apos;t load. Try again.
     </p>

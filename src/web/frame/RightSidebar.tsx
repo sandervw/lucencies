@@ -41,7 +41,7 @@ const CreateCard = ({ type, draft, onChange }: CreateCardProps) => {
   const carried = useCarriedClass(CREATE_ID);
   const label = `New ${type}`;
   return (
-    <div className={`card container display-flex-column gap-small${carried}`} ref={drag.setNodeRef}>
+    <div className={`card container${carried}`} ref={drag.setNodeRef}>
       <div className="card-header">
         <DragHandle label={`Drag ${label}`} cardId={CREATE_ID} drag={drag} />
         <input
@@ -78,7 +78,7 @@ const ShelfCard = ({ shelved }: { readonly shelved: Shelved }) => {
   };
   return (
     <li aria-label={`Template ${name}`} ref={drag.setNodeRef}>
-      <div className={`card container display-flex-column gap-small${carried}`}>
+      <div className={`card container${carried}`}>
         <div className="card-header">
           <DragHandle label={`Drag Template ${name}`} cardId={cardId} drag={drag} />
           <a className="link" href={`/templates/${templateId}#${nodeId}`}>
@@ -99,7 +99,7 @@ interface RightSidebarProps extends CreateCardProps {
 
 /** The create card, then the Templates to drag into a Story. */
 export const RightSidebar = ({ shelf, ...create }: RightSidebarProps) => (
-  <aside className="sidebar min-width-25">
+  <aside className="sidebar-wide">
     <CreateCard {...create} />
     <ul className="list" aria-label="Shelf">
       {shelf.map((shelved) => (

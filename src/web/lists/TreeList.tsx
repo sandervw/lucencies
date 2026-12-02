@@ -17,11 +17,14 @@ import {
   createdNameOf,
   readStoryFile,
   readTemplateFile,
+  type ArchiveMove,
   type NewTree,
   type TreeKind,
   type TreeSummary,
 } from "../../core/trees/index";
 import {
+  ARCHIVE_ID,
+  ArchiveArea,
   BIN_ID,
   Bin,
   CREATE_ID,
@@ -30,6 +33,7 @@ import {
   DragHandle,
   EMPTY_DRAFT,
   LandingSpot,
+  LeftSidebar,
   RightSidebar,
   SavedText,
   shelvedOf,
@@ -125,7 +129,7 @@ const TreeCard = ({ tree, list }: TreeCardProps) => {
   };
   return (
     <li aria-label={tree.name} ref={drag.setNodeRef}>
-      <div className={`card container display-flex-column gap-small${carried}`}>
+      <div className={`card container${carried}`}>
         <div className="card-header">
           <DragHandle label={`Drag ${tree.name}`} cardId={tree.id} drag={drag} />
           <a className="link" href={editorPath(tree)}>
@@ -149,7 +153,7 @@ interface DropListProps {
 const DropList = ({ title, isSpotShown, children }: DropListProps) => {
   const drop = useDroppable({ id: LIST_ID });
   return (
-    <ul className="list flex-child-grow" aria-label={title} ref={drop.setNodeRef}>
+    <ul className="list" aria-label={title} ref={drop.setNodeRef}>
       {isSpotShown ? (
         <li role="presentation">
           <LandingSpot dropId={LIST_ID} shape="landing" isOver={drop.isOver} />
@@ -161,8 +165,12 @@ const DropList = ({ title, isSpotShown, children }: DropListProps) => {
 };
 
 // The name of a carried Tree or shelved Template.
-function carriedNameOf(carriedId: string, trees: readonly TreeSummary[], shelf: readonly Shelved[]): string | undefined {
-  const shelvedId = shelvedOf(carriedId)?.nodeId;
+function carriedNameOf(
+  carriedId: string | undefined,
+  trees: readonly TreeSummary[],
+  shelf: readonly Shelved[],
+): string | undefined {
+  const shelvedId = shelvedOf(carriedId ?? "")?.nodeId;
   const tree = trees.find((other) => other.id === carriedId);
   return tree?.name ?? shelf.find((shelved) => shelved.nodeId === shelvedId)?.name;
 }
@@ -174,14 +182,14 @@ interface ListScreenProps {
   /** The kind of Tree the create card makes here. */
   readonly kind: TreeKind;
   readonly tools?: ReactNode;
-  /** The left sidebar's links. */
-  readonly side: ReactNode;
+  /** What the archive area does with this list's Stories. */
+  readonly archiveMove?: ArchiveMove;
   /** The Templates a drop on the list starts a Story from. */
   readonly shelf: readonly Shelved[];
 }
 
-/** A list of Tree cards between its two sidebars. */
-export const ListScreen = ({ title, list, kind, tools, side, shelf }: ListScreenProps) => {
+/** A titled box of Tree cards between its two sidebars. */
+export const ListScreen = ({ title, list, kind, tools, archiveMove, shelf }: ListScreenProps) => {
   const [draft, setDraft] = useState(EMPTY_DRAFT);
   const [doomed, setDoomed] = useState<TreeSummary>();
   const trees = list.trees ?? [];
@@ -207,10 +215,26 @@ export const ListScreen = ({ title, list, kind, tools, side, shelf }: ListScreen
     list.reload();
   };
 
+  // Archive on Stories, restore on the Archive.
+  const moveBetweenLists = async (tree: TreeSummary, move: ArchiveMove) => {
+    try {
+      await sendEdit(tree.id, { type: move });
+      list.showProblem(undefined);
+    } catch (error) {
+      list.showProblem(describeProblem(error, "Couldn't move the Story. Try again."));
+    }
+    list.reload();
+  };
+
+  const landTree = (tree: TreeSummary, targetId: string) => {
+    if (targetId === BIN_ID) setDoomed(tree);
+    if (targetId === ARCHIVE_ID && archiveMove !== undefined) void moveBetweenLists(tree, archiveMove);
+  };
+
   const land = (cardId: string, targetId: string) => {
     const tree = trees.find((other) => other.id === cardId);
     if (tree !== undefined) {
-      if (targetId === BIN_ID) setDoomed(tree);
+      landTree(tree, targetId);
       return;
     }
     if (targetId !== LIST_ID) return;
@@ -225,26 +249,27 @@ export const ListScreen = ({ title, list, kind, tools, side, shelf }: ListScreen
   const carrying = useCarrying(land);
   const { carriedId } = carrying;
   const isTreeCarried = trees.some((tree) => tree.id === carriedId);
+  const carriedMove = isTreeCarried ? archiveMove : undefined;
   const createdName = carriedId === CREATE_ID ? createdNameOf(draft.name, "root") : undefined;
-  const carriedName = createdName ?? carriedNameOf(carriedId ?? "", trees, shelf);
+  const carriedName = createdName ?? carriedNameOf(carriedId, trees, shelf);
 
   return (
-    <CarryArea carrying={carrying} carriedName={carriedName} isBinnable={isTreeCarried}>
-      <aside className="sidebar">
-        <div className="sidebar-links">{side}</div>
+    <CarryArea carrying={carrying} carriedName={carriedName} isBinnable={isTreeCarried} archiveMove={carriedMove}>
+      <LeftSidebar>
+        <ArchiveArea move={carriedMove} />
         <Bin isShown={isTreeCarried} />
-      </aside>
+      </LeftSidebar>
       <main className="page">
-        <div className="card container display-flex-column gap-small">
+        <div className="card container">
           <h1 className="page-title">{title}</h1>
           {tools}
           {list.problem === undefined ? null : <p role="alert">{list.problem}</p>}
+          <DropList title={title} isSpotShown={carriedId !== undefined && !isTreeCarried}>
+            {trees.map((tree) => (
+              <TreeCard key={tree.id} tree={tree} list={list} />
+            ))}
+          </DropList>
         </div>
-        <DropList title={title} isSpotShown={carriedId !== undefined && !isTreeCarried}>
-          {trees.map((tree) => (
-            <TreeCard key={tree.id} tree={tree} list={list} />
-          ))}
-        </DropList>
       </main>
       <RightSidebar type="root" draft={draft} onChange={setDraft} shelf={shelf} />
       {doomed === undefined ? null : (

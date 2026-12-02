@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 
 import { canUpgradeFrom, formatWords, isPaid, type BillingPeriod, type MeResponse } from "../../core/accounts/index";
 import { describeProblem, openBillingPortal, useAccount } from "../api-client/index";
-import { WriterPage } from "../frame/index";
+import { LeftSidebar, WriterPage } from "../frame/index";
 
 import { DeleteAccount } from "./DeleteAccount";
 
@@ -89,12 +89,17 @@ const AccountBody = () => {
   }, [isAwaitingUpgrade, checkCount, reload]);
 
   return (
-    <main className="page container">
-      <h1 className="page-title">Account</h1>
-      {account.status === "failed" ? <p role="alert">Couldn&apos;t load your account. Reload to try again.</p> : null}
-      {isAwaitingUpgrade ? <p role="status">Finishing your upgrade…</p> : null}
-      {account.status === "ready" && !isAwaitingUpgrade ? <AccountFacts usage={account.usage} /> : null}
-    </main>
+    <>
+      <LeftSidebar />
+      <main className="page container">
+        <h1 className="page-title">Account</h1>
+        {account.status === "failed" ? <p role="alert">Couldn&apos;t load your account. Reload to try again.</p> : null}
+        {isAwaitingUpgrade ? <p role="status">Finishing your upgrade…</p> : null}
+        {account.status === "ready" && !isAwaitingUpgrade ? <AccountFacts usage={account.usage} /> : null}
+      </main>
+      {/* Empty, so the page sits where a list does. */}
+      <div className="sidebar-wide" />
+    </>
   );
 };
 
