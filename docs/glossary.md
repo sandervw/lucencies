@@ -44,6 +44,7 @@ The ubiquitous language of Lucencies, one line per term, grouped by bounded cont
 - **Word allowance:** the most words a Plan lets a Writer store across all Stories, archived ones included.
 - **Word total:** the words a Writer stores across all Stories now.
 - **Word ceiling:** the most words a write may leave stored: the Word allowance, or the Word total when it is already higher.
+- **Storage ceiling:** the most bytes of Node text a Writer may store across all Trees on any Plan, 32 MB.
 - **Tree cap:** the most Trees a Writer may hold on any Plan, 200 Templates and 200 Stories.
 - **Price:** what the paid Plan costs, $5 for a monthly Interval and $48 for a yearly one.
 - **Subscription:** the recurring payment, held at Stripe, whose status decides the Plan.

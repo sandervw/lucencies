@@ -1,6 +1,7 @@
 import { env as environment } from "cloudflare:workers";
 import { beforeEach, describe, expect, it } from "vitest";
 
+import { STORAGE_CEILING_BYTES, STORAGE_REFUSAL } from "../../src/core/accounts/index";
 import { storyFileWithHeadings, type Tree } from "../../src/core/trees/index";
 import { freshId, makePaid, meOf, planOf, resetStripe, testWriter, type TestWriter } from "./billing-requests";
 import { deliverEvent, fakeStripe, subscriptionEvent } from "./stripe-stub";
@@ -117,5 +118,26 @@ describe("the Word allowance", () => {
     expect((await loadTree(writer.cookie, story.id)).root.children[0]?.text).toBe(wordsOf(5));
     expect((await treeRequest(writer.cookie, "DELETE", `/${filler.id}`)).status).toBe(204);
     expect(await meOf(writer)).toMatchObject({ plan: "free", billingPeriod: null, wordTotal: 5 });
+  });
+});
+
+describe("the Storage ceiling", () => {
+  it("refuses a Branch's text past the ceiling and stores what fits", async () => {
+    const writer = await testWriter("storage");
+    const story = await makeTree(writer.cookie, { from: "blank", kind: "story", name: "Notes" });
+    const branch = await addNode(writer.cookie, story.id, story.root.id, "Part");
+    await addNode(writer.cookie, story.id, branch, "Scene");
+    const filler = await makeTree(writer.cookie, { from: "blank", kind: "template", name: "Filler" });
+    await environment.DATABASE.prepare("update trees set text_bytes = ? where id = ?")
+      .bind(STORAGE_CEILING_BYTES - 10, filler.id)
+      .run();
+
+    const over = await sendEdit(writer.cookie, story.id, { type: "setText", nodeId: branch, text: "é".repeat(5) + "x" });
+    const fitting = await sendEdit(writer.cookie, story.id, { type: "setText", nodeId: branch, text: "é".repeat(5) });
+
+    expect(over.status).toBe(422);
+    expect(await over.json()).toEqual({ error: { code: "storage_ceiling", message: STORAGE_REFUSAL } });
+    expect(fitting.status).toBe(204);
+    expect((await loadTree(writer.cookie, story.id)).root.children[0]?.text).toBe("é".repeat(5));
   });
 });

@@ -21,6 +21,7 @@ export const trees = sqliteTable(
     formatVersion: integer("format_version").notNull(),
     wordLimit: integer("word_limit"),
     wordCount: integer("word_count").notNull().default(0),
+    textBytes: integer("text_bytes").notNull().default(0),
     archived: integer("archived", { mode: "boolean" }).notNull().default(false),
     createdAt: integer("created_at").notNull(),
     updatedAt: integer("updated_at").notNull(),

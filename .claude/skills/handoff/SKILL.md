@@ -11,17 +11,18 @@ Current state and next work. Rewrite this file (`.claude/skills/handoff/SKILL.md
 
 - Accounts (#7), Templates (#8), Stories (#9), and export and import (#10) are live: Start and Add from Template, word limits with the hard stop, Done, the Archive, Story files, and Template files.
 - The landing page, Sample, Terms, Privacy (#11), Pricing, the Account page, billing, the Word allowance, and account deletion (#12) are live.
-- Production is `https://lucencies.sam-vanwilligen.workers.dev` with the `lucencies` D1; Previews share the `lucencies-preview` D1. Both hold their secrets and both migrations. `docs/deployment.md` describes both.
+- Production is `https://lucencies.com` with the `lucencies` D1; Previews share the `lucencies-preview` D1. Both hold their secrets and all three migrations. `docs/deployment.md` describes both.
 - Mail sends from `mail.lucencies.com` through Resend, with the sending-only key `lucencies-worker`.
-- The first version still runs on the `leaves` Worker and MongoDB Atlas; nothing deploys to it. The launch issue deletes it.
-- Billing runs on the sandbox of the `Lucencies` Stripe account, in production too, until launch: a test card buys the paid plan there. `docs/deployment.md` lists what it holds.
-- Google sign-in is on in production, through the `Lucencies web` OAuth client in the CEO's `lucencies` Google Cloud project. Its branding links point at the workers.dev address until launch.
+- Billing in production runs on the live mode of the `Lucencies` Stripe account; Previews and local use its sandbox. `docs/deployment.md` lists what each holds.
+- A Writer's stored text stops at the Storage ceiling, 32 MB.
+- Google sign-in is on in production, through the `Lucencies web` OAuth client in the CEO's `lucencies` Google Cloud project.
 - The cel look is live on every screen in both themes, with a phone layout. `docs/mockups/` holds the cel look the CEO signed off; the app's layout differs from theirs.
 - The backlog is issue #14, labeled `mvp`.
 
 ## Next
 
-1. #14 Launch: live Stripe keys and prices replace the sandbox, and the `privacy@lucencies.com` mailbox on the legal pages must exist.
+1. #14 Launch: the CEO signs in with Google and buys the paid plan once on production, then the issue closes.
+2. Delete the `StorymakerApps` Atlas project once the CEO says yes in chat.
 
 `docs/ceo-todo.md` lists what each issue needs from the CEO first.
 
@@ -54,11 +55,16 @@ Current state and next work. Rewrite this file (`.claude/skills/handoff/SKILL.md
 - dnd-kit swallows a click for 50 ms after a drop; a spec's next click uses `delay`.
 - The user signs in to Stripe with Google; only the Claude in Chrome extension reaches its dashboard.
 - `.dev.vars` holds the Stripe sandbox key, untracked. Stripe's webhooks never reach a local host.
-- Production, each Preview, and local share one Stripe sandbox; a webhook acts only on a Subscription whose `metadata.origin` is its own site.
+- Each Preview and local share one Stripe sandbox; a webhook acts only on a Subscription whose `metadata.origin` is its own site.
+- The sandbox's webhook endpoint for `lucencies.com` is disabled.
 - Paying, UC-50, and UC-52 are checked by hand; the specs stub checkout.
 - Run a black-box spec against a Preview with `BASE_URL=<preview url> npm run test:blackbox`.
 - The Turnstile widget `Lucencies` allows `lucencies.com` and `sam-vanwilligen.workers.dev`; its site key is in `src/web/frame/Turnstile.tsx`.
 - `frontend/.env` and `backend/.env` hold the first version's secrets, untracked.
+- `privacy@lucencies.com` forwards through Cloudflare Email Routing to the Resend inbox `privacy@mail.lucencies.com`.
+- Resend is at its plan's domain limit; `lucencies.com` itself is not a Resend domain.
+- A second sandbox, `Lucencies sandbox`, is empty; the app uses the sandbox of `Lucencies`.
+- The repository is public. A fork's pull request runs CI with no secrets; never check one out locally.
 - The first version's source is in git history: `git show 0083b21^:frontend/src/<path>`. Read its screen before building or changing one here.
 - The page itself scrolls and both sidebars stick; a spec's drop follows its target with `finishDrag`.
 - The node in focus holds its children's cards; a spec reads its own marks through `:scope > :not(ul)`.
