@@ -8,8 +8,8 @@ export function isLocalHost(url: string): boolean {
   return localHosts.has(new URL(url).hostname);
 }
 
-/** Production's origin; launch moves it to lucencies.com. */
-export const PRODUCTION_ORIGIN = "https://lucencies.sam-vanwilligen.workers.dev";
+/** Production's origin. */
+export const PRODUCTION_ORIGIN = "https://lucencies.com";
 
 /** True for production's origin, or a local host running production vars. */
 export function isProductionHost(url: string): boolean {

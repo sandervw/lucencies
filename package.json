@@ -2,7 +2,7 @@
   "name": "lucencies",
   "private": true,
   "type": "module",
-  "license": "ISC",
+  "license": "UNLICENSED",
   "scripts": {
     "db:generate": "drizzle-kit generate",
     "db:migrate:local": "wrangler d1 migrations apply lucencies --local",

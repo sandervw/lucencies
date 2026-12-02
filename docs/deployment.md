@@ -4,7 +4,7 @@ One Worker, `lucencies`, built by Cloudflare Workers Builds. No GitHub Actions j
 
 | Push to | Builds runs | Result |
 |---|---|---|
-| `main` | `npm run build`, then `npx wrangler deploy` | Production on `https://lucencies.sam-vanwilligen.workers.dev` |
+| `main` | `npm run build`, then `npx wrangler deploy` | Production on `https://lucencies.com` |
 | any other branch | `npm run build`, then `npx wrangler preview` | A Preview at `<branch>-lucencies.sam-vanwilligen.workers.dev`, posted on the PR |
 
 Every merge to `main` is a production deploy.
@@ -26,18 +26,18 @@ In the dashboard (Workers & Pages > `lucencies` > Settings > Build):
 
 ## What `wrangler.jsonc` sets
 
-- **Production** (top level): the `lucencies` D1 as `DATABASE`, `APP_ENVIRONMENT=production`, the rate limiters, and the workers.dev address.
+- **Production** (top level): the `lucencies` D1 as `DATABASE`, `APP_ENVIRONMENT=production`, the rate limiters, and `lucencies.com` as a Custom Domain with the workers.dev address off.
 - **Previews** (`previews` block): the `lucencies-preview` D1 as `DATABASE`, shared by every Preview, `APP_ENVIRONMENT=preview`, and their own rate limiters. A new binding goes in both places.
 - **Rate limiters:** `AUTH_RATE_LIMITER` allows 10 guarded auth posts a minute per address and path; `WRITER_RATE_LIMITER` allows 300 signed-in requests a minute per Writer.
 - **Required secrets:** a deploy fails without the secrets listed under `secrets.required`.
-- **Production host:** in production the Worker answers 404 on any origin but `https://lucencies.sam-vanwilligen.workers.dev` (`src/api/hosts.ts`).
+- **Production host:** in production the Worker answers 404 on any origin but `https://lucencies.com` (`src/api/hosts.ts`). `www.lucencies.com` redirects to it.
 - **Static assets:** the Vite build, served as a single-page app. Paths under `/api/` run the Worker first.
 - **Observability** is on for both.
 
 `GET /api/health` reads D1 and answers `{"status":"ok"}`:
 
 ```bash
-curl https://lucencies.sam-vanwilligen.workers.dev/api/health
+curl https://lucencies.com/api/health
 ```
 
 ## No indexing on workers.dev
@@ -69,7 +69,7 @@ Production secrets are set with `npx wrangler secret put NAME`, and Preview secr
 | `BETTER_AUTH_SECRET` | A long random string that signs sessions; different in production and Previews |
 | `TURNSTILE_SECRET_KEY` | The secret of the `Lucencies` Turnstile widget, whose site key is in `src/web/frame/Turnstile.tsx` |
 | `RESEND_API_KEY` | A Resend key that may send from `mail.lucencies.com` |
-| `STRIPE_SECRET_KEY` | The sandbox key of the `Lucencies` Stripe account, in production and Previews alike until launch |
+| `STRIPE_SECRET_KEY` | The sandbox key of the `Lucencies` Stripe account, in production and Previews alike until the account has a live mode |
 | `STRIPE_WEBHOOK_SECRET` | The signing secret of the Stripe webhook endpoint at `/api/webhooks/stripe`, which sends `checkout.session.completed` and `customer.subscription.*` |
 | `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | Optional; Google sign-in stays off without both, and on every Preview |
 
@@ -77,7 +77,7 @@ Local hosts need no secrets for auth: sessions use a local-only secret, the bot 
 
 ## Stripe
 
-The `Lucencies` account sits in the OddsCo organization. Its sandbox holds the product `Lucencies Paid`, two Prices with lookup keys `paid_monthly` and `paid_yearly`, a saved billing portal that cancels at the period's end, and one webhook endpoint each for production and for the Preview under test. A Preview on another branch needs its own endpoint and `STRIPE_WEBHOOK_SECRET`.
+The `Lucencies` account sits in the OddsCo organization. It has no live mode until the CEO verifies the business. Its sandbox holds the product `Lucencies Paid`, two Prices with lookup keys `paid_monthly` and `paid_yearly`, a saved billing portal that cancels at the period's end, and one webhook endpoint each for production and for the Preview under test. A Preview on another branch needs its own endpoint and `STRIPE_WEBHOOK_SECRET`.
 
 ## The first version
 
