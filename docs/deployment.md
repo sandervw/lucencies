@@ -69,7 +69,7 @@ Production secrets are set with `npx wrangler secret put NAME`, and Preview secr
 | `BETTER_AUTH_SECRET` | A long random string that signs sessions; different in production and Previews |
 | `TURNSTILE_SECRET_KEY` | The secret of the `Lucencies` Turnstile widget, whose site key is in `src/web/frame/Turnstile.tsx` |
 | `RESEND_API_KEY` | A Resend key that may send from `mail.lucencies.com` |
-| `STRIPE_SECRET_KEY` | The sandbox key of the `Lucencies` Stripe account, in production and Previews alike until the account has a live mode |
+| `STRIPE_SECRET_KEY` | Production holds `lucencies-worker`, a restricted live key of the `Lucencies` Stripe account; Previews hold its sandbox key |
 | `STRIPE_WEBHOOK_SECRET` | The signing secret of the Stripe webhook endpoint at `/api/webhooks/stripe`, which sends `checkout.session.completed` and `customer.subscription.*` |
 | `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | Optional; Google sign-in stays off without both, and on every Preview |
 
@@ -77,8 +77,8 @@ Local hosts need no secrets for auth: sessions use a local-only secret, the bot 
 
 ## Stripe
 
-The `Lucencies` account sits in the OddsCo organization. It has no live mode until the CEO verifies the business. Its sandbox holds the product `Lucencies Paid`, two Prices with lookup keys `paid_monthly` and `paid_yearly`, a saved billing portal that cancels at the period's end, and one webhook endpoint each for production and for the Preview under test. A Preview on another branch needs its own endpoint and `STRIPE_WEBHOOK_SECRET`.
+The `Lucencies` account sits in the OddsCo organization. Live mode and the sandbox each hold the product `Lucencies Paid`, two Prices with lookup keys `paid_monthly` and `paid_yearly`, and a saved billing portal that cancels at the period's end. Live mode has one webhook endpoint, for production. The sandbox has one for the Preview under test; a Preview on another branch needs its own endpoint and `STRIPE_WEBHOOK_SECRET`.
 
-## The first version
+## Mail to `privacy@lucencies.com`
 
-The `leaves` Worker and its MongoDB Atlas project run the first version. Nothing deploys to them.
+Cloudflare Email Routing forwards `privacy@lucencies.com` to the Resend inbox `privacy@mail.lucencies.com`.

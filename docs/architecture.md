@@ -32,7 +32,7 @@ Neither context imports the other. A shell calls contexts in turn and passes pla
 - **Export:** no server call; core turns the loaded Tree into a Story file or Template file and the browser downloads it.
 - **Import:** core parses the file in the browser to show errors early; the API parses the same input again before storing it. An imported Story is inserted under the same guard statement, so a refused import stores nothing.
 - **Sample:** core runs in the browser on a bundled Story; nothing is sent.
-- **Upgrade:** checkout makes a Stripe Checkout Session with Managed Payments, putting the Writer's ID and the site's origin in the Subscription's metadata. The webhook refetches the Subscription and acts only when its `origin` is the webhook's own; production, Previews, and local share one Stripe sandbox. `accounts` maps the status to the Plan and Billing period.
+- **Upgrade:** checkout makes a Stripe Checkout Session with Managed Payments, putting the Writer's ID and the site's origin in the Subscription's metadata. The webhook refetches the Subscription and acts only when its `origin` is the webhook's own; Previews and local share one Stripe sandbox. `accounts` maps the status to the Plan and Billing period.
 - **Delete account:** a billable Subscription is cancelled first; if Stripe refuses, nothing is deleted. Deleting the `user` row cascades to everything owned.
 
 ## 3. Domain model (Trees)
@@ -54,7 +54,7 @@ Timestamps are INTEGER epoch ms; IDs are TEXT; foreign keys cascade on delete. D
 
 | Table | Columns | Keys and indexes |
 |---|---|---|
-| `trees` | `id`, `owner_id`, `kind`, `name`, `format_version`, `word_limit`, `word_count`, `archived`, `created_at`, `updated_at` | FK user; `(owner_id, kind, archived, updated_at)` |
+| `trees` | `id`, `owner_id`, `kind`, `name`, `format_version`, `word_limit`, `word_count`, `text_bytes`, `archived`, `created_at`, `updated_at` | FK user; `(owner_id, kind, archived, updated_at)` |
 | `nodes` | `id`, `tree_id`, `owner_id`, `parent_id`, `position`, `name`, `text`, `word_weight`, `word_count`, `done` | FK trees, user, parent node; `(tree_id, parent_id, position)` |
 | `processed_webhook_events` | `event_id`, `type`, `received_at` | PK `event_id` |
 
@@ -119,7 +119,7 @@ Each `src/api/stores/` function takes the Owner's `ownerId` first. A screen impo
 - **Auth.** Better Auth, pinned exactly; a session starts only after email verification; `HttpOnly`, `Secure`, `SameSite=Lax` cookies. Google links to a password account only when both verified the same email. Google is off without its secrets and on previews.
 - **Ownership and allowance.** Server-side on every route, tested with a second Writer.
 - **Input.** Body size is checked before parsing; core parsers reject unknown keys, bad numbers, and Trees past the Node or Level caps. Node text renders through the editor only; no `dangerouslySetInnerHTML`.
-- **Webhooks.** Body capped at 1 MB, raw-body signature, dedupe on event ID, state fetched fresh, and only Subscriptions whose metadata names this origin. Every site uses the sandbox key until the Stripe account has a live mode.
+- **Webhooks.** Body capped at 1 MB, raw-body signature, dedupe on event ID, state fetched fresh, and only Subscriptions whose metadata names this origin. Production uses a live key; Previews and local use the sandbox key.
 - **Test keys.** Turnstile uses Cloudflare's test keys on local hosts only. Local hosts capture mail when `RESEND_API_KEY` is unset; deployed hosts fail on a missing secret.
 - **Hosts.** Production answers only on its own origin; its old versions' URLs get 404.
 - **Secrets.** `BETTER_AUTH_SECRET`, `RESEND_API_KEY`, `TURNSTILE_SECRET_KEY`, `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET`, and optional `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET`, set with `wrangler secret put`. Never in `wrangler.jsonc`.
