@@ -2,7 +2,4 @@
 
 Things only the CEO can do: accounts, logins, payments, approvals. The CTO reads and sets every key and secret. Check items off; delete sections once done.
 
-## After launch
-
-- [ ] Say yes in chat to deleting the `StorymakerApps` MongoDB Atlas project, the first version's paused dev database.
-- [ ] Sign in with Google once on `lucencies.com` (UC-10).
+Nothing waits on the CEO.
