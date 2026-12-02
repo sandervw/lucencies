@@ -4,7 +4,7 @@ import { createRoot } from "react-dom/client";
 
 import { AccountPage, CheckEmailPage, EmailVerifiedPage, ForgotPasswordPage, LoginPage, ResetPasswordPage, SignupPage } from "./account/index";
 import { NotFoundPage, drawCutouts } from "./frame/index";
-import { LandingPage } from "./landing/LandingPage";
+import { LandingIntro, LandingOutro, LandingPage } from "./landing/LandingPage";
 import { PrivacyPage } from "./legal/PrivacyPage";
 import { TermsPage } from "./legal/TermsPage";
 import { ArchivePage, StoriesPage } from "./lists/StoriesPage";
@@ -20,7 +20,7 @@ if (rootElement === null) {
 }
 
 const SCREENS: Readonly<Record<string, () => ReactElement>> = {
-  "/": () => <LandingPage sample={<SampleStory />} />,
+  "/": () => <LandingPage sample={<SampleStory intro={<LandingIntro />} outro={<LandingOutro />} />} />,
   "/terms": () => <TermsPage />,
   "/privacy": () => <PrivacyPage />,
   "/pricing": () => <PricingPage />,

@@ -76,7 +76,7 @@ export const PricingPage = () => {
   return (
     <Frame session={session}>
       {isWriter ? <LeftSidebar /> : null}
-      <main className="page container">
+      <main className={isWriter ? "page container" : "page-reading container"}>
         <h1 className="page-title">Pricing</h1>
         <p className="page-meta">Write for free. Pay only when you store more words.</p>
         <div className="display-flex gap-small">
@@ -96,6 +96,8 @@ export const PricingPage = () => {
           Cancel anytime and keep the paid plan to the end of the period. Export and import stay free on every plan.
         </p>
       </main>
+      {/* Empty, so a Writer's page sits where a list does. */}
+      {isWriter ? <div className="sidebar-wide" /> : null}
     </Frame>
   );
 };

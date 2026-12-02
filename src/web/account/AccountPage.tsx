@@ -97,6 +97,8 @@ const AccountBody = () => {
         {isAwaitingUpgrade ? <p role="status">Finishing your upgrade…</p> : null}
         {account.status === "ready" && !isAwaitingUpgrade ? <AccountFacts usage={account.usage} /> : null}
       </main>
+      {/* Empty, so the page sits where a list does. */}
+      <div className="sidebar-wide" />
     </>
   );
 };

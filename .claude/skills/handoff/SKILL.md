@@ -67,7 +67,8 @@ Current state and next work. Rewrite this file (`.claude/skills/handoff/SKILL.md
 - A landing spot's colours change with its class; `cutouts.ts` repaints a box when its class changes.
 - Vite can keep serving a stale module after many edits; restart `npm run dev`.
 - `src/web/frame/cutouts.ts` paints every `.container`, button, modal, and search list as a background image. A new kind of box needs its class in `CUT` there and its two colours in `sparse.css`.
-- A reading page is `page container`, a form `page-form container`; their children take one spacing rule in `sparse.css`.
+- A `main` with `container` spaces its children by one rule in `sparse.css`; `page-reading` and `page-form` centre it, and `page` fills the centre column.
+- The landing page's words sit inside the Sample's card; `main.tsx` hands them to `SampleStory`.
 - Scrollbars are styled by `::-webkit-scrollbar`; a `scrollbar-color` on any box turns that styling off in Chrome.
 - A cut-out's shape sits a few pixels inside its box.
 - Generate a new background painting with the `image` skill.

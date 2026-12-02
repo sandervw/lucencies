@@ -23,6 +23,8 @@ interface FocusedNodeProps {
   readonly actions: NodeActions;
   /** Archive the Story, or restore it from the Archive. */
   readonly onToggleArchive: () => void;
+  /** What a screen says in the card, above the Node. */
+  readonly intro?: ReactNode;
   /** The Node's children, shown inside its card. */
   readonly children: ReactNode;
 }
@@ -49,7 +51,7 @@ const NumberField = ({ place, actions }: Pick<FocusedNodeProps, "place" | "actio
 };
 
 // The way back, and a Story Root's way into the Archive.
-const FocusIcons = ({ place, actions, onToggleArchive }: Omit<FocusedNodeProps, "children">) => {
+const FocusIcons = ({ place, actions, onToggleArchive }: Pick<FocusedNodeProps, "place" | "actions" | "onToggleArchive">) => {
   const { tree } = actions;
   const { parent } = place;
   const isStoryRoot = parent === undefined && tree.kind === "story";
@@ -72,13 +74,14 @@ const FocusIcons = ({ place, actions, onToggleArchive }: Omit<FocusedNodeProps, 
 };
 
 /** The Node in focus: icons, name, marks, text, then children. */
-export const FocusedNode = ({ place, actions, onToggleArchive, children }: FocusedNodeProps) => {
+export const FocusedNode = ({ place, actions, onToggleArchive, intro, children }: FocusedNodeProps) => {
   const { node } = place;
   const tally = actions.tallies?.get(node.id);
   const drag = useDraggable({ id: node.id });
   const carried = useCarriedClass(node.id);
   return (
     <section className={`card container${carried}`} aria-label={node.name} ref={drag.setNodeRef}>
+      {intro}
       <div className="card-header">
         <FocusIcons place={place} actions={actions} onToggleArchive={onToggleArchive} />
         <DragHandle label={`Drag ${node.name}`} cardId={node.id} drag={drag} />

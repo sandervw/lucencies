@@ -796,33 +796,37 @@ input[type="checkbox"]:checked::after {
   - Articles, main writing area, feed, pictures, etc.
   ============================================*/
 .page,
+.page-reading,
 .page-form {
   position: relative;
   min-width: 0;
   flex: 1;
 }
+/* The centre column, between the two sidebars */
 .page {
   display: flex;
   flex-direction: column;
 }
-/* A page of reading sits on one cut-out, centred */
-.page.container,
+/* A centred column: wide for reading, narrow for a form */
+.page-reading,
 .page-form {
-  display: block;
   max-width: var(--width-reading);
   margin: 0 auto;
-  padding: var(--xlarge);
 }
-/* A form is a narrower page of reading */
 .page-form {
   max-width: var(--width-form);
 }
+/* A page on one cut-out holds reading */
+main.container {
+  display: block;
+  padding: var(--xlarge);
+}
 /* One rhythm: each piece of reading sits a step below the last */
-.page.container > * + *,
-.page-form > * + * {
+main.container > * + *,
+.page-text > * + * {
   margin-top: var(--medium);
 }
-.page.container > h2 {
+main.container > h2 {
   margin-top: var(--xlarge);
 }
 .page-title {
@@ -945,19 +949,19 @@ input[type="checkbox"]:checked::after {
   }
   /* In one column a page is only as tall as it holds */
   .page,
+  .page-reading,
   .page-form {
     flex: none;
   }
   .card,
-  .page.container,
-  .page-form {
+  main.container {
     padding: var(--large);
   }
   .card-header {
     flex-wrap: wrap;
   }
   /* A reading page stacks what sat side by side */
-  .page.container .display-flex {
+  main.container .display-flex {
     flex-direction: column;
   }
   .card-header .input-stretch {
