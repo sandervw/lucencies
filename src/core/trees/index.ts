@@ -1,7 +1,7 @@
 // The Trees context: shapes, Edits, words, starts, files, and Format versions.
 
-export { applyEdit, editSchema } from "./edits";
-export type { Edit } from "./edits";
+export { applyEdit, archiveMoveOf, editSchema } from "./edits";
+export type { ArchiveMove, Edit } from "./edits";
 export { readStoredTree, readTemplateFile, storedNodesOf, templateFileOf } from "./formats/index";
 export type { StoredNode, StoredTree } from "./formats/index";
 export type { Applied, NextId, Refusal } from "./refusals";

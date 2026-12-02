@@ -4,6 +4,8 @@ import { DndContext, DragOverlay, MeasuringStrategy, PointerSensor, pointerWithi
 import { createContext, useContext, useState } from "react";
 import type { ReactNode } from "react";
 
+import type { ArchiveMove } from "../../core/trees/index";
+
 import { Icon } from "./icons";
 
 /** The drop target that deletes what lands on it. */
@@ -11,9 +13,6 @@ export const BIN_ID = "bin";
 
 /** The drop target that archives or restores a Story. */
 export const ARCHIVE_ID = "archive";
-
-/** What the archive area does with a carried Story. */
-export type ArchiveMove = "archive" | "restore";
 
 /** The archive area's name for each move. */
 export const ARCHIVE_LABELS: Readonly<Record<ArchiveMove, string>> = { archive: "Archive", restore: "Restore" };

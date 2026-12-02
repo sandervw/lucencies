@@ -1,6 +1,13 @@
-import { fileNameOf, storyFileTextOnly, storyFileWithHeadings, templateFileOf, type Tree } from "../../core/trees/index";
+import {
+  fileNameOf,
+  storyFileTextOnly,
+  storyFileWithHeadings,
+  templateFileOf,
+  type ArchiveMove,
+  type Tree,
+} from "../../core/trees/index";
 
-import { ArchiveArea, Bin, LeftSidebar, type ArchiveMove } from "../frame/index";
+import { ArchiveArea, Bin, LeftSidebar } from "../frame/index";
 
 // Hand the browser a text file to save.
 function download(fileName: string, text: string): void {

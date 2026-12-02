@@ -3,8 +3,8 @@
 import { useState } from "react";
 
 import { deleteTree, describeProblem, sendEdit } from "../api-client/index";
-import { addedTypeOf, createdNameOf, type Place, type Tree } from "../../core/trees/index";
-import { ARCHIVE_ID, BIN_ID, CREATE_ID, shelvedOf, type ArchiveMove, type Draft } from "../frame/index";
+import { addedTypeOf, archiveMoveOf, createdNameOf, type ArchiveMove, type Place, type Tree } from "../../core/trees/index";
+import { ARCHIVE_ID, BIN_ID, CREATE_ID, shelvedOf, type Draft } from "../frame/index";
 
 import { showNode } from "./focus";
 import { listPathOf } from "./FocusedNode";
@@ -18,12 +18,9 @@ interface Wanted {
   readonly draft: Draft;
 }
 
-/** What the archive area does with a carried card, if anything. */
-export function archiveMoveFor(tree: Tree, carriedId: string | undefined): ArchiveMove | undefined {
-  // Only a Story's Root is archived or restored.
-  if (tree.kind !== "story" || carriedId !== tree.root.id) return undefined;
-  return tree.archived ? "restore" : "archive";
-}
+/** The move a carried card asks for; a Root carries its Tree. */
+export const archiveMoveFor = (tree: Tree, carriedId: string | undefined): ArchiveMove | undefined =>
+  carriedId === tree.root.id ? archiveMoveOf(tree) : undefined;
 
 /** The changes made from the Node in focus, and their problem line. */
 export interface FocusChanges {

@@ -1,6 +1,8 @@
 import { useDroppable } from "@dnd-kit/core";
 
-import { ARCHIVE_ID, ARCHIVE_LABELS, BIN_ID, useCarry, type ArchiveMove } from "./Carry";
+import type { ArchiveMove } from "../../core/trees/index";
+
+import { ARCHIVE_ID, ARCHIVE_LABELS, BIN_ID, useCarry } from "./Carry";
 import { Icon } from "./icons";
 
 /** The bin; it shows only while something deletable is carried. */

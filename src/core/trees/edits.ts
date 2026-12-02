@@ -208,6 +208,15 @@ function applyToStory(tree: Tree, edit: StoryEdit): Applied | Refusal {
   }
 }
 
+/** How a Story moves between the Stories list and the Archive. */
+export type ArchiveMove = Extract<StoryEdit["type"], "archive" | "restore">;
+
+/** The move open to a Tree; a Template has none. */
+export function archiveMoveOf(tree: Tree): ArchiveMove | undefined {
+  if (tree.kind !== "story") return undefined;
+  return tree.archived ? "restore" : "archive";
+}
+
 /** Apply one Edit; the Tree is never changed in place. */
 export function applyEdit(tree: Tree, edit: Edit): Applied | Refusal {
   if (!("nodeId" in edit)) {

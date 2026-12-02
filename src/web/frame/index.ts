@@ -2,7 +2,7 @@
 
 export { ArchiveArea, Bin } from "./Bin";
 export { ARCHIVE_ID, BIN_ID, CarryArea, useCarriedClass, useCarry, useCarrying } from "./Carry";
-export type { ArchiveMove, Carrying } from "./Carry";
+export type { Carrying } from "./Carry";
 export { ConfirmModal } from "./ConfirmModal";
 export { drawCutouts } from "./cutouts";
 export { DragHandle } from "./DragHandle";

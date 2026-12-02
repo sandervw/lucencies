@@ -17,6 +17,7 @@ import {
   createdNameOf,
   readStoryFile,
   readTemplateFile,
+  type ArchiveMove,
   type NewTree,
   type TreeKind,
   type TreeSummary,
@@ -38,7 +39,6 @@ import {
   shelvedOf,
   useCarriedClass,
   useCarrying,
-  type ArchiveMove,
   type Shelved,
 } from "../frame/index";
 
@@ -165,16 +165,14 @@ const DropList = ({ title, isSpotShown, children }: DropListProps) => {
 };
 
 // The name of a carried Tree or shelved Template.
-function carriedNameOf(carriedId: string, trees: readonly TreeSummary[], shelf: readonly Shelved[]): string | undefined {
-  const shelvedId = shelvedOf(carriedId)?.nodeId;
+function carriedNameOf(
+  carriedId: string | undefined,
+  trees: readonly TreeSummary[],
+  shelf: readonly Shelved[],
+): string | undefined {
+  const shelvedId = shelvedOf(carriedId ?? "")?.nodeId;
   const tree = trees.find((other) => other.id === carriedId);
   return tree?.name ?? shelf.find((shelved) => shelved.nodeId === shelvedId)?.name;
-}
-
-// What the archive area does with the carried card, if anything.
-function carriedMoveOf(list: TreeList, carriedId: string | undefined, move: ArchiveMove | undefined): ArchiveMove | undefined {
-  const isTreeCarried = list.trees?.some((tree) => tree.id === carriedId) === true;
-  return isTreeCarried ? move : undefined;
 }
 
 interface ListScreenProps {
@@ -251,9 +249,9 @@ export const ListScreen = ({ title, list, kind, tools, archiveMove, shelf }: Lis
   const carrying = useCarrying(land);
   const { carriedId } = carrying;
   const isTreeCarried = trees.some((tree) => tree.id === carriedId);
-  const carriedMove = carriedMoveOf(list, carriedId, archiveMove);
+  const carriedMove = isTreeCarried ? archiveMove : undefined;
   const createdName = carriedId === CREATE_ID ? createdNameOf(draft.name, "root") : undefined;
-  const carriedName = createdName ?? carriedNameOf(carriedId ?? "", trees, shelf);
+  const carriedName = createdName ?? carriedNameOf(carriedId, trees, shelf);
 
   return (
     <CarryArea carrying={carrying} carriedName={carriedName} isBinnable={isTreeCarried} archiveMove={carriedMove}>
