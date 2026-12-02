@@ -15,6 +15,7 @@ Current state and next work. Rewrite this file (`.claude/skills/handoff/SKILL.md
 - Mail sends from `mail.lucencies.com` through Resend, with the sending-only key `lucencies-worker`.
 - The first version still runs on the `leaves` Worker and MongoDB Atlas; nothing deploys to it. The launch issue deletes it.
 - Billing runs on the sandbox of the `Lucencies` Stripe account, in production too, until launch: a test card buys the paid plan there. `docs/deployment.md` lists what it holds.
+- Google sign-in is on in production, through the `Lucencies web` OAuth client in the CEO's `lucencies` Google Cloud project. Its branding links point at the workers.dev address until launch.
 - The cel look is live on every screen in both themes, with a phone layout. `docs/mockups/` holds the cel look the CEO signed off; the app's layout differs from theirs.
 - The backlog is issue #14, labeled `mvp`.
 
@@ -28,7 +29,6 @@ Current state and next work. Rewrite this file (`.claude/skills/handoff/SKILL.md
 
 - The licence. `README.md` and `package.json` say ISC.
 - Sharing a Story or Template, and text search.
-- Google sign-in is built and off; it turns on when the CEO's Google OAuth client is set as `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET`.
 - The phone layout is checked only in an emulated phone.
 - A paste that passes a Leaf's Room is refused whole.
 - The differences from the first version the CEO has left in place: plain text boxes, export buttons, Blank leaves in a Template copy, the level limits, and the Done tick.
