@@ -47,7 +47,7 @@ One Cloudflare Worker serves a Vite React SPA and a Hono API. Data lives in D1 t
 
 ## License
 
-ISC
+Copyright © 2026 Oddsco. All rights reserved.
 
 ## Author
 
