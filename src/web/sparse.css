@@ -471,7 +471,8 @@ li {
 /*============================================
   SVG-ICON STYLES: flat accent shapes with an ink outline
   ============================================*/
-.icon {
+.icon,
+.icon-danger {
   flex: none;
   padding: 0;
   border: none;
@@ -490,7 +491,8 @@ svg {
   stroke-linejoin: round;
   stroke-linecap: round;
 }
-.icon:hover {
+.icon:hover,
+.icon-danger:hover {
   transform: translateY(calc(var(--xsmall) * -0.5));
 }
 
@@ -776,9 +778,9 @@ input[type="checkbox"]:checked::after {
   gap: var(--large);
   padding: var(--xlarge);
 }
-/* Trash Zone only shows while a card it takes is carried */
-.trash-zone {
-  --cut-ink: var(--color-danger);
+/* Each zone shows only while a card it takes is carried */
+.trash-zone,
+.archive-zone {
   transition: var(--transition-fast);
   display: flex;
   align-items: center;
@@ -786,8 +788,11 @@ input[type="checkbox"]:checked::after {
   min-height: calc(var(--xlarge) * 3);
   cursor: pointer;
 }
+.trash-zone {
+  --cut-ink: var(--color-danger);
+}
 .trash-zone svg,
-.tray .icon svg {
+.icon-danger svg {
   fill: var(--color-danger);
 }
 
@@ -1028,7 +1033,8 @@ main.container > h2 {
     justify-items: start;
     padding: var(--large);
   }
-  .trash-zone {
+  .trash-zone,
+  .archive-zone {
     display: none;
   }
   .tray {

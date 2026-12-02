@@ -22,6 +22,8 @@ import {
   type TreeSummary,
 } from "../../core/trees/index";
 import {
+  ARCHIVE_ID,
+  ArchiveArea,
   BIN_ID,
   Bin,
   CREATE_ID,
@@ -36,6 +38,7 @@ import {
   shelvedOf,
   useCarriedClass,
   useCarrying,
+  type ArchiveMove,
   type Shelved,
 } from "../frame/index";
 
@@ -168,6 +171,12 @@ function carriedNameOf(carriedId: string, trees: readonly TreeSummary[], shelf: 
   return tree?.name ?? shelf.find((shelved) => shelved.nodeId === shelvedId)?.name;
 }
 
+// What the archive area does with the carried card, if anything.
+function carriedMoveOf(list: TreeList, carriedId: string | undefined, move: ArchiveMove | undefined): ArchiveMove | undefined {
+  const isTreeCarried = list.trees?.some((tree) => tree.id === carriedId) === true;
+  return isTreeCarried ? move : undefined;
+}
+
 interface ListScreenProps {
   /** The plural the list goes by: Templates, Stories, or Archive. */
   readonly title: string;
@@ -175,12 +184,14 @@ interface ListScreenProps {
   /** The kind of Tree the create card makes here. */
   readonly kind: TreeKind;
   readonly tools?: ReactNode;
+  /** What the archive area does with this list's Stories. */
+  readonly archiveMove?: ArchiveMove;
   /** The Templates a drop on the list starts a Story from. */
   readonly shelf: readonly Shelved[];
 }
 
 /** A titled box of Tree cards between its two sidebars. */
-export const ListScreen = ({ title, list, kind, tools, shelf }: ListScreenProps) => {
+export const ListScreen = ({ title, list, kind, tools, archiveMove, shelf }: ListScreenProps) => {
   const [draft, setDraft] = useState(EMPTY_DRAFT);
   const [doomed, setDoomed] = useState<TreeSummary>();
   const trees = list.trees ?? [];
@@ -206,10 +217,26 @@ export const ListScreen = ({ title, list, kind, tools, shelf }: ListScreenProps)
     list.reload();
   };
 
+  // Archive on Stories, restore on the Archive.
+  const moveBetweenLists = async (tree: TreeSummary, move: ArchiveMove) => {
+    try {
+      await sendEdit(tree.id, { type: move });
+      list.showProblem(undefined);
+    } catch (error) {
+      list.showProblem(describeProblem(error, "Couldn't move the Story. Try again."));
+    }
+    list.reload();
+  };
+
+  const landTree = (tree: TreeSummary, targetId: string) => {
+    if (targetId === BIN_ID) setDoomed(tree);
+    if (targetId === ARCHIVE_ID && archiveMove !== undefined) void moveBetweenLists(tree, archiveMove);
+  };
+
   const land = (cardId: string, targetId: string) => {
     const tree = trees.find((other) => other.id === cardId);
     if (tree !== undefined) {
-      if (targetId === BIN_ID) setDoomed(tree);
+      landTree(tree, targetId);
       return;
     }
     if (targetId !== LIST_ID) return;
@@ -224,12 +251,14 @@ export const ListScreen = ({ title, list, kind, tools, shelf }: ListScreenProps)
   const carrying = useCarrying(land);
   const { carriedId } = carrying;
   const isTreeCarried = trees.some((tree) => tree.id === carriedId);
+  const carriedMove = carriedMoveOf(list, carriedId, archiveMove);
   const createdName = carriedId === CREATE_ID ? createdNameOf(draft.name, "root") : undefined;
   const carriedName = createdName ?? carriedNameOf(carriedId ?? "", trees, shelf);
 
   return (
-    <CarryArea carrying={carrying} carriedName={carriedName} isBinnable={isTreeCarried}>
+    <CarryArea carrying={carrying} carriedName={carriedName} isBinnable={isTreeCarried} archiveMove={carriedMove}>
       <LeftSidebar>
+        <ArchiveArea move={carriedMove} />
         <Bin isShown={isTreeCarried} />
       </LeftSidebar>
       <main className="page">

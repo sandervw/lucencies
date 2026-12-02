@@ -12,8 +12,6 @@ import { FocusedNode } from "./FocusedNode";
 import { moveForDrop } from "./moves";
 import type { ApplyEdit, NodeActions, WriteText } from "./use-tree-editor";
 
-const SIGN_UP = "/signup";
-
 interface SampleStoryProps {
   /** What the landing screen says above the Node in focus. */
   readonly intro: ReactNode;
@@ -60,14 +58,7 @@ export const SampleStory = ({ intro, outro }: SampleStoryProps) => {
   return (
     <section aria-label="Sample Story">
       <CarryArea carrying={carrying} carriedName={carriedName} isBinnable={false}>
-        {/* Archiving needs an account. */}
-        <FocusedNode
-          key={focus.node.id}
-          place={focus}
-          actions={actions}
-          onToggleArchive={() => window.location.assign(SIGN_UP)}
-          intro={intro}
-        >
+        <FocusedNode key={focus.node.id} place={focus} actions={actions} intro={intro}>
           {problem === undefined ? null : <p role="alert">{problem}</p>}
           <ChildList place={focus} actions={actions} />
           {outro}

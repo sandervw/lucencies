@@ -30,21 +30,24 @@ const StoriesList = () => {
           <ImportButton kind="story" list={list} />
         </div>
       }
+      archiveMove="archive"
       shelf={useTemplateShelf()}
     />
   );
 };
 
-const ArchiveList = () => <ListScreen title="Archive" list={useTreeList("archive")} kind="story" shelf={[]} />;
+const ArchiveList = () => (
+  <ListScreen title="Archive" list={useTreeList("archive")} kind="story" archiveMove="restore" shelf={[]} />
+);
 
-/** The Stories list: create, start from a Template, import, delete. */
+/** The Stories list: create, start from a Template, import, archive, delete. */
 export const StoriesPage = () => (
   <WriterPage>
     <StoriesList />
   </WriterPage>
 );
 
-/** The Archive: the Stories a Writer archived. */
+/** The Archive: the Stories a Writer archived, to restore or delete. */
 export const ArchivePage = () => (
   <WriterPage>
     <ArchiveList />

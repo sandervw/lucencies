@@ -98,7 +98,7 @@ src/
     main.tsx            picks a screen from the path
     landing/ lists/ tree-editor/ account/ pricing/ legal/
     api-client/         the only fetch calls
-    frame/              top bar, search, theme toggle, carrying, landing spots, bin, both sidebars, Turnstile, icons, cut-outs
+    frame/              top bar, search, theme toggle, carrying, landing spots, archive area, bin, both sidebars, Turnstile, icons, cut-outs
     backgrounds/        the painting behind every screen, one per theme
     sparse.css          the only stylesheet
   api/                  Hono entry, routes/, guards/, stores/, auth/

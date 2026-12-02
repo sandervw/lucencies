@@ -1,8 +1,8 @@
 // The frame every screen sits in: top bar, gates, and shared pieces.
 
-export { Bin } from "./Bin";
-export { BIN_ID, CarryArea, useCarriedClass, useCarry, useCarrying } from "./Carry";
-export type { Carrying } from "./Carry";
+export { ArchiveArea, Bin } from "./Bin";
+export { ARCHIVE_ID, BIN_ID, CarryArea, useCarriedClass, useCarry, useCarrying } from "./Carry";
+export type { ArchiveMove, Carrying } from "./Carry";
 export { ConfirmModal } from "./ConfirmModal";
 export { drawCutouts } from "./cutouts";
 export { DragHandle } from "./DragHandle";

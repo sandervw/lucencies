@@ -1,6 +1,6 @@
 import { fileNameOf, storyFileTextOnly, storyFileWithHeadings, templateFileOf, type Tree } from "../../core/trees/index";
 
-import { Bin, LeftSidebar } from "../frame/index";
+import { ArchiveArea, Bin, LeftSidebar, type ArchiveMove } from "../frame/index";
 
 // Hand the browser a text file to save.
 function download(fileName: string, text: string): void {
@@ -36,13 +36,16 @@ const ExportButtons = ({ tree }: { readonly tree: Tree }) => {
 
 interface EditorSidebarProps {
   readonly tree: Tree;
+  /** What the archive area does with the carried card, if anything. */
+  readonly archiveMove: ArchiveMove | undefined;
   readonly isBinShown: boolean;
 }
 
-/** Left of the Tree: the sections, export, and the bin. */
-export const EditorSidebar = ({ tree, isBinShown }: EditorSidebarProps) => (
+/** Left of the Tree: the sections, export, archive area, and bin. */
+export const EditorSidebar = ({ tree, archiveMove, isBinShown }: EditorSidebarProps) => (
   <LeftSidebar>
     <ExportButtons tree={tree} />
+    <ArchiveArea move={archiveMove} />
     <Bin isShown={isBinShown} />
   </LeftSidebar>
 );

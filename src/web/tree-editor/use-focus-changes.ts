@@ -1,10 +1,10 @@
-// What a drop or the archive icon does to the Tree.
+// What a drop does to the Tree.
 
 import { useState } from "react";
 
 import { deleteTree, describeProblem, sendEdit } from "../api-client/index";
 import { addedTypeOf, createdNameOf, type Place, type Tree } from "../../core/trees/index";
-import { BIN_ID, CREATE_ID, shelvedOf, type Draft } from "../frame/index";
+import { ARCHIVE_ID, BIN_ID, CREATE_ID, shelvedOf, type ArchiveMove, type Draft } from "../frame/index";
 
 import { showNode } from "./focus";
 import { listPathOf } from "./FocusedNode";
@@ -18,17 +18,23 @@ interface Wanted {
   readonly draft: Draft;
 }
 
+/** What the archive area does with a carried card, if anything. */
+export function archiveMoveFor(tree: Tree, carriedId: string | undefined): ArchiveMove | undefined {
+  // Only a Story's Root is archived or restored.
+  if (tree.kind !== "story" || carriedId !== tree.root.id) return undefined;
+  return tree.archived ? "restore" : "archive";
+}
+
 /** The changes made from the Node in focus, and their problem line. */
 export interface FocusChanges {
   readonly drop: (cardId: string, targetId: string) => void;
-  readonly toggleArchive: () => void;
   readonly isAskingDelete: boolean;
   readonly deleteFocus: () => void;
   readonly cancelDelete: () => void;
   readonly problem: string | undefined;
 }
 
-/** Turn drops and icon presses on the Node in focus into changes. */
+/** Turn drops on and from the Node in focus into changes. */
 export const useFocusChanges = ({ tree, focus, editor, draft }: Wanted): FocusChanges => {
   const [isAskingDelete, setAskingDelete] = useState(false);
   const [problem, setProblem] = useState<string>();
@@ -45,9 +51,10 @@ export const useFocusChanges = ({ tree, focus, editor, draft }: Wanted): FocusCh
     }
   };
 
-  const toggleArchive = () => {
-    const change = { type: tree.archived ? "restore" : "archive" } as const;
-    void leaveAfter(() => sendEdit(tree.id, change), "Couldn't move the Story. Try again.");
+  const moveBetweenLists = (cardId: string) => {
+    const move = archiveMoveFor(tree, cardId);
+    if (move === undefined) return;
+    void leaveAfter(() => sendEdit(tree.id, { type: move }), "Couldn't move the Story. Try again.");
   };
 
   const deleteFocus = () => {
@@ -82,6 +89,10 @@ export const useFocusChanges = ({ tree, focus, editor, draft }: Wanted): FocusCh
       bin(cardId);
       return;
     }
+    if (targetId === ARCHIVE_ID) {
+      moveBetweenLists(cardId);
+      return;
+    }
     // A new card lands where it is placed.
     const position = positionForDrop(focus.node.children, targetId);
     if (cardId === CREATE_ID) {
@@ -98,5 +109,5 @@ export const useFocusChanges = ({ tree, focus, editor, draft }: Wanted): FocusCh
     if (move !== undefined) edit(move);
   };
 
-  return { drop, toggleArchive, isAskingDelete, deleteFocus, cancelDelete: () => setAskingDelete(false), problem };
+  return { drop, isAskingDelete, deleteFocus, cancelDelete: () => setAskingDelete(false), problem };
 };

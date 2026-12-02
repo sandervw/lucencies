@@ -52,9 +52,6 @@ test("UC-02 Play with the sample", async ({ page }) => {
 test("UC-03 Keeping needs an account", async ({ page }) => {
   await page.goto("/");
   await typeInto(page, "Ending", "Sample words to keep");
-  await page.getByRole("region", { name: "Sample Story" }).getByRole("button", { name: "Archive", exact: true }).click();
-  await expect(page).toHaveURL(/\/(signup|login)$/);
-
   await page.goto("/stories");
   await expect(page).toHaveURL(/\/(signup|login)$/);
 

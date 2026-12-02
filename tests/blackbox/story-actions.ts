@@ -95,8 +95,17 @@ export async function setStoryLimit(page: Page, limit: number): Promise<void> {
   await box.blur();
 }
 
-/** Archives or restores the Story whose root is in focus. */
-export async function pressArchiveIcon(page: Page, label: "Archive" | "Restore"): Promise<void> {
-  await page.getByRole("button", { name: label, exact: true }).click();
-  await expect(page).toHaveURL(/\/stories$/);
+/** Returns the archive area, which shows while a Story is carried. */
+export function archiveArea(page: Page, label: "Archive" | "Restore"): Locator {
+  return page.getByRole("button", { name: label, exact: true });
+}
+
+/** Drags a Story from its list to the archive area. */
+export async function moveStory(page: Page, name: string, label: "Archive" | "Restore"): Promise<void> {
+  await page.goto(label === "Archive" ? "/stories" : "/archive");
+  const list = page.getByRole("list", { name: label === "Archive" ? "Stories" : "Archive", exact: true });
+  await startDrag(page, page.getByRole("main").getByRole("button", { name: `Drag ${name}`, exact: true }));
+  await expect(archiveArea(page, label)).toBeVisible();
+  await finishDrag(page, archiveArea(page, label));
+  await expect(list.getByRole("link", { name, exact: true })).toHaveCount(0);
 }

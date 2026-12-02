@@ -21,8 +21,6 @@ const typeOf = (tree: Tree, place: Place): string => {
 interface FocusedNodeProps {
   readonly place: Place;
   readonly actions: NodeActions;
-  /** Archive the Story, or restore it from the Archive. */
-  readonly onToggleArchive: () => void;
   /** What a screen says in the card, above the Node. */
   readonly intro?: ReactNode;
   /** The Node's children, shown inside its card. */
@@ -50,32 +48,9 @@ const NumberField = ({ place, actions }: Pick<FocusedNodeProps, "place" | "actio
   );
 };
 
-// The way back, and a Story Root's way into the Archive.
-const FocusIcons = ({ place, actions, onToggleArchive }: Pick<FocusedNodeProps, "place" | "actions" | "onToggleArchive">) => {
-  const { tree } = actions;
-  const { parent } = place;
-  const isStoryRoot = parent === undefined && tree.kind === "story";
-  return (
-    <>
-      <a
-        className="icon display-inline-block"
-        href={parent === undefined ? listPathOf(tree) : focusAddress(parent.id)}
-        aria-label="Back"
-      >
-        <Icon name="back" />
-      </a>
-      {isStoryRoot ? (
-        <button className="icon" type="button" aria-label={tree.archived ? "Restore" : "Archive"} onClick={onToggleArchive}>
-          <Icon name={tree.archived ? "restore" : "archive"} />
-        </button>
-      ) : null}
-    </>
-  );
-};
-
 /** The Node in focus: icons, name, marks, text, then children. */
-export const FocusedNode = ({ place, actions, onToggleArchive, intro, children }: FocusedNodeProps) => {
-  const { node } = place;
+export const FocusedNode = ({ place, actions, intro, children }: FocusedNodeProps) => {
+  const { node, parent } = place;
   const tally = actions.tallies?.get(node.id);
   const drag = useDraggable({ id: node.id });
   const carried = useCarriedClass(node.id);
@@ -83,7 +58,13 @@ export const FocusedNode = ({ place, actions, onToggleArchive, intro, children }
     <section className={`card container${carried}`} aria-label={node.name} ref={drag.setNodeRef}>
       {intro}
       <div className="card-header">
-        <FocusIcons place={place} actions={actions} onToggleArchive={onToggleArchive} />
+        <a
+          className="icon display-inline-block"
+          href={parent === undefined ? listPathOf(actions.tree) : focusAddress(parent.id)}
+          aria-label="Back"
+        >
+          <Icon name="back" />
+        </a>
         <DragHandle label={`Drag ${node.name}`} cardId={node.id} drag={drag} />
         <NameField node={node} edit={actions.edit} />
         <span className="card-description">{typeOf(actions.tree, place)}</span>
