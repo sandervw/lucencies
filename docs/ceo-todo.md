@@ -6,4 +6,3 @@ Things only the CEO can do: accounts, logins, payments, approvals. The CTO reads
 
 - [ ] Say yes in chat to deleting the `StorymakerApps` MongoDB Atlas project, the first version's paused dev database.
 - [ ] Sign in with Google once on `lucencies.com` (UC-10).
-- [ ] Buy the paid plan once with a real card, then cancel it from the Account page (UC-50, UC-52).

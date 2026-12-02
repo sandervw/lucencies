@@ -17,14 +17,13 @@ Current state and next work. Rewrite this file (`.claude/skills/handoff/SKILL.md
 - A Writer's stored text stops at the Storage ceiling, 32 MB.
 - Google sign-in is on in production, through the `Lucencies web` OAuth client in the CEO's `lucencies` Google Cloud project.
 - The cel look is live on every screen in both themes, with a phone layout. `docs/mockups/` holds the cel look the CEO signed off; the app's layout differs from theirs.
-- The backlog is issue #14, labeled `mvp`.
+- The MVP is launched; no issue is open.
 
 ## Next
 
-1. #14 Launch: the CEO signs in with Google and buys the paid plan once on production, then the issue closes.
-2. Delete the `StorymakerApps` Atlas project once the CEO says yes in chat.
+1. Delete the `StorymakerApps` Atlas project once the CEO says yes in chat.
 
-`docs/ceo-todo.md` lists what each issue needs from the CEO first.
+`docs/ceo-todo.md` lists what waits on the CEO.
 
 ## Parked
 
@@ -57,7 +56,9 @@ Current state and next work. Rewrite this file (`.claude/skills/handoff/SKILL.md
 - `.dev.vars` holds the Stripe sandbox key, untracked. Stripe's webhooks never reach a local host.
 - Each Preview and local share one Stripe sandbox; a webhook acts only on a Subscription whose `metadata.origin` is its own site.
 - The sandbox's webhook endpoint for `lucencies.com` is disabled.
-- Paying, UC-50, and UC-52 are checked by hand; the specs stub checkout.
+- Paying, UC-50, and UC-52 are checked by hand in the sandbox; the specs stub checkout.
+- Never make a test payment on production.
+- Google sign-in (UC-10) is unchecked on production.
 - Run a black-box spec against a Preview with `BASE_URL=<preview url> npm run test:blackbox`.
 - The Turnstile widget `Lucencies` allows `lucencies.com` and `sam-vanwilligen.workers.dev`; its site key is in `src/web/frame/Turnstile.tsx`.
 - `frontend/.env` and `backend/.env` hold the first version's secrets, untracked.
