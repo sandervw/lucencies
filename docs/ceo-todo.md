@@ -2,11 +2,9 @@
 
 Things only the CEO can do: accounts, logins, payments, approvals. The CTO reads and sets every key and secret. Check items off; delete sections once done.
 
-## Before Google sign-in turns on
-
-- [ ] Create a Google OAuth client for `lucencies.com` in the Google Cloud console, or sit in while the CTO does it in your browser.
-
 ## Before launch
+
+- [ ] Point the Google OAuth client's Branding links and authorized domain at `lucencies.com` in the Google Cloud console.
 
 - [ ] Read the Terms and Privacy pages.
 - [ ] Approve switching `lucencies.com` to the new app.
