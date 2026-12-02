@@ -21,9 +21,7 @@ Current state and next work. Rewrite this file (`.claude/skills/handoff/SKILL.md
 
 ## Next
 
-1. Delete the `StorymakerApps` Atlas project once the CEO says yes in chat.
-
-`docs/ceo-todo.md` lists what waits on the CEO.
+Nothing is queued; the CEO names the next work.
 
 ## Parked
 
@@ -58,7 +56,8 @@ Current state and next work. Rewrite this file (`.claude/skills/handoff/SKILL.md
 - The sandbox's webhook endpoint for `lucencies.com` is disabled.
 - Paying, UC-50, and UC-52 are checked by hand in the sandbox; the specs stub checkout.
 - Never make a test payment on production.
-- Google sign-in (UC-10) is unchecked on production.
+- The CEO's Google account is on the paid Plan by hand in production, with no Stripe Subscription; its Manage billing button fails.
+- The CEO keeps the `StorymakerApps` MongoDB Atlas project, the first version's paused dev database.
 - Run a black-box spec against a Preview with `BASE_URL=<preview url> npm run test:blackbox`.
 - The Turnstile widget `Lucencies` allows `lucencies.com` and `sam-vanwilligen.workers.dev`; its site key is in `src/web/frame/Turnstile.tsx`.
 - `frontend/.env` and `backend/.env` hold the first version's secrets, untracked.
