@@ -677,7 +677,7 @@ input[type="checkbox"]:checked::after {
   flex-direction: column;
   gap: var(--small);
 }
-/* A card in a card lines its ink up with the text above */
+/* A nested card's ink lines up with the text above */
 .card .card {
   margin: 0 calc(var(--small) * -1);
 }
@@ -833,8 +833,7 @@ input[type="checkbox"]:checked::after {
 }
 
 /*============================================
-  APP LAYOUT: The main app container and content area
-  - The page itself scrolls; each column is as tall as it holds
+  APP LAYOUT: the page scrolls; a column is as tall as it holds
   ============================================*/
 .app-layout {
   width: var(--percent-100);
