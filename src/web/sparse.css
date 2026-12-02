@@ -29,15 +29,37 @@
   user-select: none;
   margin: 0;
 }
-html,
-body,
-#root {
-  height: var(--percent-100);
-}
 /* One painting behind every screen */
 body {
+  min-height: var(--height-screen);
   font-size: var(--text-medium);
   background: var(--painting) center / cover fixed no-repeat;
+}
+p,
+li {
+  line-height: var(--line-height-normal);
+}
+/* Scrollbars: an inked accent thumb on the cel */
+::-webkit-scrollbar {
+  width: var(--medium);
+  height: var(--medium);
+}
+::-webkit-scrollbar-track {
+  background-color: var(--color-cel);
+}
+::-webkit-scrollbar-thumb {
+  border: var(--border-width) solid var(--color-ink);
+  border-radius: var(--small);
+  background-color: var(--color-accent);
+}
+::-webkit-scrollbar-corner {
+  background-color: var(--color-cel);
+}
+/* Browsers without those parts take the two colours */
+@supports not selector(::-webkit-scrollbar) {
+  html {
+    scrollbar-color: var(--color-accent) var(--color-cel);
+  }
 }
 
 /*============================================
@@ -68,11 +90,14 @@ body {
   /* Line heights */
   --line-height-tight: 1;
   --line-height-normal: 1.6;
-  --line-height-loose: 1.8;
   /* Borders */
   --border-width: 3px;
   /* Layout */
   --width-page: 80rem;
+  --width-reading: 48rem;
+  --width-form: 26rem;
+  --width-sidebar: 12rem;
+  --height-screen: 100dvh;
   /* Z-index layers */
   --z-base: 0;
   --z-overlay: 100;
@@ -569,16 +594,6 @@ input[type="checkbox"]:checked::after {
 .list {
   list-style: none;
   padding: 0;
-  overflow-y: auto;
-  scrollbar-color: transparent transparent;
-}
-.list:hover {
-  scrollbar-color: var(--color-muted) transparent;
-}
-/* A list inside a scrolling list fills it and never scrolls itself */
-.list .list {
-  min-height: var(--percent-100);
-  overflow-y: visible;
 }
 .list-item {
   padding: var(--small) var(--medium);
@@ -658,6 +673,13 @@ input[type="checkbox"]:checked::after {
   ============================================*/
 .card {
   padding: var(--xlarge);
+  display: flex;
+  flex-direction: column;
+  gap: var(--small);
+}
+/* A card in a card lines its ink up with the text above */
+.card .card {
+  margin: 0 calc(var(--small) * -1);
 }
 .card-header {
   display: flex;
@@ -704,10 +726,10 @@ input[type="checkbox"]:checked::after {
   gap: var(--medium);
 }
 /* The current page: a brush stroke under its link */
-.navbar [aria-current="page"] {
+[aria-current="page"] {
   position: relative;
 }
-.navbar [aria-current="page"]::after {
+[aria-current="page"]::after {
   content: "";
   position: absolute;
   top: var(--percent-100);
@@ -725,23 +747,43 @@ input[type="checkbox"]:checked::after {
   - Use for navigation links, user profile, filters, etc.
   ============================================*/
 .sidebar,
+.sidebar-wide,
 .sidebar-links {
   display: flex;
   flex-direction: column;
 }
+/* Both sidebars stay in view while the page scrolls */
+.sidebar,
+.sidebar-wide {
+  position: sticky;
+  top: var(--large);
+  flex: none;
+  max-height: calc(var(--height-screen) - var(--large) * 2);
+}
 .sidebar {
-  max-width: var(--percent-25);
+  width: var(--width-sidebar);
+}
+.sidebar-wide {
+  width: var(--percent-25);
+}
+/* A Shelf taller than the screen scrolls in its sidebar */
+.sidebar-wide .list {
+  min-height: 0;
+  overflow-y: auto;
+}
+.sidebar-links {
+  align-items: flex-start;
+  gap: var(--large);
+  padding: var(--xlarge);
 }
 /* Trash Zone only shows while a card it takes is carried */
 .trash-zone {
   --cut-ink: var(--color-danger);
-  padding: var(--large);
   transition: var(--transition-fast);
   display: flex;
-  flex: 1;
   align-items: center;
   justify-content: center;
-  min-height: var(--percent-25);
+  min-height: calc(var(--xlarge) * 3);
   cursor: pointer;
 }
 .trash-zone svg,
@@ -753,39 +795,51 @@ input[type="checkbox"]:checked::after {
   PAGE: A component that represents the main content area
   - Articles, main writing area, feed, pictures, etc.
   ============================================*/
-.page {
+.page,
+.page-form {
   position: relative;
   min-width: 0;
-  min-height: 0;
-  display: flex;
-  flex-direction: column;
   flex: 1;
 }
-/* A page of reading sits on one cut-out */
-.page.container {
+.page {
+  display: flex;
+  flex-direction: column;
+}
+/* A page of reading sits on one cut-out, centred */
+.page.container,
+.page-form {
+  display: block;
+  max-width: var(--width-reading);
+  margin: 0 auto;
   padding: var(--xlarge);
+}
+/* A form is a narrower page of reading */
+.page-form {
+  max-width: var(--width-form);
+}
+/* One rhythm: each piece of reading sits a step below the last */
+.page.container > * + *,
+.page-form > * + * {
+  margin-top: var(--medium);
+}
+.page.container > h2 {
+  margin-top: var(--xlarge);
 }
 .page-title {
   font-size: var(--text-title);
-  margin-bottom: var(--small);
 }
 .page-meta {
   color: var(--color-muted);
-  margin-bottom: var(--large);
-}
-.page-text p {
-  margin-bottom: var(--medium);
-  line-height: var(--line-height-loose);
 }
 
 /*============================================
   APP LAYOUT: The main app container and content area
-  - Uses flex to constrain height and enable sidebar scrolling
+  - The page itself scrolls; each column is as tall as it holds
   ============================================*/
 .app-layout {
   width: var(--percent-100);
   max-width: var(--width-page);
-  height: var(--percent-100);
+  min-height: var(--height-screen);
   margin-left: auto;
   margin-right: auto;
   padding: var(--large);
@@ -795,8 +849,8 @@ input[type="checkbox"]:checked::after {
 }
 .app-content {
   flex: 1;
-  min-height: 0;
   display: flex;
+  align-items: flex-start;
   gap: var(--small);
 }
 
@@ -804,11 +858,6 @@ input[type="checkbox"]:checked::after {
   CUSTOM STYLES
   - Library/module-specific sparse styling
   ============================================*/
-/* A long page scrolls inside the app content */
-.page-scroll {
-  overflow-y: auto;
-  scrollbar-color: var(--color-muted) transparent;
-}
 /* A carried card dims where it was picked up */
 .carried {
   opacity: var(--percent-50);
@@ -852,11 +901,6 @@ input[type="checkbox"]:checked::after {
   .seam:not(.over) > * {
     display: none;
   }
-  /* The list reaches up, so its first seam is not cut off */
-  .page > .list {
-    margin-top: calc(var(--small) * -1);
-    padding-top: var(--small);
-  }
 }
 /* A leaf's word count: lit when full, red when over its limit */
 [data-fill="full"] {
@@ -879,13 +923,6 @@ input[type="checkbox"]:checked::after {
   PHONE: one column, and the page itself scrolls
   ============================================*/
 @media (max-width: 40rem) {
-  html,
-  body,
-  #root,
-  .app-layout {
-    height: auto;
-    min-height: var(--percent-100);
-  }
   /* A phone cannot fix a background; pin the painting instead */
   body {
     background: none;
@@ -905,13 +942,16 @@ input[type="checkbox"]:checked::after {
   }
   .app-content {
     flex-direction: column;
+    align-items: stretch;
   }
-  .list,
-  .page-scroll {
-    overflow-y: visible;
+  /* In one column a page is only as tall as it holds */
+  .page,
+  .page-form {
+    flex: none;
   }
   .card,
-  .page.container {
+  .page.container,
+  .page-form {
     padding: var(--large);
   }
   .card-header {
@@ -924,7 +964,7 @@ input[type="checkbox"]:checked::after {
   .card-header .input-stretch {
     flex-basis: var(--percent-50);
   }
-  /* The top bar: wordmark, then links, then search */
+  /* The top bar: wordmark, then links or search */
   .navbar {
     padding: var(--large);
     column-gap: var(--small);
@@ -949,30 +989,41 @@ input[type="checkbox"]:checked::after {
     flex-basis: var(--percent-100);
     margin-top: calc(var(--medium) * -1);
   }
-  /* A Visitor's two buttons share the links' row */
+  /* The theme switch ends the row of links or search */
   .navbar .link,
-  .navbar a.btn,
-  .navbar .icon {
+  .navbar a.btn {
     order: 2;
+  }
+  .navbar .position-relative,
+  .navbar .icon {
+    order: 3;
   }
   .navbar .icon {
     margin-left: auto;
   }
-  .navbar .position-relative,
   .navbar [role="alert"] {
-    order: 3;
+    order: 4;
     flex-basis: var(--percent-100);
   }
   .greeting {
     display: none;
   }
-  /* The left sidebar is a row of buttons; the bin moves to the tray */
-  .sidebar {
-    max-width: none;
+  /* The sidebars lie flat; the bin moves to the tray */
+  .sidebar,
+  .sidebar-wide {
+    position: static;
+    width: auto;
+    max-height: none;
   }
+  .sidebar-wide .list {
+    overflow-y: visible;
+  }
+  /* The four sections sit two by two */
   .sidebar-links {
-    flex-direction: row;
-    flex-wrap: wrap;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    justify-items: start;
+    padding: var(--large);
   }
   .trash-zone {
     display: none;

@@ -17,15 +17,13 @@ interface LegalPageProps {
 /** A legal page in the frame, open to Visitors and Writers. */
 export const LegalPage = ({ heading, children }: LegalPageProps) => (
   <Frame session={useSession()}>
-    <main className="page page-scroll">
-      <article className="card container page-text">
-        <h1 className="page-title">{heading}</h1>
-        <p className="page-meta">Last updated: November 30, 2026</p>
-        {children}
-        <a className="btn" href="/">
-          Back home
-        </a>
-      </article>
+    <main className="page container">
+      <h1 className="page-title">{heading}</h1>
+      <p className="page-meta">Last updated: November 30, 2026</p>
+      {children}
+      <a className="btn" href="/">
+        Back home
+      </a>
     </main>
   </Frame>
 );

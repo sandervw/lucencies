@@ -6,7 +6,7 @@ export type { Carrying } from "./Carry";
 export { ConfirmModal } from "./ConfirmModal";
 export { drawCutouts } from "./cutouts";
 export { DragHandle } from "./DragHandle";
-export { Frame, NotFound, NotFoundPage, WriterPage } from "./Frame";
+export { Frame, LeftSidebar, NotFound, NotFoundPage, WriterPage } from "./Frame";
 export { Icon } from "./icons";
 export { LandingSpot } from "./LandingSpot";
 export { CREATE_ID, EMPTY_DRAFT, RightSidebar, shelvedOf } from "./RightSidebar";

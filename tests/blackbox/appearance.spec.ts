@@ -66,19 +66,13 @@ test("UC-54 Phone", async ({ page }) => {
 test("UC-55 Navigation", async ({ page }) => {
   await signUpAndVerify(page, "uc55");
   await page.goto("/stories");
-  const bar = page.getByRole("navigation", { name: "Main", exact: true });
-  const marked = bar.locator('[aria-current="page"]');
+  const sections = page.getByRole("navigation", { name: "Sections", exact: true });
+  const marked = sections.locator('[aria-current="page"]');
   await expect(marked).toHaveText("Stories");
 
-  await bar.getByRole("link", { name: "Templates", exact: true }).click();
-  await expect(page.getByRole("heading", { name: "Templates" })).toBeVisible();
-  await expect(marked).toHaveText("Templates");
-  await bar.getByRole("link", { name: "Account", exact: true }).click();
-  await expect(page.getByRole("heading", { name: "Account" })).toBeVisible();
-  await expect(marked).toHaveText("Account");
-
-  await bar.getByRole("link", { name: "Stories", exact: true }).click();
-  await page.getByRole("link", { name: "Archive", exact: true }).click();
-  await expect(page.getByRole("heading", { name: "Archive" })).toBeVisible();
-  await expect(marked).toHaveText("Stories");
+  for (const name of ["Templates", "Archive", "Account", "Stories"]) {
+    await sections.getByRole("link", { name, exact: true }).click();
+    await expect(page.getByRole("heading", { name })).toBeVisible();
+    await expect(marked).toHaveText(name);
+  }
 });

@@ -27,7 +27,7 @@ export const ChildCard = ({ node, actions }: ChildCardProps) => {
   const drag = useDraggable({ id: node.id });
   const carried = useCarriedClass(node.id);
   return (
-    <div className={`card container display-flex-column gap-small${carried}`} ref={drag.setNodeRef}>
+    <div className={`card container${carried}`} ref={drag.setNodeRef}>
       <div className="card-header">
         <DragHandle label={`Drag ${node.name}`} cardId={node.id} drag={drag} />
         <a className="link flex-child-grow" href={focusAddress(node.id)}>
@@ -54,26 +54,23 @@ export const ChildList = ({ place, actions }: ChildListProps) => {
   const isPlaceable = carriedId !== undefined && carriedId !== place.node.id;
   const isEmptyShown = children.length === 0 && !isLeaf(actions.tree.kind, place);
   return (
-    // The scroll box wraps the drop target, so a drag scrolls it.
-    <div className="list flex-child-grow">
-      <ul className="list" aria-label={`Under ${place.node.name}`} ref={drop.setNodeRef}>
-        {isEmptyShown ? (
-          <li role="presentation" className="card container card-description">
-            This node has no branches or leaves.
-          </li>
-        ) : null}
-        {children.map((child) => (
-          <li key={child.id} aria-label={child.name}>
-            {isPlaceable ? <Seam dropId={beforeId(child.id)} /> : null}
-            <ChildCard node={child} actions={actions} />
-          </li>
-        ))}
-        {isPlaceable ? (
-          <li role="presentation">
-            <Seam dropId={END_ID} />
-          </li>
-        ) : null}
-      </ul>
-    </div>
+    <ul className="list" aria-label={`Under ${place.node.name}`} ref={drop.setNodeRef}>
+      {isEmptyShown ? (
+        <li role="presentation" className="card container card-description">
+          This node has no branches or leaves.
+        </li>
+      ) : null}
+      {children.map((child) => (
+        <li key={child.id} aria-label={child.name}>
+          {isPlaceable ? <Seam dropId={beforeId(child.id)} /> : null}
+          <ChildCard node={child} actions={actions} />
+        </li>
+      ))}
+      {isPlaceable ? (
+        <li role="presentation">
+          <Seam dropId={END_ID} />
+        </li>
+      ) : null}
+    </ul>
   );
 };

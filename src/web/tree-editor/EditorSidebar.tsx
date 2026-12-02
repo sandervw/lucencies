@@ -1,8 +1,6 @@
 import { fileNameOf, storyFileTextOnly, storyFileWithHeadings, templateFileOf, type Tree } from "../../core/trees/index";
 
-import { Bin } from "../frame/index";
-
-import { listPathOf } from "./FocusedNode";
+import { Bin, LeftSidebar } from "../frame/index";
 
 // Hand the browser a text file to save.
 function download(fileName: string, text: string): void {
@@ -41,15 +39,10 @@ interface EditorSidebarProps {
   readonly isBinShown: boolean;
 }
 
-/** Left of the Tree: the way back, export, and the bin. */
+/** Left of the Tree: the sections, export, and the bin. */
 export const EditorSidebar = ({ tree, isBinShown }: EditorSidebarProps) => (
-  <aside className="sidebar">
-    <div className="sidebar-links">
-      <a className="btn-plain" href={listPathOf(tree)}>
-        {tree.kind === "story" ? "Stories" : "Templates"}
-      </a>
-      <ExportButtons tree={tree} />
-    </div>
+  <LeftSidebar>
+    <ExportButtons tree={tree} />
     <Bin isShown={isBinShown} />
-  </aside>
+  </LeftSidebar>
 );

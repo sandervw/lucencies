@@ -30,29 +30,12 @@ const StoriesList = () => {
           <ImportButton kind="story" list={list} />
         </div>
       }
-      side={
-        <a className="btn-plain" href="/archive">
-          Archive
-        </a>
-      }
       shelf={useTemplateShelf()}
     />
   );
 };
 
-const ArchiveList = () => (
-  <ListScreen
-    title="Archive"
-    list={useTreeList("archive")}
-    kind="story"
-    side={
-      <a className="btn-plain" href="/stories">
-        Stories
-      </a>
-    }
-    shelf={[]}
-  />
-);
+const ArchiveList = () => <ListScreen title="Archive" list={useTreeList("archive")} kind="story" shelf={[]} />;
 
 /** The Stories list: create, start from a Template, import, delete. */
 export const StoriesPage = () => (

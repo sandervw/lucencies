@@ -9,7 +9,7 @@ import {
   type BillingInterval,
 } from "../../core/accounts/index";
 import { describeProblem, startCheckout, useAccount, useSession } from "../api-client/index";
-import { Frame } from "../frame/index";
+import { Frame, LeftSidebar } from "../frame/index";
 
 const INTERVAL_LABELS: Readonly<Record<BillingInterval, string>> = {
   monthly: `Monthly, $${PAID_PRICE_DOLLARS.monthly}`,
@@ -38,14 +38,12 @@ const WriterUpgrade = () => {
     startCheckout(interval).catch((error: unknown) => setProblem(describeProblem(error, "Couldn't open checkout. Try again.")));
   return (
     <>
-      <div className="display-flex gap-medium">
-        <button className="btn" type="button" onClick={() => choose("monthly")}>
-          {INTERVAL_LABELS.monthly}
-        </button>
-        <button className="btn" type="button" onClick={() => choose("yearly")}>
-          {INTERVAL_LABELS.yearly}
-        </button>
-      </div>
+      <button className="btn" type="button" onClick={() => choose("monthly")}>
+        {INTERVAL_LABELS.monthly}
+      </button>
+      <button className="btn" type="button" onClick={() => choose("yearly")}>
+        {INTERVAL_LABELS.yearly}
+      </button>
       {problem === undefined ? null : <p role="alert">{problem}</p>}
     </>
   );
@@ -59,7 +57,7 @@ interface PlanCardProps {
 }
 
 const PlanCard = ({ title, price, words, children }: PlanCardProps) => (
-  <section className="container card padding-medium flex-child-grow display-flex-column gap-medium" aria-label={`${title} plan`}>
+  <section className="card container flex-child-grow" aria-label={`${title} plan`}>
     <h2 className="page-title">{title}</h2>
     <p>{price}</p>
     <ul className="list">
@@ -77,10 +75,11 @@ export const PricingPage = () => {
   const isVisitor = session.status === "visitor";
   return (
     <Frame session={session}>
+      {isWriter ? <LeftSidebar /> : null}
       <main className="page container">
         <h1 className="page-title">Pricing</h1>
         <p className="page-meta">Write for free. Pay only when you store more words.</p>
-        <div className="display-flex gap-large">
+        <div className="display-flex gap-small">
           <PlanCard title="Free" price="$0" words={wordAllowanceFor("free")}>
             {isVisitor ? <SignUpLink /> : null}
           </PlanCard>

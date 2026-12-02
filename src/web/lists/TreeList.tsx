@@ -30,6 +30,7 @@ import {
   DragHandle,
   EMPTY_DRAFT,
   LandingSpot,
+  LeftSidebar,
   RightSidebar,
   SavedText,
   shelvedOf,
@@ -125,7 +126,7 @@ const TreeCard = ({ tree, list }: TreeCardProps) => {
   };
   return (
     <li aria-label={tree.name} ref={drag.setNodeRef}>
-      <div className={`card container display-flex-column gap-small${carried}`}>
+      <div className={`card container${carried}`}>
         <div className="card-header">
           <DragHandle label={`Drag ${tree.name}`} cardId={tree.id} drag={drag} />
           <a className="link" href={editorPath(tree)}>
@@ -149,7 +150,7 @@ interface DropListProps {
 const DropList = ({ title, isSpotShown, children }: DropListProps) => {
   const drop = useDroppable({ id: LIST_ID });
   return (
-    <ul className="list flex-child-grow" aria-label={title} ref={drop.setNodeRef}>
+    <ul className="list" aria-label={title} ref={drop.setNodeRef}>
       {isSpotShown ? (
         <li role="presentation">
           <LandingSpot dropId={LIST_ID} shape="landing" isOver={drop.isOver} />
@@ -174,14 +175,12 @@ interface ListScreenProps {
   /** The kind of Tree the create card makes here. */
   readonly kind: TreeKind;
   readonly tools?: ReactNode;
-  /** The left sidebar's links. */
-  readonly side: ReactNode;
   /** The Templates a drop on the list starts a Story from. */
   readonly shelf: readonly Shelved[];
 }
 
-/** A list of Tree cards between its two sidebars. */
-export const ListScreen = ({ title, list, kind, tools, side, shelf }: ListScreenProps) => {
+/** A titled box of Tree cards between its two sidebars. */
+export const ListScreen = ({ title, list, kind, tools, shelf }: ListScreenProps) => {
   const [draft, setDraft] = useState(EMPTY_DRAFT);
   const [doomed, setDoomed] = useState<TreeSummary>();
   const trees = list.trees ?? [];
@@ -230,21 +229,20 @@ export const ListScreen = ({ title, list, kind, tools, side, shelf }: ListScreen
 
   return (
     <CarryArea carrying={carrying} carriedName={carriedName} isBinnable={isTreeCarried}>
-      <aside className="sidebar">
-        <div className="sidebar-links">{side}</div>
+      <LeftSidebar>
         <Bin isShown={isTreeCarried} />
-      </aside>
+      </LeftSidebar>
       <main className="page">
-        <div className="card container display-flex-column gap-small">
+        <div className="card container">
           <h1 className="page-title">{title}</h1>
           {tools}
           {list.problem === undefined ? null : <p role="alert">{list.problem}</p>}
+          <DropList title={title} isSpotShown={carriedId !== undefined && !isTreeCarried}>
+            {trees.map((tree) => (
+              <TreeCard key={tree.id} tree={tree} list={list} />
+            ))}
+          </DropList>
         </div>
-        <DropList title={title} isSpotShown={carriedId !== undefined && !isTreeCarried}>
-          {trees.map((tree) => (
-            <TreeCard key={tree.id} tree={tree} list={list} />
-          ))}
-        </DropList>
       </main>
       <RightSidebar type="root" draft={draft} onChange={setDraft} shelf={shelf} />
       {doomed === undefined ? null : (

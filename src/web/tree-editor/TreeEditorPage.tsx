@@ -105,8 +105,9 @@ const Editor = ({ ready, editor }: EditorProps) => {
           place={focus}
           actions={actions}
           onToggleArchive={changes.toggleArchive}
-        />
-        <ChildList key={ready.loadCount} place={focus} actions={actions} />
+        >
+          <ChildList place={focus} actions={actions} />
+        </FocusedNode>
       </main>
       <RightSidebar type={createdType} draft={draft} onChange={setDraft} shelf={shelf} />
       {changes.isAskingDelete ? (
@@ -132,7 +133,7 @@ const LoadedEditor = ({ treeId }: { readonly treeId: string }) => {
   }
   if (state.status === "failed") {
     return (
-      <main className="page container">
+      <main className="page-form container">
         <p role="alert">Couldn&apos;t load this page. Reload it.</p>
       </main>
     );

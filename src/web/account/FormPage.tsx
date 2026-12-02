@@ -12,7 +12,7 @@ interface FormPageProps {
 /** A titled account form under the top bar. */
 export const FormPage = ({ title, children }: FormPageProps) => (
   <Frame session={useSession()}>
-    <main className="page container">
+    <main className="page-form container">
       <h1 className="page-title">{title}</h1>
       {children}
     </main>

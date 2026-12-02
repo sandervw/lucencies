@@ -13,7 +13,7 @@ Lucencies is a web app, at `lucencies.com`, for writing fiction inside a structu
 - A writer's work is theirs: Stories leave as Markdown and Templates as JSON, and both come back in.
 - Simple code, cheap to run until there are paying users.
 
-**Kept from the first version:** Template and Story trees, the editor that shows one node with its children listed below it, drag and drop, word weights that split a Story's limit down the tree, archive, done-marks, search by name from the top bar, and the dark and light themes.
+**Kept from the first version:** Template and Story trees, the editor that shows one node with its children listed inside it, drag and drop, word weights that split a Story's limit down the tree, archive, done-marks, search by name from the top bar, and the dark and light themes.
 
 **Not in the MVP:** sharing or collaboration, search inside text, and any data from the first version.
 

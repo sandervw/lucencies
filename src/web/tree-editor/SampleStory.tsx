@@ -50,19 +50,13 @@ export const SampleStory = () => {
   const carriedName = placeOf(tree, carrying.carriedId ?? "")?.node.name;
 
   return (
-    // A block, so the child list grows instead of scrolling.
     <section aria-label="Sample Story">
-      <div className="card-header">
-        <span className="flex-child-grow" />
-        <a className="btn" href={SIGN_UP}>
-          Save
-        </a>
-      </div>
       {problem === undefined ? null : <p role="alert">{problem}</p>}
       <CarryArea carrying={carrying} carriedName={carriedName} isBinnable={false}>
-        {/* Archiving needs an account, as saving does. */}
-        <FocusedNode key={focus.node.id} place={focus} actions={actions} onToggleArchive={() => window.location.assign(SIGN_UP)} />
-        <ChildList place={focus} actions={actions} />
+        {/* Archiving needs an account. */}
+        <FocusedNode key={focus.node.id} place={focus} actions={actions} onToggleArchive={() => window.location.assign(SIGN_UP)}>
+          <ChildList place={focus} actions={actions} />
+        </FocusedNode>
       </CarryArea>
     </section>
   );

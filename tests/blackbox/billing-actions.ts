@@ -5,9 +5,9 @@ import { words } from "./story-actions";
 /** The free plan's allowance, in words. */
 export const freeAllowance = 25_000;
 
-/** Opens the Account page from the top bar. */
+/** Opens the Account page from the left sidebar. */
 export async function openAccount(page: Page): Promise<void> {
-  await page.getByRole("navigation", { name: "Main" }).getByRole("link", { name: "Account", exact: true }).click();
+  await page.getByRole("navigation", { name: "Sections" }).getByRole("link", { name: "Account", exact: true }).click();
   await expect(page.getByRole("heading", { name: "Account", exact: true })).toBeVisible();
 }
 
