@@ -1,4 +1,4 @@
-// Plans, their Word allowances, and the Tree cap.
+// Plans, their Word allowances, the Tree cap, and the Storage ceiling.
 
 /** Every Plan, cheapest first. */
 export const PLANS = ["free", "paid"] as const;
@@ -40,6 +40,14 @@ export function formatWords(words: number): string {
 export function allowanceRefusalFor(plan: Plan): string {
   return `The ${plan} plan stores ${formatWords(wordAllowanceFor(plan))} words. Delete some words to add more.`;
 }
+
+const STORAGE_CEILING_MEGABYTES = 32;
+
+/** The most bytes of Node text a Writer may store. */
+export const STORAGE_CEILING_BYTES = STORAGE_CEILING_MEGABYTES * 1024 * 1024;
+
+/** What a Writer reads when text would pass the Storage ceiling. */
+export const STORAGE_REFUSAL = `An account stores ${STORAGE_CEILING_MEGABYTES} MB of text. Delete some text to add more.`;
 
 /** True for the paid Plan. */
 export function isPaid(plan: Plan): boolean {

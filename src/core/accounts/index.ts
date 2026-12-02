@@ -19,6 +19,8 @@ export { meResponseFor, meResponseSchema } from "./me-response";
 export type { MeResponse, StoredBilling } from "./me-response";
 export {
   PLANS,
+  STORAGE_CEILING_BYTES,
+  STORAGE_REFUSAL,
   TREE_CAP,
   allowanceRefusalFor,
   fitsAllowance,

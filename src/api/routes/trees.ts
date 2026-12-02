@@ -3,7 +3,15 @@
 import { Hono } from "hono";
 import * as validation from "zod";
 
-import { TREE_CAP, allowanceRefusalFor, mayAddTree, wordCeilingFor, type Plan } from "../../core/accounts/index";
+import {
+  STORAGE_CEILING_BYTES,
+  STORAGE_REFUSAL,
+  TREE_CAP,
+  allowanceRefusalFor,
+  mayAddTree,
+  wordCeilingFor,
+  type Plan,
+} from "../../core/accounts/index";
 import {
   TREE_KINDS,
   addFromTemplate,
@@ -39,7 +47,7 @@ import {
   saveText,
   saveTree,
 } from "../stores/trees";
-import { planAndWordTotalOf } from "../stores/word-allowance";
+import { planAndWordTotalOf, type PassedCeiling } from "../stores/write-guard";
 
 // A full Node text, JSON-escaped, fits with room to spare.
 const BODY_BYTE_CAP = 256 * 1024;
@@ -55,12 +63,22 @@ const listQuery = validation.object({
 
 const nextId = (): string => crypto.randomUUID();
 
-const allowanceRefusal = (plan: Plan) => apiError("word_allowance", allowanceRefusalFor(plan));
+// The refusal for a passed ceiling, or undefined when the write stored.
+function ceilingRefusal(plan: Plan, passed: PassedCeiling | undefined) {
+  switch (passed) {
+    case undefined:
+      return undefined;
+    case "words":
+      return apiError("word_allowance", allowanceRefusalFor(plan));
+    case "storage":
+      return apiError("storage_ceiling", STORAGE_REFUSAL);
+  }
+}
 
-// The Plan for a refusal, and the limits guarding every write.
-async function limitsOf(ownerId: string, database: D1Database) {
+// The Plan for a refusal, and the ceilings guarding every write.
+async function ceilingsOf(ownerId: string, database: D1Database) {
   const { plan, wordTotal } = await planAndWordTotalOf(ownerId, database);
-  return { plan, limits: { wordCeiling: wordCeilingFor(plan, wordTotal) } };
+  return { plan, ceilings: { wordCeiling: wordCeilingFor(plan, wordTotal), storageCeiling: STORAGE_CEILING_BYTES } };
 }
 
 function wordCountAt(tree: Tree, nodeId: string): number {
@@ -71,30 +89,29 @@ function wordCountAt(tree: Tree, nodeId: string): number {
   return place.node.wordCount;
 }
 
-// Store a new Tree; false when it would break the Word allowance.
+// Store a new Tree; a refusal when it would pass a ceiling.
 async function storeNewTree(ownerId: string, database: D1Database, tree: Tree) {
-  const { plan, limits } = await limitsOf(ownerId, database);
-  const wasStored = await insertTree(ownerId, database, { tree, limits, now: Date.now() });
-  return wasStored ? undefined : allowanceRefusal(plan);
+  const { plan, ceilings } = await ceilingsOf(ownerId, database);
+  return ceilingRefusal(plan, await insertTree(ownerId, database, { tree, ceilings, now: Date.now() }));
 }
 
-// Save an applied Edit; false when it would break the Word allowance.
+// Save an applied Edit; a refusal when it would pass a ceiling.
 async function storeEdit(ownerId: string, database: D1Database, change: Readonly<{ before: Tree; after: Tree; edit: Edit }>) {
   const { before, after, edit } = change;
-  const { plan, limits } = await limitsOf(ownerId, database);
+  const { plan, ceilings } = await ceilingsOf(ownerId, database);
   const now = Date.now();
-  const wasSaved =
+  const passed =
     edit.type === "setText"
       ? await saveText(ownerId, database, {
           treeId: before.id,
           nodeId: edit.nodeId,
           text: edit.text,
           wordCount: wordCountAt(after, edit.nodeId),
-          limits,
+          ceilings,
           now,
         })
-      : await saveTree(ownerId, database, { before, after, limits, now });
-  return wasSaved ? undefined : allowanceRefusal(plan);
+      : await saveTree(ownerId, database, { before, after, ceilings, now });
+  return ceilingRefusal(plan, passed);
 }
 
 // The new Tree, a Refusal, or undefined when the Template is missing.
@@ -190,9 +207,10 @@ export const treeRoutes = new Hono<AppEnvironment>()
     if (!applied.ok) {
       return context.json(apiError("refused", applied.reason), 422);
     }
-    const { plan, limits } = await limitsOf(ownerId, database);
-    const wasSaved = await saveTree(ownerId, database, { before, after: applied.tree, limits, now: Date.now() });
-    return wasSaved ? context.body(null, 204) : context.json(allowanceRefusal(plan), 422);
+    const { plan, ceilings } = await ceilingsOf(ownerId, database);
+    const passed = await saveTree(ownerId, database, { before, after: applied.tree, ceilings, now: Date.now() });
+    const refusal = ceilingRefusal(plan, passed);
+    return refusal === undefined ? context.body(null, 204) : context.json(refusal, 422);
   })
   .delete("/:id", async (context) => {
     const wasDeleted = await deleteTree(context.get("writer").id, context.env.DATABASE, context.req.param("id"));

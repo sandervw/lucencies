@@ -9,7 +9,7 @@ A functional core with adapter shells. One Cloudflare Worker serves the web app 
 | Context (`src/core/`) | Owns |
 |---|---|
 | `trees/` (core domain) | Tree and Node shapes, edits, Levels, Word counts, limits, weights and Room, Done, Start and Add from Template, Story files, Template files, Format versions, the Sample |
-| `accounts/` | Plans, Word allowances, Tree caps, Prices, who may check out, subscription-to-plan and Billing period mapping |
+| `accounts/` | Plans, Word allowances, Tree caps, the Storage ceiling, Prices, who may check out, subscription-to-plan and Billing period mapping |
 
 Neither context imports the other. A shell calls contexts in turn and passes plain values; it makes no rule of its own. A new arrow or a new context changes this section.
 
@@ -25,12 +25,12 @@ Neither context imports the other. A shell calls contexts in turn and passes pla
 
 - **Edit:** the web applies a core edit to its copy and sends the same edit to the API. The API loads the Tree's outline (every column but text), applies the same core edit, and writes the changed rows. A refused edit returns the reason and the web reloads the Tree.
 - **Focus:** the tree editor shows one Node, named by the address's hash, with its children as cards; no hash shows the Root.
-- **Write:** each keystroke applies a set-text Edit to the web's copy, and the text is sent after a pause in typing. Core counts the words and checks Room. Before every Tree write the API reads the Writer's Plan and Story word total in one query. `accounts` turns them into the Word ceiling (`wordCeilingFor`). The batch's last statement fails when the final total is above it, and D1 rolls the whole batch back.
+- **Write:** each keystroke applies a set-text Edit to the web's copy, and the text is sent after a pause in typing. Core counts the words and checks Room. Before every Tree write the API reads the Writer's Plan and Story word total in one query. `accounts` turns them into the Word ceiling (`wordCeilingFor`) and gives the Storage ceiling. Each write sums its Tree's text bytes into `trees.text_bytes`. The batch's last statement fails when the final word total or text bytes are above their ceiling, and D1 rolls the whole batch back.
 - **Start from Template:** the API loads the Template, core builds the Story with its Blank leaves, and the store inserts it. It adds no counted words.
 - **Add from Template:** the API loads the Story's outline and the Template, core copies the chosen Template Node under the Story's Node, and the web reloads the Story.
 - **Create:** a dropped create card sends an add Edit, then a rename, then a set-text; on a list it creates the Tree, then sets its Root's text.
 - **Export:** no server call; core turns the loaded Tree into a Story file or Template file and the browser downloads it.
-- **Import:** core parses the file in the browser to show errors early; the API parses the same input again before storing it. An imported Story is inserted under the same allowance statement, so a refused import stores nothing.
+- **Import:** core parses the file in the browser to show errors early; the API parses the same input again before storing it. An imported Story is inserted under the same guard statement, so a refused import stores nothing.
 - **Sample:** core runs in the browser on a bundled Story; nothing is sent.
 - **Upgrade:** checkout makes a Stripe Checkout Session with Managed Payments, putting the Writer's ID and the site's origin in the Subscription's metadata. The webhook refetches the Subscription and acts only when its `origin` is the webhook's own; production, Previews, and local share one Stripe sandbox. `accounts` maps the status to the Plan and Billing period.
 - **Delete account:** a billable Subscription is cancelled first; if Stripe refuses, nothing is deleted. Deleting the `user` row cascades to everything owned.
@@ -74,10 +74,10 @@ JSON; errors are `{ error: { code, message } }`; missing or foreign objects retu
 | DELETE | `/api/me` | session | Typed confirmation; cancels billing first, deletes nothing if that fails |
 | GET | `/api/trees?kind=&archived=` | session | Owner filter; Roots only, each with its text and Word count |
 | GET | `/api/trees/template-branches` | session | Owner filter; every Node under the Roots of the Owner's Templates |
-| POST | `/api/trees` | session | An empty Tree, a Story from the Owner's Template, or an imported file; 2 MB cap, core parse, Tree cap for the kind made, allowance |
+| POST | `/api/trees` | session | An empty Tree, a Story from the Owner's Template, or an imported file; 2 MB cap, core parse, Tree cap for the kind made, write guard |
 | GET, DELETE | `/api/trees/:id` | session | Owner |
-| PATCH | `/api/trees/:id` | session | Owner; one core edit; Word allowance guard on the write |
-| POST | `/api/trees/:id/template-copies` | session | Owner of the Story and the Template; Add from Template, naming the Template Node; Word allowance guard on the write |
+| PATCH | `/api/trees/:id` | session | Owner; one core edit; write guard |
+| POST | `/api/trees/:id/template-copies` | session | Owner of the Story and the Template; Add from Template, naming the Template Node; write guard |
 | POST | `/api/billing/checkout` | session | `accounts` allows a verified Writer on the free Plan; `interval`; returns the Checkout URL |
 | POST | `/api/billing/portal` | session | Has a Stripe customer; returns the portal URL |
 | POST | `/api/webhooks/stripe` | signature | 1 MB cap, raw body, idempotent, own origin only |
