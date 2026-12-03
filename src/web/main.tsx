@@ -12,6 +12,7 @@ import { TemplatesPage } from "./lists/TemplatesPage";
 import { PricingPage } from "./pricing/PricingPage";
 import { SampleStory } from "./tree-editor/SampleStory";
 import { TreeEditorPage } from "./tree-editor/TreeEditorPage";
+import "./fonts/fonts.css";
 import "./sparse.css";
 
 const rootElement = document.getElementById("root");
