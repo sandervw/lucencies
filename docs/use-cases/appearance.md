@@ -3,7 +3,7 @@
 Actors and terms are in [README.md](README.md).
 
 **UC-53 Theme.** Steps: Switch from the dark theme to the light theme, then reload.
-Expected: Every screen uses the light theme, and it is kept after the reload.
+Expected: Every screen uses the light theme, and it is kept after the reload from the first paint.
 
 **UC-54 Phone.** Pre: a phone-width screen. Steps: Open a Story and place two new leaves, the second above the first. Type in the lower leaf, tap its grip, then tap the landing spot above its sibling.
 Expected: Nothing is cut off or needs sideways scrolling. The text is saved and the leaf shows in its new place.

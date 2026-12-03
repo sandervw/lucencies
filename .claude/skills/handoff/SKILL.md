@@ -77,4 +77,6 @@ Nothing is queued; the CEO names the next work.
 - The landing page's words sit inside the Sample's card; `main.tsx` hands them to `SampleStory`.
 - Scrollbars are styled by `::-webkit-scrollbar`; a `scrollbar-color` on any box turns that styling off in Chrome.
 - A cut-out's shape sits a few pixels inside its box.
-- Generate a new background painting with the `image` skill.
+- Generate a new background painting with the `image` skill, then save it as AVIF at quality 55, with a 3:4 middle crop for tall screens and a 32 px inline sketch in `sparse.css`.
+- `index.html` sets the remembered theme before the first paint; `ThemeToggle` keeps the same `theme` key.
+- Fonts are self-hosted in `src/web/fonts/`; `index.html` preloads the two that every screen uses.

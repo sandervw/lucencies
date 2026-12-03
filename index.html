@@ -6,6 +6,12 @@
     <title>Lucencies</title>
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta name="description" content="Write fiction inside a structure, each leaf under a hard word limit." />
+    <!-- The remembered theme, set before the first paint -->
+    <script>
+      if (localStorage.getItem("theme") === "light") document.documentElement.dataset.theme = "light";
+    </script>
+    <link rel="preload" href="/src/web/fonts/poppins-400-latin.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/src/web/fonts/grandstander-800-latin.woff2" as="font" type="font/woff2" crossorigin />
   </head>
   <body>
     <div id="root"></div>

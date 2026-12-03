@@ -99,7 +99,8 @@ src/
     landing/ lists/ tree-editor/ account/ pricing/ legal/
     api-client/         the only fetch calls
     frame/              top bar, search, theme toggle, carrying, landing spots, archive area, bin, both sidebars, Turnstile, icons, cut-outs
-    backgrounds/        the painting behind every screen, one per theme
+    backgrounds/        the painting behind every screen, one per theme, and its middle for tall screens
+    fonts/              Poppins and Grandstander, served from this site
     sparse.css          the only stylesheet
   api/                  Hono entry, routes/, guards/, stores/, auth/
   db/                   schema.ts, auth-schema.ts
