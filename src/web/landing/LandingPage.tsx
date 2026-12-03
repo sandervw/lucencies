@@ -1,4 +1,3 @@
-import { useEffect } from "react";
 import type { ReactNode } from "react";
 
 import { useSession } from "../api-client/index";
@@ -38,14 +37,10 @@ export const LandingOutro = () => (
   </div>
 );
 
-/** The landing screen around the Sample; a Writer goes straight to Stories. */
+/** The landing screen around the Sample; the Worker sends Writers to Stories. */
 export function LandingPage({ sample }: { readonly sample: ReactNode }): React.ReactElement {
-  const session = useSession();
-  useEffect(() => {
-    if (session.status === "signed-in") window.location.replace("/stories");
-  }, [session.status]);
   return (
-    <Frame session={session}>
+    <Frame session={useSession()}>
       <main className="page-reading">{sample}</main>
     </Frame>
   );
