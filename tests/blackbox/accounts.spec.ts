@@ -41,7 +41,9 @@ test("UC-06 Log in", async ({ page }) => {
   await submitLogIn(page, address, startingPassword);
   await expect(page).toHaveURL(/\/stories$/);
   await expect(page.getByRole("link", { name: "Sign up" })).toHaveCount(0);
-  await page.goto("/");
+  const home = await page.goto("/");
+  // The server redirects, so the landing page is never sent
+  expect(home?.request().redirectedFrom()?.url()).toMatch(/\/$/);
   await expect(page).toHaveURL(/\/stories$/);
   await expect(page.getByRole("link", { name: "Sign up" })).toHaveCount(0);
 });

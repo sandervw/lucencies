@@ -68,6 +68,7 @@ JSON; errors are `{ error: { code, message } }`; missing or foreign objects retu
 
 | Method | Path | Auth | Checks |
 |---|---|---|---|
+| GET | `/` | optional session | Redirects a Writer to `/stories`; anyone else gets the landing page |
 | ALL | `/api/auth/*` | Better Auth | Rate limit and Turnstile on sign-in, sign-up, reset, resend verification; rate limit on Google sign-in |
 | GET | `/api/sign-in-options` | none | Whether Google sign-in is on |
 | GET | `/api/me` | session | Plan, Billing period, Word total, Word allowance |

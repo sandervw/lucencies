@@ -9,7 +9,7 @@ Expected: A "Check your email" page/overlay shows with a resend link. A verifica
 Expected: The email shows as verified.
 
 **UC-06 Log in.** Pre: verified account. Steps: Enter email and password, then open the home address.
-Expected: The Writer lands in Stories both times, with no Sign up button.
+Expected: The Writer lands in Stories both times, with no Sign up button, and the landing page never shows.
 
 **UC-07 Wrong password.** Steps: Log in with a wrong password, and again with an email that has no account.
 Expected: An error shows. The wording is the same for both cases.

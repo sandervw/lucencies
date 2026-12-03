@@ -2,6 +2,7 @@ import { Hono } from "hono";
 
 import { NOT_FOUND, apiError } from "./api-error";
 import type { AppEnvironment } from "./app-environment";
+import { createAuth } from "./auth/create-auth";
 import { googleKeysFor } from "./auth/google";
 import { isProductionHost } from "./hosts";
 import { authRoutes } from "./routes/auth";
@@ -37,6 +38,13 @@ app.get("/api/health", async (context) => {
 
 // The sign-in screens show "Continue with Google" only when this is true.
 app.get("/api/sign-in-options", (context) => context.json({ google: googleKeysFor(context.env) !== undefined }));
+
+// A Writer skips the landing page before it ever paints.
+app.get("/", async (context) => {
+  const auth = createAuth(context.env, context.req.url, (promise) => context.executionCtx.waitUntil(promise));
+  const found = await auth.api.getSession({ headers: context.req.raw.headers });
+  return found ? context.redirect("/stories") : context.env.ASSETS.fetch(context.req.raw);
+});
 
 app.route("/api/auth", authRoutes);
 app.route("/api/local-mail", localMailRoutes);
