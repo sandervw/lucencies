@@ -19,6 +19,11 @@ test("UC-53 Theme", async ({ page }) => {
 
   await page.getByRole("button", { name: "Switch to the light theme", exact: true }).click();
   await expectBackground(page, LIGHT_BACKGROUND);
+  await page.route("**/*", (route) => (route.request().resourceType() === "script" ? route.abort() : route.continue()));
+  await page.reload();
+  // With no script loaded, the page starts in the light theme
+  await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
+  await page.unrouteAll();
   await page.reload();
   await expect(page.getByRole("heading", { name: "Stories" })).toBeVisible();
   await expectBackground(page, LIGHT_BACKGROUND);
