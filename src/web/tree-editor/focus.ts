@@ -16,4 +16,10 @@ function watchHash(notify: () => void): () => void {
 }
 
 /** The ID the address names; empty when it names none. */
-export const useFocusedId = (): string => useSyncExternalStore(watchHash, () => window.location.hash.slice(1));
+export const useFocusedId = (): string =>
+  useSyncExternalStore(
+    watchHash,
+    () => window.location.hash.slice(1),
+    // A built page names no Node; the browser then reads the hash.
+    () => "",
+  );

@@ -16,7 +16,7 @@ A card is carried by a drag, or by a tap on its grip. While it is carried, landi
 
 | Area | File | UC IDs |
 |---|---|---|
-| Try it as a visitor | [visitor.md](visitor.md) | UC-01 to UC-03 |
+| Try it as a visitor | [visitor.md](visitor.md) | UC-01 to UC-03, UC-57 |
 | Accounts | [accounts.md](accounts.md) | UC-04 to UC-13 |
 | Templates | [templates.md](templates.md) | UC-14 to UC-20 |
 | Stories and word limits | [stories.md](stories.md) | UC-21 to UC-32 |

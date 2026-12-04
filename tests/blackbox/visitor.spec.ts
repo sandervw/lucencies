@@ -72,3 +72,34 @@ test("UC-56 Terms and Privacy", async ({ page }) => {
     await expect(page.getByRole("main")).toContainText("Lucencies");
   }
 });
+
+test("UC-57 Search engines find the public pages", async ({ page, request }) => {
+  const robots = await request.get("/robots.txt");
+  expect(robots.headers()["content-type"]).toContain("text/plain");
+  const robotsText = await robots.text();
+  expect(robotsText).toMatch(/^Allow: \/$/m);
+  const sitemapUrl = /^Sitemap: (\S+)$/m.exec(robotsText)?.[1] ?? "";
+  expect(new URL(sitemapUrl).pathname).toBe("/sitemap.xml");
+
+  const sitemap = await request.get("/sitemap.xml");
+  expect(sitemap.headers()["content-type"]).toContain("xml");
+  const listed = [...(await sitemap.text()).matchAll(/<loc>([^<]+)<\/loc>/g)].map((match) => new URL(match[1] ?? "").pathname);
+  expect(listed).toEqual(["/", "/pricing", "/terms", "/privacy"]);
+
+  const titles = new Set<string>();
+  for (const path of listed) {
+    await page.goto(path);
+    titles.add(await page.title());
+    await expect(page.locator('link[rel="canonical"]')).toHaveAttribute("href", new URL(path, page.url()).href);
+    await expect(page.locator('meta[name="robots"]')).toHaveCount(0);
+  }
+  expect(titles.size).toBe(listed.length);
+
+  await page.goto("/stories");
+  await expect(page.locator('meta[name="robots"]')).toHaveAttribute("content", "noindex");
+
+  const missing = await page.goto("/no-such-page");
+  expect(missing?.status()).toBe(404);
+  await expect(page.getByRole("heading", { name: "Page not found" })).toBeVisible();
+  await expect(page.locator('meta[name="robots"]')).toHaveAttribute("content", "noindex");
+});
