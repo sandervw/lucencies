@@ -95,8 +95,9 @@ test("UC-57 Search engines find the public pages", async ({ page, request }) => 
   }
   expect(titles.size).toBe(listed.length);
 
-  await page.goto("/stories");
-  await expect(page.locator('meta[name="robots"]')).toHaveAttribute("content", "noindex");
+  // Read as a crawler; a browser at Stories moves to log in.
+  const stories = await request.get("/stories");
+  expect(await stories.text()).toContain('<meta name="robots" content="noindex">');
 
   const missing = await page.goto("/no-such-page");
   expect(missing?.status()).toBe(404);
