@@ -59,14 +59,19 @@ function describe(shell: Response, page: Page, address: URL, status: number): Re
     .on("title", { element: (title) => void title.setInnerContent(page.title) })
     .on('meta[name="description"]', { element: (meta) => void meta.setAttribute("content", page.description) })
     .on("head", { element: (head) => void head.append(headTags(page, address.href), { html: true }) })
-    .on("#root", { element: (root) => void (isHome ? undefined : root.setInnerContent("")) })
+    .on("#root", {
+      element: (root) => {
+        if (!isHome) root.setInnerContent("");
+      },
+    })
     .transform(new Response(shell.body, { status, headers }));
 }
 
 /** A page, a public file, or Not Found with a 404. */
 export async function servePage(assets: Fetcher, request: Request): Promise<Response> {
   const url = new URL(request.url);
-  const address = new URL(url.pathname.replace(/(.)\/$/, "$1"), url.origin);
+  // Joined, never resolved: a path like "//other.host" stays a path.
+  const address = new URL(`${url.origin}${url.pathname.replace(/(.)\/$/, "$1")}`);
   const page = pageAt(address.pathname);
   const shell = () => assets.fetch(new URL("/", url));
   if (page !== undefined) return describe(await shell(), page, address, 200);

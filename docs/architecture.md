@@ -106,6 +106,7 @@ src/
   api/                  Hono entry, routes/, guards/, stores/, auth/
   db/                   schema.ts, auth-schema.ts
 migrations/             Drizzle SQL
+scripts/prerender.mjs   builds the home page's HTML after vite build
 tests/
   blackbox/             Playwright specs, one per use case
   integration/          storage, auth, billing, older Format versions
