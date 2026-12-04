@@ -5,6 +5,7 @@ import type { AppEnvironment } from "./app-environment";
 import { createAuth } from "./auth/create-auth";
 import { googleKeysFor } from "./auth/google";
 import { isProductionHost } from "./hosts";
+import { servePage, sitemap } from "./pages";
 import { authRoutes } from "./routes/auth";
 import { billingRoutes } from "./routes/billing";
 import { localMailRoutes } from "./routes/local-mail";
@@ -43,8 +44,10 @@ app.get("/api/sign-in-options", (context) => context.json({ google: googleKeysFo
 app.get("/", async (context) => {
   const auth = createAuth(context.env, context.req.url, (promise) => context.executionCtx.waitUntil(promise));
   const found = await auth.api.getSession({ headers: context.req.raw.headers });
-  return found ? context.redirect("/stories") : context.env.ASSETS.fetch(context.req.raw);
+  return found ? context.redirect("/stories") : servePage(context.env.ASSETS, context.req.raw);
 });
+
+app.get("/sitemap.xml", (context) => sitemap(new URL(context.req.url).origin));
 
 app.route("/api/auth", authRoutes);
 app.route("/api/local-mail", localMailRoutes);
@@ -52,6 +55,9 @@ app.route("/api/me", meRoutes);
 app.route("/api/trees", treeRoutes);
 app.route("/api/billing", billingRoutes);
 app.route("/api/webhooks/stripe", stripeWebhookRoutes);
+
+// Any other address is a page, a public file, or Not Found.
+app.get("*", (context) => (context.req.path.startsWith("/api/") ? context.notFound() : servePage(context.env.ASSETS, context.req.raw)));
 
 /** The Worker entry; tests call its request(). */
 export default app;

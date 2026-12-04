@@ -31,7 +31,7 @@ In the dashboard (Workers & Pages > `lucencies` > Settings > Build):
 - **Rate limiters:** `AUTH_RATE_LIMITER` allows 10 guarded auth posts a minute per address and path; `WRITER_RATE_LIMITER` allows 300 signed-in requests a minute per Writer.
 - **Required secrets:** a deploy fails without the secrets listed under `secrets.required`.
 - **Production host:** in production the Worker answers 404 on any origin but `https://lucencies.com` (`src/api/hosts.ts`). `www.lucencies.com` redirects to it.
-- **Static assets:** the Vite build, served as a single-page app. Paths under `/api/` run the Worker first.
+- **Static assets:** the Vite build. The Worker runs first on every path but `/assets/*`; see [Pages and search engines](#pages-and-search-engines).
 - **Observability** is on for both.
 
 `GET /api/health` reads D1 and answers `{"status":"ok"}`:
@@ -39,6 +39,13 @@ In the dashboard (Workers & Pages > `lucencies` > Settings > Build):
 ```bash
 curl https://lucencies.com/api/health
 ```
+
+## Pages and search engines
+
+- **Pages:** `src/api/pages.ts` lists every page. The Worker serves each with its own title and description, plus a canonical link for a listed page or `noindex` for the rest. A public file is served as is; any other path gets the Not Found page with a 404. A new screen goes in that list too.
+- **Home:** `npm run build` runs `scripts/prerender.mjs`, which builds the home page's HTML into `dist/client/index.html`. Other pages get an empty root.
+- **Sitemap:** the Worker builds `/sitemap.xml` from the listed pages. `public/robots.txt` allows every crawler, blocks `/api/`, and names the sitemap.
+- **Zone:** Crawler Hints is on. A Single Redirect rule sends `http` and `https` `www.lucencies.com` to `https://lucencies.com` in one 301, keeping path and query. Every zone in the account has the same rule.
 
 ## No indexing on workers.dev
 

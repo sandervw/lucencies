@@ -7,7 +7,7 @@
     "db:generate": "drizzle-kit generate",
     "db:migrate:local": "wrangler d1 migrations apply lucencies --local",
     "dev": "vite dev",
-    "build": "vite build",
+    "build": "vite build && node scripts/prerender.mjs",
     "check:architecture": "depcruise src tests --config .dependency-cruiser.cjs",
     "test": "vitest run",
     "test:blackbox": "playwright test --config tests/blackbox/playwright.config.ts",

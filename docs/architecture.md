@@ -15,8 +15,8 @@ Neither context imports the other. A shell calls contexts in turn and passes pla
 
 | Shell | Runs in | Imports | Does |
 |---|---|---|---|
-| `src/web/` | browser | React, TipTap, dnd-kit, core | Screens, the API client, Turnstile, file download and upload, the Sample |
-| `src/api/` | Worker | Hono, Better Auth, Drizzle, Stripe SDK, Resend, core, `src/db/` | Routes, sessions, ownership, stores, webhooks |
+| `src/web/` | browser; home is also rendered at build | React, TipTap, dnd-kit, core | Screens, the API client, Turnstile, file download and upload, the Sample |
+| `src/api/` | Worker | Hono, Better Auth, Drizzle, Stripe SDK, Resend, core, `src/db/` | Routes, sessions, ownership, stores, webhooks, page titles, the sitemap |
 | `src/db/` | Worker | Drizzle, core types | Schema and migrations only |
 
 **Rules.** `.dependency-cruiser.cjs` holds the import rules; `npm run check:architecture` fails CI on a breach. Core imports only `zod`. It never touches `fetch`, `Date`, `Math.random`, `crypto`, the DOM, or `console`; the architecture review checks that. Wire shapes are exported from core. No `utils`, `helpers`, `manager`, `common`, `shared`, `misc`, or `data` modules.
@@ -106,6 +106,7 @@ src/
   api/                  Hono entry, routes/, guards/, stores/, auth/
   db/                   schema.ts, auth-schema.ts
 migrations/             Drizzle SQL
+scripts/prerender.mjs   builds the home page's HTML after vite build
 tests/
   blackbox/             Playwright specs, one per use case
   integration/          storage, auth, billing, older Format versions

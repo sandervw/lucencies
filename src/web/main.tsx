@@ -1,6 +1,6 @@
 import { StrictMode } from "react";
 import type { ReactElement } from "react";
-import { createRoot } from "react-dom/client";
+import { createRoot, hydrateRoot } from "react-dom/client";
 
 import { AccountPage, CheckEmailPage, EmailVerifiedPage, ForgotPasswordPage, LoginPage, ResetPasswordPage, SignupPage } from "./account/index";
 import { NotFoundPage, drawCutouts } from "./frame/index";
@@ -42,4 +42,7 @@ const listedScreen = SCREENS[path] ?? (() => <NotFoundPage />);
 const screen = treeId === undefined ? listedScreen : () => <TreeEditorPage treeId={treeId} />;
 
 drawCutouts();
-createRoot(rootElement).render(<StrictMode>{screen()}</StrictMode>);
+const app = <StrictMode>{screen()}</StrictMode>;
+// Home arrives built by scripts/prerender.mjs; React takes over its HTML.
+if (rootElement.hasChildNodes()) hydrateRoot(rootElement, app);
+else createRoot(rootElement).render(app);
