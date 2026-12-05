@@ -12,6 +12,7 @@ import { localMailRoutes } from "./routes/local-mail";
 import { meRoutes } from "./routes/me";
 import { stripeWebhookRoutes } from "./routes/stripe-webhooks";
 import { treeRoutes } from "./routes/trees";
+import { securityHeaders } from "./security-headers";
 
 const app = new Hono<AppEnvironment>();
 
@@ -21,6 +22,8 @@ app.onError((error, context) => {
   console.error(`${context.req.method} ${context.req.path} failed`, error);
   return context.json(apiError("server_error", "Something went wrong. Try again."), 500);
 });
+
+app.use(securityHeaders);
 
 // Old production versions on Version URLs must not reach production data.
 app.use(async (context, next) => {
