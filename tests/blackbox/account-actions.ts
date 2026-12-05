@@ -1,4 +1,4 @@
-import { expect, type Page } from "@playwright/test";
+import { type APIResponse, expect, type Page, test } from "@playwright/test";
 
 /** The password every fresh test account starts with. */
 export const startingPassword = "starting-password-1";
@@ -8,13 +8,14 @@ export function freshEmail(label: string): string {
   return `${label}-${crypto.randomUUID()}@example.test`;
 }
 
-/** Sends a random client address so rate limits stay per test. */
-export async function useOwnClientAddress(page: Page): Promise<void> {
+/** Sends and returns a random client address; rate limits stay per test. */
+export async function useOwnClientAddress(page: Page): Promise<string> {
   const octet = () => Math.floor(Math.random() * 250) + 1;
   const address = `10.${octet()}.${octet()}.${octet()}`;
   await page.route("**/api/**", async (route) => {
     await route.continue({ headers: { ...route.request().headers(), "cf-connecting-ip": address } });
   });
+  return address;
 }
 
 /** Returns every captured mail sent to the address, oldest first. */
@@ -45,12 +46,21 @@ export async function submitSignUp(page: Page, address: string, password = start
   await page.getByRole("button", { name: "Sign up" }).click();
 }
 
+/** Posts to an auth endpoint as the client, skipping the bot-check wait. */
+export async function postAuth(page: Page, path: string, clientAddress: string, data: object): Promise<APIResponse> {
+  const origin = String(test.info().project.use.baseURL);
+  const headers = { origin, "cf-connecting-ip": clientAddress, "x-turnstile-token": "test" };
+  return page.request.post(`/api/auth/${path}`, { headers, data });
+}
+
 /** Signs up a fresh account, verifies it, and returns its email. */
 export async function signUpAndVerify(page: Page, label: string): Promise<string> {
-  await useOwnClientAddress(page);
+  const clientAddress = await useOwnClientAddress(page);
   const address = freshEmail(label);
-  await submitSignUp(page, address);
-  await expect(page.getByRole("heading", { name: "Check your email" })).toBeVisible();
+  // UC-04 tests the sign-up form; other tests only need the account.
+  const data = { email: address, password: startingPassword, name: label, callbackURL: "/email-verified" };
+  const signedUp = await postAuth(page, "sign-up/email", clientAddress, data);
+  expect(signedUp.ok(), await signedUp.text()).toBe(true);
   await page.goto(await linkFromMail(page, address, /verify/i));
   await expect(page.getByText(`Your email ${address} is verified.`)).toBeVisible();
   return address;

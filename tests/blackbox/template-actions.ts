@@ -10,7 +10,7 @@ export async function startDrag(page: Page, source: Locator): Promise<void> {
   if (from === null) throw new Error("drag source is not visible");
   await page.mouse.move(from.x + from.width / 2, from.y + from.height / 2);
   await page.mouse.down();
-  await page.mouse.move(from.x + from.width / 2 + 10, from.y + from.height / 2 + 20, { steps: 8 });
+  await page.mouse.move(from.x + from.width / 2 + 10, from.y + from.height / 2 + 20, { steps: 3 });
 }
 
 /** Follows a point of the target while lists scroll, then releases. */
@@ -22,8 +22,8 @@ export async function finishDrag(page: Page, target: Locator, verticalFraction =
     if (into === null) throw new Error("drag target is not visible");
     const targetY = into.y + into.height * verticalFraction;
     // A target below the screen is reached by scrolling at its edge.
-    await page.mouse.move(into.x + into.width / 2, Math.min(targetY, lowestY), { steps: 10 });
-    await page.waitForTimeout(250);
+    await page.mouse.move(into.x + into.width / 2, Math.min(targetY, lowestY), { steps: 4 });
+    await page.waitForTimeout(80);
     if (Math.abs(targetY - lastY) < 2) break;
     lastY = targetY;
   }
