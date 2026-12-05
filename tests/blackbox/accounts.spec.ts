@@ -4,6 +4,7 @@ import {
   freshEmail,
   linkFromMail,
   logOut,
+  postAuth,
   readMail,
   signUpAndVerify,
   startingPassword,
@@ -89,16 +90,16 @@ test("UC-09 Forgot password", async ({ page }) => {
 });
 
 test("UC-11 Too many attempts", async ({ page }) => {
-  test.setTimeout(120_000);
-  await useOwnClientAddress(page);
-  const address = freshEmail("uc11");
-  let refused = false;
-  for (let attempt = 0; attempt < 30 && !refused; attempt += 1) {
-    await submitLogIn(page, address, "wrong-password-every-time");
-    await expect(page.getByRole("alert")).not.toBeEmpty();
-    refused = /try again later/i.test(await page.getByRole("alert").innerText());
+  const clientAddress = await useOwnClientAddress(page);
+  const wrongLogIn = { email: freshEmail("uc11"), password: "wrong-password-every-time" };
+  // Quick wrong attempts use up the allowance; the form shows the refusal.
+  let status = 0;
+  for (let attempt = 0; attempt < 30 && status !== 429; attempt += 1) {
+    status = (await postAuth(page, "sign-in/email", clientAddress, wrongLogIn)).status();
   }
-  expect(refused).toBe(true);
+  expect(status).toBe(429);
+  await submitLogIn(page, wrongLogIn.email, wrongLogIn.password);
+  await expect(page.getByRole("alert")).toContainText(/try again later/i);
 });
 
 test("UC-12 No Google on previews", async ({ page }) => {
