@@ -1,7 +1,7 @@
 // Headers that stop other sites framing, sniffing, or injecting into pages.
 
 import type { MiddlewareHandler } from "hono";
-import { secureHeaders } from "hono/secure-headers";
+import { NONCE, secureHeaders } from "hono/secure-headers";
 
 import type { AppEnvironment } from "./app-environment";
 import { isLocalHost } from "./hosts";
@@ -12,7 +12,9 @@ const THEME_SCRIPT = "'sha256-qVijiMzc9Khdyb4ZUFAZO2Ox4TsfHZ60YxvElZr8YQg='";
 
 const contentSecurityPolicy = {
   defaultSrc: ["'self'"],
-  scriptSrc: ["'self'", THEME_SCRIPT, TURNSTILE],
+  // Cloudflare stamps this nonce on the bot-detection and analytics scripts it injects.
+  scriptSrc: ["'self'", NONCE, THEME_SCRIPT, TURNSTILE, "https://static.cloudflareinsights.com"],
+  connectSrc: ["'self'", "https://cloudflareinsights.com"],
   frameSrc: [TURNSTILE],
   styleSrc: ["'self'", "'unsafe-inline'"],
   imgSrc: ["'self'", "data:"],
