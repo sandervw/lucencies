@@ -25,7 +25,6 @@ Nothing is queued; the CEO names the next work.
 
 ## Parked
 
-- The licence. `README.md` and `package.json` say ISC.
 - Sharing a Story or Template, and text search.
 - The phone layout is checked only in an emulated phone.
 - A paste that passes a Leaf's Room is refused whole.
@@ -41,7 +40,7 @@ Nothing is queued; the CEO names the next work.
 - Every comment is 12 words or fewer; the edit hook counts them.
 - Every push to `main` deploys through Cloudflare Workers Builds; every other branch gets a Preview.
 - `compatibility_date` cannot pass what the pinned `@cloudflare/vitest-plugin` runtime supports, or `npm test` fails to start.
-- After a change to `wrangler.jsonc`, run `npm run types` and commit `worker-configuration.d.ts`; `npm run typecheck` fails on a stale one.
+- After a change to `wrangler.jsonc` or a wrangler upgrade, run `npm run types` and commit `worker-configuration.d.ts`; `npm run typecheck` fails on a stale one.
 - A binding goes in `wrangler.jsonc` twice: at the top level and under `previews`.
 - A schema change needs `npm run db:generate`, then the migration on the Preview D1 (`docs/deployment.md`), then the CEO's yes for production.
 - D1 allows 100 bound parameters a statement; `src/api/stores/trees.ts` chunks its inserts and deletes.
