@@ -155,6 +155,11 @@ export function isRoot(place: Place): boolean {
   return place.parent === undefined;
 }
 
+/** True for a Template's Branch, the only Node a Writer weights. */
+export function takesWordWeight(kind: TreeKind, place: Place): boolean {
+  return kind === "template" && !isRoot(place);
+}
+
 /** True for a Story's Node under the Root with no children. */
 export function isLeaf(kind: TreeKind, place: Place): boolean {
   return kind === "story" && !isRoot(place) && place.node.children.length === 0;

@@ -17,6 +17,7 @@ export {
   createdNameOf,
   isLeaf,
   isRoot,
+  takesWordWeight,
   placeOf,
   templateNodeSchema,
   treeSchema,

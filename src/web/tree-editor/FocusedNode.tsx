@@ -2,7 +2,7 @@ import { useDraggable } from "@dnd-kit/core";
 import type { ReactNode } from "react";
 
 import { listPathOf } from "../api-client/index";
-import { isLeaf, isRoot, type Place, type Tree } from "../../core/trees/index";
+import { isLeaf, isRoot, takesWordWeight, type Place, type Tree } from "../../core/trees/index";
 
 import { DragHandle, Icon, useCarriedClass } from "../frame/index";
 
@@ -28,8 +28,7 @@ interface FocusedNodeProps {
 // A Story Root's Word limit, or a Template Node's Word weight.
 const NumberField = ({ place, actions }: Pick<FocusedNodeProps, "place" | "actions">) => {
   const { tree } = actions;
-  const isTop = isRoot(place);
-  if (isTop && tree.kind === "story") {
+  if (isRoot(place) && tree.kind === "story") {
     return (
       <div className="card-header">
         <span className="card-description">Word limit</span>
@@ -37,7 +36,7 @@ const NumberField = ({ place, actions }: Pick<FocusedNodeProps, "place" | "actio
       </div>
     );
   }
-  if (isTop || tree.kind === "story") return null;
+  if (!takesWordWeight(tree.kind, place)) return null;
   return (
     <div className="card-header">
       <span className="card-description">Word weight</span>
