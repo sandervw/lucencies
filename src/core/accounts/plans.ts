@@ -9,11 +9,16 @@ export type Plan = (typeof PLANS)[number];
 const WORD_ALLOWANCES: Readonly<Record<Plan, number>> = { free: 25_000, paid: 2_000_000 };
 
 /** The most Trees of one kind a Writer may hold. */
-export const TREE_CAP = 200;
+const TREE_CAP = 200;
 
 /** Whether a Writer holding this many Trees may add one. */
 export function mayAddTree(treeCount: number): boolean {
   return treeCount < TREE_CAP;
+}
+
+/** What a Writer reads at the Tree cap, naming the kind. */
+export function treeCapRefusalFor(kindName: string): string {
+  return `You can keep ${TREE_CAP} ${kindName}. Delete one to add another.`;
 }
 
 /** The most words a Plan stores across all Stories. */

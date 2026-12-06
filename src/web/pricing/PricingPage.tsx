@@ -27,7 +27,7 @@ const WriterUpgrade = () => {
   const { account } = useAccount();
   const [problem, setProblem] = useState<string>();
   if (account.status !== "ready") return null;
-  if (!canUpgradeFrom(account.usage.plan)) {
+  if (!canUpgradeFrom(account.meResponse.plan)) {
     return (
       <a className="link" href="/account">
         This is your plan. Manage it on your Account page.

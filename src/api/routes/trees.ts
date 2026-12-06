@@ -6,14 +6,15 @@ import * as validation from "zod";
 import {
   STORAGE_CEILING_BYTES,
   STORAGE_REFUSAL,
-  TREE_CAP,
   allowanceRefusalFor,
   mayAddTree,
+  treeCapRefusalFor,
   wordCeilingFor,
   type Plan,
 } from "../../core/accounts/index";
 import {
   TREE_KINDS,
+  TREE_KIND_NAMES,
   addFromTemplate,
   applyEdit,
   editSchema,
@@ -30,7 +31,6 @@ import {
   type NewTree,
   type Refusal,
   type Tree,
-  type TreeKind,
 } from "../../core/trees/index";
 import { NOT_FOUND, apiError } from "../api-error";
 import type { AppEnvironment } from "../app-environment";
@@ -53,8 +53,6 @@ import { planAndWordTotalOf, type PassedCeiling } from "../stores/write-guard";
 const BODY_BYTE_CAP = 256 * 1024;
 // An imported Story or Template file, JSON-escaped.
 const NEW_TREE_BYTE_CAP = 2 * 1024 * 1024;
-
-const KIND_NAMES: Readonly<Record<TreeKind, string>> = { template: "Templates", story: "Stories" };
 
 const listQuery = validation.object({
   kind: validation.enum(TREE_KINDS),
@@ -149,8 +147,7 @@ export const treeRoutes = new Hono<AppEnvironment>()
     const database = context.env.DATABASE;
     const kind = kindMadeBy(body.value);
     if (!mayAddTree(await countTrees(ownerId, database, kind))) {
-      const message = `You can keep ${TREE_CAP} ${KIND_NAMES[kind]}. Delete one to add another.`;
-      return context.json(apiError("tree_cap", message), 409);
+      return context.json(apiError("tree_cap", treeCapRefusalFor(TREE_KIND_NAMES[kind].many)), 409);
     }
     const made = await makeTree(ownerId, database, body.value);
     if (made === undefined) {

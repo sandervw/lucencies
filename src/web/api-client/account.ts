@@ -14,7 +14,7 @@ const parseUrl = (body: unknown): string => urlBody.parse(body).url;
 export type Account =
   | Readonly<{ status: "loading" }>
   | Readonly<{ status: "failed" }>
-  | Readonly<{ status: "ready"; usage: MeResponse }>;
+  | Readonly<{ status: "ready"; meResponse: MeResponse }>;
 
 /** The signed-in Writer's Plan, Billing period, and words. */
 export function getMe(): Promise<MeResponse> {
@@ -26,7 +26,7 @@ export const useAccount = (): Readonly<{ account: Account; reload: () => void }>
   const [account, setAccount] = useState<Account>({ status: "loading" });
   const reload = useCallback(() => {
     getMe().then(
-      (usage) => setAccount({ status: "ready", usage }),
+      (meResponse) => setAccount({ status: "ready", meResponse }),
       (error: unknown) => {
         console.error("Couldn't load the account", error);
         setAccount({ status: "failed" });

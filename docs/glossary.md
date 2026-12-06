@@ -12,6 +12,7 @@ The ubiquitous language of Lucencies, one line per term, grouped by bounded cont
 - **Leaf:** a Story's Node under the Root with no children; its text is the writing. Every Node added to a Story starts as a Leaf, becomes a Branch when it gains a child, and is a Leaf again when it loses its last one.
 - **Level:** a Node's distance from the top; the Root is level 1; a Story goes down to level 6 and a Template to level 5.
 - **Template:** a reusable Tree of Branches, with no Leaves, that gives a Story its structure, notes, and Word weights.
+- **Template Node:** any Node of a Template; the Shelf offers them, and Add from Template copies one.
 - **Story:** a Tree that holds the writing; started empty, from a Template, or from a Story file.
 - **Start from Template:** copy a whole Template into a new Story, adding one Blank leaf under each Node that has no children.
 - **Add from Template:** copy one Node of a Template, with everything under it, under a Node of an existing Story, the same way.
@@ -21,7 +22,7 @@ The ubiquitous language of Lucencies, one line per term, grouped by bounded cont
 - **Blank leaf:** the empty Leaf, named "Untitled", that a Template copy adds.
 - **Word count:** the words in a Leaf's text; a Branch's or Story's count is the sum of its Leaves.
 - **Word limit:** the most words a Node may hold; the Writer sets a Story's, and every other Node's is its parent's limit times its Word weight.
-- **Word weight:** a Node's share of its parent's Word limit, 1 to 100 percent.
+- **Word weight:** a Node's share of its parent's Word limit, 1 to 100 percent; set on a Template's Branches and copied into a Story.
 - **Room:** the words a Leaf may still take before it or any ancestor reaches its Word limit.
 - **Full:** a Leaf with no Room; it accepts only edits that lower its Word count.
 - **Over:** a Leaf whose Word count is above its Word limit, after an import, a lowered limit, or a Branch turning back into a Leaf.
@@ -30,7 +31,7 @@ The ubiquitous language of Lucencies, one line per term, grouped by bounded cont
 - **Tally:** what a Story shows beside a Node: its Word count, Word limit, Room, Fill, and Done.
 - **Archive:** the list of Stories a Writer moved out of the Stories list. To archive a Story moves it there, and to restore it moves it back.
 - **Edit:** one change to a Tree, applied by core.
-- **Refusal:** core's answer to an Edit that breaks a rule, carrying the reason.
+- **Refusal:** the answer to a change that breaks a rule, carrying the reason.
 - **Sample:** the Story a Visitor edits on the landing page, held in the browser and never saved.
 - **Story file:** a Story as Markdown, either with headings (Node names as headings, importable) or text only (Leaf texts in order).
 - **Template file:** a Template as JSON, carrying its Format version.
@@ -39,7 +40,7 @@ The ubiquitous language of Lucencies, one line per term, grouped by bounded cont
 ## Accounts
 
 - **Visitor:** a person with no account.
-- **Writer:** a person with an account.
+- **Writer:** a person with an account; `writerId` in code.
 - **Plan:** `free` or `paid`; the only thing allowance checks read.
 - **Word allowance:** the most words a Plan lets a Writer store across all Stories, archived ones included.
 - **Word total:** the words a Writer stores across all Stories now.

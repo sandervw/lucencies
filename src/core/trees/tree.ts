@@ -8,6 +8,12 @@ export const TREE_KINDS = ["template", "story"] as const;
 /** Whether a Tree is a Template or a Story. */
 export type TreeKind = (typeof TREE_KINDS)[number];
 
+/** Each kind's name as a Writer reads it, one and many. */
+export const TREE_KIND_NAMES: Readonly<Record<TreeKind, Readonly<{ one: string; many: string }>>> = {
+  template: { one: "Template", many: "Templates" },
+  story: { one: "Story", many: "Stories" },
+};
+
 /** One element of a Tree; its children are in order. */
 export type Node = Readonly<{
   id: string;
@@ -95,16 +101,16 @@ export const treeSummarySchema = validation.strictObject({
 /** One card of the Templates or Stories list. */
 export type TreeSummary = validation.infer<typeof treeSummarySchema>;
 
-/** One Node under a Template's Root, as a Story's shelf lists it. */
-export const templateBranchSchema = validation.strictObject({
-  id: validation.string(),
+/** A Template Node on the wire. */
+export const templateNodeSchema = validation.strictObject({
   templateId: validation.string(),
+  nodeId: validation.string(),
   name: validation.string(),
   text: validation.string(),
 });
 
-/** A Template Node a Writer may copy into a Story. */
-export type TemplateBranch = validation.infer<typeof templateBranchSchema>;
+/** A Template's Root or Branch, as the Shelf offers it. */
+export type TemplateNode = validation.infer<typeof templateNodeSchema>;
 
 /** A Tree as the API sends it. */
 export const treeSchema: validation.ZodType<Tree> = validation.strictObject({
@@ -144,9 +150,19 @@ export function treeAround(id: string, kind: TreeKind, root: Node): Tree {
   return { id, kind, formatVersion: CURRENT_FORMAT_VERSION, wordLimit: null, archived: false, root };
 }
 
+/** True for the top Node, which has no parent. */
+export function isRoot(place: Place): boolean {
+  return place.parent === undefined;
+}
+
+/** True for a Template's Branch, the only Node a Writer weights. */
+export function takesWordWeight(kind: TreeKind, place: Place): boolean {
+  return kind === "template" && !isRoot(place);
+}
+
 /** True for a Story's Node under the Root with no children. */
 export function isLeaf(kind: TreeKind, place: Place): boolean {
-  return kind === "story" && place.parent !== undefined && place.node.children.length === 0;
+  return kind === "story" && !isRoot(place) && place.node.children.length === 0;
 }
 
 /** The Node rebuilt with one descendant changed. */

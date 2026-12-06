@@ -15,6 +15,11 @@ export type Tally = Readonly<{
   isDone: boolean;
 }>;
 
+/** A whole number as shown to a Writer, like 25,000. */
+export function formatWords(words: number): string {
+  return words.toLocaleString("en-US");
+}
+
 /** The words in a text: runs of non-space characters. */
 export function countWords(text: string): number {
   return text.match(/\S+/g)?.length ?? 0;

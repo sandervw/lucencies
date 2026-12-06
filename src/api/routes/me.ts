@@ -15,14 +15,15 @@ import type { AppEnvironment } from "../app-environment";
 import { createAuth } from "../auth/create-auth";
 import { capBodySize, parseBody } from "../guards/request-body";
 import { requireWriter } from "../guards/session";
-import { deleteWriter, getBillingAccount, wordTotalOf } from "../stores/billing-accounts";
+import { wordTotalOf } from "../stores/write-guard";
+import { deleteWriter, loadWriterBilling } from "../stores/writers";
 import { createStripe } from "../stripe-client";
 
 const BODY_BYTE_CAP = 1024;
 
 // Cancel billing that could still charge; false when Stripe refused.
-async function cancelBillingOf(ownerId: string, environment: CloudflareBindings): Promise<boolean> {
-  const account = await getBillingAccount(ownerId, environment.DATABASE);
+async function cancelBillingOf(writerId: string, environment: CloudflareBindings): Promise<boolean> {
+  const account = await loadWriterBilling(writerId, environment.DATABASE);
   if (!account || !needsCancellation(account)) {
     return true;
   }
@@ -40,10 +41,10 @@ async function cancelBillingOf(ownerId: string, environment: CloudflareBindings)
 export const meRoutes = new Hono<AppEnvironment>()
   .use(requireWriter)
   .get("/", async (context) => {
-    const ownerId = context.get("writer").id;
+    const writerId = context.get("writer").id;
     const [account, wordTotal] = await Promise.all([
-      getBillingAccount(ownerId, context.env.DATABASE),
-      wordTotalOf(ownerId, context.env.DATABASE),
+      loadWriterBilling(writerId, context.env.DATABASE),
+      wordTotalOf(writerId, context.env.DATABASE),
     ]);
     if (!account) {
       return context.json(UNAUTHORIZED, 401);
@@ -60,11 +61,11 @@ export const meRoutes = new Hono<AppEnvironment>()
       const message = `confirmation: type "${DELETION_CONFIRMATION_PHRASE}" to delete.`;
       return context.json(apiError("confirmation_mismatch", message), 400);
     }
-    const ownerId = context.get("writer").id;
-    if (!(await cancelBillingOf(ownerId, context.env))) {
+    const writerId = context.get("writer").id;
+    if (!(await cancelBillingOf(writerId, context.env))) {
       return context.json(apiError("cancel_failed", "Billing could not be cancelled. Nothing was deleted."), 502);
     }
-    await deleteWriter(ownerId, context.env.DATABASE);
+    await deleteWriter(writerId, context.env.DATABASE);
     // Clears the session cookies; the session row went with the Writer.
     const auth = createAuth(context.env, context.req.url, (promise) => context.executionCtx.waitUntil(promise));
     const signedOut = await auth.api.signOut({ headers: context.req.raw.headers, asResponse: true });

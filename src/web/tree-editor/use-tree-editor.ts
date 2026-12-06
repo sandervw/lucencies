@@ -10,31 +10,31 @@ const SAVE_PAUSE_MILLISECONDS = 800;
 const SAVE_FAILURE = "Couldn't save. Your last change was undone.";
 const RELOADING = "Still loading. Try again in a moment.";
 
-/** Why a change did not apply; an allowance one offers Pricing. */
-export type Refused = Readonly<{ reason: string; offersPricing: boolean }>;
+/** Why a change failed; an allowance Refusal offers Pricing. */
+export type Problem = Readonly<{ reason: string; offersPricing: boolean }>;
 
-const refusedFor = (reason: string): Refused => ({ reason, offersPricing: false });
+const problemFor = (reason: string): Problem => ({ reason, offersPricing: false });
 
-const allowanceRefused = (plan: Plan): Refused => ({
+const allowanceProblem = (plan: Plan): Problem => ({
   reason: allowanceRefusalFor(plan),
   offersPricing: canUpgradeFrom(plan),
 });
 
 // A failed request as a problem line; the API names the allowance.
-const refusedBy = (error: unknown, failure: string, plan: Plan | undefined): Refused => {
+const problemFrom = (error: unknown, failure: string, plan: Plan | undefined): Problem => {
   const isAllowance = error instanceof ApiError && error.code === "word_allowance";
-  return isAllowance && plan !== undefined ? allowanceRefused(plan) : refusedFor(describeProblem(error, failure));
+  return isAllowance && plan !== undefined ? allowanceProblem(plan) : problemFor(describeProblem(error, failure));
 };
 
 // The Writer's Plan and Word total, kept current as this Tree changes.
-type StoredWords = Readonly<{ plan: Plan; total: number }>;
+type PlanAndWordTotal = Readonly<{ plan: Plan; wordTotal: number }>;
 
 /** What the editor shows: loading, missing, failed, or a Tree to edit. */
 export type EditorState =
   | Readonly<{ status: "loading" }>
   | Readonly<{ status: "missing" }>
   | Readonly<{ status: "failed" }>
-  | Readonly<{ status: "ready"; tree: Tree; loadCount: number; problem: Refused | undefined }>;
+  | Readonly<{ status: "ready"; tree: Tree; loadCount: number; problem: Problem | undefined }>;
 
 type Ready = Extract<EditorState, { status: "ready" }>;
 
@@ -42,7 +42,7 @@ type Ready = Extract<EditorState, { status: "ready" }>;
 export type ApplyEdit = (edit: Edit) => boolean;
 
 /** Put typed text in the copy; returns why if refused. */
-export type WriteText = (nodeId: string, text: string) => Refused | undefined;
+export type WriteText = (nodeId: string, text: string) => Problem | undefined;
 
 /** Add from Template; the API copies, then the Tree reloads. */
 export type AddFromTemplate = (add: TemplateAdd) => void;
@@ -82,23 +82,23 @@ export const useTreeEditor = (treeId: string): TreeEditor => {
   const [unsavedCount, setUnsavedCount] = useState(0);
   // The newest copy; Edits in one tick build on it.
   const newestTree = useRef<Tree>(undefined);
-  const storedWords = useRef<StoredWords>(undefined);
+  const planAndWordTotal = useRef<PlanAndWordTotal>(undefined);
   const sending = useRef(Promise.resolve());
   const heldText = useRef<HeldText>(undefined);
   const loadCount = useRef(0);
   const startedLoads = useRef(0);
 
   const load = useCallback(
-    async (problem: Refused | undefined) => {
+    async (problem: Problem | undefined) => {
       startedLoads.current += 1;
       const started = startedLoads.current;
       // An older load must not overwrite a newer one's Tree.
       const isNewest = () => started === startedLoads.current;
       try {
-        const [tree, usage] = await Promise.all([getTree(treeId), getMe()]);
+        const [tree, meResponse] = await Promise.all([getTree(treeId), getMe()]);
         if (!isNewest()) return;
         newestTree.current = tree;
-        storedWords.current = { plan: usage.plan, total: usage.wordTotal };
+        planAndWordTotal.current = { plan: meResponse.plan, wordTotal: meResponse.wordTotal };
         loadCount.current += 1;
         setState({ status: "ready", tree, loadCount: loadCount.current, problem });
       } catch (error) {
@@ -121,7 +121,7 @@ export const useTreeEditor = (treeId: string): TreeEditor => {
       setUnsavedCount((count) => count + 1);
       sending.current = sending.current
         .then(request)
-        .catch((error: unknown) => load(refusedBy(error, failure, storedWords.current?.plan)))
+        .catch((error: unknown) => load(problemFrom(error, failure, planAndWordTotal.current?.plan)))
         .finally(() => setUnsavedCount((count) => count - 1));
     },
     [load],
@@ -138,18 +138,18 @@ export const useTreeEditor = (treeId: string): TreeEditor => {
   }, [treeId, queue]);
 
   // Returns why the change did not apply, if it did not.
-  const applyToCopy = useCallback((change: Edit): Refused | undefined => {
+  const applyToCopy = useCallback((change: Edit): Problem | undefined => {
     const before = newestTree.current;
-    const stored = storedWords.current;
-    if (before === undefined || stored === undefined) return refusedFor(RELOADING);
+    const stored = planAndWordTotal.current;
+    if (before === undefined || stored === undefined) return problemFor(RELOADING);
     const applied = applyEdit(before, change);
-    if (!applied.ok) return refusedFor(applied.reason);
-    const total = stored.total + wordCountOf(applied.tree) - wordCountOf(before);
+    if (!applied.ok) return problemFor(applied.reason);
+    const wordTotal = stored.wordTotal + wordCountOf(applied.tree) - wordCountOf(before);
     // The API refuses the same Edits, as a condition of its write.
-    if (!fitsAllowance(stored.plan, { before: stored.total, after: total })) {
-      return allowanceRefused(stored.plan);
+    if (!fitsAllowance(stored.plan, { before: stored.wordTotal, after: wordTotal })) {
+      return allowanceProblem(stored.plan);
     }
-    storedWords.current = { plan: stored.plan, total };
+    planAndWordTotal.current = { plan: stored.plan, wordTotal };
     newestTree.current = applied.tree;
     setState(whenReady((ready) => ({ ...ready, tree: applied.tree, problem: undefined })));
     return undefined;

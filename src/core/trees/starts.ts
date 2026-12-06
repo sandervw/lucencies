@@ -6,12 +6,12 @@ import {
   GONE,
   LEVEL_REFUSALS,
   NODE_CAP_REFUSAL,
-  checkedName,
   refuse,
   type Applied,
   type NextId,
   type Refusal,
 } from "./refusals";
+import { checkedName } from "./node-checks";
 import {
   DEEPEST_LEVEL,
   NODE_CAP,
@@ -58,7 +58,7 @@ export function kindMadeBy(newTree: NewTree): TreeKind {
 export const templateAddSchema = validation.strictObject({
   parentId: validation.uuid(),
   templateId: validation.uuid(),
-  branchId: validation.uuid(),
+  templateNodeId: validation.uuid(),
   /** The copy's place among the children; left out, it goes last. */
   position: positionSchema.optional(),
 });
@@ -107,7 +107,7 @@ export function addFromTemplate(story: Tree, template: Tree, add: TemplateAdd, n
     return refuse("Only a Template can be added, and only to a Story.");
   }
   const parent = placeOf(story, add.parentId);
-  const source = placeOf(template, add.branchId);
+  const source = placeOf(template, add.templateNodeId);
   if (parent === undefined || source === undefined) {
     return refuse(GONE);
   }

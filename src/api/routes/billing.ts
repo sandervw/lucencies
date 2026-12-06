@@ -7,7 +7,7 @@ import { UNAUTHORIZED, apiError } from "../api-error";
 import type { AppEnvironment } from "../app-environment";
 import { capBodySize, parseBody } from "../guards/request-body";
 import { requireWriter } from "../guards/session";
-import { getBillingAccount, type BillingAccount } from "../stores/billing-accounts";
+import { loadWriterBilling, type WriterBilling } from "../stores/writers";
 import { createStripe } from "../stripe-client";
 
 const BODY_BYTE_CAP = 1024;
@@ -22,21 +22,21 @@ async function priceIdFor(environment: CloudflareBindings, interval: BillingInte
   return price.id;
 }
 
-type CheckoutRequest = Readonly<{ ownerId: string; origin: string; interval: BillingInterval; account: BillingAccount }>;
+type CheckoutRequest = Readonly<{ writerId: string; origin: string; interval: BillingInterval; account: WriterBilling }>;
 
 // Parallel checkouts share one idempotency key, so Stripe makes one session.
 async function checkoutUrlFor(environment: CloudflareBindings, request: CheckoutRequest): Promise<string> {
-  const { ownerId, origin, interval, account } = request;
+  const { writerId, origin, interval, account } = request;
   const customer = account.stripeCustomerId ? { customer: account.stripeCustomerId } : { customer_email: account.email };
-  const idempotencyKey = `checkout-${ownerId}-${interval}-${account.subscriptionId ?? "none"}`;
+  const idempotencyKey = `checkout-${writerId}-${interval}-${account.subscriptionId ?? "none"}`;
   const checkout = await createStripe(environment).checkout.sessions.create(
     {
       mode: "subscription",
       managed_payments: { enabled: true },
       line_items: [{ price: await priceIdFor(environment, interval), quantity: 1 }],
-      client_reference_id: ownerId,
+      client_reference_id: writerId,
       // The origin lets each environment ignore another's Subscriptions.
-      subscription_data: { metadata: { userId: ownerId, origin } },
+      subscription_data: { metadata: { userId: writerId, origin } },
       success_url: `${origin}/account?checkout=complete`,
       cancel_url: `${origin}/pricing`,
       ...customer,
@@ -57,8 +57,8 @@ export const billingRoutes = new Hono<AppEnvironment>()
     if (!body.ok) {
       return context.json(apiError("invalid_request", body.reason), 400);
     }
-    const ownerId = context.get("writer").id;
-    const account = await getBillingAccount(ownerId, context.env.DATABASE);
+    const writerId = context.get("writer").id;
+    const account = await loadWriterBilling(writerId, context.env.DATABASE);
     if (!account) {
       return context.json(UNAUTHORIZED, 401);
     }
@@ -66,11 +66,11 @@ export const billingRoutes = new Hono<AppEnvironment>()
       return context.json(apiError("checkout_refused", "Checkout is for a verified Writer on the free plan."), 409);
     }
     const origin = new URL(context.req.url).origin;
-    const url = await checkoutUrlFor(context.env, { ownerId, origin, interval: body.value.interval, account });
+    const url = await checkoutUrlFor(context.env, { writerId, origin, interval: body.value.interval, account });
     return context.json({ url });
   })
   .post("/portal", async (context) => {
-    const account = await getBillingAccount(context.get("writer").id, context.env.DATABASE);
+    const account = await loadWriterBilling(context.get("writer").id, context.env.DATABASE);
     if (!account?.stripeCustomerId) {
       return context.json(apiError("no_billing_account", "There is no billing to manage yet."), 409);
     }

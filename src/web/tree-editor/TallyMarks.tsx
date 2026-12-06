@@ -1,10 +1,10 @@
-import type { Node, Tally } from "../../core/trees/index";
+import { formatWords, type Node, type Tally } from "../../core/trees/index";
 
 import type { ApplyEdit } from "./use-tree-editor";
 
 const wordsLabel = (tally: Tally): string => {
-  const count = tally.wordCount.toLocaleString("en-US");
-  const limit = tally.wordLimit === undefined ? "" : ` / ${tally.wordLimit.toLocaleString("en-US")}`;
+  const count = formatWords(tally.wordCount);
+  const limit = tally.wordLimit === undefined ? "" : ` / ${formatWords(tally.wordLimit)}`;
   return `${count}${limit} words`;
 };
 

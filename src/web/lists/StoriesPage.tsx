@@ -1,13 +1,16 @@
 import { useEffect, useState } from "react";
 
 import { listTrees } from "../api-client/index";
-import { WriterPage, type Shelved } from "../frame/index";
+import type { TemplateNode } from "../../core/trees/index";
+import { WriterPage } from "../frame/index";
 
-import { ImportButton, ListScreen, useTreeList } from "./TreeList";
+import { ImportButton } from "./ImportButton";
+import { ListScreen } from "./ListScreen";
+import { useTreeList } from "./use-tree-list";
 
 // The Writer's Templates; one dropped on Stories starts a Story.
-const useTemplateShelf = (): readonly Shelved[] => {
-  const [shelf, setShelf] = useState<readonly Shelved[]>([]);
+const useTemplateShelf = (): readonly TemplateNode[] => {
+  const [shelf, setShelf] = useState<readonly TemplateNode[]>([]);
   useEffect(() => {
     // Without the shelf the list still works; the console says why.
     listTrees("templates").then(
