@@ -16,11 +16,11 @@ import type { AppEnvironment } from "../app-environment";
 import { capBodySize } from "../guards/request-body";
 import {
   applySubscription,
-  getBillingAccount,
   isEventProcessed,
+  loadWriterBilling,
   recordEvent,
   type WebhookEventRecord,
-} from "../stores/billing-accounts";
+} from "../stores/writers";
 import { createStripe, verifiedStripeEvent } from "../stripe-client";
 
 // The Subscription an event concerns, or undefined when it concerns none.
@@ -70,11 +70,11 @@ async function settleSubscription(environment: CloudflareBindings, delivery: Del
     await recordEvent(record, environment.DATABASE);
     return true;
   }
-  const ownerId = subscription.metadata["userId"];
-  if (!ownerId) {
+  const writerId = subscription.metadata["userId"];
+  if (!writerId) {
     return false;
   }
-  const account = await getBillingAccount(ownerId, environment.DATABASE);
+  const account = await loadWriterBilling(writerId, environment.DATABASE);
   const status = parseSubscriptionStatus(subscription.status);
   const incoming = { subscriptionId, status };
   // A deleted Writer's Subscription must stop billing; a failed cancel retries.
@@ -91,7 +91,7 @@ async function settleSubscription(environment: CloudflareBindings, delivery: Del
     status,
     period: billingPeriodOf(subscription),
   });
-  await applySubscription(ownerId, environment.DATABASE, update, record);
+  await applySubscription(writerId, environment.DATABASE, update, record);
   return true;
 }
 
@@ -118,7 +118,7 @@ export const stripeWebhookRoutes = new Hono<AppEnvironment>().post("/", capBodyS
   }
   const origin = new URL(context.req.url).origin;
   if (!(await settleSubscription(context.env, { subscriptionId, origin, record }))) {
-    return context.json(apiError("unknown_owner", `Subscription ${subscriptionId} has no metadata.userId.`), 422);
+    return context.json(apiError("unknown_writer", `Subscription ${subscriptionId} has no metadata.userId.`), 422);
   }
   return context.json({ received: true });
 });

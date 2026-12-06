@@ -10,7 +10,7 @@ import {
   storedNodesOf,
   wordCountOf,
   type StoredNode,
-  type TemplateBranch,
+  type TemplateNode,
   type Tree,
   type TreeKind,
   type TreeSummary,
@@ -104,9 +104,9 @@ export async function listTrees(
 }
 
 /** Every Node under the Roots of the Owner's Templates. */
-export async function listTemplateBranches(ownerId: string, database: D1Database): Promise<TemplateBranch[]> {
+export async function listTemplateBranches(ownerId: string, database: D1Database): Promise<TemplateNode[]> {
   return drizzle(database)
-    .select({ id: nodes.id, templateId: nodes.treeId, name: nodes.name, text: nodes.text })
+    .select({ templateId: nodes.treeId, nodeId: nodes.id, name: nodes.name, text: nodes.text })
     .from(nodes)
     .innerJoin(trees, eq(trees.id, nodes.treeId))
     .where(and(eq(trees.ownerId, ownerId), eq(trees.kind, "template"), isNotNull(nodes.parentId)))

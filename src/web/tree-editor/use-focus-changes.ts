@@ -2,12 +2,11 @@
 
 import { useState } from "react";
 
-import { deleteTree, describeProblem, sendEdit } from "../api-client/index";
+import { deleteTree, describeProblem, listPathOf, sendEdit } from "../api-client/index";
 import { addedTypeOf, archiveMoveOf, createdNameOf, type ArchiveMove, type Place, type Tree } from "../../core/trees/index";
 import { ARCHIVE_ID, BIN_ID, CREATE_ID, shelvedOf, type Draft } from "../frame/index";
 
 import { showNode } from "./focus";
-import { listPathOf } from "./FocusedNode";
 import { moveForDrop, positionForDrop } from "./moves";
 import type { TreeEditor } from "./use-tree-editor";
 
@@ -42,7 +41,7 @@ export const useFocusChanges = ({ tree, focus, editor, draft }: Wanted): FocusCh
     await editor.settle();
     try {
       await request();
-      window.location.assign(listPathOf(tree));
+      window.location.assign(listPathOf(tree.kind));
     } catch (error) {
       setProblem(describeProblem(error, failure));
     }
@@ -56,11 +55,12 @@ export const useFocusChanges = ({ tree, focus, editor, draft }: Wanted): FocusCh
 
   const deleteFocus = () => {
     setAskingDelete(false);
-    if (focus.parent === undefined) {
+    const { parent } = focus;
+    if (parent === undefined) {
       void leaveAfter(() => deleteTree(tree.id), "Couldn't delete it. Try again.");
       return;
     }
-    showNode(focus.parent.id);
+    showNode(parent.id);
     edit({ type: "remove", nodeId: focus.node.id });
   };
 
@@ -98,7 +98,7 @@ export const useFocusChanges = ({ tree, focus, editor, draft }: Wanted): FocusCh
     }
     const shelved = shelvedOf(cardId);
     if (shelved !== undefined) {
-      const add = { parentId: focus.node.id, templateId: shelved.templateId, branchId: shelved.nodeId, position };
+      const add = { parentId: focus.node.id, templateId: shelved.templateId, templateNodeId: shelved.nodeId, position };
       editor.addFromTemplate(add);
       return;
     }

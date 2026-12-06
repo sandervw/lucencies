@@ -4,14 +4,13 @@ import {
   LEVEL_REFUSALS,
   NAME_REFUSAL,
   NODE_CAP_REFUSAL,
-  checkedName,
-  passesByteCap,
   refuse,
   textRefusal,
   type Applied,
   type NextId,
   type Refusal,
 } from "./refusals";
+import { checkedName, passesByteCap } from "./node-checks";
 import {
   DEEPEST_LEVEL,
   DEFAULT_WORD_WEIGHT,

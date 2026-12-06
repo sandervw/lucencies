@@ -2,7 +2,8 @@
 
 import * as validation from "zod";
 
-import { LEVEL_REFUSALS, nameSchema, passesByteCap, textRefusal, wordWeightSchema } from "../refusals";
+import { nameSchema, passesByteCap, wordWeightSchema } from "../node-checks";
+import { LEVEL_REFUSALS, textRefusal } from "../refusals";
 import {
   CURRENT_FORMAT_VERSION,
   DEEPEST_LEVEL,

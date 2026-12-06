@@ -8,11 +8,8 @@ import {
   NODE_CAP_REFUSAL,
   NO_ROOM_REFUSAL,
   WORD_WEIGHT_REFUSAL,
-  checkedName,
-  passesByteCap,
   refuse,
   textRefusal,
-  wordWeightSchema,
   type Applied,
   type Refusal,
 } from "./refusals";
@@ -26,6 +23,7 @@ import {
   countNodes,
   holdsNode,
   isLeaf,
+  isRoot,
   levelsSpanned,
   placeOf,
   positionSchema,
@@ -33,7 +31,8 @@ import {
   type Node,
   type Tree,
 } from "./tree";
-import { countWords, mayHoldWords } from "./words";
+import { checkedName, passesByteCap, wordWeightSchema } from "./node-checks";
+import { countWords, formatWords, mayHoldWords } from "./words";
 
 const nodeId = validation.uuid();
 
@@ -110,7 +109,7 @@ function move(tree: Tree, edit: Extract<Edit, { type: "move" }>): Applied | Refu
   if (moved === undefined) {
     return refuse(GONE);
   }
-  if (moved.parent === undefined) {
+  if (isRoot(moved)) {
     return refuse("The root cannot move.");
   }
   if (holdsNode(moved.node, edit.parentId)) {
@@ -152,6 +151,10 @@ function setText(tree: Tree, edit: Extract<Edit, { type: "setText" }>): Applied 
 }
 
 function setWordWeight(tree: Tree, edit: Extract<Edit, { type: "setWordWeight" }>): Applied | Refusal {
+  const place = placeOf(tree, edit.nodeId);
+  if (tree.kind !== "template" || place === undefined || isRoot(place)) {
+    return refuse("Only a Template's branches have a word weight.");
+  }
   const { wordWeight } = edit;
   if (!wordWeightSchema.safeParse(wordWeight).success) {
     return refuse(WORD_WEIGHT_REFUSAL);
@@ -170,7 +173,7 @@ function setDone(tree: Tree, edit: Extract<Edit, { type: "setDone" }>): Applied 
 function setWordLimit(story: Tree, wordLimit: number | null): Applied | Refusal {
   const isAllowed = wordLimit === null || (Number.isInteger(wordLimit) && wordLimit >= 1 && wordLimit <= WORD_LIMIT_CAP);
   if (!isAllowed) {
-    return refuse(`A word limit is a whole number from 1 to ${WORD_LIMIT_CAP.toLocaleString("en-US")}.`);
+    return refuse(`A word limit is a whole number from 1 to ${formatWords(WORD_LIMIT_CAP)}.`);
   }
   return { ok: true, tree: { ...story, wordLimit } };
 }

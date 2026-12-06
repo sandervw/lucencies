@@ -4,7 +4,7 @@ import { useDraggable } from "@dnd-kit/core";
 import { useState } from "react";
 
 import { describeProblem, sendEdit } from "../api-client/index";
-import type { CreatedType } from "../../core/trees/index";
+import type { CreatedType, TemplateNode } from "../../core/trees/index";
 
 import { useCarriedClass } from "./Carry";
 import { DragHandle } from "./DragHandle";
@@ -19,13 +19,10 @@ export type Draft = Readonly<{ name: string; text: string }>;
 /** A create card nobody has typed into. */
 export const EMPTY_DRAFT: Draft = { name: "", text: "" };
 
-/** One Template Node on the shelf. */
-export type Shelved = Readonly<{ templateId: string; nodeId: string; name: string; text: string }>;
-
-const shelfId = (shelved: Shelved): string => `template:${shelved.templateId}:${shelved.nodeId}`;
+const shelfId = (templateNode: TemplateNode): string => `template:${templateNode.templateId}:${templateNode.nodeId}`;
 
 /** The Template Node a drag carries; undefined for any other drag. */
-export function shelvedOf(draggedId: string): Readonly<{ templateId: string; nodeId: string }> | undefined {
+export function shelvedOf(draggedId: string): Pick<TemplateNode, "templateId" | "nodeId"> | undefined {
   const [source, templateId = "", nodeId = ""] = draggedId.split(":");
   return source === "template" ? { templateId, nodeId } : undefined;
 }
@@ -64,11 +61,11 @@ const CreateCard = ({ type, draft, onChange }: CreateCardProps) => {
   );
 };
 
-const ShelfCard = ({ shelved }: { readonly shelved: Shelved }) => {
-  const cardId = shelfId(shelved);
+const ShelfCard = ({ templateNode }: { readonly templateNode: TemplateNode }) => {
+  const cardId = shelfId(templateNode);
   const drag = useDraggable({ id: cardId });
   const carried = useCarriedClass(cardId);
-  const { templateId, nodeId, name } = shelved;
+  const { templateId, nodeId, name } = templateNode;
   const [problem, setProblem] = useState<string>();
   const save = (text: string) => {
     sendEdit(templateId, { type: "setText", nodeId, text }).then(
@@ -85,7 +82,7 @@ const ShelfCard = ({ shelved }: { readonly shelved: Shelved }) => {
             {name}
           </a>
         </div>
-        <SavedText label={`Text of Template ${name}`} text={shelved.text} onSave={save} />
+        <SavedText label={`Text of Template ${name}`} text={templateNode.text} onSave={save} />
         {problem === undefined ? null : <p role="alert">{problem}</p>}
       </div>
     </li>
@@ -94,7 +91,7 @@ const ShelfCard = ({ shelved }: { readonly shelved: Shelved }) => {
 
 interface RightSidebarProps extends CreateCardProps {
   /** The Template Nodes a Story may copy; empty elsewhere. */
-  readonly shelf: readonly Shelved[];
+  readonly shelf: readonly TemplateNode[];
 }
 
 /** The create card, then the Templates to drag into a Story. */
@@ -102,8 +99,8 @@ export const RightSidebar = ({ shelf, ...create }: RightSidebarProps) => (
   <aside className="sidebar-wide">
     <CreateCard {...create} />
     <ul className="list" aria-label="Shelf">
-      {shelf.map((shelved) => (
-        <ShelfCard key={shelved.nodeId} shelved={shelved} />
+      {shelf.map((templateNode) => (
+        <ShelfCard key={templateNode.nodeId} templateNode={templateNode} />
       ))}
     </ul>
   </aside>

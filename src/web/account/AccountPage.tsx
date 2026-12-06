@@ -21,13 +21,13 @@ const periodText = ({ interval, periodEnd, cancelAtPeriodEnd }: BillingPeriod): 
     : `Paid plan, ${interval} billing. Renews on ${end}.`;
 };
 
-const planText = (usage: MeResponse): string => {
-  if (usage.billingPeriod !== null) return periodText(usage.billingPeriod);
-  return isPaid(usage.plan) ? "Paid plan." : "Free plan.";
+const planText = (meResponse: MeResponse): string => {
+  if (meResponse.billingPeriod !== null) return periodText(meResponse.billingPeriod);
+  return isPaid(meResponse.plan) ? "Paid plan." : "Free plan.";
 };
 
-const PlanAction = ({ usage, onProblem }: { readonly usage: MeResponse; readonly onProblem: (text: string) => void }) => {
-  if (canUpgradeFrom(usage.plan)) {
+const PlanAction = ({ meResponse, onProblem }: { readonly meResponse: MeResponse; readonly onProblem: (text: string) => void }) => {
+  if (canUpgradeFrom(meResponse.plan)) {
     return (
       <a className="btn" href="/pricing">
         Upgrade
@@ -43,28 +43,28 @@ const PlanAction = ({ usage, onProblem }: { readonly usage: MeResponse; readonly
   );
 };
 
-const AccountFacts = ({ usage }: { readonly usage: MeResponse }) => {
+const AccountFacts = ({ meResponse }: { readonly meResponse: MeResponse }) => {
   const [problem, setProblem] = useState<string>();
   const [isDeleting, setDeleting] = useState(false);
   return (
     <>
       <p className="page-meta" data-testid="plan">
-        {planText(usage)}
+        {planText(meResponse)}
       </p>
       <p className="page-meta" data-testid="words">
-        {formatWords(usage.wordTotal)} of {formatWords(usage.wordAllowance)} words stored, across all Stories and the
+        {formatWords(meResponse.wordTotal)} of {formatWords(meResponse.wordAllowance)} words stored, across all Stories and the
         Archive.
       </p>
       {problem === undefined ? null : <p role="alert">{problem}</p>}
       <div className="display-flex gap-medium">
-        <PlanAction usage={usage} onProblem={setProblem} />
+        <PlanAction meResponse={meResponse} onProblem={setProblem} />
         <button className="btn-danger" type="button" onClick={() => setDeleting(true)}>
           Delete account
         </button>
       </div>
       {isDeleting ? (
         <DeleteAccount
-          subscriptionNote={isPaid(usage.plan) ? SUBSCRIPTION_NOTE : undefined}
+          subscriptionNote={isPaid(meResponse.plan) ? SUBSCRIPTION_NOTE : undefined}
           onCancel={() => setDeleting(false)}
         />
       ) : null}
@@ -77,7 +77,7 @@ const AccountBody = () => {
   const [checkCount, setCheckCount] = useState(0);
   // The webhook can land after the Writer returns from checkout.
   const isAwaitingUpgrade =
-    cameFromCheckout() && account.status === "ready" && !isPaid(account.usage.plan) && checkCount < CHECK_CAP;
+    cameFromCheckout() && account.status === "ready" && !isPaid(account.meResponse.plan) && checkCount < CHECK_CAP;
 
   useEffect(() => {
     if (!isAwaitingUpgrade) return undefined;
@@ -95,7 +95,7 @@ const AccountBody = () => {
         <h1 className="page-title">Account</h1>
         {account.status === "failed" ? <p role="alert">Couldn&apos;t load your account. Reload to try again.</p> : null}
         {isAwaitingUpgrade ? <p role="status">Finishing your upgrade…</p> : null}
-        {account.status === "ready" && !isAwaitingUpgrade ? <AccountFacts usage={account.usage} /> : null}
+        {account.status === "ready" && !isAwaitingUpgrade ? <AccountFacts meResponse={account.meResponse} /> : null}
       </main>
       {/* Empty, so the page sits where a list does. */}
       <div className="sidebar-wide" />

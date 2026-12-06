@@ -43,7 +43,7 @@ Neither context imports the other. A shell calls contexts in turn and passes pla
 - **Template copy:** Start and Add from Template copy every Node and put one Blank leaf under each Node that had no children. A copy that would pass level 6 or the Node cap is refused.
 - **Invariants:** one Root; no Node below level 6 in a Story or level 5 in a Template; at most 500 Nodes in a Tree; a Node's text is at most 100 KB in a Story and 4 KB in a Template.
 - **Words:** a word is a run of non-space characters, and only a Leaf's text counts. A Leaf that gains a child keeps its text as a note, stops counting, and loses its Done tick. A Branch that loses its last child counts again, which may leave it Over; removing and moving are never refused for that. Word limits, Room, Full, Over, and a Branch's Done are computed from the Tree and never stored.
-- **Edits:** each Edit is one of add (always a new Leaf), rename, move, remove (with descendants), set text, set Word weight, tick Done, set a Story's Word limit, archive, restore. Each returns a new Tree or a Refusal. Setting text is refused when it adds words past a Leaf's Room; a paste that passes it is refused whole.
+- **Edits:** each Edit is one of add (always a new Leaf), rename, move, remove (with descendants), set text, set Word weight (a Template's Branch only), tick Done, set a Story's Word limit, archive, restore. Each returns a new Tree or a Refusal. Setting text is refused when it adds words past a Leaf's Room; a paste that passes it is refused whole.
 - **Format versions:** `formats/` holds one reader per version; each turns stored rows or a Template file into the current Tree. Writers always write the current version. Once a Writer's Tree is saved under a version, that reader is frozen and any change to what a stored Node means adds a new version.
 
 ## 4. Storage (D1)
@@ -115,7 +115,7 @@ public/
 wrangler.jsonc  vite.config.ts  vitest.config.ts  drizzle.config.ts
 ```
 
-Each `src/api/stores/` function takes the Owner's `ownerId` first. A screen imports only itself, `api-client/`, `frame/`, and core, and holds no business rules.
+Each `src/api/stores/` function takes the Owner's `ownerId` or, for a Writer's own rows, the `writerId` first. A screen imports only itself, `api-client/`, `frame/`, and core, and holds no business rules.
 
 ## 7. Security
 

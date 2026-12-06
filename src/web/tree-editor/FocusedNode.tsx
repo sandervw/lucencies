@@ -1,7 +1,8 @@
 import { useDraggable } from "@dnd-kit/core";
 import type { ReactNode } from "react";
 
-import { isLeaf, type Place, type Tree } from "../../core/trees/index";
+import { listPathOf } from "../api-client/index";
+import { isLeaf, isRoot, type Place, type Tree } from "../../core/trees/index";
 
 import { DragHandle, Icon, useCarriedClass } from "../frame/index";
 
@@ -10,11 +11,8 @@ import { NameField, TextField, WordLimitField, WordWeightField } from "./NodeFie
 import { TallyMarks } from "./TallyMarks";
 import type { NodeActions } from "./use-tree-editor";
 
-/** The list a Tree is found on. */
-export const listPathOf = (tree: Tree): string => (tree.kind === "story" ? "/stories" : "/templates");
-
 const typeOf = (tree: Tree, place: Place): string => {
-  if (place.parent === undefined) return "Root";
+  if (isRoot(place)) return "Root";
   return isLeaf(tree.kind, place) ? "Leaf" : "Branch";
 };
 
@@ -30,8 +28,8 @@ interface FocusedNodeProps {
 // A Story Root's Word limit, or a Template Node's Word weight.
 const NumberField = ({ place, actions }: Pick<FocusedNodeProps, "place" | "actions">) => {
   const { tree } = actions;
-  const isRoot = place.parent === undefined;
-  if (isRoot && tree.kind === "story") {
+  const isTop = isRoot(place);
+  if (isTop && tree.kind === "story") {
     return (
       <div className="card-header">
         <span className="card-description">Word limit</span>
@@ -39,7 +37,7 @@ const NumberField = ({ place, actions }: Pick<FocusedNodeProps, "place" | "actio
       </div>
     );
   }
-  if (isRoot || tree.kind === "story") return null;
+  if (isTop || tree.kind === "story") return null;
   return (
     <div className="card-header">
       <span className="card-description">Word weight</span>
@@ -60,7 +58,7 @@ export const FocusedNode = ({ place, actions, intro, children }: FocusedNodeProp
       <div className="card-header">
         <a
           className="icon display-inline-block"
-          href={parent === undefined ? listPathOf(actions.tree) : focusAddress(parent.id)}
+          href={parent === undefined ? listPathOf(actions.tree.kind) : focusAddress(parent.id)}
           aria-label="Back"
         >
           <Icon name="back" />

@@ -3,13 +3,13 @@
 import * as validation from "zod";
 
 import {
-  templateBranchSchema,
+  templateNodeSchema,
   treeSchema,
   treeSummarySchema,
   type Edit,
   type NewTree,
   type TemplateAdd,
-  type TemplateBranch,
+  type TemplateNode,
   type Tree,
   type TreeKind,
   type TreeSummary,
@@ -33,10 +33,10 @@ export async function listTrees(list: ListName): Promise<TreeSummary[]> {
   return body.trees;
 }
 
-const branchesBody = validation.object({ branches: validation.array(templateBranchSchema) });
+const branchesBody = validation.object({ branches: validation.array(templateNodeSchema) });
 
 /** Every Node under the Roots of the Writer's Templates. */
-export async function listTemplateBranches(): Promise<TemplateBranch[]> {
+export async function listTemplateBranches(): Promise<TemplateNode[]> {
   const body = await apiRequest("/api/trees/template-branches", (raw) => branchesBody.parse(raw));
   return body.branches;
 }
@@ -67,7 +67,12 @@ export async function deleteTree(treeId: string): Promise<void> {
   await apiRequest(`/api/trees/${encodeURIComponent(treeId)}`, ignoreBody, { method: "DELETE" });
 }
 
+/** The address of the list holding Trees of this kind. */
+export function listPathOf(kind: TreeKind): string {
+  return kind === "story" ? "/stories" : "/templates";
+}
+
 /** The address of a Tree's editor. */
 export function editorPath(tree: Readonly<{ id: string; kind: TreeKind }>): string {
-  return `/${tree.kind === "story" ? "stories" : "templates"}/${tree.id}`;
+  return `${listPathOf(tree.kind)}/${tree.id}`;
 }

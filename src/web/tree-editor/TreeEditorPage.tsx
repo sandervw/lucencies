@@ -1,7 +1,17 @@
 import { useEffect, useMemo, useState } from "react";
 
 import { listTemplateBranches } from "../api-client/index";
-import { addedTypeOf, createdNameOf, placeOf, talliesOf, type Place, type Tree } from "../../core/trees/index";
+import {
+  TREE_KIND_NAMES,
+  addedTypeOf,
+  createdNameOf,
+  isRoot,
+  placeOf,
+  talliesOf,
+  type Place,
+  type TemplateNode,
+  type Tree,
+} from "../../core/trees/index";
 import {
   CREATE_ID,
   CarryArea,
@@ -12,25 +22,24 @@ import {
   WriterPage,
   shelvedOf,
   useCarrying,
-  type Shelved,
 } from "../frame/index";
 
 import { ChildList } from "./ChildCard";
 import { EditorSidebar } from "./EditorSidebar";
 import { useFocusedId } from "./focus";
 import { FocusedNode } from "./FocusedNode";
-import { RefusalLine } from "./RefusalLine";
+import { ProblemLine } from "./ProblemLine";
 import { archiveMoveFor, useFocusChanges } from "./use-focus-changes";
-import { useTreeEditor, type NodeActions, type Refused, type TreeEditor } from "./use-tree-editor";
+import { useTreeEditor, type NodeActions, type Problem, type TreeEditor } from "./use-tree-editor";
 
 // A Story's shelf: every Node under the Roots of the Writer's Templates.
-const useShelf = (isStory: boolean): readonly Shelved[] => {
-  const [shelf, setShelf] = useState<readonly Shelved[]>([]);
+const useShelf = (isStory: boolean): readonly TemplateNode[] => {
+  const [shelf, setShelf] = useState<readonly TemplateNode[]>([]);
   useEffect(() => {
     if (!isStory) return;
     // Without the shelf the Story still edits; the console says why.
     listTemplateBranches().then(
-      (branches) => setShelf(branches.map(({ id, templateId, name, text }) => ({ templateId, nodeId: id, name, text }))),
+      setShelf,
       (error: unknown) => console.error("Couldn't load the Template shelf", error),
     );
   }, [isStory]);
@@ -40,7 +49,7 @@ const useShelf = (isStory: boolean): readonly Shelved[] => {
 interface Carried {
   readonly carriedId: string;
   readonly tree: Tree;
-  readonly shelf: readonly Shelved[];
+  readonly shelf: readonly TemplateNode[];
   /** The name the create card gives its Node. */
   readonly createdName: string;
 }
@@ -48,25 +57,29 @@ interface Carried {
 // The carried card's name; undefined while nothing is carried.
 function carriedNameOf({ carriedId, tree, shelf, createdName }: Carried): string | undefined {
   const shelvedId = shelvedOf(carriedId)?.nodeId;
-  const shelvedName = shelf.find((shelved) => shelved.nodeId === shelvedId)?.name;
+  const shelvedName = shelf.find((templateNode) => templateNode.nodeId === shelvedId)?.name;
   return carriedId === CREATE_ID ? createdName : (placeOf(tree, carriedId)?.node.name ?? shelvedName);
 }
 
-interface ProblemProps {
-  readonly refused: Refused | undefined;
-  /** What went wrong with a change; shown instead of the refusal. */
-  readonly problem: string | undefined;
+interface ProblemCardProps {
+  readonly editorProblem: Problem | undefined;
+  /** What went wrong with a drop; shown instead of the editor's Problem. */
+  readonly dropProblem: string | undefined;
 }
 
 // What went wrong, on its own card above the Node in focus.
-const Problem = ({ refused, problem }: ProblemProps) => {
-  if (refused === undefined && problem === undefined) return null;
-  return <div className="card container">{problem === undefined ? <RefusalLine refused={refused} /> : <p role="alert">{problem}</p>}</div>;
+const ProblemCard = ({ editorProblem, dropProblem }: ProblemCardProps) => {
+  if (editorProblem === undefined && dropProblem === undefined) return null;
+  return (
+    <div className="card container">
+      {dropProblem === undefined ? <ProblemLine problem={editorProblem} /> : <p role="alert">{dropProblem}</p>}
+    </div>
+  );
 };
 
 const deleteQuestion = (tree: Tree, focus: Place): string =>
-  focus.parent === undefined
-    ? `Delete the ${tree.kind === "story" ? "Story" : "Template"} "${focus.node.name}"? This cannot be undone.`
+  isRoot(focus)
+    ? `Delete the ${TREE_KIND_NAMES[tree.kind].one} "${focus.node.name}"? This cannot be undone.`
     : `Delete "${focus.node.name}" and everything under it?`;
 
 interface EditorProps {
@@ -101,7 +114,7 @@ const Editor = ({ ready, editor }: EditorProps) => {
     >
       <EditorSidebar tree={tree} archiveMove={archiveMove} isBinShown={isNodeCarried} />
       <main className="page" data-saving={editor.isSaving}>
-        <Problem refused={ready.problem} problem={changes.problem} />
+        <ProblemCard editorProblem={ready.problem} dropProblem={changes.problem} />
         <FocusedNode key={`${focus.node.id} ${ready.loadCount}`} place={focus} actions={actions}>
           <ChildList place={focus} actions={actions} />
         </FocusedNode>

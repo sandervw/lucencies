@@ -12,14 +12,16 @@ export { fileNameOf, readStoryFile, storyFileTextOnly, storyFileWithHeadings } f
 export {
   NAME_LENGTH_CAP,
   TREE_KINDS,
+  TREE_KIND_NAMES,
   addedTypeOf,
   createdNameOf,
   isLeaf,
+  isRoot,
   placeOf,
-  templateBranchSchema,
+  templateNodeSchema,
   treeSchema,
   treeSummarySchema,
 } from "./tree";
-export type { CreatedType, Node, Place, TemplateBranch, Tree, TreeKind, TreeSummary } from "./tree";
-export { talliesOf, wordCountOf } from "./words";
+export type { CreatedType, Node, Place, TemplateNode, Tree, TreeKind, TreeSummary } from "./tree";
+export { formatWords, talliesOf, wordCountOf } from "./words";
 export type { Fill, Tally } from "./words";

@@ -20,6 +20,7 @@ export {
   deleteTree,
   editorPath,
   getTree,
+  listPathOf,
   listTemplateBranches,
   listTrees,
   sendEdit,

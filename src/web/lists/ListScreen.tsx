@@ -1,24 +1,16 @@
-// The pieces the Templates, Stories, and Archive lists share.
+// The screen the Templates, Stories, and Archive lists share.
 
 import { useDraggable, useDroppable } from "@dnd-kit/core";
-import { useCallback, useEffect, useRef, useState } from "react";
-import type { ChangeEvent, ReactNode } from "react";
+import { useState } from "react";
+import type { ReactNode } from "react";
 
+import { createTree, deleteTree, describeProblem, editorPath, sendEdit } from "../api-client/index";
 import {
-  createTree,
-  deleteTree,
-  describeProblem,
-  editorPath,
-  listTrees,
-  sendEdit,
-  type ListName,
-} from "../api-client/index";
-import {
+  TREE_KIND_NAMES,
   createdNameOf,
-  readStoryFile,
-  readTemplateFile,
   type ArchiveMove,
   type NewTree,
+  type TemplateNode,
   type TreeKind,
   type TreeSummary,
 } from "../../core/trees/index";
@@ -39,79 +31,11 @@ import {
   shelvedOf,
   useCarriedClass,
   useCarrying,
-  type Shelved,
 } from "../frame/index";
 
+import type { TreeList } from "./use-tree-list";
+
 const LIST_ID = "list";
-const KIND_NAMES: Readonly<Record<TreeKind, string>> = { template: "Template", story: "Story" };
-
-/** One list of Trees, its problem line, and its changes. */
-export interface TreeList {
-  readonly trees: readonly TreeSummary[] | undefined;
-  readonly problem: string | undefined;
-  readonly showProblem: (problem: string | undefined) => void;
-  readonly reload: () => void;
-}
-
-/** Load one list of the Writer's Trees. */
-export const useTreeList = (list: ListName): TreeList => {
-  const [trees, setTrees] = useState<readonly TreeSummary[]>();
-  const [problem, showProblem] = useState<string>();
-  const reload = useCallback(() => {
-    listTrees(list).then(setTrees, (error: unknown) =>
-      showProblem(describeProblem(error, "Couldn't load this list. Reload the page.")),
-    );
-  }, [list]);
-  useEffect(reload, [reload]);
-  return { trees, problem, showProblem, reload };
-};
-
-interface ToolProps {
-  readonly kind: TreeKind;
-  readonly list: TreeList;
-}
-
-/** Pick a Story file or Template file and import it. */
-export const ImportButton = ({ kind, list }: ToolProps) => {
-  const picker = useRef<HTMLInputElement>(null);
-  const importFile = async (event: ChangeEvent<HTMLInputElement>) => {
-    const input = event.currentTarget;
-    const file = input.files?.[0];
-    if (file === undefined) return;
-    const text = await file.text();
-    // The same file may be picked again after a refusal.
-    input.value = "";
-    const nextId = () => crypto.randomUUID();
-    // Core reads the file here first, to refuse a bad one early.
-    const read = kind === "story" ? readStoryFile({ fileName: file.name, text }, nextId) : readTemplateFile(text, nextId);
-    if (!read.ok) {
-      list.showProblem(read.reason);
-      return;
-    }
-    try {
-      await createTree({ from: "file", kind, fileName: file.name, text });
-      list.showProblem(undefined);
-      list.reload();
-    } catch (error) {
-      list.showProblem(describeProblem(error, "Couldn't import the file. Try again."));
-    }
-  };
-  return (
-    <>
-      <button className="btn" type="button" onClick={() => picker.current?.click()}>
-        Import
-      </button>
-      <input
-        ref={picker}
-        className="display-none"
-        type="file"
-        aria-label={`${KIND_NAMES[kind]} file to import`}
-        accept={kind === "story" ? ".md,.markdown,.txt" : ".json"}
-        onChange={(event) => void importFile(event)}
-      />
-    </>
-  );
-};
 
 interface TreeCardProps {
   readonly tree: TreeSummary;
@@ -168,11 +92,11 @@ const DropList = ({ title, isSpotShown, children }: DropListProps) => {
 function carriedNameOf(
   carriedId: string | undefined,
   trees: readonly TreeSummary[],
-  shelf: readonly Shelved[],
+  shelf: readonly TemplateNode[],
 ): string | undefined {
   const shelvedId = shelvedOf(carriedId ?? "")?.nodeId;
   const tree = trees.find((other) => other.id === carriedId);
-  return tree?.name ?? shelf.find((shelved) => shelved.nodeId === shelvedId)?.name;
+  return tree?.name ?? shelf.find((templateNode) => templateNode.nodeId === shelvedId)?.name;
 }
 
 interface ListScreenProps {
@@ -185,7 +109,7 @@ interface ListScreenProps {
   /** What the archive area does with this list's Stories. */
   readonly archiveMove?: ArchiveMove;
   /** The Templates a drop on the list starts a Story from. */
-  readonly shelf: readonly Shelved[];
+  readonly shelf: readonly TemplateNode[];
 }
 
 /** A titled box of Tree cards between its two sidebars. */
@@ -200,7 +124,7 @@ export const ListScreen = ({ title, list, kind, tools, archiveMove, shelf }: Lis
       if (text !== "") await sendEdit(tree.id, { type: "setText", nodeId: tree.root.id, text });
       list.showProblem(undefined);
     } catch (error) {
-      list.showProblem(describeProblem(error, `Couldn't create the ${KIND_NAMES[kind]}. Try again.`));
+      list.showProblem(describeProblem(error, `Couldn't create the ${TREE_KIND_NAMES[kind].one}. Try again.`));
     }
     list.reload();
   };
@@ -210,7 +134,7 @@ export const ListScreen = ({ title, list, kind, tools, archiveMove, shelf }: Lis
     try {
       await deleteTree(tree.id);
     } catch (error) {
-      list.showProblem(describeProblem(error, `Couldn't delete the ${KIND_NAMES[tree.kind]}. Try again.`));
+      list.showProblem(describeProblem(error, `Couldn't delete the ${TREE_KIND_NAMES[tree.kind].one}. Try again.`));
     }
     list.reload();
   };
@@ -274,7 +198,7 @@ export const ListScreen = ({ title, list, kind, tools, archiveMove, shelf }: Lis
       <RightSidebar type="root" draft={draft} onChange={setDraft} shelf={shelf} />
       {doomed === undefined ? null : (
         <ConfirmModal
-          question={`Delete the ${KIND_NAMES[doomed.kind]} "${doomed.name}"? This cannot be undone.`}
+          question={`Delete the ${TREE_KIND_NAMES[doomed.kind].one} "${doomed.name}"? This cannot be undone.`}
           confirmLabel="Delete"
           onConfirm={() => void remove(doomed)}
           onCancel={() => setDoomed(undefined)}

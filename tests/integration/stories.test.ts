@@ -121,10 +121,10 @@ describe("Stories", () => {
     const added = await treeRequest(cookie, "POST", `/${novel.id}/template-copies`, {
       parentId: chapter,
       templateId: template.id,
-      branchId: actOneId,
+      templateNodeId: actOneId,
     });
     const shelf = (await (await treeRequest(cookie, "GET", "/template-branches")).json()) as {
-      branches: { id: string; name: string }[];
+      branches: { nodeId: string; name: string }[];
     };
 
     const story = await loadTree(cookie, started.id);
@@ -141,7 +141,7 @@ describe("Stories", () => {
     expect(chapterAfter?.children[0]).toMatchObject({ name: "Act One", text: "Set the stage." });
     expect([await storedNodeCount(novel.id), await storedWordCount(novel.id)]).toEqual([9, 0]);
     expect(shelf.branches).toHaveLength(12);
-    expect(shelf.branches).toContainEqual(expect.objectContaining({ id: actOneId, name: "Act One" }));
+    expect(shelf.branches).toContainEqual(expect.objectContaining({ nodeId: actOneId, name: "Act One" }));
   });
 
   it("keeps the word count right under concurrent saves", async () => {
@@ -177,14 +177,14 @@ describe("Stories", () => {
         await treeRequest(stranger.cookie, "POST", `/${strangerStory.id}/template-copies`, {
           parentId: strangerStory.root.id,
           templateId: ownerTemplate.id,
-          branchId: ownerTemplate.root.children[0]?.id,
+          templateNodeId: ownerTemplate.root.children[0]?.id,
         })
       ).status,
       (
         await treeRequest(stranger.cookie, "POST", `/${ownerStory.id}/template-copies`, {
           parentId: ownerStory.root.id,
           templateId: strangerTemplate.id,
-          branchId: strangerTemplate.root.children[0]?.id,
+          templateNodeId: strangerTemplate.root.children[0]?.id,
         })
       ).status,
     ];
