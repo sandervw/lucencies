@@ -5,6 +5,8 @@ import { describeProblem, openBillingPortal, useAccount } from "../api-client/in
 import { LeftSidebar, WriterPage } from "../frame/index";
 
 import { DeleteAccount } from "./DeleteAccount";
+import { PenNameField } from "./PenNameField";
+import { ShareLinkList } from "./ShareLinkList";
 
 const CHECK_PAUSE_MILLISECONDS = 2000;
 const CHECK_CAP = 15;
@@ -43,7 +45,13 @@ const PlanAction = ({ meResponse, onProblem }: { readonly meResponse: MeResponse
   );
 };
 
-const AccountFacts = ({ meResponse }: { readonly meResponse: MeResponse }) => {
+interface AccountFactsProps {
+  readonly meResponse: MeResponse;
+  /** Called after the Pen name is saved. */
+  readonly onSaved: () => void;
+}
+
+const AccountFacts = ({ meResponse, onSaved }: AccountFactsProps) => {
   const [problem, setProblem] = useState<string>();
   const [isDeleting, setDeleting] = useState(false);
   return (
@@ -55,6 +63,8 @@ const AccountFacts = ({ meResponse }: { readonly meResponse: MeResponse }) => {
         {formatWords(meResponse.wordTotal)} of {formatWords(meResponse.wordAllowance)} words stored, across all Stories and the
         Archive.
       </p>
+      <PenNameField penName={meResponse.penName} onSaved={onSaved} />
+      {meResponse.penName === null ? null : <ShareLinkList plan={meResponse.plan} />}
       {problem === undefined ? null : <p role="alert">{problem}</p>}
       <div className="display-flex gap-medium">
         <PlanAction meResponse={meResponse} onProblem={setProblem} />
@@ -95,7 +105,7 @@ const AccountBody = () => {
         <h1 className="page-title">Account</h1>
         {account.status === "failed" ? <p role="alert">Couldn&apos;t load your account. Reload to try again.</p> : null}
         {isAwaitingUpgrade ? <p role="status">Finishing your upgrade…</p> : null}
-        {account.status === "ready" && !isAwaitingUpgrade ? <AccountFacts meResponse={account.meResponse} /> : null}
+        {account.status === "ready" && !isAwaitingUpgrade ? <AccountFacts meResponse={account.meResponse} onSaved={reload} /> : null}
       </main>
       {/* Empty, so the page sits where a list does. */}
       <div className="sidebar-wide" />
@@ -103,7 +113,7 @@ const AccountBody = () => {
   );
 };
 
-/** The Account page: Plan, Word total, billing, and deletion. */
+/** The Account page: Plan, words, Pen name, Share links, billing, deletion. */
 export const AccountPage = () => (
   <WriterPage>
     <AccountBody />

@@ -12,4 +12,5 @@ export { LandingSpot } from "./LandingSpot";
 export { CREATE_ID, EMPTY_DRAFT, RightSidebar, shelvedOf } from "./RightSidebar";
 export type { Draft } from "./RightSidebar";
 export { SavedText } from "./SavedText";
+export { ThemeToggle } from "./ThemeToggle";
 export { Turnstile } from "./Turnstile";

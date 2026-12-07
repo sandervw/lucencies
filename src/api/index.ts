@@ -5,14 +5,18 @@ import type { AppEnvironment } from "./app-environment";
 import { createAuth } from "./auth/create-auth";
 import { googleKeysFor } from "./auth/google";
 import { isProductionHost } from "./hosts";
-import { servePage, sitemap } from "./pages";
+import { limitByAddress } from "./guards/client-address";
+import { servePage, serveSharedPage, sitemap } from "./pages";
 import { authRoutes } from "./routes/auth";
 import { billingRoutes } from "./routes/billing";
 import { localMailRoutes } from "./routes/local-mail";
 import { meRoutes } from "./routes/me";
+import { readRoutes } from "./routes/read";
+import { shareLinkRoutes } from "./routes/share-links";
 import { stripeWebhookRoutes } from "./routes/stripe-webhooks";
 import { treeRoutes } from "./routes/trees";
 import { securityHeaders } from "./security-headers";
+import { findLiveLink } from "./stores/shared-pages";
 
 const app = new Hono<AppEnvironment>();
 
@@ -50,12 +54,20 @@ app.get("/", async (context) => {
   return found ? context.redirect("/stories") : servePage(context.env.ASSETS, context.req.raw);
 });
 
+// A Share link's page; a dead token answers 404 up front.
+app.get("/read/:token", limitByAddress, async (context) => {
+  const link = await findLiveLink(context.req.param("token"), context.env.DATABASE);
+  return serveSharedPage(context.env.ASSETS, context.req.raw, link === undefined ? "dead" : "live");
+});
+
 app.get("/sitemap.xml", (context) => sitemap(new URL(context.req.url).origin));
 
 app.route("/api/auth", authRoutes);
 app.route("/api/local-mail", localMailRoutes);
 app.route("/api/me", meRoutes);
 app.route("/api/trees", treeRoutes);
+app.route("/api/share-links", shareLinkRoutes);
+app.route("/api/read", readRoutes);
 app.route("/api/billing", billingRoutes);
 app.route("/api/webhooks/stripe", stripeWebhookRoutes);
 

@@ -1,4 +1,4 @@
-// GET /api/me: Plan, Billing period, words. DELETE /api/me: delete the account.
+// /api/me: Plan, Billing period, words, Pen name; delete the account.
 
 import { Hono } from "hono";
 
@@ -8,6 +8,7 @@ import {
   deletionSchema,
   meResponseFor,
   needsCancellation,
+  penNameUpdateSchema,
   type MeResponse,
 } from "../../core/accounts/index";
 import { UNAUTHORIZED, apiError } from "../api-error";
@@ -16,7 +17,7 @@ import { createAuth } from "../auth/create-auth";
 import { capBodySize, parseBody } from "../guards/request-body";
 import { requireWriter } from "../guards/session";
 import { wordTotalOf } from "../stores/write-guard";
-import { deleteWriter, loadWriterBilling } from "../stores/writers";
+import { deleteWriter, loadWriterBilling, penNameOf, savePenName } from "../stores/writers";
 import { createStripe } from "../stripe-client";
 
 const BODY_BYTE_CAP = 1024;
@@ -42,15 +43,24 @@ export const meRoutes = new Hono<AppEnvironment>()
   .use(requireWriter)
   .get("/", async (context) => {
     const writerId = context.get("writer").id;
-    const [account, wordTotal] = await Promise.all([
+    const [account, wordTotal, penName] = await Promise.all([
       loadWriterBilling(writerId, context.env.DATABASE),
       wordTotalOf(writerId, context.env.DATABASE),
+      penNameOf(writerId, context.env.DATABASE),
     ]);
     if (!account) {
       return context.json(UNAUTHORIZED, 401);
     }
-    const body: MeResponse = meResponseFor(account, wordTotal);
+    const body: MeResponse = meResponseFor(account, { wordTotal, penName });
     return context.json(body);
+  })
+  .patch("/", capBodySize(BODY_BYTE_CAP), async (context) => {
+    const body = await parseBody(context.req.raw, penNameUpdateSchema);
+    if (!body.ok) {
+      return context.json(apiError("invalid_request", body.reason), 400);
+    }
+    await savePenName(context.get("writer").id, context.env.DATABASE, body.value);
+    return context.body(null, 204);
   })
   .delete("/", capBodySize(BODY_BYTE_CAP), async (context) => {
     const body = await parseBody(context.req.raw, deletionSchema);

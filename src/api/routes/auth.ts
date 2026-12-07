@@ -7,8 +7,8 @@ import { BOT_CHECK_FAILED, apiError } from "../api-error";
 import type { AppEnvironment } from "../app-environment";
 import { createAuth } from "../auth/create-auth";
 import { passesTurnstile } from "../auth/turnstile";
+import { clientAddress } from "../guards/client-address";
 import { parseBody } from "../guards/request-body";
-import { isLocalHost } from "../hosts";
 
 const SIGN_UP_PATH = "/api/auth/sign-up/email";
 // Rate limited per IP; its button carries no bot-check token.
@@ -30,18 +30,6 @@ const signUpBody = validation.object({
 });
 
 type AuthContext = Context<AppEnvironment>;
-
-// Cloudflare names the client on every deployed request.
-function clientAddress(context: AuthContext): string {
-  const address = context.req.header("cf-connecting-ip");
-  if (address) {
-    return address;
-  }
-  if (isLocalHost(context.req.url)) {
-    return "local";
-  }
-  throw new Error(`${context.req.path} arrived without cf-connecting-ip`);
-}
 
 async function isRateLimited(context: AuthContext, path: string): Promise<boolean> {
   const outcome = await context.env.AUTH_RATE_LIMITER.limit({ key: `${clientAddress(context)}:${path}` });

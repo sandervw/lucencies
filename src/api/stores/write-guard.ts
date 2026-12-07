@@ -31,8 +31,10 @@ function storyWordTotal(writerId: string): SQL<number> {
     where story.owner_id = ${writerId} and story.kind = 'story')`;
 }
 
+// A published Story's copy counts too.
 function storedTextBytes(writerId: string): SQL<number> {
-  return sql<number>`(select coalesce(sum(tree.text_bytes), 0) from trees tree where tree.owner_id = ${writerId})`;
+  return sql<number>`((select coalesce(sum(tree.text_bytes), 0) from trees tree where tree.owner_id = ${writerId})
+    + (select coalesce(sum(link.text_bytes), 0) from share_links link where link.owner_id = ${writerId}))`;
 }
 
 /** The Writer's Word total: words across their Stories, archived included. */

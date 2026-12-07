@@ -6,6 +6,7 @@ import { drizzle } from "drizzle-orm/d1";
 import {
   parsePlan,
   parseSubscriptionStatus,
+  type PenNameUpdate,
   type StoredBilling,
   type SubscriptionStatus,
   type SubscriptionUpdate,
@@ -86,6 +87,17 @@ export async function applySubscription(
       .where(eq(user.id, writerId)),
     connection.insert(processedWebhookEvents).values(event).onConflictDoNothing(),
   ]);
+}
+
+/** The Writer's Pen name; null until they choose one. */
+export async function penNameOf(writerId: string, database: D1Database): Promise<string | null> {
+  const [row] = await drizzle(database).select({ penName: user.penName }).from(user).where(eq(user.id, writerId));
+  return row?.penName ?? null;
+}
+
+/** Save the Writer's Pen name. */
+export async function savePenName(writerId: string, database: D1Database, update: PenNameUpdate): Promise<void> {
+  await drizzle(database).update(user).set({ penName: update.penName }).where(eq(user.id, writerId));
 }
 
 /** Delete the Writer; foreign keys cascade to everything they own. */

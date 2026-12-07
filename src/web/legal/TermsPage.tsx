@@ -1,9 +1,10 @@
-import { PAID_PRICE_DOLLARS, formatWords, wordAllowanceFor } from "../../core/accounts/index";
+import { PAID_PRICE_DOLLARS, formatWords, shareLinkCapFor, wordAllowanceFor } from "../../core/accounts/index";
 
 import { CONTACT_EMAIL, LegalPage, OPERATOR } from "./LegalPage";
 
 const FREE_WORDS = formatWords(wordAllowanceFor("free"));
 const PAID_WORDS = formatWords(wordAllowanceFor("paid"));
+const FREE_SHARE_LINKS = shareLinkCapFor("free");
 
 /** Terms of Service. */
 export const TermsPage = () => (
@@ -53,9 +54,32 @@ export const TermsPage = () => (
 
     <h2 className="page-title">Your writing</h2>
     <p>
-      You own what you write in Lucencies. You let us store it, copy it between our servers, and show it back to you,
-      only to run the service. We do not publish it, sell it, or use it to train a model.
+      You own what you write in Lucencies, and you keep all rights to it. You let us store it, copy it between our
+      servers, and show it back to you, only to run the service. We do not sell it or use it to train a model.
     </p>
+
+    <h2 className="page-title">Publishing and sharing</h2>
+    <ul>
+      <li>
+        Nothing you write is shown to anyone else unless you publish a Story or share a Template. Doing so makes a
+        Share link, and anyone who has that link can open it without an account.
+      </li>
+      <li>
+        A published Story shows as it was when you published it. A shared Template shows as it is now, notes included,
+        and another writer can copy it into their own Templates. Both show the Pen name you chose, never your email.
+      </li>
+      <li>
+        Publishing or sharing lets us show that work to people who have the link, and lets a writer keep a copy of a
+        Template they copied. It gives us no other right, and it ends when you unpublish, stop sharing, or delete the
+        work or your account. Copies of a Template already made stay with their writers.
+      </li>
+      <li>We ask search engines not to list Share links, but anyone who has a link can pass it on.</li>
+      <li>
+        Publish or share only work you have the right to share. If something at a Share link infringes your copyright,
+        email {CONTACT_EMAIL} and we will take it down.
+      </li>
+      <li>The Free plan keeps {FREE_SHARE_LINKS} Share links. On the Paid plan every Story and Template can have one.</li>
+    </ul>
 
     <h2 className="page-title">Fair use</h2>
     <p>Please do not:</p>
@@ -69,7 +93,7 @@ export const TermsPage = () => (
     <h2 className="page-title">Ending your account</h2>
     <p>
       You can delete your account at any time from your Account page. That permanently deletes your Templates and
-      Stories. We may suspend or close an account that breaks these terms, and we will tell you why unless the law or
+      Stories, and ends every Share link. We may suspend or close an account that breaks these terms, and we will tell you why unless the law or
       safety stops us.
     </p>
 

@@ -1,0 +1,107 @@
+import { useState } from "react";
+
+import { copySharedTemplate, describeProblem, editorPath, useSession } from "../api-client/index";
+import type { Session } from "../api-client/index";
+import type { SharedBranch, SharedTemplate } from "../../core/trees/index";
+
+import { ReadLayout } from "./ReadLayout";
+
+type Copying =
+  | Readonly<{ status: "idle" }>
+  | Readonly<{ status: "copying" }>
+  | Readonly<{ status: "copied"; path: string }>
+  | Readonly<{ status: "failed"; problem: string }>;
+
+interface CopyOfferProps {
+  readonly token: string;
+  readonly session: Session;
+}
+
+// Sign up for a Visitor; for a Writer, copy into their Templates.
+const CopyOffer = ({ token, session }: CopyOfferProps) => {
+  const [copying, setCopying] = useState<Copying>({ status: "idle" });
+  if (session.status === "visitor") {
+    return (
+      <a className="btn" href="/signup">
+        Sign up to copy
+      </a>
+    );
+  }
+  if (session.status !== "signed-in") return null;
+  if (copying.status === "copied") {
+    return (
+      <p role="status">
+        <strong>Copied to your Templates.</strong>{" "}
+        <a className="read-inline-link" href={copying.path}>
+          Open your copy
+        </a>
+      </p>
+    );
+  }
+  const copy = () => {
+    setCopying({ status: "copying" });
+    copySharedTemplate(token).then(
+      (tree) => setCopying({ status: "copied", path: editorPath(tree) }),
+      (error: unknown) => setCopying({ status: "failed", problem: describeProblem(error, "Couldn't copy. Try again.") }),
+    );
+  };
+  return (
+    <div>
+      <button className="btn" type="button" disabled={copying.status === "copying"} onClick={copy}>
+        Copy to my Templates
+      </button>
+      {copying.status === "failed" ? <p role="alert">{copying.problem}</p> : null}
+    </div>
+  );
+};
+
+interface BranchListProps {
+  readonly branches: readonly SharedBranch[];
+  readonly label?: string;
+}
+
+// The read-only outline: each Branch's name, Word weight, and note.
+const BranchList = ({ branches, label }: BranchListProps) => (
+  <ul className="read-outline" aria-label={label}>
+    {branches.map((branch, index) => (
+      <li key={index}>
+        <div className="read-branch">
+          <span className="read-branch-name">{branch.name}</span>
+          <span className="page-meta">{branch.wordWeight}%</span>
+        </div>
+        {branch.text === "" ? null : <p>{branch.text}</p>}
+        {branch.children.length === 0 ? null : <BranchList branches={branch.children} />}
+      </li>
+    ))}
+  </ul>
+);
+
+interface SharedTemplateViewProps {
+  readonly token: string;
+  readonly template: SharedTemplate;
+}
+
+/** A shared Template: its notes and Word weights, and a copy offer. */
+export const SharedTemplateView = ({ token, template }: SharedTemplateViewProps) => {
+  const session = useSession();
+  const logIn =
+    session.status === "visitor" ? (
+      <a className="btn-plain" href="/login">
+        Log in
+      </a>
+    ) : null;
+  return (
+    <ReadLayout links={logIn}>
+      <main className="container">
+        <header>
+          <h1 className="page-title read-title">{template.name}</h1>
+          <p className="page-meta">A Template by {template.penName}</p>
+        </header>
+        {template.text === "" ? null : <p>{template.text}</p>}
+        <CopyOffer token={token} session={session} />
+        <p className="page-meta">A copy is yours to keep and change. Each Branch shows its Word weight.</p>
+        <BranchList branches={template.branches} label={`Branches of ${template.name}`} />
+      </main>
+    </ReadLayout>
+  );
+};

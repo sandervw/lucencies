@@ -1,0 +1,181 @@
+import { useEffect, useEffectEvent, useLayoutEffect, useRef, useState } from "react";
+
+import { describeProblem, getPublishedPart } from "../api-client/index";
+import type { PublishedPart, SharedStory } from "../../core/trees/index";
+
+import { Contents } from "./Contents";
+import { PartText } from "./PartText";
+import { keepingPlace, reachedIn, readingLine, savePlace, savedPlace, scrollToPlace, shownRange } from "./place";
+import type { Place } from "./place";
+import { ReadLayout } from "./ReadLayout";
+
+const KEPT_PARTS = 3;
+// Pixels of text left unread before the next Part loads.
+const LOAD_AHEAD = 600;
+
+type Shown = Readonly<{ first: number; parts: readonly PublishedPart[] }>;
+type Range = Readonly<{ first: number; last: number }>;
+
+const NOTHING_SHOWN: Shown = { first: 0, parts: [] };
+const LOAD_PROBLEM = "Couldn't load the rest of this Story. Try again.";
+
+interface StoryReaderProps {
+  readonly token: string;
+  readonly story: SharedStory;
+}
+
+/** A published Story that unrolls Part by Part as it is read. */
+export const StoryReader = ({ token, story }: StoryReaderProps) => {
+  const text = useRef<HTMLDivElement>(null);
+  const isLoading = useRef(false);
+  const afterChange = useRef<() => void>(undefined);
+  const [start, setStart] = useState<Place>(() => savedPlace(token, story.parts.length));
+  const [shown, setShown] = useState<Shown>(NOTHING_SHOWN);
+  const [percent, setPercent] = useState(0);
+  const [partInView, setPartInView] = useState(start.part);
+  const [isContentsOpen, setContentsOpen] = useState(false);
+  const [problem, setProblem] = useState<string>();
+  const totalWords = story.parts.reduce((sum, part) => sum + part.wordCount, 0);
+  const wordsBefore = (part: number) => story.parts.slice(0, part).reduce((sum, earlier) => sum + earlier.wordCount, 0);
+
+  const load = (part: number, show: (loaded: PublishedPart) => void) => {
+    if (isLoading.current) return;
+    isLoading.current = true;
+    getPublishedPart(token, part).then(
+      (loaded) => {
+        isLoading.current = false;
+        show(loaded);
+      },
+      (error: unknown) => {
+        isLoading.current = false;
+        setProblem(describeProblem(error, LOAD_PROBLEM));
+      },
+    );
+  };
+
+  // Apply a Part's arrival only if the shown Parts are unchanged.
+  const isStill = (element: HTMLElement, range: Range) => {
+    const now = shownRange(element);
+    return now?.first === range.first && now.last === range.last;
+  };
+
+  const unrollDown = (element: HTMLElement, range: Range) =>
+    load(range.last + 1, (part) => {
+      if (!isStill(element, range)) return;
+      afterChange.current = keepingPlace(element);
+      setShown((current) => {
+        const parts = [...current.parts, part].slice(-KEPT_PARTS);
+        return { first: range.last + 2 - parts.length, parts };
+      });
+    });
+
+  const unrollUp = (element: HTMLElement, range: Range) =>
+    load(range.first - 1, (part) => {
+      if (!isStill(element, range)) return;
+      afterChange.current = keepingPlace(element);
+      setShown((current) => ({ first: range.first - 1, parts: [part, ...current.parts].slice(0, KEPT_PARTS) }));
+    });
+
+  // Add a Part wherever the shown text is about to run out.
+  const unroll = (element: HTMLElement) => {
+    const range = shownRange(element);
+    if (range === undefined) return;
+    const box = element.getBoundingClientRect();
+    if (box.bottom - window.innerHeight < LOAD_AHEAD && range.last + 1 < story.parts.length) unrollDown(element, range);
+    else if (readingLine() - box.top < LOAD_AHEAD && range.first > 0) unrollUp(element, range);
+  };
+
+  // After a scroll, fetch what is needed and note the place.
+  const followScroll = useEffectEvent(() => {
+    const element = text.current;
+    if (element === null) return;
+    unroll(element);
+    const reached = reachedIn(element);
+    if (reached === undefined) return;
+    savePlace(token, reached.place);
+    setPartInView(reached.place.part);
+    setPercent(totalWords === 0 ? 0 : Math.min(100, Math.round((100 * reached.wordsRead) / totalWords)));
+  });
+
+  // Open at the start place: its Part alone, scrolled into view.
+  useEffect(() => {
+    let isCurrent = true;
+    isLoading.current = false;
+    load(start.part, (part) => {
+      if (!isCurrent) return;
+      afterChange.current = () => {
+        if (text.current !== null) scrollToPlace(text.current, start);
+      };
+      setShown({ first: start.part, parts: [part] });
+    });
+    return () => {
+      isCurrent = false;
+    };
+  }, [token, start]);
+
+  useLayoutEffect(() => {
+    const change = afterChange.current;
+    afterChange.current = undefined;
+    change?.();
+    followScroll();
+  }, [shown]);
+
+  useEffect(() => {
+    const onScroll = () => requestAnimationFrame(() => followScroll());
+    window.addEventListener("scroll", onScroll);
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
+
+  const jumpTo = (part: number) => {
+    const place = { part, paragraph: 0 };
+    savePlace(token, place);
+    setContentsOpen(false);
+    setStart(place);
+  };
+
+  const links = (
+    <>
+      <button
+        className="btn-plain"
+        type="button"
+        aria-expanded={isContentsOpen}
+        aria-controls="read-contents"
+        onClick={() => setContentsOpen(!isContentsOpen)}
+      >
+        Contents
+      </button>
+      <span className="read-percent" aria-label="Read so far">
+        {percent}%
+      </span>
+      {isContentsOpen ? <Contents parts={story.parts} partInView={partInView} onChoose={jumpTo} /> : null}
+    </>
+  );
+  return (
+    <ReadLayout links={links}>
+      <main className="container read-story">
+        <header>
+          <h1 className="page-title read-title">{story.name}</h1>
+          <p className="page-meta">by {story.penName}</p>
+        </header>
+        <div className="read-meter" aria-hidden="true">
+          <div style={{ width: `${percent}%` }} />
+        </div>
+        <div className="read-prose" ref={text}>
+          {shown.parts.map((part, index) => {
+            const partNumber = shown.first + index;
+            return (
+              <PartText
+                key={partNumber}
+                partNumber={partNumber}
+                part={part}
+                wordsBefore={wordsBefore(partNumber)}
+                isLast={partNumber === story.parts.length - 1}
+              />
+            );
+          })}
+        </div>
+        {problem === undefined ? null : <p role="alert">{problem}</p>}
+      </main>
+    </ReadLayout>
+  );
+};
