@@ -18,11 +18,14 @@ Current state and next work. Rewrite this file (`.claude/skills/handoff/SKILL.md
 - A Writer's stored text stops at the Storage ceiling, 32 MB.
 - Google sign-in is on in production, through the `Lucencies web` OAuth client in the CEO's `lucencies` Google Cloud project.
 - The cel look is live on every screen in both themes, with a phone layout. `docs/mockups/` holds the cel look the CEO signed off; the app's layout differs from theirs.
-- The MVP is launched; the one open issue is #56, a listed library of shared work.
+- The MVP is launched; the open issues are #55, achievements, and #56, a listed library of shared work.
 
 ## Next
 
-Nothing is queued; the CEO names the next work.
+Achievements (#55), on the `achievements` branch. The planning round is signed off: `docs/use-cases/achievements.md` holds the rules, the open list, and UC-72 to UC-93. The mockup round waits for the CEO's sign-off: `docs/mockups/achievements.html`, `story-badges.html`, and `read-badges.html`, each with switches for painted and traced badges. Build starts after that sign-off.
+
+- The hidden achievements' draft is `C:\Users\Sander\Documents\lucencies-private\hidden-achievements.md`. Keep it out of the repository and GitHub; load it into the production D1 with the CEO's yes, then delete it.
+- The same folder holds the six badge sheets and `cut.py`, which cuts a sheet into painted WebP badges and traced SVG symbols.
 
 ## Parked
 

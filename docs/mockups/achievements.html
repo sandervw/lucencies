@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Lucencies mockup: the Achievements page</title>
+    <link rel="stylesheet" href="mockup.css" />
+    <link rel="stylesheet" href="share.css" />
+    <link rel="stylesheet" href="achievements.css" />
+  </head>
+  <body data-start="some">
+    <div class="frame">
+      <nav class="panel row" aria-label="Main">
+        <a class="wordmark row" href="#">
+          <svg class="icon leaf" aria-hidden="true"><use href="icons.svg#leaf" /></svg>
+          <span>Lucencies</span>
+        </a>
+        <input class="field grow" type="search" aria-label="Search" placeholder="Search..." />
+        <span>Welcome, Sam</span>
+        <button class="chip" type="button">Log out</button>
+        <button class="icon-button" id="theme" type="button" aria-label="Switch theme">
+          <svg class="icon sun" aria-hidden="true"><use href="icons.svg#sun" /></svg>
+          <svg class="icon moon" aria-hidden="true"><use href="icons.svg#moon" /></svg>
+        </button>
+      </nav>
+
+      <div class="columns two">
+        <aside class="stack">
+          <nav class="panel stack sections" aria-label="Sections">
+            <a href="story-badges.html">Stories</a>
+            <a href="#">Templates</a>
+            <a href="#">Archive</a>
+            <a href="#">Account</a>
+            <a href="#" aria-current="page">Achievements</a>
+          </nav>
+        </aside>
+
+        <main class="stack">
+          <section class="panel stack">
+            <h1 class="title">Achievements</h1>
+            <p class="muted" data-show="some">18 earned.</p>
+            <p class="muted" data-show="new">None earned yet.</p>
+          </section>
+          <div class="stack" id="categories"></div>
+        </main>
+      </div>
+    </div>
+
+    <div class="switches" aria-label="Mockup switches">
+      <button type="button" data-state-pick="some">Some earned</button>
+      <button type="button" data-state-pick="new">New Writer</button>
+      <button type="button" data-set="art:painted">Painted cels</button>
+      <button type="button" data-set="art:traced">Traced shapes</button>
+    </div>
+
+    <script src="achievements.js"></script>
+    <script src="sketch.js"></script>
+    <script src="states.js"></script>
+    <script src="art.js"></script>
+  </body>
+</html>
