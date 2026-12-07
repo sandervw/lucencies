@@ -83,16 +83,6 @@ strong {
   font-size: 2.2rem;
   line-height: 1.15;
 }
-.foot {
-  justify-content: center;
-  padding-bottom: var(--gap);
-}
-.foot a {
-  font-family: inherit;
-  font-weight: 400;
-  font-size: inherit;
-  text-decoration: underline;
-}
 
 /*============================================
   PROSE: the Story as its Share link shows it
@@ -135,16 +125,18 @@ strong {
 }
 
 /*============================================
-  STORY: the page scrolls; the top bar stays over it
+  TOP BAR: the page scrolls; the bar stays over it
   ============================================*/
 .reading nav.pinned {
   position: sticky;
   top: var(--gap-small);
   z-index: 2;
 }
-/* The Story fades out where it passes under the top bar. */
 .story {
   overflow-anchor: none;
+}
+/* A card fades out where it passes under the top bar. */
+.reading main {
   mask-image: linear-gradient(to bottom, transparent var(--under, 0px), #000 calc(var(--under, 0px) + var(--gap)));
 }
 

@@ -34,10 +34,9 @@ const sections = () => [...text.querySelectorAll("section")];
 const topOf = (element) => element.getBoundingClientRect().top;
 const bottomOf = (element) => element.getBoundingClientRect().bottom;
 const bar = document.querySelector("nav");
-const story = document.querySelector(".story");
 // Reading starts a gap below the stuck top bar.
 const readingLine = () =>
-  parseFloat(getComputedStyle(bar).top) + bar.offsetHeight + parseFloat(getComputedStyle(story.parentElement).rowGap);
+  parseFloat(getComputedStyle(bar).top) + bar.offsetHeight + parseFloat(getComputedStyle(bar.parentElement).rowGap);
 
 /** One Leaf as a heading and its paragraphs. */
 function leafMarkup(leaf) {
@@ -85,11 +84,6 @@ function readScroll() {
   const first = shown.find((paragraph) => bottomOf(paragraph) > readingLine()) ?? shown.at(-1);
   const read = shown.filter((paragraph) => bottomOf(paragraph) <= window.innerHeight).at(-1);
   mark(first, read);
-}
-
-/** Fade the Story out where it passes under the top bar. */
-function fadeUnderBar() {
-  story.style.setProperty("--under", `${bottomOf(bar) - topOf(story)}px`);
 }
 
 /** Bring a paragraph under the top bar, or its Branch's heading. */
@@ -152,7 +146,6 @@ function followScroll() {
   if (page.dataset.state !== "reading") return;
   unroll();
   readScroll();
-  fadeUnderBar();
 }
 
 /*============================================
@@ -177,7 +170,6 @@ function showStory() {
   contents.replaceChildren(...branches.map(contentsLine));
   unrollFrom(savedIndex());
   readScroll();
-  fadeUnderBar();
 }
 
 /** Jump to a paragraph and show the Story from there. */
