@@ -53,11 +53,11 @@
 A keeper, a storm, and a stranger who should not have been able to cross the causeway.</textarea
             >
             <ul class="row story-badges" aria-label="This Story's badges">
-              <li><img class="badge small" src="badges/seedling.webp" alt="" /><svg class="badge small" aria-hidden="true"><use href="badges.svg#seedling" /></svg><span class="muted">Seedling</span></li>
-              <li data-show="notice"><img class="badge small" src="badges/sapling.webp" alt="" /><svg class="badge small" aria-hidden="true"><use href="badges.svg#sapling" /></svg><span class="muted">Sapling</span></li>
-              <li><img class="badge small" src="badges/first-light.webp" alt="" /><svg class="badge small" aria-hidden="true"><use href="badges.svg#first-light" /></svg><span class="muted">First light</span></li>
-              <li><img class="badge small" src="badges/in-the-open.webp" alt="" /><svg class="badge small" aria-hidden="true"><use href="badges.svg#in-the-open" /></svg><span class="muted">In the open</span></li>
-              <li><img class="badge small" src="badges/noticed.webp" alt="" /><svg class="badge small" aria-hidden="true"><use href="badges.svg#noticed" /></svg><span class="muted">Noticed</span></li>
+              <li><svg class="badge small" aria-hidden="true"><use href="badges.svg#seedling" /></svg><span class="muted">Seedling</span></li>
+              <li data-show="notice"><svg class="badge small" aria-hidden="true"><use href="badges.svg#sapling" /></svg><span class="muted">Sapling</span></li>
+              <li><svg class="badge small" aria-hidden="true"><use href="badges.svg#first-light" /></svg><span class="muted">First light</span></li>
+              <li><svg class="badge small" aria-hidden="true"><use href="badges.svg#in-the-open" /></svg><span class="muted">In the open</span></li>
+              <li><svg class="badge small" aria-hidden="true"><use href="badges.svg#noticed" /></svg><span class="muted">Noticed</span></li>
             </ul>
           </section>
 
@@ -94,10 +94,10 @@ The wind came up the cliff before the rain did. Osk heard it in the lamp room fi
 
     <!-- Shown once the Writer pauses. -->
     <a class="panel row notice" href="achievements.html" role="status" data-show="notice">
-      <img class="badge" src="badges/a-scene.webp" alt="" /><svg class="badge" aria-hidden="true"><use href="badges.svg#a-scene" /></svg>
+      <span class="hex"><svg class="badge" aria-hidden="true"><use href="badges.svg#scene" /></svg></span>
       <span>
         <span class="muted">Achievement earned</span><br />
-        A scene<br />
+        Scene<br />
         <span class="muted">Uncommon · Type 1,000 words</span>
       </span>
     </a>
@@ -106,12 +106,10 @@ The wind came up the cliff before the rain did. Osk heard it in the lamp room fi
       <button type="button" data-state-pick="writing">Writing</button>
       <button type="button" data-state-pick="mark">Earned while typing</button>
       <button type="button" data-state-pick="notice">Paused</button>
-      <button type="button" data-set="art:painted">Painted cels</button>
-      <button type="button" data-set="art:traced">Traced shapes</button>
     </div>
 
     <script src="sketch.js"></script>
+    <script src="hex.js"></script>
     <script src="states.js"></script>
-    <script src="art.js"></script>
   </body>
 </html>

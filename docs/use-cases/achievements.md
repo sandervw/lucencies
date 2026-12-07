@@ -18,34 +18,34 @@ The Achievements page lists the categories in this order. Hidden achievements ar
 
 | Category | Achievement | Earned by | Tier |
 |---|---|---|---|
-| Writing time | A moment | 1 minute of Writing time | Common |
-| | A sitting | 10 minutes | Common |
-| | An hour well spent | 1 hour | Uncommon |
-| | A working day | 10 hours | Uncommon |
-| | A season | 100 hours | Rare |
-| | A vocation | 1,000 hours | Legendary |
+| Writing time | Moment | 1 minute of Writing time | Common |
+| | Sitting | 10 minutes | Common |
+| | Hour well spent | 1 hour | Uncommon |
+| | Working day | 10 hours | Uncommon |
+| | Season | 100 hours | Rare |
+| | Vocation | 1,000 hours | Legendary |
 | | Settled in | 1 hour in one Story | Uncommon |
 | | Devoted | 25 hours in one Story | Rare |
-| Reading time | A glance | 1 minute of Reading time | Common |
-| | A chapter | 10 minutes | Common |
-| | An evening in | 1 hour | Uncommon |
+| Reading time | Glance | 1 minute of Reading time | Common |
+| | Chapter | 10 minutes | Common |
+| | Evening in | 1 hour | Uncommon |
 | | Bookworm | 10 hours | Rare |
 | | Librarian | 100 hours | Legendary |
 | Words | First word | 1 Typed word | Common |
 | | First line | 10 | Common |
-| | A paragraph | 100 | Common |
-| | A scene | 1,000 | Uncommon |
-| | A short story | 10,000 | Uncommon |
-| | A novel | 100,000 | Rare |
-| | A shelf | 1,000,000 | Legendary |
+| | Paragraph | 100 | Common |
+| | Scene | 1,000 | Uncommon |
+| | Short story | 10,000 | Uncommon |
+| | Novelist | 100,000 | Rare |
+| | Author | 1,000,000 | Legendary |
 | | Under way | 1,000 Typed words in one Story | Uncommon |
 | | Long haul | 50,000 Typed words in one Story | Rare |
 | Stories | Once upon a time | Start 1 Story | Common |
-| | A full desk | Start 10 Stories | Uncommon |
+| | Full desk | Start 10 Stories | Uncommon |
 | | Prolific | Start 50 Stories | Rare |
 | | Out in the world | Publish 1 Story | Common |
-| | A small press | Publish 5 different Stories | Uncommon |
-| | A back catalogue | Publish 25 different Stories | Rare |
+| | Small press | Publish 5 different Stories | Uncommon |
+| | Back catalogue | Publish 25 different Stories | Rare |
 | Templates | Blueprint | Create 1 Template | Common |
 | | Toolbox | Create 10 Templates | Uncommon |
 | | By the book | Start or add from a Template once | Common |
@@ -55,7 +55,7 @@ The Achievements page lists the categories in this order. Hidden achievements ar
 | | Generous | Give 25 likes | Uncommon |
 | | Patron | Give 100 likes | Rare |
 | | First reader | Receive 1 like | Common |
-| | A following | Receive 25 likes | Rare |
+| | Following | Receive 25 likes | Rare |
 | | Beloved | Receive 250 likes | Legendary |
 | | Borrowed | Another Writer copies a Template of yours | Uncommon |
 | | Standard issue | Other Writers copy your Templates 25 times | Rare |
@@ -89,10 +89,10 @@ Expected: The page shows 1 Typed word.
 Expected: The page shows 20 Typed words, and "First line" stays earned.
 
 **UC-77 Writing time counts steady typing.** Steps: Type into a leaf for 70 seconds, with no key more than 5 seconds after the last. Open Achievements.
-Expected: Writing time shows at least 1 minute and no more than 70 seconds. "A moment" is earned.
+Expected: Writing time shows at least 1 minute and no more than 70 seconds. "Moment" is earned.
 
 **UC-78 The clock stops after ten seconds.** Pre: no Writing time. Steps: Type one word, wait 20 seconds, and repeat five times.
-Expected: Writing time shows under 10 seconds. "A moment" is not earned.
+Expected: Writing time shows under 10 seconds. "Moment" is not earned.
 
 **UC-79 Names and notes count; Templates do not.** Pre: no Writing time. Steps: In a Story, rename a node and type a branch's note, at a person's pace, for 20 seconds. In a Template, type a branch's note for 20 seconds.
 Expected: After the Story, Writing time and Typed words have both risen. After the Template, neither has changed.
@@ -101,10 +101,10 @@ Expected: After the Story, Writing time and Typed words have both risen. After t
 Expected: The leaf holds 300 words. The page shows fewer than 40 Typed words.
 
 **UC-81 A Story's badges.** Pre: two Stories. Steps: Type 100 different words into the first Story at a person's pace. Open each Story's root.
-Expected: The first Story shows its Seedling badge, with its name. The second shows no badge. Achievements shows "A paragraph" earned.
+Expected: The first Story shows its Seedling badge, with its name. The second shows no badge. Achievements shows "Paragraph" earned.
 
 **UC-82 Deleting a Story keeps achievements.** Pre: UC-81 done. Steps: Delete the first Story. Open Achievements.
-Expected: "A paragraph" stays earned and Typed words is unchanged.
+Expected: "Paragraph" stays earned and Typed words is unchanged.
 
 **UC-83 Badges on a Share link.** Pre: a Pen name; a Story with its Seedling badge. Steps: Publish the Story. As anyone with the link, open the Share link.
 Expected: The page shows the Seedling and In the open badges as pictures. No badge's name, tier, or what earns it is on the page, and no badge of the Writer's account shows.
@@ -128,7 +128,7 @@ Expected: The page shows the Template as liked. The first Writer has "First read
 Expected: The new link shows the Story as not liked. The first Writer keeps "First reader", and the Story keeps its Noticed badge.
 
 **UC-90 Reading time.** Pre: a published Story of 600 words; a second Writer. Steps: As the second Writer, open the Share link and scroll to its end over 70 seconds. Open Achievements.
-Expected: Reading time shows at least 1 minute. "A glance" is earned.
+Expected: Reading time shows at least 1 minute. "Glance" is earned.
 
 **UC-91 Reading time is capped.** Pre: a published Story of 50 words; a second Writer with no Reading time. Steps: As the second Writer, keep the Share link open and in view for 90 seconds, then open it again for 90 more. As the Story's Writer, open it for 90 seconds. As anyone with the link, open it.
 Expected: The second Writer's Reading time is 30 seconds or less after the first visit and unchanged after the second. The Story's own Writer earns none. The Visitor sees nothing about Reading time.

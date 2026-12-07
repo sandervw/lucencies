@@ -28,25 +28,41 @@
 }
 
 /*============================================
-  BADGES: painted cels, or traced flat shapes
+  BADGES: traced flat shapes; an achievement's sits in a hexagon
   ============================================*/
 .badge {
-  width: 72px;
-  height: 72px;
+  width: 44px;
+  height: 44px;
   flex: none;
-}
-svg.badge {
   overflow: visible;
   fill: var(--color-accent);
   color: var(--color-ink);
 }
-[data-art="painted"] svg.badge,
-[data-art="traced"] img.badge {
-  display: none;
+.hex {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 84px;
+  height: 84px;
+  flex: none;
 }
-.badge.small {
-  width: 44px;
-  height: 44px;
+.hex-frame {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.hex-frame .line {
+  fill: var(--color-ink);
+}
+.hex-frame .fill {
+  fill: color-mix(in srgb, var(--color-cel) 86%, var(--color-ink));
+}
+.hex .badge {
+  position: relative;
+  width: 48px;
+  height: 48px;
 }
 
 /*============================================
@@ -76,12 +92,10 @@ svg.badge {
   white-space: normal;
 }
 /* Still to earn: the badge fades and loses its colour. */
-.award img.badge {
-  filter: grayscale(1);
-  opacity: 0.32;
-}
-.award svg.badge {
+.award .badge {
   fill: var(--color-cel);
+}
+.award .hex {
   opacity: 0.45;
 }
 .award h3,
@@ -89,10 +103,9 @@ svg.badge {
   opacity: 0.7;
 }
 [data-state="some"] .award.won * {
-  filter: none;
   opacity: 1;
 }
-[data-state="some"] .award.won svg.badge {
+[data-state="some"] .award.won .badge {
   fill: var(--color-accent);
 }
 .tier-rare,
@@ -162,9 +175,6 @@ svg.badge {
 }
 [data-like="liked"] .icon.heart {
   fill: var(--color-danger);
-}
-[data-count="off"] .count {
-  display: none;
 }
 /* Each part of the like control shows for the reader it names. */
 [data-like="visitor"] :is(.when-writer, .when-liked):not(.when-visitor),

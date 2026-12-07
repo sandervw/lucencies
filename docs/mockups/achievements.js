@@ -10,12 +10,12 @@ const CATEGORIES = [
     total: "3 hours 12 minutes",
     none: "No time yet",
     awards: [
-      ["a-moment", "A moment", "1 minute of Writing time", "Common", "November 28, 2026"],
-      ["a-sitting", "A sitting", "10 minutes of Writing time", "Common", "November 28, 2026"],
-      ["an-hour-well-spent", "An hour well spent", "1 hour of Writing time", "Uncommon", "December 1, 2026"],
-      ["a-working-day", "A working day", "10 hours of Writing time", "Uncommon", ""],
-      ["a-season", "A season", "100 hours of Writing time", "Rare", ""],
-      ["a-vocation", "A vocation", "1,000 hours of Writing time", "Legendary", ""],
+      ["moment", "Moment", "1 minute of Writing time", "Common", "November 28, 2026"],
+      ["sitting", "Sitting", "10 minutes of Writing time", "Common", "November 28, 2026"],
+      ["hour-well-spent", "Hour well spent", "1 hour of Writing time", "Uncommon", "December 1, 2026"],
+      ["working-day", "Working day", "10 hours of Writing time", "Uncommon", ""],
+      ["season", "Season", "100 hours of Writing time", "Rare", ""],
+      ["vocation", "Vocation", "1,000 hours of Writing time", "Legendary", ""],
       ["settled-in", "Settled in", "1 hour in one Story", "Uncommon", "December 4, 2026"],
       ["devoted", "Devoted", "25 hours in one Story", "Rare", ""],
     ],
@@ -25,9 +25,9 @@ const CATEGORIES = [
     total: "24 minutes",
     none: "No time yet",
     awards: [
-      ["a-glance", "A glance", "1 minute of Reading time", "Common", "December 2, 2026"],
-      ["a-chapter", "A chapter", "10 minutes of Reading time", "Common", "December 5, 2026"],
-      ["an-evening-in", "An evening in", "1 hour of Reading time", "Uncommon", ""],
+      ["glance", "Glance", "1 minute of Reading time", "Common", "December 2, 2026"],
+      ["chapter", "Chapter", "10 minutes of Reading time", "Common", "December 5, 2026"],
+      ["evening-in", "Evening in", "1 hour of Reading time", "Uncommon", ""],
       ["bookworm", "Bookworm", "10 hours of Reading time", "Rare", ""],
       ["librarian", "Librarian", "100 hours of Reading time", "Legendary", ""],
     ],
@@ -39,11 +39,11 @@ const CATEGORIES = [
     awards: [
       ["first-word", "First word", "Type 1 word", "Common", "November 28, 2026"],
       ["first-line", "First line", "Type 10 words", "Common", "November 28, 2026"],
-      ["a-paragraph", "A paragraph", "Type 100 words", "Common", "November 28, 2026"],
-      ["a-scene", "A scene", "Type 1,000 words", "Uncommon", "November 30, 2026"],
-      ["a-short-story", "A short story", "Type 10,000 words", "Uncommon", ""],
-      ["a-novel", "A novel", "Type 100,000 words", "Rare", ""],
-      ["a-shelf", "A shelf", "Type 1,000,000 words", "Legendary", ""],
+      ["paragraph", "Paragraph", "Type 100 words", "Common", "November 28, 2026"],
+      ["scene", "Scene", "Type 1,000 words", "Uncommon", "November 30, 2026"],
+      ["short-story", "Short story", "Type 10,000 words", "Uncommon", ""],
+      ["novelist", "Novelist", "Type 100,000 words", "Rare", ""],
+      ["author", "Author", "Type 1,000,000 words", "Legendary", ""],
       ["under-way", "Under way", "Type 1,000 words in one Story", "Uncommon", "December 3, 2026"],
       ["long-haul", "Long haul", "Type 50,000 words in one Story", "Rare", ""],
     ],
@@ -54,11 +54,11 @@ const CATEGORIES = [
     none: "None started yet",
     awards: [
       ["once-upon-a-time", "Once upon a time", "Start 1 Story", "Common", "November 28, 2026"],
-      ["a-full-desk", "A full desk", "Start 10 Stories", "Uncommon", ""],
+      ["full-desk", "Full desk", "Start 10 Stories", "Uncommon", ""],
       ["prolific", "Prolific", "Start 50 Stories", "Rare", ""],
       ["out-in-the-world", "Out in the world", "Publish 1 Story", "Common", "December 7, 2026"],
-      ["a-small-press", "A small press", "Publish 5 different Stories", "Uncommon", ""],
-      ["a-back-catalogue", "A back catalogue", "Publish 25 different Stories", "Rare", ""],
+      ["small-press", "Small press", "Publish 5 different Stories", "Uncommon", ""],
+      ["back-catalogue", "Back catalogue", "Publish 25 different Stories", "Rare", ""],
     ],
   },
   {
@@ -82,7 +82,7 @@ const CATEGORIES = [
       ["generous", "Generous", "Give 25 likes", "Uncommon", ""],
       ["patron", "Patron", "Give 100 likes", "Rare", ""],
       ["first-reader", "First reader", "Receive 1 like", "Common", "December 7, 2026"],
-      ["a-following", "A following", "Receive 25 likes", "Rare", ""],
+      ["following", "Following", "Receive 25 likes", "Rare", ""],
       ["beloved", "Beloved", "Receive 250 likes", "Legendary", ""],
       ["borrowed", "Borrowed", "Another Writer copies a Template of yours", "Uncommon", ""],
       ["standard-issue", "Standard issue", "Other Writers copy your Templates 25 times", "Rare", ""],
@@ -93,9 +93,9 @@ const CATEGORIES = [
 // The mockup's stand-in for a hidden achievement a Writer has found.
 const FOUND = ["test-secret", "Example secret", "What earned it shows here, once it is yours.", "Rare", "December 6, 2026"];
 
-/** A badge in both kinds of art; the page shows one. */
-function badgeMarkup(badge, size = "") {
-  return `<img class="badge ${size}" src="badges/${badge}.webp" alt="" /><svg class="badge ${size}" aria-hidden="true"><use href="badges.svg#${badge}" /></svg>`;
+/** An achievement's badge, in its hexagon. */
+function badgeMarkup(badge) {
+  return `<span class="hex"><svg class="badge" aria-hidden="true"><use href="badges.svg#${badge}" /></svg></span>`;
 }
 
 /** One award: its badge, name, rule, tier, and date. */
