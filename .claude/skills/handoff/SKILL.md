@@ -12,23 +12,19 @@ Current state and next work. Rewrite this file (`.claude/skills/handoff/SKILL.md
 - Accounts (#7), Templates (#8), Stories (#9), and export and import (#10) are live: Start and Add from Template, word limits with the hard stop, Done, the Archive, Story files, and Template files.
 - The landing page, Sample, Terms, Privacy (#11), Pricing, the Account page, billing, the Word allowance, and account deletion (#12) are live.
 - Sharing (#54) is live: a Writer with a Pen name publishes a Story or shares a Template at a Share link, `/read/<token>`, and the Account page lists the links.
-- Production is `https://lucencies.com` with the `lucencies` D1; Previews share the `lucencies-preview` D1. Both hold their secrets and the first four migrations; the Preview D1 also holds the fifth, `0004_achievements`. `docs/deployment.md` describes both.
+- Production is `https://lucencies.com` with the `lucencies` D1; Previews share the `lucencies-preview` D1. Both hold their secrets and all five migrations. `docs/deployment.md` describes both.
 - Mail sends from `mail.lucencies.com` through Resend, with the sending-only key `lucencies-worker`.
 - Billing in production runs on the live mode of the `Lucencies` Stripe account; Previews and local use its sandbox. `docs/deployment.md` lists what each holds.
 - A Writer's stored text stops at the Storage ceiling, 32 MB.
 - Google sign-in is on in production, through the `Lucencies web` OAuth client in the CEO's `lucencies` Google Cloud project.
 - The cel look is live on every screen in both themes, with a phone layout. `docs/mockups/` holds the cel look the CEO signed off; the app's layout differs from theirs.
-- The MVP is launched; the open issues are #55, achievements, and #56, a listed library of shared work.
+- Achievements (#55) are live: Writing time, Typed words, Story badges, likes, and Reading time, on the Achievements page. `docs/use-cases/achievements.md` holds the rules and the open list.
+- The 14 hidden achievements live only in the production D1's `hidden_achievements` table. Keep them out of the repository and GitHub.
+- The MVP is launched; the one open issue is #56, a listed library of shared work.
 
 ## Next
 
-Achievements (#55) is built on the `achievements` branch and waits on the CEO's yes for production. `docs/use-cases/achievements.md` holds the rules, the open list, and UC-72 to UC-93; `docs/mockups/achievements.html`, `story-badges.html`, and `read-badges.html` are the signed-off look.
-
-To ship, in order: apply migration `0004_achievements` to the production D1, merge the pull request, load the hidden list, then delete the private folder.
-
-- `C:\Users\Sander\Documents\lucencies-private\` holds the hidden list: `hidden-achievements.md`, its traced pictures, and `hidden-achievements.sql`, which loads all 14 into a D1's `hidden_achievements` table. Keep it out of the repository and GitHub.
-- The same folder holds the badge sheets and `cut.py`, which cuts a sheet into the traced SVG symbols of `src/web/frame/badges.svg`.
-- The Privacy page's new words wait for the CEO's read; the page promises account holders an email before a change that matters.
+Nothing is queued; the CEO names the next work.
 
 ## Parked
 
