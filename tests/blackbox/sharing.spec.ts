@@ -1,4 +1,4 @@
-import { type Browser, expect, type Page, test } from "@playwright/test";
+import { type Browser, expect, type Locator, type Page, test } from "@playwright/test";
 import { signUpAndVerify } from "./account-actions";
 import { importFile, writeText } from "./file-actions";
 import {
@@ -219,10 +219,18 @@ async function shownParagraphs(reader: Page): Promise<string[]> {
     elements
       .filter((element) => {
         const box = element.getBoundingClientRect();
-        return box.bottom > 0 && box.top < window.innerHeight;
+        const isOnScreen = box.bottom > 0 && box.top < window.innerHeight;
+        return isOnScreen;
       })
       .map((element) => (element.textContent ?? "").slice(0, 12)),
   );
+}
+
+/** Returns where an element sits; fails when it is not shown. */
+async function boxOf(target: Locator): Promise<{ y: number; height: number }> {
+  const box = await target.boundingBox({ timeout: 300 });
+  if (box === null) throw new Error("The element is not shown on the page");
+  return box;
 }
 
 test("UC-64 Read a long Story", async ({ page, browser }) => {
@@ -247,8 +255,7 @@ test("UC-64 Read a long Story", async ({ page, browser }) => {
   await expect(async () => {
     await reader.mouse.wheel(0, 400);
     await reader.waitForTimeout(100);
-    const fourthTop = (await fourth.boundingBox({ timeout: 200 }).catch(() => null))?.y ?? Number.POSITIVE_INFINITY;
-    expect(fourthTop).toBeLessThan(-200);
+    expect((await boxOf(fourth)).y).toBeLessThan(-200);
   }).toPass({ timeout: 60_000 });
   await expect(topBar).toBeInViewport();
   await expect.poll(async () => Number.parseInt(await percentage.innerText(), 10)).toBeGreaterThan(startPercent);
@@ -267,8 +274,9 @@ test("UC-64 Read a long Story", async ({ page, browser }) => {
   await topBar.getByRole("button", { name: "Contents", exact: true }).click();
   const last = reader.getByRole("heading", { name: "Book 6", exact: true });
   await expect(async () => {
-    const barBottom = ((await topBar.boundingBox())?.y ?? 0) + ((await topBar.boundingBox())?.height ?? 0);
-    const headingTop = (await last.boundingBox())?.y ?? -1;
+    const bar = await boxOf(topBar);
+    const barBottom = bar.y + bar.height;
+    const headingTop = (await boxOf(last)).y;
     expect(headingTop).toBeGreaterThanOrEqual(barBottom - 2);
     expect(headingTop).toBeLessThan(barBottom + 80);
   }).toPass();
