@@ -74,8 +74,8 @@ export type PublishedNode = Readonly<{
 /** A Story as Publish copies it: its name and every Part. */
 export type Published = Readonly<{ ok: true; name: string; nodes: readonly PublishedNode[] }>;
 
-/** The Refusal for a Story with no words in its Leaves. */
-export const NOTHING_TO_PUBLISH = "This Story has no words to publish yet.";
+// The Refusal for a Story with no words in its Leaves.
+const NOTHING_TO_PUBLISH = "This Story has no words to publish yet.";
 
 type PartNode = Omit<PublishedNode, "part" | "position">;
 

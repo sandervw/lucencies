@@ -6,7 +6,7 @@ import { Icon, ThemeToggle } from "../frame/index";
 // Tell each card how far the top bar reaches down it.
 function fadeUnderBar(layout: HTMLElement): void {
   const bar = layout.querySelector("nav");
-  if (bar === null) return;
+  if (bar === null) throw new Error("The read page has no top bar");
   const edge = bar.getBoundingClientRect().bottom;
   layout.querySelectorAll<HTMLElement>("main").forEach((card) => {
     card.style.setProperty("--under", `${edge - card.getBoundingClientRect().top}px`);

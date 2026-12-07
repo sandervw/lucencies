@@ -1,4 +1,5 @@
 import { useEffect, useEffectEvent, useLayoutEffect, useRef, useState } from "react";
+import type { SetStateAction } from "react";
 
 import { describeProblem, getPublishedPart } from "../api-client/index";
 import type { PublishedPart, SharedStory } from "../../core/trees/index";
@@ -53,6 +54,12 @@ export const StoryReader = ({ token, story }: StoryReaderProps) => {
     );
   };
 
+  // Change the shown Parts, then run `after` once they are laid out.
+  const showThen = (change: SetStateAction<Shown>, after: () => void) => {
+    afterChange.current = after;
+    setShown(change);
+  };
+
   // Apply a Part's arrival only if the shown Parts are unchanged.
   const isStill = (element: HTMLElement, range: Range) => {
     const now = shownRange(element);
@@ -62,18 +69,17 @@ export const StoryReader = ({ token, story }: StoryReaderProps) => {
   const unrollDown = (element: HTMLElement, range: Range) =>
     load(range.last + 1, (part) => {
       if (!isStill(element, range)) return;
-      afterChange.current = keepingView(element);
-      setShown((current) => {
+      showThen((current) => {
         const parts = [...current.parts, part].slice(-KEPT_PARTS);
         return { first: range.last + 2 - parts.length, parts };
-      });
+      }, keepingView(element));
     });
 
   const unrollUp = (element: HTMLElement, range: Range) =>
     load(range.first - 1, (part) => {
       if (!isStill(element, range)) return;
-      afterChange.current = keepingView(element);
-      setShown((current) => ({ first: range.first - 1, parts: [part, ...current.parts].slice(0, KEPT_PARTS) }));
+      const earlier = (current: Shown) => ({ first: range.first - 1, parts: [part, ...current.parts].slice(0, KEPT_PARTS) });
+      showThen(earlier, keepingView(element));
     });
 
   // Add a Part wherever the shown text is about to run out.
@@ -107,10 +113,9 @@ export const StoryReader = ({ token, story }: StoryReaderProps) => {
     isLoading.current = false;
     load(start.part, (part) => {
       if (!isCurrent) return;
-      afterChange.current = () => {
+      showThen({ first: start.part, parts: [part] }, () => {
         if (text.current !== null) scrollToBookmark(text.current, start);
-      };
-      setShown({ first: start.part, parts: [part] });
+      });
     });
     return () => {
       isCurrent = false;

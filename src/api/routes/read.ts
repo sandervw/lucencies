@@ -50,8 +50,11 @@ export const readRoutes = new Hono<AppEnvironment>()
   .get("/:token/parts/:part", async (context) => {
     const token = context.req.param("token");
     const part = partParameter.safeParse(context.req.param("part"));
+    if (!part.success) {
+      return context.json(NOT_FOUND, 404);
+    }
     const link = await findLiveLink(token, context.env.DATABASE);
-    if (!part.success || link?.kind !== "story") {
+    if (link?.kind !== "story") {
       return context.json(NOT_FOUND, 404);
     }
     const nodes = await loadPart(token, context.env.DATABASE, part.data);

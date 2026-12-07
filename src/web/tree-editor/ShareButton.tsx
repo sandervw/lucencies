@@ -81,13 +81,12 @@ type Facts =
   | Readonly<{ status: "ready"; meResponse: MeResponse; links: readonly ShareLink[] }>;
 
 function factsFrom(account: Account, shareLinks: ShareLinks): Facts {
-  if (account.status === "failed" || shareLinks.status === "failed") {
+  const hasFailed = account.status === "failed" || shareLinks.status === "failed";
+  if (hasFailed) {
     return { status: "failed" };
   }
-  if (account.status === "ready" && shareLinks.status === "ready") {
-    return { status: "ready", meResponse: account.meResponse, links: shareLinks.links };
-  }
-  return { status: "loading" };
+  const isReady = account.status === "ready" && shareLinks.status === "ready";
+  return isReady ? { status: "ready", meResponse: account.meResponse, links: shareLinks.links } : { status: "loading" };
 }
 
 interface OpenDialogProps {
@@ -146,7 +145,8 @@ export const ShareButton = ({ tree, isSaving }: ShareButtonProps) => {
 
   // A stored Edit can leave a published Story changed.
   useEffect(() => {
-    if (wasSaving.current && !isSaving) reload();
+    const hasJustSaved = wasSaving.current && !isSaving;
+    if (hasJustSaved) reload();
     wasSaving.current = isSaving;
   }, [isSaving, reload]);
 

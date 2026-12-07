@@ -31,7 +31,10 @@ export function shareLinkCapFor(plan: Plan): number | undefined {
 /** Whether a Writer holding this many Share links may add one. */
 export function mayAddShareLink(plan: Plan, shareLinkCount: number): boolean {
   const cap = shareLinkCapFor(plan);
-  return cap === undefined || shareLinkCount < cap;
+  if (cap === undefined) {
+    return true;
+  }
+  return shareLinkCount < cap;
 }
 
 /** The Share links used, of the cap; undefined with no cap. */

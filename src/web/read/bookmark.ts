@@ -31,7 +31,8 @@ const numberIn = (element: HTMLElement, name: string): number => Number(element.
 export function readingLine(): number {
   const bar = document.querySelector("nav");
   if (bar === null) throw new Error("The read page has no top bar");
-  const layout = bar.parentElement ?? bar;
+  const layout = bar.parentElement;
+  if (layout === null) throw new Error("The read page's top bar has no layout around it");
   return parseFloat(getComputedStyle(bar).top) + bar.offsetHeight + parseFloat(getComputedStyle(layout).rowGap);
 }
 
@@ -50,7 +51,8 @@ export function shownRange(text: HTMLElement): Readonly<{ first: number; last: n
   const sections = shownSections(text);
   const first = sections[0];
   const last = sections.at(-1);
-  if (first === undefined || last === undefined) return undefined;
+  if (first === undefined) return undefined;
+  if (last === undefined) return undefined;
   return { first: numberIn(first, "part"), last: numberIn(last, "part") };
 }
 
@@ -68,7 +70,8 @@ export function reachedIn(text: HTMLElement): Reached | undefined {
 /** Bring a bookmark, or its Part's heading, under the top bar. */
 export function scrollToBookmark(text: HTMLElement, bookmark: Bookmark): void {
   // The Story's first Part opens at the page's top, under the title.
-  if (bookmark.part === 0 && bookmark.paragraph === 0) {
+  const isStoryStart = bookmark.part === 0 && bookmark.paragraph === 0;
+  if (isStoryStart) {
     window.scrollTo(0, 0);
     return;
   }

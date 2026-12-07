@@ -14,10 +14,12 @@ type Loaded =
   | Readonly<{ status: "shown"; page: SharedPage }>;
 
 // A 404 is a dead link; anything else is a failed load.
-const loadFailure = (error: unknown): Loaded =>
-  error instanceof ApiError && error.status === 404
+const loadFailure = (error: unknown): Loaded => {
+  const isDeadLink = error instanceof ApiError && error.status === 404;
+  return isDeadLink
     ? { status: "gone" }
     : { status: "failed", problem: describeProblem(error, "Couldn't load this page. Try again.") };
+};
 
 const DeadLink = () => (
   <main className="container">

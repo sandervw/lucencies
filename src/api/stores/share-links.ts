@@ -87,7 +87,10 @@ export async function countShareLinks(ownerId: string, database: D1Database): Pr
     .select({ linkCount: count() })
     .from(shareLinks)
     .where(eq(shareLinks.ownerId, ownerId));
-  return row?.linkCount ?? 0;
+  if (row === undefined) {
+    throw new Error(`Counting the Share links of Writer ${ownerId} answered no row`);
+  }
+  return row.linkCount;
 }
 
 /** A Story to publish, under its link's token. */

@@ -20,7 +20,6 @@ export {
   endShareLink,
   getPublishedPart,
   getSharedPage,
-  listShareLinks,
   publishStory,
   setHeadings,
   shareTemplate,

@@ -96,6 +96,7 @@ const AccountBody = () => {
     return () => window.clearTimeout(timer);
   }, [isAwaitingUpgrade, checkCount, reload]);
 
+  const isSettled = account.status === "ready" && !isAwaitingUpgrade;
   return (
     <>
       <LeftSidebar />
@@ -103,7 +104,7 @@ const AccountBody = () => {
         <h1 className="page-title">Account</h1>
         {account.status === "failed" ? <p role="alert">Couldn&apos;t load your account. Reload to try again.</p> : null}
         {isAwaitingUpgrade ? <p role="status">Finishing your upgrade…</p> : null}
-        {account.status === "ready" && !isAwaitingUpgrade ? <AccountFacts meResponse={account.meResponse} onSaved={reload} /> : null}
+        {isSettled ? <AccountFacts meResponse={account.meResponse} onSaved={reload} /> : null}
       </main>
       {/* Empty, so the page sits where a list does. */}
       <div className="sidebar-wide" />

@@ -21,8 +21,8 @@ const listBody = validation.object({ shareLinks: validation.array(shareLinkSchem
 const linkPathOf = (treeId: string): string => `/api/share-links/${encodeURIComponent(treeId)}`;
 const readPathOf = (token: string): string => `/api/read/${encodeURIComponent(token)}`;
 
-/** The Writer's Share links, oldest first. */
-export async function listShareLinks(): Promise<ShareLink[]> {
+// The Writer's Share links, oldest first.
+async function listShareLinks(): Promise<ShareLink[]> {
   const body = await apiRequest("/api/share-links", (raw) => listBody.parse(raw));
   return body.shareLinks;
 }
