@@ -37,6 +37,17 @@ export const PrivacyPage = () => (
         opening a link needs no account.
       </li>
       <li>
+        <strong>Achievements:</strong> while you write in a Story we count your Writing time and Typed words, never
+        what you typed. We keep those counts for you and for each Story, the days, months, and hours of your own day you
+        wrote in, how many Stories and Templates you made, published, and shared, and each achievement you earned and
+        when.
+      </li>
+      <li>
+        <strong>Likes and reading:</strong> the Share links you liked, and for each published Story you read while
+        signed in, how far you got and for how long. A Story&rsquo;s Writer sees how many likes it has, never who liked
+        or read it.
+      </li>
+      <li>
         <strong>Plan:</strong> your plan, its billing period and status, and the Stripe IDs linking your account to it. Stripe handles your card details; we never
         see or store them.
       </li>
@@ -71,7 +82,8 @@ export const PrivacyPage = () => (
     <h2 className="page-title">Cookies and local storage</h2>
     <p>
       We set cookies only to keep you signed in. Your browser&rsquo;s local storage remembers your light or dark choice,
-      and the place you reached in each published Story you read. That place is never sent to us.
+      and the place you reached in each published Story you read. That stored place is never sent to us; while you
+      are signed in, how far you read is sent on its own to count your Reading time.
       The bot check and Stripe&rsquo;s checkout page may set their own cookies needed to work. There are no ad or
       analytics cookies.
     </p>
@@ -80,6 +92,10 @@ export const PrivacyPage = () => (
     <ul>
       <li>Account data and your writing: until you delete them or your account.</li>
       <li>A published Story&rsquo;s copy: until you unpublish it, or delete the Story or your account.</li>
+      <li>
+        Achievements, likes, and reading records: until you delete your account. A Story&rsquo;s own counts go with the
+        Story, and a like goes when its Share link ends.
+      </li>
       <li>Deleted data can stay in database backups for up to 30 days.</li>
       <li>Billing records: as long as tax law requires.</li>
       <li>Logs and error reports: 90 days.</li>

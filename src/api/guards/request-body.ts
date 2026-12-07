@@ -23,7 +23,11 @@ export function capBodySize(maxBytes: number) {
 
 /** Parse a JSON body with a schema; the reason names what failed. */
 export async function parseBody<Value>(request: Request, schema: validation.ZodType<Value>): Promise<Parsed<Value>> {
-  const text = await request.text();
+  return parseText(await request.text(), schema);
+}
+
+/** Parse JSON text with a schema; the reason names what failed. */
+export function parseText<Value>(text: string, schema: validation.ZodType<Value>): Parsed<Value> {
   let raw: unknown;
   try {
     raw = JSON.parse(text);

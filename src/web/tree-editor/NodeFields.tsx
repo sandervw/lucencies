@@ -5,23 +5,39 @@ import type { Node, Tree } from "../../core/trees/index";
 
 import { ProblemLine } from "./ProblemLine";
 import type { ApplyEdit, NodeActions, Problem } from "./use-tree-editor";
+import type { StoryWriting } from "./use-writing-credit";
 
 const blurOnEnter = (event: KeyboardEvent<HTMLInputElement>) => {
   if (event.key === "Enter") event.currentTarget.blur();
 };
+
+// The browser's input type; a change it did not describe has none.
+const inputTypeOf = (event: ChangeEvent): string | undefined =>
+  event.nativeEvent instanceof InputEvent ? event.nativeEvent.inputType : undefined;
 
 interface NodeFieldProps {
   readonly node: Node;
   readonly edit: ApplyEdit;
 }
 
+interface NameFieldProps extends NodeFieldProps {
+  /** A Story's typing; absent in a Template and the Sample. */
+  readonly writing: StoryWriting | undefined;
+}
+
 /** A Node's name; saved when the Writer leaves the field. */
-export const NameField = ({ node, edit }: NodeFieldProps) => {
+export const NameField = ({ node, edit, writing }: NameFieldProps) => {
   const [draft, setDraft] = useState(node.name);
+  const change = (event: ChangeEvent<HTMLInputElement>) => {
+    const after = event.currentTarget.value;
+    writing?.track({ field: `name ${node.id}`, before: draft, after, inputType: inputTypeOf(event) });
+    setDraft(after);
+  };
   const commit = () => {
     const isChanged = draft.trim() !== node.name;
     const wasApplied = isChanged && edit({ type: "rename", nodeId: node.id, name: draft });
     setDraft(wasApplied ? draft.trim() : node.name);
+    writing?.leave();
   };
   return (
     <input
@@ -29,7 +45,7 @@ export const NameField = ({ node, edit }: NodeFieldProps) => {
       aria-label={`Name of ${node.name}`}
       placeholder="Name"
       value={draft}
-      onChange={(event) => setDraft(event.currentTarget.value)}
+      onChange={change}
       onBlur={commit}
       onKeyDown={blurOnEnter}
     />
@@ -49,7 +65,10 @@ export const TextField = ({ node, actions }: TextFieldProps) => {
     const typedLength = field.value.length;
     const refused = actions.writeText(node.id, field.value);
     setProblem(refused);
-    if (refused === undefined) return;
+    if (refused === undefined) {
+      actions.writing?.track({ field: `text ${node.id}`, before: node.text, after: field.value, inputType: inputTypeOf(event) });
+      return;
+    }
     // The refused words vanish; the caret returns to where they went.
     const caret = field.selectionStart - (typedLength - node.text.length);
     window.requestAnimationFrame(() => field.setSelectionRange(caret, caret));
@@ -64,7 +83,10 @@ export const TextField = ({ node, actions }: TextFieldProps) => {
         rows={isLeaf ? 6 : 3}
         value={node.text}
         onChange={change}
-        onBlur={actions.saveText}
+        onBlur={() => {
+          actions.saveText();
+          actions.writing?.leave();
+        }}
       />
       <ProblemLine problem={problem} />
     </>

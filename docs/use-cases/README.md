@@ -12,7 +12,7 @@ A Writer **publishes** a Story or **shares** a Template at a **Share link**, an 
 
 The editor shows one node at a time, the node in focus: its name, text, and controls, with its children listed inside its card as cards of their own. A card shows the child's name and text; clicking the name opens that child. The back icon on the node in focus goes to its parent, or from the root to the list. A Template or Story opens on its root. To open a node means to put it in focus. A card is dragged above a sibling to move it, or onto the bin to delete it. The node in focus is dragged by its own handle.
 
-Every signed-in screen has a left sidebar that links to Stories, Templates, the Archive, and the Account page; a list or an editor shows the bin under those links while a card is carried. Above the bin, the archive area shows while a Story is carried: its card on Stories or the Archive, or its root in the editor. It archives a Story, and restores an archived one. An editor's left sidebar also holds the export buttons, and under them Publish for a Story or Share for a Template. Lists and editors also have a right sidebar. Its create card takes a name and a text, and is dragged into a list to create what it names: a Template or Story on a list, a branch in a Template, a leaf in a Story. Below it, Stories shows the Writer's Templates, and a Story's editor shows every branch of every Template; each is dragged into the list to copy it.
+Every signed-in screen has a left sidebar that links to Stories, Templates, the Archive, the Account page, and Achievements; a list or an editor shows the bin under those links while a card is carried. Above the bin, the archive area shows while a Story is carried: its card on Stories or the Archive, or its root in the editor. It archives a Story, and restores an archived one. An editor's left sidebar also holds the export buttons, and under them Publish for a Story or Share for a Template. Lists and editors also have a right sidebar. Its create card takes a name and a text, and is dragged into a list to create what it names: a Template or Story on a list, a branch in a Template, a leaf in a Story. Below it, Stories shows the Writer's Templates, and a Story's editor shows every branch of every Template; each is dragged into the list to copy it.
 
 A card is carried by a drag, or by a tap on its grip. While it is carried, landing spots show where it may go: a new Template or Story at the top of its list, and a node at any place among the children. A tap on a landing spot, the archive area, or the bin puts a tapped card down. A phone shows what is held, the archive area, the bin, and Put back at the foot of the screen.
 
@@ -28,6 +28,7 @@ A card is carried by a drag, or by a tap on its grip. While it is carried, landi
 | Account deletion | [deletion.md](deletion.md) | UC-51, UC-52 |
 | Appearance and navigation | [appearance.md](appearance.md) | UC-53 to UC-56 |
 | Sharing | [sharing.md](sharing.md) | UC-58 to UC-71 |
+| Achievements | [achievements.md](achievements.md) | UC-72 to UC-93 |
 
 ## Testing on a local host
 
@@ -39,7 +40,9 @@ A card is carried by a drag, or by a tap on its grip. While it is carried, landi
 - The specs run at desktop width; UC-54 runs on a phone.
 - The editor's `main` carries `data-saving`; it is `false` once every change is stored.
 - Type into a leaf with a word limit key by key; a paste that passes the limit is refused whole.
+- Typed words are credited only at a person's pace; a spec that earns them types about four keys a second.
+- UC-93 runs only on a local host. `npm run db:seed:local` gives its database one hidden achievement, "Test secret", earned by starting three Stories.
 
 ## Not covered
 
-Integration tests cover what a tester cannot see: server-side ownership and allowance checks under concurrent saves, Stripe webhook handling, a Lapsed writer after the paid period ends, reading Trees and Template files of older Format versions, a Paid writer passing the free plan's Share link cap, and an account's deletion ending its Share links. The Terms and Privacy text is read by the CEO.
+Integration tests cover what a tester cannot see: server-side ownership and allowance checks under concurrent saves, Stripe webhook handling, a Lapsed writer after the paid period ends, reading Trees and Template files of older Format versions, a Paid writer passing the free plan's Share link cap, an account's deletion ending its Share links and likes, a browser that claims more Writing time, Typed words, or Reading time than the server's clock allows, and two tabs typing at once. The Terms and Privacy text is read by the CEO.

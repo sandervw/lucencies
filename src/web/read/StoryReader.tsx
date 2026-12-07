@@ -8,7 +8,10 @@ import { Contents } from "./Contents";
 import { PartText } from "./PartText";
 import { keepingView, reachedIn, readingLine, saveBookmark, savedBookmark, scrollToBookmark, shownRange } from "./bookmark";
 import type { Bookmark } from "./bookmark";
+import { ShareLinkMarksRow } from "./Marks";
 import { ReadLayout } from "./ReadLayout";
+import { useReadingBeats } from "./reading-beats";
+import type { Marks } from "./use-share-link-marks";
 
 const KEPT_PARTS = 3;
 // Pixels of text left unread before the next Part loads.
@@ -23,11 +26,15 @@ const LOAD_PROBLEM = "Couldn't load the rest of this Story. Try again.";
 interface StoryReaderProps {
   readonly token: string;
   readonly story: SharedStory;
+  readonly marks: Marks;
 }
 
 /** A published Story that unrolls Part by Part as it is read. */
-export const StoryReader = ({ token, story }: StoryReaderProps) => {
+export const StoryReader = ({ token, story, marks }: StoryReaderProps) => {
   const text = useRef<HTMLDivElement>(null);
+  // The furthest words read on this visit.
+  const wordsReached = useRef(0);
+  useReadingBeats(token, marks.marks, wordsReached);
   const isLoading = useRef(false);
   const afterChange = useRef<() => void>(undefined);
   const [start, setStart] = useState<Bookmark>(() => savedBookmark(token, story.parts.length));
@@ -103,6 +110,7 @@ export const StoryReader = ({ token, story }: StoryReaderProps) => {
     const reached = reachedIn(element);
     if (reached === undefined) return;
     saveBookmark(token, reached.bookmark);
+    wordsReached.current = Math.max(wordsReached.current, reached.wordsRead);
     setPartInView(reached.bookmark.part);
     setPercent(totalWords === 0 ? 0 : Math.min(100, Math.round((100 * reached.wordsRead) / totalWords)));
   });
@@ -128,6 +136,14 @@ export const StoryReader = ({ token, story }: StoryReaderProps) => {
     change?.();
     followScroll();
   }, [shown]);
+
+  // The bookmark places the page, not the browser's remembered scroll.
+  useEffect(() => {
+    window.history.scrollRestoration = "manual";
+    return () => {
+      window.history.scrollRestoration = "auto";
+    };
+  }, []);
 
   useEffect(() => {
     const onScroll = () => requestAnimationFrame(() => followScroll());
@@ -165,6 +181,7 @@ export const StoryReader = ({ token, story }: StoryReaderProps) => {
         <header>
           <h1 className="page-title read-title">{story.name}</h1>
           <p className="page-meta">by {story.penName}</p>
+          <ShareLinkMarksRow token={token} marks={marks} work="story" />
         </header>
         <div className="read-meter" aria-hidden="true">
           <div style={{ width: `${percent}%` }} />

@@ -50,13 +50,15 @@ interface EditorSidebarProps {
   readonly isBinShown: boolean;
   /** True while an Edit is on its way to the server. */
   readonly isSaving: boolean;
+  /** Called after a publish, republish, or other Share link change. */
+  readonly onShareChanged: () => void;
 }
 
 /** Left of the Tree: sections, export, sharing, archive area, and bin. */
-export const EditorSidebar = ({ tree, archiveMove, isBinShown, isSaving }: EditorSidebarProps) => (
+export const EditorSidebar = ({ tree, archiveMove, isBinShown, isSaving, onShareChanged }: EditorSidebarProps) => (
   <LeftSidebar>
     <ExportButtons tree={tree} />
-    <ShareButton tree={tree} isSaving={isSaving} />
+    <ShareButton tree={tree} isSaving={isSaving} onShareChanged={onShareChanged} />
     <ArchiveArea move={archiveMove} />
     <Bin isShown={isBinShown} />
   </LeftSidebar>

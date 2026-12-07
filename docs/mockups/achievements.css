@@ -1,0 +1,195 @@
+/* Achievements mockups: badges, dark slots, the notice, and likes. Adds to share.css. */
+
+/*============================================
+  SECTIONS: the left sidebar's links
+  ============================================*/
+.sections {
+  justify-items: start;
+  gap: var(--gap);
+  padding: 28px;
+}
+/* The mark of an achievement not yet seen. */
+.marked::before {
+  content: "";
+  align-self: center;
+  width: 13px;
+  height: 13px;
+  margin-right: 8px;
+  border: 2px solid var(--color-ink);
+  border-radius: 6px 8px 5px 7px;
+  background: var(--color-accent);
+}
+
+/* The Achievements page has no right sidebar. */
+@media (min-width: 40.01rem) {
+  .columns.two {
+    grid-template-columns: max-content minmax(0, 1fr);
+  }
+}
+
+/*============================================
+  BADGES: traced flat shapes; an achievement's sits in a hexagon
+  ============================================*/
+.badge {
+  width: 44px;
+  height: 44px;
+  flex: none;
+  overflow: visible;
+  fill: var(--color-accent);
+  color: var(--color-ink);
+}
+.hex {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 84px;
+  height: 84px;
+  flex: none;
+}
+.hex-frame {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.hex-frame .line {
+  fill: var(--color-ink);
+}
+.hex-frame .fill {
+  fill: color-mix(in srgb, var(--color-cel) 86%, var(--color-ink));
+}
+.hex .badge {
+  position: relative;
+  width: 48px;
+  height: 48px;
+}
+.hex.small {
+  width: 56px;
+  height: 56px;
+}
+.hex.small .badge {
+  width: 30px;
+  height: 30px;
+}
+
+/*============================================
+  AWARDS: one achievement, earned or still to earn
+  ============================================*/
+.awards {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(15.5rem, 1fr));
+  gap: var(--gap);
+  list-style: none;
+  padding: 0;
+}
+.award {
+  display: flex;
+  align-items: center;
+  gap: var(--gap-small);
+}
+.award h3 {
+  font-family: "Grandstander", arial, sans-serif;
+  font-weight: 800;
+  font-size: 1.1rem;
+}
+.award p {
+  line-height: 1.35;
+}
+.award .muted {
+  white-space: normal;
+}
+/* Still to earn: the badge fades and loses its colour. */
+.award .badge {
+  fill: var(--color-cel);
+}
+.award .hex {
+  opacity: 0.45;
+}
+.award h3,
+.award p {
+  opacity: 0.7;
+}
+[data-state="some"] .award.won * {
+  opacity: 1;
+}
+[data-state="some"] .award.won .badge {
+  fill: var(--color-accent);
+}
+.tier-rare,
+.tier-legendary {
+  color: var(--color-accent);
+}
+
+/*============================================
+  HIDDEN: a dark hexagon until the achievement is earned
+  ============================================*/
+.award .hex.dark {
+  opacity: 1;
+}
+.dark .hex-frame .fill {
+  fill: color-mix(in srgb, var(--color-ink) 82%, var(--color-cel));
+}
+.dark span {
+  position: relative;
+  color: color-mix(in srgb, var(--color-cel) 45%, transparent);
+  font-family: "Grandstander", arial, sans-serif;
+  font-weight: 800;
+  font-size: 2rem;
+}
+
+/*============================================
+  NOTICE: shown once the Writer pauses
+  ============================================*/
+.notice {
+  position: fixed;
+  right: var(--gap);
+  bottom: var(--gap);
+  z-index: 4;
+  width: min(22rem, calc(100vw - 24px));
+  align-items: center;
+}
+
+/*============================================
+  A STORY'S BADGES: on its root, and on its Share link
+  ============================================*/
+.story-badges {
+  flex-wrap: wrap;
+  list-style: none;
+  padding: 0;
+}
+.story-badges li {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+/*============================================
+  LIKE: a heart that fills when liked
+  ============================================*/
+.icon.heart {
+  width: 26px;
+  height: 26px;
+  margin-right: 8px;
+  fill: var(--color-cel);
+}
+[data-like="liked"] .icon.heart {
+  fill: var(--color-danger);
+}
+/* Each part of the like control shows for the reader it names. */
+[data-like="visitor"] :is(.when-writer, .when-liked):not(.when-visitor),
+[data-like="writer"] :is(.when-visitor, .when-liked):not(.when-writer),
+[data-like="liked"] :is(.when-visitor, .when-writer):not(.when-liked) {
+  display: none;
+}
+
+@media (max-width: 40rem) {
+  .sections {
+    padding: 16px;
+    gap: var(--gap-small) var(--gap);
+  }
+  .notice {
+    right: 8px;
+    bottom: 8px;
+  }
+}

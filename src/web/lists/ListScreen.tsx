@@ -31,6 +31,7 @@ import {
   shelvedOf,
   useCarriedClass,
   useCarrying,
+  useNotices,
 } from "../frame/index";
 
 import type { TreeList } from "./use-tree-list";
@@ -116,6 +117,7 @@ interface ListScreenProps {
 export const ListScreen = ({ title, list, kind, tools, archiveMove, shelf }: ListScreenProps) => {
   const [draft, setDraft] = useState(EMPTY_DRAFT);
   const [doomed, setDoomed] = useState<TreeSummary>();
+  const { refresh } = useNotices();
   const trees = list.trees ?? [];
 
   const create = async (start: NewTree, text: string) => {
@@ -123,6 +125,8 @@ export const ListScreen = ({ title, list, kind, tools, archiveMove, shelf }: Lis
       const tree = await createTree(start);
       if (text !== "") await sendEdit(tree.id, { type: "setText", nodeId: tree.root.id, text });
       list.showProblem(undefined);
+      // A new Tree may earn an achievement.
+      refresh();
     } catch (error) {
       list.showProblem(describeProblem(error, `Couldn't create the ${TREE_KIND_NAMES[kind].one}. Try again.`));
     }

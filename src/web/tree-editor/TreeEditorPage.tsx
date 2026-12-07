@@ -102,8 +102,25 @@ const Editor = ({ ready, editor }: EditorProps) => {
   const isNodeCarried = placeOf(tree, carriedId) !== undefined;
   const archiveMove = archiveMoveFor(tree, carrying.carriedId);
   const createdName = createdNameOf(draft.name, createdType);
+  const { writing } = editor;
+  const { leave, reloadBadges } = writing;
 
-  const actions: NodeActions = { tree, edit: editor.edit, writeText: editor.writeText, saveText: editor.saveText, tallies };
+  // A Story's badges load once; saves and publishing replace them.
+  useEffect(() => {
+    if (isStory) reloadBadges();
+  }, [isStory, reloadBadges]);
+
+  // Leaving the Node in focus lets waiting notices show.
+  useEffect(() => leave(), [focus.node.id, leave]);
+
+  const actions: NodeActions = {
+    tree,
+    edit: editor.edit,
+    writeText: editor.writeText,
+    saveText: editor.saveText,
+    tallies,
+    writing: isStory ? writing : undefined,
+  };
 
   return (
     <CarryArea
@@ -112,7 +129,13 @@ const Editor = ({ ready, editor }: EditorProps) => {
       isBinnable={isNodeCarried}
       archiveMove={archiveMove}
     >
-      <EditorSidebar tree={tree} archiveMove={archiveMove} isBinShown={isNodeCarried} isSaving={editor.isSaving} />
+      <EditorSidebar
+        tree={tree}
+        archiveMove={archiveMove}
+        isBinShown={isNodeCarried}
+        isSaving={editor.isSaving}
+        onShareChanged={isStory ? reloadBadges : () => undefined}
+      />
       <main className="page" data-saving={editor.isSaving}>
         <ProblemCard editorProblem={ready.problem} dropProblem={changes.problem} />
         <FocusedNode key={`${focus.node.id} ${ready.loadCount}`} place={focus} actions={actions}>

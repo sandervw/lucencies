@@ -2,6 +2,8 @@
 
 import * as validation from "zod";
 
+import { WRITING_BEAT_HEADER, type WritingBeat } from "../../core/achievements/index";
+
 const errorDetail = validation.object({ code: validation.string(), message: validation.string() });
 // Our routes nest the detail; Better Auth sends it bare.
 const errorBody = validation.union([validation.object({ error: errorDetail }).transform((body) => body.error), errorDetail]);
@@ -23,11 +25,14 @@ export interface RequestOptions {
   readonly method?: "GET" | "POST" | "PUT" | "PATCH" | "DELETE";
   readonly body?: unknown;
   readonly turnstileToken?: string;
+  /** Writing time and Typed words riding on a Story's save. */
+  readonly writingBeat?: WritingBeat;
 }
 
 const headersFor = (options: RequestOptions): HeadersInit => ({
   ...(options.body === undefined ? {} : { "content-type": "application/json" }),
   ...(options.turnstileToken === undefined ? {} : { "x-turnstile-token": options.turnstileToken }),
+  ...(options.writingBeat === undefined ? {} : { [WRITING_BEAT_HEADER]: JSON.stringify(options.writingBeat) }),
 });
 
 /** Call the API and parse its JSON answer; a refusal throws ApiError. */

@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Lucencies mockup: a Story's badges, the mark, and the notice</title>
+    <link rel="stylesheet" href="mockup.css" />
+    <link rel="stylesheet" href="share.css" />
+    <link rel="stylesheet" href="achievements.css" />
+  </head>
+  <body data-start="writing">
+    <div class="frame">
+      <nav class="panel row" aria-label="Main">
+        <a class="wordmark row" href="#">
+          <svg class="icon leaf" aria-hidden="true"><use href="icons.svg#leaf" /></svg>
+          <span>Lucencies</span>
+        </a>
+        <input class="field grow" type="search" aria-label="Search" placeholder="Search..." />
+        <span>Welcome, Sam</span>
+        <button class="chip" type="button">Log out</button>
+        <button class="icon-button" id="theme" type="button" aria-label="Switch theme">
+          <svg class="icon sun" aria-hidden="true"><use href="icons.svg#sun" /></svg>
+          <svg class="icon moon" aria-hidden="true"><use href="icons.svg#moon" /></svg>
+        </button>
+      </nav>
+
+      <div class="columns">
+        <aside class="stack">
+          <nav class="panel stack sections" aria-label="Sections">
+            <a href="#">Stories</a>
+            <a href="#">Templates</a>
+            <a href="#">Archive</a>
+            <a href="#">Account</a>
+            <a href="achievements.html" data-show="writing">Achievements</a>
+            <a class="marked" href="achievements.html" data-show="mark notice">Achievements</a>
+          </nav>
+          <button class="chip" type="button">Export with headings</button>
+          <button class="chip" type="button">Export text only</button>
+          <button class="chip" type="button">Published</button>
+        </aside>
+
+        <main class="stack">
+          <section class="panel stack" aria-label="The Lighthouse">
+            <div class="row wrap">
+              <a class="icon-button" href="#" aria-label="Back">
+                <svg class="icon" aria-hidden="true"><use href="icons.svg#back" /></svg>
+              </a>
+              <input class="name grow" aria-label="Name of The Lighthouse" value="The Lighthouse" />
+              <span class="muted">Story</span>
+              <span class="muted">1,004 / 6,000 words</span>
+            </div>
+            <textarea class="field" aria-label="Text of The Lighthouse" placeholder="Notes" rows="2">
+A keeper, a storm, and a stranger who should not have been able to cross the causeway.</textarea
+            >
+            <ul class="row story-badges" aria-label="This Story's badges">
+              <li><span class="hex small"><svg class="badge" aria-hidden="true"><use href="badges.svg#seedling" /></svg></span><span class="muted">Seedling</span></li>
+              <li data-show="notice"><span class="hex small"><svg class="badge" aria-hidden="true"><use href="badges.svg#sapling" /></svg></span><span class="muted">Sapling</span></li>
+              <li><span class="hex small"><svg class="badge" aria-hidden="true"><use href="badges.svg#first-light" /></svg></span><span class="muted">First light</span></li>
+              <li><span class="hex small"><svg class="badge" aria-hidden="true"><use href="badges.svg#in-the-open" /></svg></span><span class="muted">In the open</span></li>
+              <li><span class="hex small"><svg class="badge" aria-hidden="true"><use href="badges.svg#noticed" /></svg></span><span class="muted">Noticed</span></li>
+            </ul>
+          </section>
+
+          <ul class="stack" aria-label="Under The Lighthouse">
+            <li class="panel stack" aria-label="The storm">
+              <div class="row">
+                <button class="icon-button" type="button" aria-label="Drag The storm">
+                  <svg class="icon move" aria-hidden="true"><use href="icons.svg#move" /></svg>
+                </button>
+                <a class="grow" href="#">The storm</a>
+                <span class="muted">1,004 / 1,500 words</span>
+                <input class="tick" type="checkbox" aria-label="Done: The storm" />
+              </div>
+              <textarea class="field" aria-label="Text of The storm" placeholder="Write here" rows="6">
+The wind came up the cliff before the rain did. Osk heard it in the lamp room first, a low note in the glass, and by the time he had climbed down to latch the shutters the sea had gone the colour of slate.</textarea
+              >
+            </li>
+          </ul>
+        </main>
+
+        <aside class="stack">
+          <div class="panel stack">
+            <div class="row">
+              <button class="icon-button" type="button" aria-label="Drag New leaf">
+                <svg class="icon move" aria-hidden="true"><use href="icons.svg#move" /></svg>
+              </button>
+              <input class="name grow" aria-label="New leaf name" placeholder="New leaf" />
+            </div>
+            <textarea class="field" aria-label="New leaf text" placeholder="Write something here..." rows="3"></textarea>
+          </div>
+        </aside>
+      </div>
+    </div>
+
+    <!-- Shown once the Writer pauses. -->
+    <a class="panel row notice" href="achievements.html" role="status" data-show="notice">
+      <span class="hex"><svg class="badge" aria-hidden="true"><use href="badges.svg#scene" /></svg></span>
+      <span>
+        <span class="muted">Achievement earned</span><br />
+        Scene<br />
+        <span class="muted">Uncommon · Type 1,000 words</span>
+      </span>
+    </a>
+
+    <div class="switches" aria-label="Mockup switches">
+      <button type="button" data-state-pick="writing">Writing</button>
+      <button type="button" data-state-pick="mark">Earned while typing</button>
+      <button type="button" data-state-pick="notice">Paused</button>
+    </div>
+
+    <script src="sketch.js"></script>
+    <script src="hex.js"></script>
+    <script src="states.js"></script>
+  </body>
+</html>

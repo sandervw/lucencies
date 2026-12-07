@@ -4,7 +4,9 @@ import { copySharedTemplate, describeProblem, editorPath, useSession } from "../
 import type { Session } from "../api-client/index";
 import type { SharedBranch, SharedTemplate } from "../../core/trees/index";
 
+import { ShareLinkMarksRow } from "./Marks";
 import { ReadLayout } from "./ReadLayout";
+import type { Marks } from "./use-share-link-marks";
 
 type Copying =
   | Readonly<{ status: "idle" }>
@@ -79,10 +81,11 @@ const BranchList = ({ branches, label }: BranchListProps) => (
 interface SharedTemplateViewProps {
   readonly token: string;
   readonly template: SharedTemplate;
+  readonly marks: Marks;
 }
 
 /** A shared Template: its notes and Word weights, and a copy offer. */
-export const SharedTemplateView = ({ token, template }: SharedTemplateViewProps) => {
+export const SharedTemplateView = ({ token, template, marks }: SharedTemplateViewProps) => {
   const session = useSession();
   const logIn =
     session.status === "visitor" ? (
@@ -96,6 +99,7 @@ export const SharedTemplateView = ({ token, template }: SharedTemplateViewProps)
         <header>
           <h1 className="page-title read-title">{template.name}</h1>
           <p className="page-meta">A Template by {template.penName}</p>
+          <ShareLinkMarksRow token={token} marks={marks} work="template" />
         </header>
         {template.text === "" ? null : <p>{template.text}</p>}
         <CopyOffer token={token} session={session} />

@@ -6,6 +6,7 @@ import type { SharedPage } from "../../core/trees/index";
 import { ReadLayout } from "./ReadLayout";
 import { SharedTemplateView } from "./SharedTemplateView";
 import { StoryReader } from "./StoryReader";
+import { useShareLinkMarks } from "./use-share-link-marks";
 
 type Loaded =
   | Readonly<{ status: "loading" }>
@@ -34,6 +35,7 @@ const DeadLink = () => (
 /** A Share link's page: a Story, a Template, or dead. */
 export const ReadPage = ({ token }: { readonly token: string }) => {
   const [loaded, setLoaded] = useState<Loaded>({ status: "loading" });
+  const marks = useShareLinkMarks(token);
   useEffect(() => {
     getSharedPage(token).then(
       (page) => setLoaded({ status: "shown", page }),
@@ -58,5 +60,9 @@ export const ReadPage = ({ token }: { readonly token: string }) => {
   }
   if (loaded.status === "loading") return <ReadLayout />;
   const { page } = loaded;
-  return page.kind === "story" ? <StoryReader token={token} story={page} /> : <SharedTemplateView token={token} template={page} />;
+  return page.kind === "story" ? (
+    <StoryReader token={token} story={page} marks={marks} />
+  ) : (
+    <SharedTemplateView token={token} template={page} marks={marks} />
+  );
 };

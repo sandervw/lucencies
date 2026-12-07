@@ -2,6 +2,7 @@
 
 import * as validation from "zod";
 
+import { writingCreditedSchema, type WritingBeat } from "../../core/achievements/index";
 import {
   templateNodeSchema,
   treeSchema,
@@ -51,9 +52,17 @@ export function getTree(treeId: string): Promise<Tree> {
   return apiRequest(`/api/trees/${encodeURIComponent(treeId)}`, (raw) => treeSchema.parse(raw));
 }
 
-/** Send one Edit to a Tree. */
-export async function sendEdit(treeId: string, edit: Edit): Promise<void> {
-  await apiRequest(`/api/trees/${encodeURIComponent(treeId)}`, ignoreBody, { method: "PATCH", body: edit });
+/** What a save with a beat earned, and the Story's badges. */
+export type WritingCredited = Readonly<validation.infer<typeof writingCreditedSchema>>;
+
+// A save without a beat answers with nothing.
+const creditedOrNothing = (raw: unknown): WritingCredited | undefined =>
+  raw === null ? undefined : writingCreditedSchema.parse(raw);
+
+/** Send one Edit; a Story's save may carry a beat. */
+export function sendEdit(treeId: string, edit: Edit, writingBeat?: WritingBeat): Promise<WritingCredited | undefined> {
+  const options = { method: "PATCH", body: edit, writingBeat } as const;
+  return apiRequest(`/api/trees/${encodeURIComponent(treeId)}`, creditedOrNothing, options);
 }
 
 /** Add from Template: copy a Template Node under a Story's Node. */

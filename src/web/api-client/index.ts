@@ -3,6 +3,16 @@
 export { deleteAccount, getMe, openBillingPortal, savePenName, startCheckout, useAccount } from "./account";
 export type { Account } from "./account";
 export {
+  getAchievementsPage,
+  getNotices,
+  getShareLinkMarks,
+  getStoryBadges,
+  likeShareLink,
+  markNoticesSeen,
+  sendReadingBeat,
+  unlikeShareLink,
+} from "./achievements";
+export {
   continueWithGoogle,
   logIn,
   logOut,
@@ -37,4 +47,4 @@ export {
   sendEdit,
   sendTemplateAdd,
 } from "./trees";
-export type { ListName } from "./trees";
+export type { ListName, WritingCredited } from "./trees";

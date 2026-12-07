@@ -4,6 +4,7 @@ import { Hono } from "hono";
 import * as validation from "zod";
 
 import { mayAddTree, treeCapRefusalFor } from "../../core/accounts/index";
+import { templateUsed } from "../../core/achievements/index";
 import {
   TREE_KINDS,
   TREE_KIND_NAMES,
@@ -26,6 +27,7 @@ import {
 } from "../../core/trees/index";
 import { NOT_FOUND, apiError } from "../api-error";
 import type { AppEnvironment } from "../app-environment";
+import { beatOf, earn, earnFromNewTree, earnFromStored, earnerOf } from "../earning";
 import { ceilingRefusal, ceilingsOf, storeNewTree } from "../guards/ceilings";
 import { capBodySize, describeIssues, parseBody } from "../guards/request-body";
 import { requireWriter } from "../guards/session";
@@ -124,7 +126,11 @@ export const treeRoutes = new Hono<AppEnvironment>()
       return context.json(apiError("refused", made.reason), 422);
     }
     const refusal = await storeNewTree(ownerId, database, made.tree);
-    return refusal === undefined ? context.json(made.tree, 201) : context.json(refusal, 422);
+    if (refusal !== undefined) {
+      return context.json(refusal, 422);
+    }
+    await earnFromNewTree(earnerOf(context), body.value);
+    return context.json(made.tree, 201);
   })
   .get("/template-branches", async (context) => {
     const branches = await listTemplateBranches(context.get("writer").id, context.env.DATABASE);
@@ -139,6 +145,10 @@ export const treeRoutes = new Hono<AppEnvironment>()
     if (!body.ok) {
       return context.json(apiError("invalid_request", body.reason), 400);
     }
+    const beat = beatOf(context.req.raw);
+    if (!beat.ok) {
+      return context.json(apiError("invalid_request", `beat: ${beat.reason}`), 400);
+    }
     const ownerId = context.get("writer").id;
     const database = context.env.DATABASE;
     const before = await loadOutline(ownerId, database, context.req.param("id"));
@@ -150,8 +160,13 @@ export const treeRoutes = new Hono<AppEnvironment>()
     if (!applied.ok) {
       return context.json(apiError("refused", applied.reason), 422);
     }
-    const refusal = await storeEdit(ownerId, database, { before, after: applied.tree, edit });
-    return refusal === undefined ? context.body(null, 204) : context.json(refusal, 422);
+    const stored = { before, after: applied.tree, edit };
+    const refusal = await storeEdit(ownerId, database, stored);
+    if (refusal !== undefined) {
+      return context.json(refusal, 422);
+    }
+    const credited = await earnFromStored(earnerOf(context), stored, beat.value);
+    return credited === undefined ? context.body(null, 204) : context.json(credited);
   })
   .post("/:id/template-copies", capBodySize(BODY_BYTE_CAP), async (context) => {
     const body = await parseBody(context.req.raw, templateAddSchema);
@@ -174,7 +189,11 @@ export const treeRoutes = new Hono<AppEnvironment>()
     const { plan, ceilings } = await ceilingsOf(ownerId, database);
     const passed = await saveTree(ownerId, database, { before, after: applied.tree, ceilings, now: Date.now() });
     const refusal = ceilingRefusal(plan, passed);
-    return refusal === undefined ? context.body(null, 204) : context.json(refusal, 422);
+    if (refusal !== undefined) {
+      return context.json(refusal, 422);
+    }
+    await earn(earnerOf(context), templateUsed);
+    return context.body(null, 204);
   })
   .delete("/:id", async (context) => {
     const wasDeleted = await deleteTree(context.get("writer").id, context.env.DATABASE, context.req.param("id"));

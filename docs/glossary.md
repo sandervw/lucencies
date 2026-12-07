@@ -42,6 +42,25 @@ The ubiquitous language of Lucencies, one line per term, grouped by bounded cont
 - **Part:** one Node under a published Story's Root with everything under it; the Share link's page fetches a Part at a time.
 - **Share:** to show a Template at its Share link as it is now, notes and Word weights included, where a Writer may copy it into their own Templates. To stop sharing ends the link.
 
+## Achievements
+
+- **Achievement:** a mark a Writer earns once and keeps, for Writing time, Reading time, Typed words, Stories, Templates, or likes.
+- **Hidden achievement:** an Achievement whose name, picture, and rule reach only a Writer who holds it; it is kept in the database, never in the repository.
+- **Dark slot:** what the Achievements page shows in a category for a Hidden achievement the Writer does not hold: a dark question mark named "???".
+- **Tier:** an Achievement's hand-set rarity: Common, Uncommon, Rare, or Legendary.
+- **Story badge:** a mark one Story earns for its own Typed words, Writing time, publishing, or likes; it goes when the Story is deleted.
+- **Writing time:** the time a Writer's keystrokes change a Story, counted by the server's clock while they come 10 seconds apart or less.
+- **Typed word:** a word a Writer typed into a Story; the count only goes up, and a paste, a drop, or an import adds none.
+- **Reading time:** the time a signed-in Writer has another Writer's published Story in view, up to its slow-reading length, once for each Story.
+- **Like:** a signed-in Writer's mark on another Writer's published Story or shared Template, one for each Share link, which they may take back.
+- **Notice:** the message that names a newly earned Achievement, shown once the Writing time clock stops.
+- **Counts:** a Writer's running numbers by name; an Achievement is earned when its Counts reach its number.
+- **Beat:** what a browser sends for the server to credit: with a save, its Writing time and Typed words; while reading, the words reached.
+- **Award:** one Achievement as its Writer sees it: its name, picture, Tier, what earns it, and when it was earned.
+- **Filled leaf:** a Leaf that credited typing left holding exactly its own Word limit; it counts once.
+- **Reader:** whoever opens a Share link: a Visitor, its Owner, or another Writer. Only another Writer's Like, copy, or Reading time counts.
+- **Marks:** what a Share link's page shows beside the work: its Story badges, its count of Likes, and whether the Reader has liked it.
+
 ## Accounts
 
 - **Visitor:** a person with no account.
