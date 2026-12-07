@@ -29,6 +29,8 @@ const PAGES: Readonly<Record<string, Page>> = {
 const STORY_PAGE = unlistedPage("Story");
 const TEMPLATE_PAGE = unlistedPage("Template");
 const NOT_FOUND_PAGE = unlistedPage("Page not found");
+const SHARED_PAGE = unlistedPage("Shared page");
+const ENDED_SHARED_PAGE = unlistedPage("This link is no longer shared");
 
 // The page at a path, which has no trailing slash.
 function pageAt(path: string): Page | undefined {
@@ -78,6 +80,17 @@ export async function servePage(assets: Fetcher, request: Request): Promise<Resp
   const file = await assets.fetch(request);
   if (file.status !== 404) return file;
   return describe(await shell(), NOT_FOUND_PAGE, address, 404);
+}
+
+/** A Share link's page, or 404 for a dead link; never cached. */
+export async function serveSharedPage(assets: Fetcher, request: Request, link: "live" | "dead"): Promise<Response> {
+  const url = new URL(request.url);
+  const shell = await assets.fetch(new URL("/", url));
+  const isLive = link === "live";
+  const page = isLive ? SHARED_PAGE : ENDED_SHARED_PAGE;
+  const response = describe(shell, page, new URL(`${url.origin}${url.pathname}`), isLive ? 200 : 404);
+  response.headers.set("Cache-Control", "no-store");
+  return response;
 }
 
 /** The sitemap: every listed page's address. */

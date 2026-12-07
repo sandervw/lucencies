@@ -19,7 +19,7 @@ export const LegalPage = ({ heading, children }: LegalPageProps) => (
   <Frame session={useSession()}>
     <main className="page-reading container">
       <h1 className="page-title">{heading}</h1>
-      <p className="page-meta">Last updated: November 30, 2026</p>
+      <p className="page-meta">Last updated: December 7, 2026</p>
       {children}
       <a className="btn" href="/">
         Back home

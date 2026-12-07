@@ -2,7 +2,7 @@
 
 const CONTEXTS = ["trees", "accounts"];
 const SHELLS = ["api", "db", "web"];
-const WEB_SCREENS = ["landing", "lists", "tree-editor", "account", "pricing", "legal"];
+const WEB_SCREENS = ["landing", "lists", "tree-editor", "account", "pricing", "legal", "read"];
 const WEB_SUPPORT = ["api-client", "frame"];
 const WEB_FOLDERS = [...WEB_SCREENS, ...WEB_SUPPORT];
 const GRAB_BAG_NAMES = ["utils", "helpers", "manager", "data", "common", "shared", "misc"];

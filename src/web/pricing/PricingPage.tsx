@@ -5,6 +5,7 @@ import {
   PAID_PRICE_DOLLARS,
   canUpgradeFrom,
   formatWords,
+  shareLinkCapFor,
   wordAllowanceFor,
   type BillingInterval,
 } from "../../core/accounts/index";
@@ -53,15 +54,18 @@ interface PlanCardProps {
   readonly title: string;
   readonly price: string;
   readonly words: number;
+  /** What the Plan says about Share links. */
+  readonly sharing: string;
   readonly children: ReactNode;
 }
 
-const PlanCard = ({ title, price, words, children }: PlanCardProps) => (
+const PlanCard = ({ title, price, words, sharing, children }: PlanCardProps) => (
   <section className="card container flex-child-grow" aria-label={`${title} plan`}>
     <h2 className="page-title">{title}</h2>
     <p>{price}</p>
     <ul className="list">
       <li>{formatWords(words)} words across all your Stories</li>
+      <li>{sharing}</li>
       <li>Export and import: free</li>
     </ul>
     {children}
@@ -80,13 +84,19 @@ export const PricingPage = () => {
         <h1 className="page-title">Pricing</h1>
         <p className="page-meta">Write for free. Pay only when you store more words.</p>
         <div className="display-flex gap-small">
-          <PlanCard title="Free" price="$0" words={wordAllowanceFor("free")}>
+          <PlanCard
+            title="Free"
+            price="$0"
+            words={wordAllowanceFor("free")}
+            sharing={`${shareLinkCapFor("free")} Share links, for Stories you publish and Templates you share`}
+          >
             {isVisitor ? <SignUpLink /> : null}
           </PlanCard>
           <PlanCard
             title="Paid"
             price={`$${PAID_PRICE_DOLLARS.monthly} a month or $${PAID_PRICE_DOLLARS.yearly} a year`}
             words={wordAllowanceFor("paid")}
+            sharing="A Share link for every Story and Template"
           >
             {isVisitor ? <SignUpLink /> : null}
             {isWriter ? <WriterUpgrade /> : null}

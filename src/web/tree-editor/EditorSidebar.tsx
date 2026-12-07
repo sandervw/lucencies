@@ -9,6 +9,8 @@ import {
 
 import { ArchiveArea, Bin, LeftSidebar } from "../frame/index";
 
+import { ShareButton } from "./ShareButton";
+
 // Hand the browser a text file to save.
 function download(fileName: string, text: string): void {
   const address = URL.createObjectURL(new Blob([text], { type: "text/plain;charset=utf-8" }));
@@ -46,12 +48,15 @@ interface EditorSidebarProps {
   /** What the archive area does with the carried card, if anything. */
   readonly archiveMove: ArchiveMove | undefined;
   readonly isBinShown: boolean;
+  /** True while an Edit is on its way to the server. */
+  readonly isSaving: boolean;
 }
 
-/** Left of the Tree: the sections, export, archive area, and bin. */
-export const EditorSidebar = ({ tree, archiveMove, isBinShown }: EditorSidebarProps) => (
+/** Left of the Tree: sections, export, sharing, archive area, and bin. */
+export const EditorSidebar = ({ tree, archiveMove, isBinShown, isSaving }: EditorSidebarProps) => (
   <LeftSidebar>
     <ExportButtons tree={tree} />
+    <ShareButton tree={tree} isSaving={isSaving} />
     <ArchiveArea move={archiveMove} />
     <Bin isShown={isBinShown} />
   </LeftSidebar>

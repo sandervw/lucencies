@@ -8,15 +8,15 @@ A functional core with adapter shells. One Cloudflare Worker serves the web app 
 
 | Context (`src/core/`) | Owns |
 |---|---|
-| `trees/` (core domain) | Tree and Node shapes, edits, Levels, Word counts, limits, weights and Room, Done, Start and Add from Template, Story files, Template files, Format versions, the Sample |
-| `accounts/` | Plans, Word allowances, Tree caps, the Storage ceiling, Prices, who may check out, subscription-to-plan and Billing period mapping |
+| `trees/` (core domain) | Tree and Node shapes, edits, Levels, Word counts, limits, weights and Room, Done, Start and Add from Template, Story files, Template files, Format versions, the Sample, the published Story and its Parts, the shared Template and its copy |
+| `accounts/` | Plans, Word allowances, Tree caps, the Storage ceiling, Pen names, the Share link cap, Prices, who may check out, subscription-to-plan and Billing period mapping |
 
 Neither context imports the other. A shell calls contexts in turn and passes plain values; it makes no rule of its own. A new arrow or a new context changes this section.
 
 | Shell | Runs in | Imports | Does |
 |---|---|---|---|
-| `src/web/` | browser; home is also rendered at build | React, TipTap, dnd-kit, core | Screens, the API client, Turnstile, file download and upload, the Sample |
-| `src/api/` | Worker | Hono, Better Auth, Drizzle, Stripe SDK, Resend, core, `src/db/` | Routes, sessions, ownership, stores, webhooks, page titles, the sitemap |
+| `src/web/` | browser; home is also rendered at build | React, TipTap, dnd-kit, core | Screens, the API client, Turnstile, file download and upload, the Sample, the Share link's page |
+| `src/api/` | Worker | Hono, Better Auth, Drizzle, Stripe SDK, Resend, core, `src/db/` | Routes, sessions, ownership, stores, Share link tokens, webhooks, page titles, the sitemap |
 | `src/db/` | Worker | Drizzle, core types | Schema and migrations only |
 
 **Rules.** `.dependency-cruiser.cjs` holds the import rules; `npm run check:architecture` fails CI on a breach. Core imports only `zod`. It never touches `fetch`, `Date`, `Math.random`, `crypto`, the DOM, or `console`; the architecture review checks that. Wire shapes are exported from core. No `utils`, `helpers`, `manager`, `common`, `shared`, `misc`, or `data` modules.
@@ -32,6 +32,10 @@ Neither context imports the other. A shell calls contexts in turn and passes pla
 - **Export:** no server call; core turns the loaded Tree into a Story file or Template file and the browser downloads it.
 - **Import:** core parses the file in the browser to show errors early; the API parses the same input again before storing it. An imported Story is inserted under the same guard statement, so a refused import stores nothing.
 - **Sample:** core runs in the browser on a bundled Story; nothing is sent.
+- **Publish:** the API loads the Story and core builds the published Story: one row per Node under the Root, in reading order, with a Leaf's text and no Branch note. The store replaces the Share link's rows in one batch under the write guard. The API makes the token from 128 random bits; republishing keeps it.
+- **Share:** sharing a Template stores only its Share link; the link's page reads the Template as it is.
+- **Read:** `/read/<token>` is a screen of the app. The Worker looks the token up and answers 404 for one that names no Share link. The page fetches what the link shows, then a published Story one Part at a time as it scrolls, keeping three Parts on the page. The place reached stays in the browser's local storage.
+- **Copy a shared Template:** the API reads the Template by its token, core copies it with new IDs, and the store inserts the copy as the caller's own Template.
 - **Upgrade:** checkout makes a Stripe Checkout Session with Managed Payments, putting the Writer's ID and the site's origin in the Subscription's metadata. The webhook refetches the Subscription and acts only when its `origin` is the webhook's own; Previews and local share one Stripe sandbox. `accounts` maps the status to the Plan and Billing period.
 - **Delete account:** a billable Subscription is cancelled first; if Stripe refuses, nothing is deleted. Deleting the `user` row cascades to everything owned.
 
@@ -48,7 +52,7 @@ Neither context imports the other. A shell calls contexts in turn and passes pla
 
 ## 4. Storage (D1)
 
-Better Auth owns `user`, `session`, `account`, `verification`. Extra `user` fields, all `input: false`: `plan` (`free` or `paid`, default `free`), `stripe_customer_id`, `stripe_subscription_id`, `subscription_status`, `billing_interval`, `current_period_end`, `cancel_at_period_end`.
+Better Auth owns `user`, `session`, `account`, `verification`. Extra `user` fields, all `input: false`: `plan` (`free` or `paid`, default `free`), `stripe_customer_id`, `stripe_subscription_id`, `subscription_status`, `billing_interval`, `current_period_end`, `cancel_at_period_end`, `pen_name`.
 
 Timestamps are INTEGER epoch ms; IDs are TEXT; foreign keys cascade on delete. D1 holds rows of at least 2 MB.
 
@@ -56,22 +60,28 @@ Timestamps are INTEGER epoch ms; IDs are TEXT; foreign keys cascade on delete. D
 |---|---|---|
 | `trees` | `id`, `owner_id`, `kind`, `name`, `format_version`, `word_limit`, `word_count`, `text_bytes`, `archived`, `created_at`, `updated_at` | FK user; `(owner_id, kind, archived, updated_at)` |
 | `nodes` | `id`, `tree_id`, `owner_id`, `parent_id`, `position`, `name`, `text`, `word_weight`, `word_count`, `done` | FK trees, user, parent node; `(tree_id, parent_id, position)` |
+| `share_links` | `token`, `tree_id`, `owner_id`, `created_at`, `published_at`, `show_headings`, `name`, `text_bytes` | PK `token`; FK trees, user; one per `tree_id` |
+| `published_nodes` | `token`, `part`, `position`, `level`, `name`, `text`, `word_count` | PK `(token, part, position)`; FK share_links |
 | `processed_webhook_events` | `event_id`, `type`, `received_at` | PK `event_id` |
 
 `nodes.word_count` counts a Node's own text and is written with it; `trees.word_count` sums the Leaves and is summed again in SQL by every save. The Word total is the sum of `trees.word_count` over a Writer's Stories. Schema changes ship as Drizzle migrations; a change to a stored Node's meaning also adds a Format version.
 
-The Tree cap is 200 Templates and 200 Stories on every Plan; `accounts` owns it and answers whether a Writer may add a Tree.
+A Story's Share link holds `published_at`, `show_headings`, the published Story's `name`, and the bytes of its text in `text_bytes`; a Template's has no `published_at` or `name`, and keeps the other two at their defaults. A Story has changed since it was published when `trees.updated_at` is later than `published_at`. A published Story is outside the Word allowance and inside the Storage ceiling: the write guard adds every `share_links.text_bytes` to the Writer's text bytes.
+
+The Tree cap is 200 Templates and 200 Stories on every Plan; `accounts` owns it and answers whether a Writer may add a Tree. `accounts` also owns the Share link cap and answers whether a Writer may add a Share link.
 
 ## 5. API routes
 
-JSON; errors are `{ error: { code, message } }`; missing or foreign objects return 404, and a Refusal returns 422 with its reason. Rate limits are Workers rate-limit bindings, per IP for auth and per Writer elsewhere.
+JSON; errors are `{ error: { code, message } }`; missing or foreign objects return 404, and a Refusal returns 422 with its reason. Rate limits are Workers rate-limit bindings: per IP for auth and for a Share link's page and routes, per Writer elsewhere. Every answer under `/read/` and `/api/read/` carries `Cache-Control: no-store`.
 
 | Method | Path | Auth | Checks |
 |---|---|---|---|
 | GET | `/` | optional session | Redirects a Writer to `/stories`; anyone else gets the landing page |
 | ALL | `/api/auth/*` | Better Auth | Rate limit and Turnstile on sign-in, sign-up, reset, resend verification; rate limit on Google sign-in |
 | GET | `/api/sign-in-options` | none | Whether Google sign-in is on |
-| GET | `/api/me` | session | Plan, Billing period, Word total, Word allowance |
+| GET | `/read/:token` | none | Rate limit per IP; the app's page, or 404 for a token that names no Share link |
+| GET | `/api/me` | session | Plan, Billing period, Word total, Word allowance, Pen name |
+| PATCH | `/api/me` | session | Sets the Pen name |
 | DELETE | `/api/me` | session | Typed confirmation; cancels billing first, deletes nothing if that fails |
 | GET | `/api/trees?kind=&archived=` | session | Owner filter; Roots only, each with its text and Word count |
 | GET | `/api/trees/template-branches` | session | Owner filter; every Node under the Roots of the Owner's Templates |
@@ -79,6 +89,13 @@ JSON; errors are `{ error: { code, message } }`; missing or foreign objects retu
 | GET, DELETE | `/api/trees/:id` | session | Owner |
 | PATCH | `/api/trees/:id` | session | Owner; one core edit; write guard |
 | POST | `/api/trees/:id/template-copies` | session | Owner of the Story and the Template; Add from Template, naming the Template Node; write guard |
+| GET | `/api/share-links` | session | Owner filter; every Share link with its Tree's name and kind |
+| PUT | `/api/share-links/:treeId` | session | Owner; a Pen name; the Share link cap when it adds a link; publishes or republishes a Story under the write guard, or shares a Template |
+| PATCH | `/api/share-links/:treeId` | session | Owner; shows or hides a published Story's headings |
+| DELETE | `/api/share-links/:treeId` | session | Owner; ends the Share link |
+| GET | `/api/read/:token` | none | Rate limit per IP; what the Share link shows: a published Story's name and Parts, or a shared Template; the Pen name |
+| GET | `/api/read/:token/parts/:part` | none | Rate limit per IP; one Part of a published Story |
+| POST | `/api/read/:token/copies` | session | Copies a shared Template into the caller's Templates; Tree cap, write guard |
 | POST | `/api/billing/checkout` | session | `accounts` allows a verified Writer on the free Plan; `interval`; returns the Checkout URL |
 | POST | `/api/billing/portal` | session | Has a Stripe customer; returns the portal URL |
 | POST | `/api/webhooks/stripe` | signature | 1 MB cap, raw body, idempotent, own origin only |
@@ -92,12 +109,12 @@ One folder per context, one public `index.ts` each; the rest is private.
 src/
   core/                 pure; no I/O, clock, randomness
     trees/
-      index.ts          public: Tree and Node types, edits, word rules, files, sample
+      index.ts          public: Tree and Node types, edits, word rules, files, sample, sharing
       formats/          one reader per Format version
-    accounts/index.ts   public: Plan, allowances, prices, subscription mapping, Billing period, deletion, MeResponse
+    accounts/index.ts   public: Plan, allowances, Pen name, prices, subscription mapping, Billing period, deletion, MeResponse
   web/                  React SPA (Vite)
     main.tsx            picks a screen from the path
-    landing/ lists/ tree-editor/ account/ pricing/ legal/
+    landing/ lists/ tree-editor/ account/ pricing/ legal/ read/
     api-client/         the only fetch calls
     frame/              top bar, search, theme toggle, carrying, landing spots, archive area, bin, both sidebars, Turnstile, icons, cut-outs
     backgrounds/        the painting behind every screen, one per theme, and its middle for tall screens
@@ -115,13 +132,14 @@ public/
 wrangler.jsonc  vite.config.ts  vitest.config.ts  drizzle.config.ts
 ```
 
-Each `src/api/stores/` function takes the Owner's `ownerId` or, for a Writer's own rows, the `writerId` first. A screen imports only itself, `api-client/`, `frame/`, and core, and holds no business rules.
+Each `src/api/stores/` function takes the Owner's `ownerId` or, for a Writer's own rows, the `writerId` first. The one exception is `stores/shared-pages.ts`: its functions take a Share link's token first and return only what that link shows. A screen imports only itself, `api-client/`, `frame/`, and core, and holds no business rules.
 
 ## 7. Security
 
 - **Auth.** Better Auth, pinned exactly; a session starts only after email verification; `HttpOnly`, `Secure`, `SameSite=Lax` cookies. Google links to a password account only when both verified the same email. Google is off without its secrets and on previews.
 - **Ownership and allowance.** Server-side on every route, tested with a second Writer.
-- **Input.** Body size is checked before parsing; core parsers reject unknown keys, bad numbers, and Trees past the Node or Level caps. Node text renders through the editor only; no `dangerouslySetInnerHTML`.
+- **Share links.** A token is the only key to its page: 128 random bits from the Worker's `crypto`, never listed. Its routes need no session, are rate limited per IP, and answer 404 for a dead token. They return the published Story or the shared Template and the Owner's Pen name, never an ID, an email, or a Google name. With headings off, no Node name leaves the server. The page asks not to be indexed and is never cached.
+- **Input.** Body size is checked before parsing; core parsers reject unknown keys, bad numbers, and Trees past the Node or Level caps. Node text renders through the editor, or as plain text on a Share link's page; no `dangerouslySetInnerHTML`.
 - **Webhooks.** Body capped at 1 MB, raw-body signature, dedupe on event ID, state fetched fresh, and only Subscriptions whose metadata names this origin. Production uses a live key; Previews and local use the sandbox key.
 - **Test keys.** Turnstile uses Cloudflare's test keys on local hosts only. Local hosts capture mail when `RESEND_API_KEY` is unset; deployed hosts fail on a missing secret.
 - **Hosts.** Production answers only on its own origin; its old versions' URLs get 404.

@@ -1,4 +1,4 @@
-// GET /api/me, the Stripe-hosted billing pages, and account deletion.
+// GET /api/me, the Pen name, Stripe's billing pages, and account deletion.
 
 import { useCallback, useEffect, useState } from "react";
 import * as validation from "zod";
@@ -36,6 +36,11 @@ export const useAccount = (): Readonly<{ account: Account; reload: () => void }>
   useEffect(reload, [reload]);
   return { account, reload };
 };
+
+/** Set the signed-in Writer's Pen name. */
+export async function savePenName(penName: string): Promise<void> {
+  await apiRequest("/api/me", ignoreBody, { method: "PATCH", body: { penName } });
+}
 
 /** Send the browser to Stripe Checkout for this Interval. */
 export async function startCheckout(interval: BillingInterval): Promise<void> {

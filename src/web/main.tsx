@@ -10,6 +10,7 @@ import { TermsPage } from "./legal/TermsPage";
 import { ArchivePage, StoriesPage } from "./lists/StoriesPage";
 import { TemplatesPage } from "./lists/TemplatesPage";
 import { PricingPage } from "./pricing/PricingPage";
+import { ReadPage } from "./read/ReadPage";
 import { SampleStory } from "./tree-editor/SampleStory";
 import { TreeEditorPage } from "./tree-editor/TreeEditorPage";
 import "./sparse.css";
@@ -38,8 +39,10 @@ const SCREENS: Readonly<Record<string, () => ReactElement>> = {
 
 const path = window.location.pathname.replace(/(.)\/$/, "$1");
 const treeId = /^\/(?:templates|stories)\/([^/]+)$/.exec(path)?.[1];
+const readToken = /^\/read\/([^/]+)$/.exec(path)?.[1];
 const listedScreen = SCREENS[path] ?? (() => <NotFoundPage />);
-const screen = treeId === undefined ? listedScreen : () => <TreeEditorPage treeId={treeId} />;
+const treeScreen = treeId === undefined ? listedScreen : () => <TreeEditorPage treeId={treeId} />;
+const screen = readToken === undefined ? treeScreen : () => <ReadPage token={readToken} />;
 
 drawCutouts();
 const app = <StrictMode>{screen()}</StrictMode>;

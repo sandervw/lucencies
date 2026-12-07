@@ -1,4 +1,4 @@
-// The Trees context: shapes, Edits, words, starts, files, and Format versions.
+// The Trees context: shapes, Edits, words, starts, files, Format versions, sharing.
 
 export { applyEdit, archiveMoveOf, editSchema } from "./edits";
 export type { ArchiveMove, Edit } from "./edits";
@@ -8,6 +8,34 @@ export type { Applied, NextId, Refusal } from "./refusals";
 export { addFromTemplate, kindMadeBy, newTreeSchema, startTree, storyFromTemplate, templateAddSchema } from "./starts";
 export type { NewTree, TemplateAdd } from "./starts";
 export { SAMPLE_STORY } from "./sample";
+export {
+  copySharedTemplate,
+  hasChangedSincePublished,
+  headingsSchema,
+  publishedPartOf,
+  publishedPartSchema,
+  publishedStoryOf,
+  readPathOf,
+  shareLinkSchema,
+  sharedPageSchema,
+  sharedStoryOf,
+  sharedTemplateOf,
+} from "./sharing";
+export type {
+  Headings,
+  PartSummary,
+  Published,
+  PublishedNode,
+  PublishedPart,
+  ShareLink,
+  SharedBranch,
+  SharedPage,
+  SharedStory,
+  SharedTemplate,
+  StoredPublished,
+  StoryLink,
+  TemplateLink,
+} from "./sharing";
 export { fileNameOf, readStoryFile, storyFileTextOnly, storyFileWithHeadings } from "./story-file";
 export {
   NAME_LENGTH_CAP,
@@ -24,5 +52,5 @@ export {
   treeSummarySchema,
 } from "./tree";
 export type { CreatedType, Node, Place, TemplateNode, Tree, TreeKind, TreeSummary } from "./tree";
-export { formatWords, talliesOf, wordCountOf } from "./words";
+export { countWords, formatWords, talliesOf, wordCountOf } from "./words";
 export type { Fill, Tally } from "./words";

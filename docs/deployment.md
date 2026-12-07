@@ -28,7 +28,7 @@ In the dashboard (Workers & Pages > `lucencies` > Settings > Build):
 
 - **Production** (top level): the `lucencies` D1 as `DATABASE`, `APP_ENVIRONMENT=production`, the rate limiters, and `lucencies.com` as a Custom Domain with the workers.dev address off.
 - **Previews** (`previews` block): the `lucencies-preview` D1 as `DATABASE`, shared by every Preview, `APP_ENVIRONMENT=preview`, and their own rate limiters. A new binding goes in both places.
-- **Rate limiters:** `AUTH_RATE_LIMITER` allows 10 guarded auth posts a minute per address and path; `WRITER_RATE_LIMITER` allows 300 signed-in requests a minute per Writer.
+- **Rate limiters:** `AUTH_RATE_LIMITER` allows 10 guarded auth posts a minute per address and path; `WRITER_RATE_LIMITER` allows 300 signed-in requests a minute per Writer; `READ_RATE_LIMITER` allows 120 requests a minute per address to a Share link's page and routes.
 - **Required secrets:** a deploy fails without the secrets listed under `secrets.required`.
 - **Production host:** in production the Worker answers 404 on any origin but `https://lucencies.com` (`src/api/hosts.ts`). `www.lucencies.com` redirects to it.
 - **Static assets:** the Vite build. The Worker runs first on every path but `/assets/*`; see [Pages and search engines](#pages-and-search-engines).

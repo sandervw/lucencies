@@ -13,6 +13,7 @@ export const PrivacyPage = () => (
       <li>We collect only what we need to run your account and store your writing.</li>
       <li>We do not sell your data, show ads, or use tracking or analytics cookies.</li>
       <li>The sample Story on the home page runs in your browser. Nothing you type there is sent or stored.</li>
+      <li>Nobody else sees your writing unless you publish a Story or share a Template at a Share link.</li>
     </ul>
 
     <h2 className="page-title">What we collect</h2>
@@ -29,6 +30,11 @@ export const PrivacyPage = () => (
       <li>
         <strong>Your writing:</strong> your Templates and Stories: their names, text, word limits, word weights, and
         done ticks.
+      </li>
+      <li>
+        <strong>Sharing:</strong> your Pen name, the Share links you make, and a copy of each Story as you published
+        it. Anyone who has a Share link sees that Story or Template and your Pen name. They do not see your email, and
+        opening a link needs no account.
       </li>
       <li>
         <strong>Plan:</strong> your plan, its billing period and status, and the Stripe IDs linking your account to it. Stripe handles your card details; we never
@@ -64,7 +70,8 @@ export const PrivacyPage = () => (
 
     <h2 className="page-title">Cookies and local storage</h2>
     <p>
-      We set cookies only to keep you signed in. Your browser&rsquo;s local storage remembers your light or dark choice.
+      We set cookies only to keep you signed in. Your browser&rsquo;s local storage remembers your light or dark choice,
+      and the place you reached in each published Story you read. That place is never sent to us.
       The bot check and Stripe&rsquo;s checkout page may set their own cookies needed to work. There are no ad or
       analytics cookies.
     </p>
@@ -72,6 +79,7 @@ export const PrivacyPage = () => (
     <h2 className="page-title">How long we keep it</h2>
     <ul>
       <li>Account data and your writing: until you delete them or your account.</li>
+      <li>A published Story&rsquo;s copy: until you unpublish it, or delete the Story or your account.</li>
       <li>Deleted data can stay in database backups for up to 30 days.</li>
       <li>Billing records: as long as tax law requires.</li>
       <li>Logs and error reports: 90 days.</li>

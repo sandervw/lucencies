@@ -1,6 +1,6 @@
 // The only door to the API for screens and the frame.
 
-export { deleteAccount, getMe, openBillingPortal, startCheckout, useAccount } from "./account";
+export { deleteAccount, getMe, openBillingPortal, savePenName, startCheckout, useAccount } from "./account";
 export type { Account } from "./account";
 export {
   continueWithGoogle,
@@ -15,6 +15,17 @@ export {
 } from "./auth";
 export type { Session } from "./auth";
 export { ApiError, describeProblem } from "./request";
+export {
+  copySharedTemplate,
+  endShareLink,
+  getPublishedPart,
+  getSharedPage,
+  publishStory,
+  setHeadings,
+  shareTemplate,
+  useShareLinks,
+} from "./sharing";
+export type { ShareLinks } from "./sharing";
 export {
   createTree,
   deleteTree,

@@ -77,6 +77,7 @@ export function createAuth(
         billingInterval: { type: "string", input: false, required: false },
         currentPeriodEnd: { type: "number", input: false, required: false },
         cancelAtPeriodEnd: { type: "boolean", input: false, required: false, defaultValue: false },
+        penName: { type: "string", input: false, required: false },
       },
     },
     // The AUTH_RATE_LIMITER binding limits per IP instead.

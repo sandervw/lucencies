@@ -1,11 +1,11 @@
-// Better Auth tables, plus the Plan and Stripe fields on user.
+// Better Auth tables, plus Plan, Stripe, and Pen name fields on user.
 
 import { sql } from "drizzle-orm";
 import { check, index, integer, sqliteTable, text } from "drizzle-orm/sqlite-core";
 
 const timestamp = (name: string) => integer(name, { mode: "timestamp_ms" });
 
-/** Better Auth's user, with Plan and Subscription columns. */
+/** Better Auth's user, with Plan, Subscription, and Pen name columns. */
 export const user = sqliteTable(
   "user",
   {
@@ -21,6 +21,7 @@ export const user = sqliteTable(
     billingInterval: text("billing_interval", { enum: ["monthly", "yearly"] }),
     currentPeriodEnd: integer("current_period_end"),
     cancelAtPeriodEnd: integer("cancel_at_period_end", { mode: "boolean" }).notNull().default(false),
+    penName: text("pen_name"),
     createdAt: timestamp("created_at").notNull(),
     updatedAt: timestamp("updated_at").notNull(),
   },

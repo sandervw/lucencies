@@ -35,10 +35,11 @@
       "STRIPE_WEBHOOK_SECRET"
     ]
   },
-  // Guarded auth posts per IP and path; signed-in requests per Writer.
+  // Auth per IP and path, Writers each, Share links per IP.
   "ratelimits": [
     { "name": "AUTH_RATE_LIMITER", "namespace_id": "2001", "simple": { "limit": 10, "period": 60 } },
-    { "name": "WRITER_RATE_LIMITER", "namespace_id": "2101", "simple": { "limit": 300, "period": 60 } }
+    { "name": "WRITER_RATE_LIMITER", "namespace_id": "2101", "simple": { "limit": 300, "period": 60 } },
+    { "name": "READ_RATE_LIMITER", "namespace_id": "2201", "simple": { "limit": 120, "period": 60 } }
   ],
   "d1_databases": [
     {
@@ -57,7 +58,8 @@
     },
     "ratelimits": [
       { "name": "AUTH_RATE_LIMITER", "namespace_id": "2002", "simple": { "limit": 10, "period": 60 } },
-      { "name": "WRITER_RATE_LIMITER", "namespace_id": "2102", "simple": { "limit": 300, "period": 60 } }
+      { "name": "WRITER_RATE_LIMITER", "namespace_id": "2102", "simple": { "limit": 300, "period": 60 } },
+      { "name": "READ_RATE_LIMITER", "namespace_id": "2202", "simple": { "limit": 120, "period": 60 } }
     ],
     "d1_databases": [
       {

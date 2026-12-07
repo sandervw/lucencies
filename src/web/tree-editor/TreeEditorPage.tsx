@@ -112,7 +112,7 @@ const Editor = ({ ready, editor }: EditorProps) => {
       isBinnable={isNodeCarried}
       archiveMove={archiveMove}
     >
-      <EditorSidebar tree={tree} archiveMove={archiveMove} isBinShown={isNodeCarried} />
+      <EditorSidebar tree={tree} archiveMove={archiveMove} isBinShown={isNodeCarried} isSaving={editor.isSaving} />
       <main className="page" data-saving={editor.isSaving}>
         <ProblemCard editorProblem={ready.problem} dropProblem={changes.problem} />
         <FocusedNode key={`${focus.node.id} ${ready.loadCount}`} place={focus} actions={actions}>

@@ -711,6 +711,12 @@ input[type="checkbox"]:checked::after {
   z-index: var(--z-modal);
   padding: var(--xlarge);
 }
+/* A dialog with paragraphs to read: a form and a half wide */
+.modal-wide {
+  width: min(36rem, calc(var(--percent-100) - var(--large)));
+  max-height: 85vh;
+  overflow-y: auto;
+}
 .modal-backdrop {
   position: fixed;
   top: 0;
@@ -1127,5 +1133,160 @@ main.container > h2 {
     align-items: center;
     gap: var(--small);
     padding: var(--large);
+  }
+}
+
+/*============================================
+  READ: a Share link's page, one column under a pinned bar
+  ============================================*/
+.read-layout {
+  max-width: var(--width-reading);
+}
+.read-layout > .navbar {
+  position: sticky;
+  top: var(--small);
+  z-index: var(--z-nav);
+  padding: 0.75rem 1.25rem;
+}
+/* A slimmer wordmark than the app's, so the bar stays low */
+.read-layout .navbar-title {
+  font-size: 1.7rem;
+}
+.read-layout .navbar-title svg {
+  width: 34px;
+  height: 34px;
+}
+/* A card fades out where it passes under the top bar */
+.read-layout > main {
+  mask-image: linear-gradient(to bottom, transparent var(--under, 0px), #000 calc(var(--under, 0px) + var(--large)));
+}
+.read-title {
+  font-size: 2.2rem;
+  line-height: 1.15;
+}
+.read-percent {
+  min-width: 3.2rem;
+  text-align: right;
+  font-size: 1.3rem;
+  color: var(--color-accent);
+}
+.read-meter {
+  height: 9px;
+  border: var(--border-width) solid var(--color-ink);
+  border-radius: 5px 9px 4px 8px / 6px 4px 7px 5px;
+  overflow: hidden;
+}
+.read-meter > div {
+  height: var(--percent-100);
+  background: var(--color-accent);
+  transition: width var(--transition-fast);
+}
+.read-story {
+  overflow-anchor: none;
+}
+.read-prose {
+  font-size: var(--text-label);
+}
+.read-prose p {
+  margin-bottom: 1.1em;
+  line-height: 1.85;
+}
+.read-prose h2,
+.read-prose h3,
+.read-prose h4,
+.read-prose h5,
+.read-prose h6,
+.read-branch-name {
+  font-family: "grandstander", arial, sans-serif;
+  font-weight: var(--weight-heavy);
+}
+.read-prose h2 {
+  margin: 0.4em 0 0.6em;
+  font-size: 1.6rem;
+  color: var(--color-accent);
+}
+.read-prose :is(h3, h4, h5, h6) {
+  margin: 1.4em 0 0.6em;
+  font-size: 1.15rem;
+}
+.read-rest,
+.read-end {
+  text-align: center;
+  color: var(--color-muted);
+}
+/* Contents hangs from the top bar; a wide screen has room beside */
+.read-contents {
+  position: absolute;
+  top: calc(var(--percent-100) + var(--small));
+  right: 0;
+  display: grid;
+  gap: var(--small);
+  width: 14rem;
+  padding: var(--large);
+}
+.read-contents ol {
+  max-height: calc(var(--height-screen) - 14rem);
+  overflow-y: auto;
+}
+.read-contents [aria-current="location"] {
+  color: var(--color-accent);
+}
+@media (min-width: 80rem) {
+  .read-contents {
+    right: auto;
+    left: calc(var(--percent-100) + var(--small));
+  }
+}
+.read-inline-link {
+  color: var(--color-accent);
+  text-decoration: underline;
+}
+/* A shared Template's outline: nested Branches, read-only */
+.read-outline {
+  display: grid;
+  gap: var(--small);
+  list-style: none;
+  padding: 0;
+}
+.read-outline .read-outline {
+  margin-top: var(--small);
+  padding-left: 1.25rem;
+  border-left: var(--border-width) solid var(--color-ink);
+}
+.read-branch {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--small);
+}
+.read-branch-name {
+  font-size: var(--text-label);
+}
+@media (max-width: 40rem) {
+  /* The top bar keeps one row; the wordmark shows only its leaf */
+  .read-layout > .navbar {
+    flex-wrap: nowrap;
+    padding: var(--medium);
+  }
+  .read-layout > .navbar::after {
+    display: none;
+  }
+  .read-layout .navbar-title {
+    font-size: 0;
+  }
+  .read-layout .navbar .icon {
+    margin-left: 0;
+  }
+  .read-layout .navbar .btn-plain {
+    padding: var(--medium);
+  }
+  .read-prose {
+    font-size: var(--text-medium);
+  }
+  .read-title {
+    font-size: 1.7rem;
+  }
+  .read-contents {
+    left: 0;
+    width: auto;
   }
 }

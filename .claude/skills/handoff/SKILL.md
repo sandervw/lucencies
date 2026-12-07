@@ -11,13 +11,14 @@ Current state and next work. Rewrite this file (`.claude/skills/handoff/SKILL.md
 
 - Accounts (#7), Templates (#8), Stories (#9), and export and import (#10) are live: Start and Add from Template, word limits with the hard stop, Done, the Archive, Story files, and Template files.
 - The landing page, Sample, Terms, Privacy (#11), Pricing, the Account page, billing, the Word allowance, and account deletion (#12) are live.
-- Production is `https://lucencies.com` with the `lucencies` D1; Previews share the `lucencies-preview` D1. Both hold their secrets and all three migrations. `docs/deployment.md` describes both.
+- Sharing (#54) is live: a Writer with a Pen name publishes a Story or shares a Template at a Share link, `/read/<token>`, and the Account page lists the links.
+- Production is `https://lucencies.com` with the `lucencies` D1; Previews share the `lucencies-preview` D1. Both hold their secrets and all four migrations. `docs/deployment.md` describes both.
 - Mail sends from `mail.lucencies.com` through Resend, with the sending-only key `lucencies-worker`.
 - Billing in production runs on the live mode of the `Lucencies` Stripe account; Previews and local use its sandbox. `docs/deployment.md` lists what each holds.
 - A Writer's stored text stops at the Storage ceiling, 32 MB.
 - Google sign-in is on in production, through the `Lucencies web` OAuth client in the CEO's `lucencies` Google Cloud project.
 - The cel look is live on every screen in both themes, with a phone layout. `docs/mockups/` holds the cel look the CEO signed off; the app's layout differs from theirs.
-- The MVP is launched; no issue is open.
+- The MVP is launched; the one open issue is #56, a listed library of shared work.
 
 ## Next
 
@@ -25,7 +26,7 @@ Nothing is queued; the CEO names the next work.
 
 ## Parked
 
-- Sharing a Story or Template, and text search.
+- Text search, and a listed library of shared work (#56).
 - The phone layout is checked only in an emulated phone.
 - A paste that passes a Leaf's Room is refused whole.
 - The differences from the first version the CEO has left in place: plain text boxes, export buttons, Blank leaves in a Template copy, the level limits, and the Done tick.
@@ -47,6 +48,9 @@ Nothing is queued; the CEO names the next work.
 - The edit hook also fails a boolean parameter and a function past complexity 8.
 - A black-box spec types into a limited Leaf with `pressSequentially`; `fill` is a paste.
 - Add from Template has its own route, and the editor reloads the Story after it.
+- A Share link's page and routes are rate limited per address; a spec that opens many sends its own `cf-connecting-ip`.
+- A published Story counts toward the Storage ceiling.
+- The sidebar's Publish button reloads the Share links after each stored Edit.
 - The black-box specs for accounts run on a local host only.
 - dnd-kit swallows a click for 50 ms after a drop; a spec's next click uses `delay`.
 - The user signs in to Stripe with Google; only the Claude in Chrome extension reaches its dashboard.

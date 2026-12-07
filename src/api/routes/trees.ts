@@ -3,15 +3,7 @@
 import { Hono } from "hono";
 import * as validation from "zod";
 
-import {
-  STORAGE_CEILING_BYTES,
-  STORAGE_REFUSAL,
-  allowanceRefusalFor,
-  mayAddTree,
-  treeCapRefusalFor,
-  wordCeilingFor,
-  type Plan,
-} from "../../core/accounts/index";
+import { mayAddTree, treeCapRefusalFor } from "../../core/accounts/index";
 import {
   TREE_KINDS,
   TREE_KIND_NAMES,
@@ -34,12 +26,12 @@ import {
 } from "../../core/trees/index";
 import { NOT_FOUND, apiError } from "../api-error";
 import type { AppEnvironment } from "../app-environment";
+import { ceilingRefusal, ceilingsOf, storeNewTree } from "../guards/ceilings";
 import { capBodySize, describeIssues, parseBody } from "../guards/request-body";
 import { requireWriter } from "../guards/session";
 import {
   countTrees,
   deleteTree,
-  insertTree,
   listTemplateBranches,
   listTrees,
   loadOutline,
@@ -47,7 +39,6 @@ import {
   saveText,
   saveTree,
 } from "../stores/trees";
-import { planAndWordTotalOf, type PassedCeiling } from "../stores/write-guard";
 
 // A full Node text, JSON-escaped, fits with room to spare.
 const BODY_BYTE_CAP = 256 * 1024;
@@ -61,36 +52,12 @@ const listQuery = validation.object({
 
 const nextId = (): string => crypto.randomUUID();
 
-// The refusal for a passed ceiling, or undefined when the write stored.
-function ceilingRefusal(plan: Plan, passed: PassedCeiling | undefined) {
-  switch (passed) {
-    case undefined:
-      return undefined;
-    case "words":
-      return apiError("word_allowance", allowanceRefusalFor(plan));
-    case "storage":
-      return apiError("storage_ceiling", STORAGE_REFUSAL);
-  }
-}
-
-// The Plan for a refusal, and the ceilings guarding every write.
-async function ceilingsOf(ownerId: string, database: D1Database) {
-  const { plan, wordTotal } = await planAndWordTotalOf(ownerId, database);
-  return { plan, ceilings: { wordCeiling: wordCeilingFor(plan, wordTotal), storageCeiling: STORAGE_CEILING_BYTES } };
-}
-
 function wordCountAt(tree: Tree, nodeId: string): number {
   const place = placeOf(tree, nodeId);
   if (place === undefined) {
     throw new Error(`Node ${nodeId} is missing from the edited Tree`);
   }
   return place.node.wordCount;
-}
-
-// Store a new Tree; a refusal when it would pass a ceiling.
-async function storeNewTree(ownerId: string, database: D1Database, tree: Tree) {
-  const { plan, ceilings } = await ceilingsOf(ownerId, database);
-  return ceilingRefusal(plan, await insertTree(ownerId, database, { tree, ceilings, now: Date.now() }));
 }
 
 // Save an applied Edit; a refusal when it would pass a ceiling.
