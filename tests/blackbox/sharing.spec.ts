@@ -215,21 +215,24 @@ function longText(label: string): string {
 
 /** Returns the start of each paragraph on the screen. */
 async function shownParagraphs(reader: Page): Promise<string[]> {
-  return reader.getByRole("paragraph").evaluateAll((elements) =>
-    elements
-      .filter((element) => {
-        const box = element.getBoundingClientRect();
-        const isOnScreen = box.bottom > 0 && box.top < window.innerHeight;
-        return isOnScreen;
-      })
-      .map((element) => (element.textContent ?? "").slice(0, 12)),
+  const screenHeight = await reader.evaluate<number>("window.innerHeight");
+  return reader.getByRole("paragraph").evaluateAll(
+    (elements, height) =>
+      elements
+        .filter((element) => {
+          const box = element.getBoundingClientRect();
+          const isOnScreen = box.bottom > 0 && box.top < height;
+          return isOnScreen;
+        })
+        .map((element) => (element.textContent ?? "").slice(0, 12)),
+    screenHeight,
   );
 }
 
 /** Returns where an element sits; fails when it is not shown. */
 async function boxOf(target: Locator): Promise<{ y: number; height: number }> {
   const box = await target.boundingBox({ timeout: 300 });
-  if (box === null) throw new Error("The element is not shown on the page");
+  if (box === null) throw new Error(`${String(target)} is not shown on the page`);
   return box;
 }
 
