@@ -33,8 +33,10 @@ const shownParagraphs = () => [...text.querySelectorAll("p[data-index]")];
 const sections = () => [...text.querySelectorAll("section")];
 const topOf = (element) => element.getBoundingClientRect().top;
 const bottomOf = (element) => element.getBoundingClientRect().bottom;
-// The text fades at its box's edges; reading starts below the fade.
-const fade = () => parseFloat(getComputedStyle(text).paddingTop);
+const bar = document.querySelector("nav");
+// Reading starts a gap below the stuck top bar.
+const readingLine = () =>
+  parseFloat(getComputedStyle(bar).top) + bar.offsetHeight + parseFloat(getComputedStyle(bar.parentElement).rowGap);
 
 /** One Leaf as a heading and its paragraphs. */
 function leafMarkup(leaf) {
@@ -42,7 +44,7 @@ function leafMarkup(leaf) {
   return `<h3>${leaf.name}</h3>${body.join("")}`;
 }
 
-/** One top-level Branch, ready to place in the text box. */
+/** One top-level Branch, ready to place in the text. */
 function sectionFor(branch) {
   const section = document.createElement("section");
   section.dataset.branch = branch.number;
@@ -76,20 +78,22 @@ function mark(first, read) {
   markBranch(paragraphs[first.dataset.index].branch);
 }
 
-/** Work out the place from where the text is scrolled. */
+/** Work out the place from where the page is scrolled. */
 function readScroll() {
   const shown = shownParagraphs();
-  const first = shown.find((paragraph) => bottomOf(paragraph) > topOf(text) + fade()) ?? shown.at(-1);
-  const read = shown.filter((paragraph) => bottomOf(paragraph) <= bottomOf(text)).at(-1);
+  const first = shown.find((paragraph) => bottomOf(paragraph) > readingLine()) ?? shown.at(-1);
+  const read = shown.filter((paragraph) => bottomOf(paragraph) <= window.innerHeight).at(-1);
   mark(first, read);
 }
 
-/** Bring a paragraph to the top, or its Branch's heading. */
+/** Bring a paragraph under the top bar, or its Branch's heading. */
 function scrollToParagraph(index) {
   const { branch } = paragraphs[index];
   const isBranchStart = index === firstIndexOf(branch);
   const target = isBranchStart ? text.querySelector("section") : text.querySelector(`p[data-index="${index}"]`);
-  text.scrollTop += topOf(target) - topOf(text) - fade();
+  // The Story's first Branch opens at the page's top, under the title.
+  if (isBranchStart && branch === 0) window.scrollTo(0, 0);
+  else window.scrollBy(0, topOf(target) - readingLine());
 }
 
 /*============================================
@@ -98,10 +102,10 @@ function scrollToParagraph(index) {
 
 /** Change the text without moving the words in view. */
 function keepingPlace(change) {
-  const anchor = shownParagraphs().find((paragraph) => bottomOf(paragraph) > topOf(text));
+  const anchor = shownParagraphs().find((paragraph) => bottomOf(paragraph) > 0);
   const before = topOf(anchor);
   change();
-  text.scrollTop += topOf(anchor) - before;
+  window.scrollBy(0, topOf(anchor) - before);
 }
 
 /** Add the next Branch below, and drop the one furthest above. */
@@ -126,8 +130,8 @@ function unrollUp() {
 
 /** Add a Branch wherever the shown text is about to run out. */
 function unroll() {
-  if (bottomOf(sections().at(-1)) - bottomOf(text) < LOAD_AHEAD) unrollDown();
-  if (topOf(text) - topOf(sections()[0]) < LOAD_AHEAD) unrollUp();
+  if (bottomOf(sections().at(-1)) - window.innerHeight < LOAD_AHEAD) unrollDown();
+  if (readingLine() - topOf(sections()[0]) < LOAD_AHEAD) unrollUp();
 }
 
 /** Open at the saved Branch; more arrives on scrolling. */
@@ -139,6 +143,7 @@ function unrollFrom(index) {
 
 /** After a scroll, fetch what is needed and note the place. */
 function followScroll() {
+  if (page.dataset.state !== "reading") return;
   unroll();
   readScroll();
 }
@@ -174,7 +179,7 @@ function jumpTo(index) {
   showStory();
 }
 
-// On a phone, Contents opens over the text.
+// The Contents button opens and closes its panel.
 document.querySelector("#contents-button").addEventListener("click", () => {
   if (page.dataset.contents === "open") delete page.dataset.contents;
   else page.dataset.contents = "open";
@@ -188,12 +193,7 @@ document.querySelector("#live").addEventListener("click", () => {
   showState("reading");
   showStory();
 });
-text.addEventListener("scroll", () => requestAnimationFrame(followScroll));
-// A wheel turned anywhere on the page scrolls the Story.
-window.addEventListener("wheel", (event) => {
-  if (!text.contains(event.target)) text.scrollBy(0, event.deltaY);
-});
+window.addEventListener("scroll", () => requestAnimationFrame(followScroll));
 window.addEventListener("resize", showStory);
 // Fonts change every line's length; show the Story once they load.
 document.fonts.ready.then(showStory);
-text.focus();

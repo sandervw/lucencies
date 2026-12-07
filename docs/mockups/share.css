@@ -83,16 +83,6 @@ strong {
   font-size: 2.2rem;
   line-height: 1.15;
 }
-.foot {
-  justify-content: center;
-  padding-bottom: var(--gap);
-}
-.foot a {
-  font-family: inherit;
-  font-weight: 400;
-  font-size: inherit;
-  text-decoration: underline;
-}
 
 /*============================================
   PROSE: the Story as its Share link shows it
@@ -135,52 +125,50 @@ strong {
 }
 
 /*============================================
-  STORY: the text scrolls inside its card, under the top bar
+  TOP BAR: the page scrolls; the bar stays over it
   ============================================*/
-.sided {
-  max-width: 64rem;
-}
-[data-state="reading"] .sided {
-  height: 100dvh;
-  grid-template-rows: auto minmax(0, 1fr) auto;
-}
-.sided .columns {
-  grid-template-columns: minmax(0, 1fr) 18rem;
-  align-items: stretch;
-  min-height: 0;
+.reading nav.pinned {
+  position: sticky;
+  top: var(--gap-small);
+  z-index: 2;
 }
 .story {
-  grid-template-rows: auto auto minmax(0, 1fr);
-  align-content: stretch;
-  min-height: 0;
-}
-/* No scrollbar: the text fades out at the card's top and foot. */
-.story .prose {
-  --fade: 1.75rem;
-  min-height: 0;
-  padding-block: var(--fade);
-  overflow-y: auto;
   overflow-anchor: none;
-  scrollbar-width: none;
-  outline: none;
-  mask-image: linear-gradient(to bottom, transparent, #000 var(--fade), #000 calc(100% - var(--fade)), transparent);
 }
+/* A card fades out where it passes under the top bar. */
+.reading main {
+  mask-image: linear-gradient(to bottom, transparent var(--under, 0px), #000 calc(var(--under, 0px) + var(--gap)));
+}
+
+/*============================================
+  CONTENTS: opens from the top bar, where a right sidebar sits
+  ============================================*/
 .contents {
-  align-self: start;
+  display: none;
+  position: absolute;
+  top: calc(100% + var(--gap));
+  right: 0;
+  width: 14rem;
+}
+[data-contents="open"] .contents {
+  display: grid;
+}
+/* A list taller than the screen scrolls in its panel. */
+.contents ol {
+  max-height: calc(100dvh - 14rem);
+  overflow-y: auto;
+}
+.contents a {
+  line-height: 1.25;
 }
 .contents a[aria-current] {
   color: var(--color-accent);
 }
-#contents-button {
-  display: none;
-}
-.sided .foot {
-  padding-bottom: 0;
-}
-@media (min-width: 40.01rem) {
-  /* Room for the mockup switches, which are not part of the design. */
-  [data-state="reading"]:not([data-bare]) .sided {
-    padding-bottom: 60px;
+@media (min-width: 80rem) {
+  /* A wide screen has room beside the Story. */
+  .contents {
+    right: auto;
+    left: calc(100% + var(--gap));
   }
 }
 
@@ -227,27 +215,16 @@ strong {
   .dialog {
     top: 12px;
   }
-  /* Contents opens over the text from its button in the top bar. */
-  .sided .columns {
-    grid-template-columns: minmax(0, 1fr);
-  }
   /* The top bar fits a phone 320 pixels wide. */
   .reading nav {
     padding: 12px 14px;
   }
   #contents-button {
-    display: flex;
     padding: 10px 12px;
   }
   .contents {
-    display: none;
-  }
-  [data-contents="open"] .contents {
-    display: grid;
-    position: fixed;
-    top: 5.5rem;
-    left: 12px;
-    right: 12px;
-    z-index: 4;
+    top: calc(100% + var(--gap-small));
+    left: 0;
+    width: auto;
   }
 }

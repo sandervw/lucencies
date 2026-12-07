@@ -9,8 +9,12 @@
   </head>
   <body data-start="writer">
     <div class="frame reading">
-      <nav class="panel row" aria-label="Shared page">
-        <a class="wordmark row" href="#">
+      <nav class="panel row pinned" aria-label="Shared page">
+        <a class="wordmark row" href="/" data-show="visitor gone">
+          <svg class="icon leaf" aria-hidden="true"><use href="icons.svg#leaf" /></svg>
+          <span>Lucencies</span>
+        </a>
+        <a class="wordmark row" href="stories.html" data-show="writer copied">
           <svg class="icon leaf" aria-hidden="true"><use href="icons.svg#leaf" /></svg>
           <span>Lucencies</span>
         </a>
@@ -94,13 +98,8 @@
       <main class="panel stack" data-show="gone">
         <h1 class="title big">This link is no longer shared</h1>
         <p>Its Writer stopped sharing it, or it never existed.</p>
-        <div class="row"><a class="chip" href="#">See what Lucencies is</a></div>
+        <div class="row"><a class="chip" href="/">See what Lucencies is</a></div>
       </main>
-
-      <footer class="row foot muted" data-show="visitor writer copied">
-        <span>Made with <a href="#">Lucencies</a>.</span>
-        <a href="#">Report this page</a>
-      </footer>
     </div>
 
     <div class="switches" aria-label="Mockup switches">
@@ -112,5 +111,6 @@
 
     <script src="sketch.js"></script>
     <script src="states.js"></script>
+    <script src="pinned.js"></script>
   </body>
 </html>
