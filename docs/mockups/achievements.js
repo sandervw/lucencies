@@ -90,9 +90,6 @@ const CATEGORIES = [
   },
 ];
 
-// The mockup's stand-in for a hidden achievement a Writer has found.
-const FOUND = ["test-secret", "Example secret", "What earned it shows here, once it is yours.", "Rare", "December 6, 2026"];
-
 /** An achievement's badge, in its hexagon. */
 function badgeMarkup(badge) {
   return `<span class="hex"><svg class="badge" aria-hidden="true"><use href="badges.svg#${badge}" /></svg></span>`;
@@ -115,14 +112,14 @@ function categoryMarkup({ name, note, total, none, awards }) {
     ${noteLine}<ul class="awards">${awards.map(awardMarkup).join("")}</ul></section>`;
 }
 
-/** The hidden achievements: found ones, then a dark slot each. */
+/** The hidden achievements: a hexagon each, dark until found. */
 function hiddenMarkup() {
-  const dark = '<li class="dark" aria-label="Hidden achievement">?</li>';
+  const dark = '<li class="hex dark" aria-label="Hidden achievement"><span>?</span></li>';
+  const found = '<li class="hex" aria-label="Hidden achievement, found"><svg class="badge" aria-hidden="true"><use href="badges.svg#test-secret" /></svg></li>';
   return `<section class="panel stack" aria-label="Hidden">
     <div class="row wrap"><h2 class="title grow">Hidden</h2>
       <span class="muted" data-show="some">1 of ${HIDDEN_COUNT} found</span><span class="muted" data-show="new">None of ${HIDDEN_COUNT} found</span></div>
-    <ul class="awards" data-show="some">${awardMarkup(FOUND)}</ul>
-    <ul class="darks" data-show="some">${dark.repeat(HIDDEN_COUNT - 1)}</ul>
+    <ul class="darks" data-show="some">${found}${dark.repeat(HIDDEN_COUNT - 1)}</ul>
     <ul class="darks" data-show="new">${dark.repeat(HIDDEN_COUNT)}</ul></section>`;
 }
 

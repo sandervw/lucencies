@@ -64,6 +64,14 @@
   width: 48px;
   height: 48px;
 }
+.hex.small {
+  width: 56px;
+  height: 56px;
+}
+.hex.small .badge {
+  width: 30px;
+  height: 30px;
+}
 
 /*============================================
   AWARDS: one achievement, earned or still to earn
@@ -123,15 +131,11 @@
   list-style: none;
   padding: 0;
 }
-.dark {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 72px;
-  height: 72px;
-  border: 3px solid var(--color-ink);
-  border-radius: 14px 19px 12px 17px / 16px 12px 18px 13px;
-  background: color-mix(in srgb, var(--color-ink) 82%, var(--color-cel));
+.dark .hex-frame .fill {
+  fill: color-mix(in srgb, var(--color-ink) 82%, var(--color-cel));
+}
+.dark span {
+  position: relative;
   color: color-mix(in srgb, var(--color-cel) 45%, transparent);
   font-family: "Grandstander", arial, sans-serif;
   font-weight: 800;
