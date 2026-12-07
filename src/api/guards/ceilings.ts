@@ -9,6 +9,7 @@ import {
 } from "../../core/accounts/index";
 import type { Tree } from "../../core/trees/index";
 import { apiError, type ApiErrorBody } from "../api-error";
+import { publishStory, type Publishing } from "../stores/share-links";
 import { insertTree } from "../stores/trees";
 import { planAndWordTotalOf, type PassedCeiling } from "../stores/write-guard";
 
@@ -34,4 +35,14 @@ export async function ceilingsOf(ownerId: string, database: D1Database) {
 export async function storeNewTree(ownerId: string, database: D1Database, tree: Tree): Promise<ApiErrorBody | undefined> {
   const { plan, ceilings } = await ceilingsOf(ownerId, database);
   return ceilingRefusal(plan, await insertTree(ownerId, database, { tree, ceilings, now: Date.now() }));
+}
+
+/** Publish a Story; a refusal when it would pass a ceiling. */
+export async function storePublished(
+  ownerId: string,
+  database: D1Database,
+  publishing: Omit<Publishing, "ceilings">,
+): Promise<ApiErrorBody | undefined> {
+  const { plan, ceilings } = await ceilingsOf(ownerId, database);
+  return ceilingRefusal(plan, await publishStory(ownerId, database, { ...publishing, ceilings }));
 }

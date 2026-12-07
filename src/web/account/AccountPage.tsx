@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 
 import { canUpgradeFrom, formatWords, isPaid, type BillingPeriod, type MeResponse } from "../../core/accounts/index";
 import { describeProblem, openBillingPortal, useAccount } from "../api-client/index";
-import { LeftSidebar, WriterPage } from "../frame/index";
+import { LeftSidebar, WriterPage, dateOf } from "../frame/index";
 
 import { DeleteAccount } from "./DeleteAccount";
 import { PenNameField } from "./PenNameField";
@@ -12,12 +12,10 @@ const CHECK_PAUSE_MILLISECONDS = 2000;
 const CHECK_CAP = 15;
 const SUBSCRIPTION_NOTE = "Your subscription will be cancelled.";
 
-const dateFormat = new Intl.DateTimeFormat("en-US", { day: "numeric", month: "long", year: "numeric" });
-
 const cameFromCheckout = (): boolean => new URLSearchParams(window.location.search).get("checkout") === "complete";
 
 const periodText = ({ interval, periodEnd, cancelAtPeriodEnd }: BillingPeriod): string => {
-  const end = dateFormat.format(periodEnd);
+  const end = dateOf(periodEnd);
   return cancelAtPeriodEnd
     ? `Paid plan, ${interval} billing. Paid until ${end}; it will not renew.`
     : `Paid plan, ${interval} billing. Renews on ${end}.`;

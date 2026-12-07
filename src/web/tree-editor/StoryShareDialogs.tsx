@@ -1,14 +1,14 @@
 import { useState } from "react";
 
-import { hasChangedSincePublished } from "../../core/trees/index";
-import { describeProblem, endShareLink, setSharing, shareTree } from "../api-client/index";
+import { hasChangedSincePublished, type StoryLink } from "../../core/trees/index";
+import { describeProblem, endShareLink, publishStory, setHeadings } from "../api-client/index";
+import { dateOf } from "../frame/index";
 
 import {
   Dialog,
   HeadingsTick,
   LinkRow,
   Problem,
-  dateOf,
   type LiveShareDialogProps,
   type ShareDialogProps,
 } from "./share-dialog-parts";
@@ -18,7 +18,7 @@ export const PublishDialog = ({ tree, penName, usedNote, onChanged, onClose }: S
   const [showHeadings, setShowHeadings] = useState(true);
   const [problem, setProblem] = useState<string>();
   const publish = () =>
-    shareTree(tree.id, { showHeadings }).then(onChanged, (error: unknown) =>
+    publishStory(tree.id, { showHeadings }).then(onChanged, (error: unknown) =>
       setProblem(describeProblem(error, "Couldn't publish. Try again.")),
     );
   return (
@@ -50,21 +50,28 @@ export const PublishDialog = ({ tree, penName, usedNote, onChanged, onClose }: S
 };
 
 /** A published Story: its Share link, Republish, and Unpublish. */
-export const PublishedDialog = ({ tree, link, penName, usedNote, onChanged, onClose }: LiveShareDialogProps) => {
+export const PublishedDialog = ({
+  tree,
+  link,
+  penName,
+  usedNote,
+  onChanged,
+  onClose,
+}: LiveShareDialogProps<StoryLink>) => {
   const [showHeadings, setShowHeadings] = useState(link.showHeadings);
   const [problem, setProblem] = useState<string>();
   const isChanged = hasChangedSincePublished(link);
-  const publishedOn = dateOf(link.publishedAt ?? link.createdAt);
+  const publishedOn = dateOf(link.publishedAt);
 
   const fail = (fallback: string) => (error: unknown) => setProblem(describeProblem(error, fallback));
-  const setHeadings = (isOn: boolean) => {
+  const changeHeadings = (isOn: boolean) => {
     setShowHeadings(isOn);
-    setSharing(tree.id, { showHeadings: isOn }).then(onChanged, (error: unknown) => {
+    setHeadings(tree.id, { showHeadings: isOn }).then(onChanged, (error: unknown) => {
       setShowHeadings(!isOn);
       fail("Couldn't change the headings. Try again.")(error);
     });
   };
-  const republish = () => shareTree(tree.id, { showHeadings }).then(onChanged, fail("Couldn't republish. Try again."));
+  const republish = () => publishStory(tree.id, { showHeadings }).then(onChanged, fail("Couldn't republish. Try again."));
   const unpublish = () =>
     endShareLink(tree.id).then(() => {
       onChanged();
@@ -81,7 +88,7 @@ export const PublishedDialog = ({ tree, link, penName, usedNote, onChanged, onCl
       ) : (
         <p>Published on {publishedOn}. The link shows the Story as it was then.</p>
       )}
-      <HeadingsTick isOn={showHeadings} onChange={setHeadings} />
+      <HeadingsTick isOn={showHeadings} onChange={changeHeadings} />
       <p className="page-meta">
         Published as {penName}. You keep all rights to your work. {usedNote}
       </p>

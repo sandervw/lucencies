@@ -23,7 +23,8 @@ export function clientAddress(context: Context<AppEnvironment>): string {
 export const limitByAddress = createMiddleware<AppEnvironment>(async (context, next) => {
   const outcome = await context.env.READ_RATE_LIMITER.limit({ key: clientAddress(context) });
   if (!outcome.success) {
-    return context.json(RATE_LIMITED, 429);
+    // A refusal under /read/ is never cached either.
+    return context.json(RATE_LIMITED, 429, { "Cache-Control": "no-store" });
   }
   await next();
 });

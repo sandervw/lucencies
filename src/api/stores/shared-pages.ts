@@ -1,20 +1,17 @@
 // What a Share link shows; every function takes the token first.
 
-import { and, asc, eq, isNotNull, sql } from "drizzle-orm";
+import { and, asc, eq, sql } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/d1";
 
-import type { PartSummary, PublishedNode, TreeKind } from "../../core/trees/index";
+import type { PartSummary, PublishedNode } from "../../core/trees/index";
 import { publishedNodes, shareLinks, trees, user } from "../../db/schema";
 
-/** A live link: its Tree, Owner, Pen name, and published fields. */
-export type LiveLink = Readonly<{
-  treeId: string;
-  ownerId: string;
-  kind: TreeKind;
-  penName: string;
-  name: string | null;
-  showHeadings: boolean;
-}>;
+type LinkTarget = Readonly<{ treeId: string; ownerId: string; penName: string }>;
+
+/** A live link: a published Story's, or a shared Template's. */
+export type LiveLink =
+  | (LinkTarget & Readonly<{ kind: "story"; name: string; showHeadings: boolean }>)
+  | (LinkTarget & Readonly<{ kind: "template" }>);
 
 /** The token's link, or undefined when it is dead. */
 export async function findLiveLink(token: string, database: D1Database): Promise<LiveLink | undefined> {
@@ -30,9 +27,18 @@ export async function findLiveLink(token: string, database: D1Database): Promise
     .from(shareLinks)
     .innerJoin(trees, and(eq(trees.id, shareLinks.treeId), eq(trees.ownerId, shareLinks.ownerId)))
     .innerJoin(user, eq(user.id, shareLinks.ownerId))
-    .where(and(eq(shareLinks.token, token), isNotNull(user.penName)));
-  // The filter above keeps only rows with a Pen name.
-  return row === undefined || row.penName === null ? undefined : { ...row, penName: row.penName };
+    .where(eq(shareLinks.token, token));
+  if (row === undefined) {
+    return undefined;
+  }
+  const { treeId, ownerId, penName, name, showHeadings } = row;
+  // Sharing sets a Pen name first, and Publish names its copy.
+  if (penName === null || (row.kind === "story" && name === null)) {
+    throw new Error(`Share link of Tree ${treeId} lacks its Pen name or published name`);
+  }
+  return row.kind === "story" && name !== null
+    ? { kind: "story", treeId, ownerId, penName, name, showHeadings }
+    : { kind: "template", treeId, ownerId, penName };
 }
 
 /** Each Part's name and words, in reading order. */

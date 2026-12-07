@@ -1,20 +1,26 @@
 import { useEffect, useRef, useState } from "react";
 
-import { SHARE_LINK_CAP_REFUSAL, mayAddShareLink, type MeResponse } from "../../core/accounts/index";
+import {
+  SHARE_LINK_CAP_REFUSAL,
+  mayAddShareLink,
+  mayShare,
+  shareLinksUsedFor,
+  type MeResponse,
+} from "../../core/accounts/index";
 import { TREE_KIND_NAMES, hasChangedSincePublished, type ShareLink, type Tree } from "../../core/trees/index";
 import { useAccount, useShareLinks, type Account, type ShareLinks } from "../api-client/index";
 
-import { Dialog, usedNoteFor, type ShareDialogProps } from "./share-dialog-parts";
+import { Dialog, type ShareDialogProps } from "./share-dialog-parts";
 import { PublishDialog, PublishedDialog } from "./StoryShareDialogs";
 import { ShareTemplateDialog, SharedTemplateDialog } from "./TemplateShareDialogs";
 
 // The sidebar button names what its dialog will do or show.
 function labelFor(tree: Tree, link: ShareLink | undefined): string {
-  if (tree.kind === "template") {
-    return link === undefined ? "Share" : "Shared";
-  }
   if (link === undefined) {
-    return "Publish";
+    return tree.kind === "story" ? "Publish" : "Share";
+  }
+  if (link.kind === "template") {
+    return "Shared";
   }
   return hasChangedSincePublished(link) ? "Published, changed" : "Published";
 }
@@ -107,18 +113,22 @@ const OpenDialog = ({ tree, facts, onChanged, onClose }: OpenDialogProps) => {
   const { links } = facts;
   const { penName, plan } = facts.meResponse;
   const link = links.find((candidate) => candidate.treeId === tree.id);
-  if (penName === null) {
+  if (!mayShare(penName)) {
     return <PenNameDialog onClose={onClose} />;
   }
-  const shared: ShareDialogProps = { tree, penName, usedNote: usedNoteFor(plan, links.length), onChanged, onClose };
-  const isStory = tree.kind === "story";
+  const usedNote = shareLinksUsedFor(plan, links.length);
+  const shared: ShareDialogProps = { tree, penName, usedNote, onChanged, onClose };
   if (link !== undefined) {
-    return isStory ? <PublishedDialog {...shared} link={link} /> : <SharedTemplateDialog {...shared} link={link} />;
+    return link.kind === "story" ? (
+      <PublishedDialog {...shared} link={link} />
+    ) : (
+      <SharedTemplateDialog {...shared} link={link} />
+    );
   }
   if (!mayAddShareLink(plan, links.length)) {
     return <CapDialog links={links} onClose={onClose} />;
   }
-  return isStory ? <PublishDialog {...shared} /> : <ShareTemplateDialog {...shared} />;
+  return tree.kind === "story" ? <PublishDialog {...shared} /> : <ShareTemplateDialog {...shared} />;
 };
 
 interface ShareButtonProps {

@@ -3,34 +3,49 @@
 import * as validation from "zod";
 
 import { refuse, type Applied, type NextId, type Refusal } from "./refusals";
-import { TREE_KINDS, treeAround, type Node, type Tree } from "./tree";
+import { treeAround, type Node, type Tree } from "./tree";
 import { countWords } from "./words";
 
 /*============================================
   THE SHARE LINK: as its Owner sees it
   ============================================*/
 
-/** A Share link with its Tree's name, kind, and last change. */
-export const shareLinkSchema = validation.strictObject({
+const linkFields = {
   token: validation.string(),
   treeId: validation.string(),
-  kind: validation.enum(TREE_KINDS),
+  /** The Tree's name as it is now. */
   name: validation.string(),
   createdAt: validation.number(),
-  /** When the Story was last published; null for a Template. */
-  publishedAt: validation.number().nullable(),
+};
+
+const storyLinkSchema = validation.strictObject({
+  kind: validation.literal("story"),
+  ...linkFields,
+  publishedAt: validation.number(),
   showHeadings: validation.boolean(),
+  /** When the Story last changed. */
   changedAt: validation.number(),
 });
+
+const templateLinkSchema = validation.strictObject({ kind: validation.literal("template"), ...linkFields });
+
+/** A published Story's Share link, or a shared Template's. */
+export const shareLinkSchema = validation.discriminatedUnion("kind", [storyLinkSchema, templateLinkSchema]);
 
 /** One of a Writer's Share links. */
 export type ShareLink = Readonly<validation.infer<typeof shareLinkSchema>>;
 
-/** What a Writer sends to publish a Story or share a Template. */
-export const sharingSchema = validation.strictObject({ showHeadings: validation.boolean() });
+/** A published Story's Share link. */
+export type StoryLink = Extract<ShareLink, { kind: "story" }>;
+
+/** A shared Template's Share link. */
+export type TemplateLink = Extract<ShareLink, { kind: "template" }>;
+
+/** What a Writer sends to publish a Story or change its headings. */
+export const headingsSchema = validation.strictObject({ showHeadings: validation.boolean() });
 
 /** Whether a published Story shows Node names as headings. */
-export type Sharing = Readonly<validation.infer<typeof sharingSchema>>;
+export type Headings = Readonly<validation.infer<typeof headingsSchema>>;
 
 /** The address of a Share link's page. */
 export function readPathOf(token: string): string {
@@ -38,8 +53,8 @@ export function readPathOf(token: string): string {
 }
 
 /** True when a Story changed after it was last published. */
-export function hasChangedSincePublished(link: ShareLink): boolean {
-  return link.publishedAt !== null && link.changedAt > link.publishedAt;
+export function hasChangedSincePublished(link: StoryLink): boolean {
+  return link.changedAt > link.publishedAt;
 }
 
 /*============================================
@@ -155,9 +170,9 @@ export function sharedStoryOf(stored: StoredPublished, penName: string): SharedS
 }
 
 /** One Part for the page; with headings off, no Node is named. */
-export function publishedPartOf(nodes: readonly PublishedNode[], sharing: Sharing): PublishedPart {
+export function publishedPartOf(nodes: readonly PublishedNode[], headings: Headings): PublishedPart {
   return {
-    nodes: nodes.map(({ level, name, text }) => ({ level, name: sharing.showHeadings ? name : "", text })),
+    nodes: nodes.map(({ level, name, text }) => ({ level, name: headings.showHeadings ? name : "", text })),
   };
 }
 

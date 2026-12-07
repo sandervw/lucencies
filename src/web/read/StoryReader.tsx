@@ -5,8 +5,8 @@ import type { PublishedPart, SharedStory } from "../../core/trees/index";
 
 import { Contents } from "./Contents";
 import { PartText } from "./PartText";
-import { keepingPlace, reachedIn, readingLine, savePlace, savedPlace, scrollToPlace, shownRange } from "./place";
-import type { Place } from "./place";
+import { keepingView, reachedIn, readingLine, saveBookmark, savedBookmark, scrollToBookmark, shownRange } from "./bookmark";
+import type { Bookmark } from "./bookmark";
 import { ReadLayout } from "./ReadLayout";
 
 const KEPT_PARTS = 3;
@@ -29,7 +29,7 @@ export const StoryReader = ({ token, story }: StoryReaderProps) => {
   const text = useRef<HTMLDivElement>(null);
   const isLoading = useRef(false);
   const afterChange = useRef<() => void>(undefined);
-  const [start, setStart] = useState<Place>(() => savedPlace(token, story.parts.length));
+  const [start, setStart] = useState<Bookmark>(() => savedBookmark(token, story.parts.length));
   const [shown, setShown] = useState<Shown>(NOTHING_SHOWN);
   const [percent, setPercent] = useState(0);
   const [partInView, setPartInView] = useState(start.part);
@@ -62,7 +62,7 @@ export const StoryReader = ({ token, story }: StoryReaderProps) => {
   const unrollDown = (element: HTMLElement, range: Range) =>
     load(range.last + 1, (part) => {
       if (!isStill(element, range)) return;
-      afterChange.current = keepingPlace(element);
+      afterChange.current = keepingView(element);
       setShown((current) => {
         const parts = [...current.parts, part].slice(-KEPT_PARTS);
         return { first: range.last + 2 - parts.length, parts };
@@ -72,7 +72,7 @@ export const StoryReader = ({ token, story }: StoryReaderProps) => {
   const unrollUp = (element: HTMLElement, range: Range) =>
     load(range.first - 1, (part) => {
       if (!isStill(element, range)) return;
-      afterChange.current = keepingPlace(element);
+      afterChange.current = keepingView(element);
       setShown((current) => ({ first: range.first - 1, parts: [part, ...current.parts].slice(0, KEPT_PARTS) }));
     });
 
@@ -85,26 +85,26 @@ export const StoryReader = ({ token, story }: StoryReaderProps) => {
     else if (readingLine() - box.top < LOAD_AHEAD && range.first > 0) unrollUp(element, range);
   };
 
-  // After a scroll, fetch what is needed and note the place.
+  // After a scroll, fetch what is needed and note the bookmark.
   const followScroll = useEffectEvent(() => {
     const element = text.current;
     if (element === null) return;
     unroll(element);
     const reached = reachedIn(element);
     if (reached === undefined) return;
-    savePlace(token, reached.place);
-    setPartInView(reached.place.part);
+    saveBookmark(token, reached.bookmark);
+    setPartInView(reached.bookmark.part);
     setPercent(totalWords === 0 ? 0 : Math.min(100, Math.round((100 * reached.wordsRead) / totalWords)));
   });
 
-  // Open at the start place: its Part alone, scrolled into view.
+  // Open at the start bookmark: its Part alone, scrolled into view.
   useEffect(() => {
     let isCurrent = true;
     isLoading.current = false;
     load(start.part, (part) => {
       if (!isCurrent) return;
       afterChange.current = () => {
-        if (text.current !== null) scrollToPlace(text.current, start);
+        if (text.current !== null) scrollToBookmark(text.current, start);
       };
       setShown({ first: start.part, parts: [part] });
     });
@@ -127,10 +127,10 @@ export const StoryReader = ({ token, story }: StoryReaderProps) => {
   }, []);
 
   const jumpTo = (part: number) => {
-    const place = { part, paragraph: 0 };
-    savePlace(token, place);
+    const bookmark = { part, paragraph: 0 };
+    saveBookmark(token, bookmark);
     setContentsOpen(false);
-    setStart(place);
+    setStart(bookmark);
   };
 
   const links = (

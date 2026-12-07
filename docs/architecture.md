@@ -66,7 +66,7 @@ Timestamps are INTEGER epoch ms; IDs are TEXT; foreign keys cascade on delete. D
 
 `nodes.word_count` counts a Node's own text and is written with it; `trees.word_count` sums the Leaves and is summed again in SQL by every save. The Word total is the sum of `trees.word_count` over a Writer's Stories. Schema changes ship as Drizzle migrations; a change to a stored Node's meaning also adds a Format version.
 
-A Story's Share link holds `published_at`, `show_headings`, the published Story's `name`, and the bytes of its text in `text_bytes`; a Template's leaves them empty. A Story has changed since it was published when `trees.updated_at` is later than `published_at`. A published Story is outside the Word allowance and inside the Storage ceiling: the write guard adds every `share_links.text_bytes` to the Writer's text bytes.
+A Story's Share link holds `published_at`, `show_headings`, the published Story's `name`, and the bytes of its text in `text_bytes`; a Template's has no `published_at` or `name`, and keeps the other two at their defaults. A Story has changed since it was published when `trees.updated_at` is later than `published_at`. A published Story is outside the Word allowance and inside the Storage ceiling: the write guard adds every `share_links.text_bytes` to the Writer's text bytes.
 
 The Tree cap is 200 Templates and 200 Stories on every Plan; `accounts` owns it and answers whether a Writer may add a Tree. `accounts` also owns the Share link cap and answers whether a Writer may add a Share link.
 

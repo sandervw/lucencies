@@ -2,17 +2,17 @@ import { env as environment, exports } from "cloudflare:workers";
 import { describe, expect, it } from "vitest";
 
 import { SHARE_LINK_CAP_REFUSAL, STORAGE_CEILING_BYTES } from "../../src/core/accounts/index";
-import type { ShareLink, Sharing, Tree } from "../../src/core/trees/index";
+import type { ShareLink, Headings, Tree } from "../../src/core/trees/index";
 import { ORIGIN, freshIp } from "./auth-requests";
 import { freshId, makePaid, send, testWriter, type TestWriter } from "./billing-requests";
 import { addNode, makeTree, sendEdit } from "./tree-requests";
 
 type Written = Readonly<{ story: Tree; leafId: string; branchId: string }>;
 
-const HEADINGS_ON: Sharing = { showHeadings: true };
+const HEADINGS_ON: Headings = { showHeadings: true };
 
-const share = (writer: TestWriter, treeId: string, sharing: Sharing = HEADINGS_ON) =>
-  send("PUT", `/api/share-links/${treeId}`, writer.cookie, sharing);
+const share = (writer: TestWriter, treeId: string, headings: Headings = HEADINGS_ON) =>
+  send("PUT", `/api/share-links/${treeId}`, writer.cookie, headings);
 
 const choosePenName = (writer: TestWriter) => send("PATCH", "/api/me", writer.cookie, { penName: " Quill " });
 
@@ -37,8 +37,8 @@ async function writtenStory(writer: TestWriter): Promise<Written> {
   return { story, leafId, branchId };
 }
 
-async function published(writer: TestWriter, treeId: string, sharing: Sharing = HEADINGS_ON): Promise<ShareLink> {
-  const response = await share(writer, treeId, sharing);
+async function published(writer: TestWriter, treeId: string, headings: Headings = HEADINGS_ON): Promise<ShareLink> {
+  const response = await share(writer, treeId, headings);
   expect(response.status).toBe(200);
   return response.json();
 }

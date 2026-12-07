@@ -14,6 +14,11 @@ export const penNameUpdateSchema = validation.strictObject({
   penName: validation.string().trim().min(1, PEN_NAME_REFUSAL).max(PEN_NAME_LENGTH_CAP, PEN_NAME_REFUSAL),
 });
 
+/** A Share link needs its Owner's Pen name. */
+export function mayShare(penName: string | null): penName is string {
+  return penName !== null;
+}
+
 /** Why a typed Pen name is refused; undefined when it passes. */
 export function penNameProblem(penName: string): string | undefined {
   return penNameUpdateSchema.safeParse({ penName }).success ? undefined : PEN_NAME_REFUSAL;

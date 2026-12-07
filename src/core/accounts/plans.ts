@@ -34,6 +34,12 @@ export function mayAddShareLink(plan: Plan, shareLinkCount: number): boolean {
   return cap === undefined || shareLinkCount < cap;
 }
 
+/** The Share links used, of the cap; undefined with no cap. */
+export function shareLinksUsedFor(plan: Plan, shareLinkCount: number): string | undefined {
+  const cap = shareLinkCapFor(plan);
+  return cap === undefined ? undefined : `${shareLinkCount} of ${cap} Share links used.`;
+}
+
 /** What a Writer reads at the Share link cap. */
 export const SHARE_LINK_CAP_REFUSAL = `The free plan keeps ${FREE_SHARE_LINK_CAP} Share links. Unpublish a Story or stop sharing a Template to make room. On the paid plan every Story and Template can have one.`;
 

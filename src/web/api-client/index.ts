@@ -21,8 +21,9 @@ export {
   getPublishedPart,
   getSharedPage,
   listShareLinks,
-  setSharing,
-  shareTree,
+  publishStory,
+  setHeadings,
+  shareTemplate,
   useShareLinks,
 } from "./sharing";
 export type { ShareLinks } from "./sharing";

@@ -17,7 +17,7 @@ export type { BillingInterval, BillingPeriod } from "./billing-period";
 export { DELETION_CONFIRMATION_PHRASE, confirmsDeletion, deletionSchema } from "./deletion";
 export { meResponseFor, meResponseSchema } from "./me-response";
 export type { MeResponse, StoredBilling, StoredWriting } from "./me-response";
-export { PEN_NAME_NEEDED, penNameProblem, penNameUpdateSchema } from "./pen-name";
+export { PEN_NAME_NEEDED, mayShare, penNameProblem, penNameUpdateSchema } from "./pen-name";
 export type { PenNameUpdate } from "./pen-name";
 export {
   PLANS,
@@ -32,6 +32,7 @@ export {
   mayAddTree,
   parsePlan,
   shareLinkCapFor,
+  shareLinksUsedFor,
   treeCapRefusalFor,
   wordAllowanceFor,
   wordCeilingFor,

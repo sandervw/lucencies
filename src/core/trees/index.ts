@@ -11,6 +11,7 @@ export { SAMPLE_STORY } from "./sample";
 export {
   copySharedTemplate,
   hasChangedSincePublished,
+  headingsSchema,
   publishedPartOf,
   publishedPartSchema,
   publishedStoryOf,
@@ -19,9 +20,9 @@ export {
   sharedPageSchema,
   sharedStoryOf,
   sharedTemplateOf,
-  sharingSchema,
 } from "./sharing";
 export type {
+  Headings,
   PartSummary,
   Published,
   PublishedNode,
@@ -31,8 +32,9 @@ export type {
   SharedPage,
   SharedStory,
   SharedTemplate,
-  Sharing,
   StoredPublished,
+  StoryLink,
+  TemplateLink,
 } from "./sharing";
 export { fileNameOf, readStoryFile, storyFileTextOnly, storyFileWithHeadings } from "./story-file";
 export {

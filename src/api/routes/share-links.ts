@@ -2,11 +2,11 @@
 
 import { Hono } from "hono";
 
-import { PEN_NAME_NEEDED, SHARE_LINK_CAP_REFUSAL, mayAddShareLink } from "../../core/accounts/index";
-import { publishedStoryOf, sharingSchema, type Sharing, type Tree } from "../../core/trees/index";
+import { PEN_NAME_NEEDED, SHARE_LINK_CAP_REFUSAL, mayAddShareLink, mayShare } from "../../core/accounts/index";
+import { headingsSchema, publishedStoryOf, type Headings, type Tree } from "../../core/trees/index";
 import { NOT_FOUND, apiError, type ApiErrorBody } from "../api-error";
 import type { AppEnvironment } from "../app-environment";
-import { ceilingRefusal, ceilingsOf } from "../guards/ceilings";
+import { storePublished } from "../guards/ceilings";
 import { capBodySize, parseBody } from "../guards/request-body";
 import { requireWriter } from "../guards/session";
 import {
@@ -14,7 +14,6 @@ import {
   deleteShareLink,
   listShareLinks,
   loadShareLink,
-  publishStory,
   setShowHeadings,
   shareTemplate,
 } from "../stores/share-links";
@@ -32,11 +31,11 @@ function newToken(): string {
   return base64.replaceAll("+", "-").replaceAll("/", "_").replace(/=+$/, "");
 }
 
-type Sharer = Readonly<{ ownerId: string; database: D1Database }>;
+type OwnerScope = Readonly<{ ownerId: string; database: D1Database }>;
 
 // A refusal when the Writer may not add one more link.
-async function capRefusal(sharer: Sharer): Promise<ApiErrorBody | undefined> {
-  const { ownerId, database } = sharer;
+async function capRefusal(owner: OwnerScope): Promise<ApiErrorBody | undefined> {
+  const { ownerId, database } = owner;
   const [{ plan }, linkCount] = await Promise.all([
     planAndWordTotalOf(ownerId, database),
     countShareLinks(ownerId, database),
@@ -45,28 +44,26 @@ async function capRefusal(sharer: Sharer): Promise<ApiErrorBody | undefined> {
 }
 
 // The link's token, kept or new, or why sharing may not start.
-async function tokenFor(sharer: Sharer, treeId: string): Promise<string | ApiErrorBody> {
-  const { ownerId, database } = sharer;
-  if ((await penNameOf(ownerId, database)) === null) {
+async function tokenFor(owner: OwnerScope, treeId: string): Promise<string | ApiErrorBody> {
+  const { ownerId, database } = owner;
+  if (!mayShare(await penNameOf(ownerId, database))) {
     return apiError("pen_name_needed", PEN_NAME_NEEDED);
   }
   const existing = await loadShareLink(ownerId, database, treeId);
   if (existing !== undefined) {
     return existing.token;
   }
-  return (await capRefusal(sharer)) ?? newToken();
+  return (await capRefusal(owner)) ?? newToken();
 }
 
 // Publish the Story under its token; a refusal when it may not.
-async function publish(sharer: Sharer, story: Tree, sharing: Sharing & Readonly<{ token: string }>) {
-  const { ownerId, database } = sharer;
+async function publish(owner: OwnerScope, story: Tree, linked: Readonly<{ token: string; headings: Headings }>) {
   const published = publishedStoryOf(story);
   if (!published.ok) {
     return apiError("refused", published.reason);
   }
-  const { plan, ceilings } = await ceilingsOf(ownerId, database);
-  const publishing = { treeId: story.id, token: sharing.token, published, sharing, ceilings, now: Date.now() };
-  return ceilingRefusal(plan, await publishStory(ownerId, database, publishing));
+  const publishing = { treeId: story.id, published, now: Date.now(), ...linked };
+  return storePublished(owner.ownerId, owner.database, publishing);
 }
 
 /** Routes mounted at /api/share-links. */
@@ -77,37 +74,44 @@ export const shareLinkRoutes = new Hono<AppEnvironment>()
     return context.json({ shareLinks });
   })
   .put("/:treeId", capBodySize(BODY_BYTE_CAP), async (context) => {
-    const body = await parseBody(context.req.raw, sharingSchema);
-    if (!body.ok) {
-      return context.json(apiError("invalid_request", body.reason), 400);
-    }
-    const sharer = { ownerId: context.get("writer").id, database: context.env.DATABASE };
+    const owner = { ownerId: context.get("writer").id, database: context.env.DATABASE };
     const treeId = context.req.param("treeId");
-    const tree = await loadTree(sharer.ownerId, sharer.database, treeId);
+    const tree = await loadTree(owner.ownerId, owner.database, treeId);
     if (tree === undefined) {
       return context.json(NOT_FOUND, 404);
     }
-    const token = await tokenFor(sharer, treeId);
+    // Only a Story's request has a body: its headings.
+    const body = tree.kind === "story" ? await parseBody(context.req.raw, headingsSchema) : undefined;
+    if (body?.ok === false) {
+      return context.json(apiError("invalid_request", body.reason), 400);
+    }
+    const token = await tokenFor(owner, treeId);
     if (typeof token !== "string") {
       return context.json(token, 409);
     }
     const refusal =
-      tree.kind === "story"
-        ? await publish(sharer, tree, { ...body.value, token })
-        : await shareTemplate(sharer.ownerId, sharer.database, { treeId, token, now: Date.now() });
+      body === undefined
+        ? await shareTemplate(owner.ownerId, owner.database, { treeId, token, now: Date.now() })
+        : await publish(owner, tree, { token, headings: body.value });
     if (refusal !== undefined) {
       return context.json(refusal, 422);
     }
-    return context.json(await loadShareLink(sharer.ownerId, sharer.database, treeId));
+    return context.json(await loadShareLink(owner.ownerId, owner.database, treeId));
   })
   .patch("/:treeId", capBodySize(BODY_BYTE_CAP), async (context) => {
-    const body = await parseBody(context.req.raw, sharingSchema);
+    const body = await parseBody(context.req.raw, headingsSchema);
     if (!body.ok) {
       return context.json(apiError("invalid_request", body.reason), 400);
     }
-    const change = { treeId: context.req.param("treeId"), sharing: body.value };
-    const wasSet = await setShowHeadings(context.get("writer").id, context.env.DATABASE, change);
-    return wasSet ? context.body(null, 204) : context.json(NOT_FOUND, 404);
+    const ownerId = context.get("writer").id;
+    const treeId = context.req.param("treeId");
+    // Only a published Story has headings to show or hide.
+    const link = await loadShareLink(ownerId, context.env.DATABASE, treeId);
+    if (link?.kind !== "story") {
+      return context.json(NOT_FOUND, 404);
+    }
+    await setShowHeadings(ownerId, context.env.DATABASE, { treeId, headings: body.value });
+    return context.body(null, 204);
   })
   .delete("/:treeId", async (context) => {
     const wasDeleted = await deleteShareLink(context.get("writer").id, context.env.DATABASE, context.req.param("treeId"));

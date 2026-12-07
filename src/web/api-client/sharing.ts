@@ -9,9 +9,9 @@ import {
   sharedPageSchema,
   treeSchema,
   type PublishedPart,
+  type Headings,
   type ShareLink,
   type SharedPage,
-  type Sharing,
   type Tree,
 } from "../../core/trees/index";
 import { apiRequest, ignoreBody } from "./request";
@@ -49,14 +49,19 @@ export const useShareLinks = (): Readonly<{ shareLinks: ShareLinks; reload: () =
   return { shareLinks, reload };
 };
 
-/** Publish or republish a Story, or share a Template. */
-export function shareTree(treeId: string, sharing: Sharing): Promise<ShareLink> {
-  return apiRequest(linkPathOf(treeId), (raw) => shareLinkSchema.parse(raw), { method: "PUT", body: sharing });
+/** Publish or republish a Story. */
+export function publishStory(treeId: string, headings: Headings): Promise<ShareLink> {
+  return apiRequest(linkPathOf(treeId), (raw) => shareLinkSchema.parse(raw), { method: "PUT", body: headings });
+}
+
+/** Share a Template; one already shared keeps its Share link. */
+export function shareTemplate(treeId: string): Promise<ShareLink> {
+  return apiRequest(linkPathOf(treeId), (raw) => shareLinkSchema.parse(raw), { method: "PUT" });
 }
 
 /** Show or hide a published Story's headings. */
-export async function setSharing(treeId: string, sharing: Sharing): Promise<void> {
-  await apiRequest(linkPathOf(treeId), ignoreBody, { method: "PATCH", body: sharing });
+export async function setHeadings(treeId: string, headings: Headings): Promise<void> {
+  await apiRequest(linkPathOf(treeId), ignoreBody, { method: "PATCH", body: headings });
 }
 
 /** Unpublish a Story or stop sharing a Template. */

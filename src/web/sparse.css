@@ -711,7 +711,7 @@ input[type="checkbox"]:checked::after {
   z-index: var(--z-modal);
   padding: var(--xlarge);
 }
-/* A dialog with paragraphs to read: as wide as a form and a half */
+/* A dialog with paragraphs to read: a form and a half wide */
 .modal-wide {
   width: min(36rem, calc(var(--percent-100) - var(--large)));
   max-height: 85vh;

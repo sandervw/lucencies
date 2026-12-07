@@ -1,15 +1,16 @@
 import { useState } from "react";
 
-import { describeProblem, endShareLink, shareTree } from "../api-client/index";
+import type { TemplateLink } from "../../core/trees/index";
+import { describeProblem, endShareLink, shareTemplate } from "../api-client/index";
+import { dateOf } from "../frame/index";
 
-import { Dialog, LinkRow, Problem, dateOf, type LiveShareDialogProps, type ShareDialogProps } from "./share-dialog-parts";
+import { Dialog, LinkRow, Problem, type LiveShareDialogProps, type ShareDialogProps } from "./share-dialog-parts";
 
 /** A Template about to be shared. */
 export const ShareTemplateDialog = ({ tree, penName, usedNote, onChanged, onClose }: ShareDialogProps) => {
   const [problem, setProblem] = useState<string>();
-  // A Template has no headings to hide; the tick is a Story's.
   const share = () =>
-    shareTree(tree.id, { showHeadings: true }).then(onChanged, (error: unknown) =>
+    shareTemplate(tree.id).then(onChanged, (error: unknown) =>
       setProblem(describeProblem(error, "Couldn't share. Try again.")),
     );
   return (
@@ -40,7 +41,14 @@ export const ShareTemplateDialog = ({ tree, penName, usedNote, onChanged, onClos
 };
 
 /** A shared Template: its Share link, and Stop sharing. */
-export const SharedTemplateDialog = ({ tree, link, penName, usedNote, onChanged, onClose }: LiveShareDialogProps) => {
+export const SharedTemplateDialog = ({
+  tree,
+  link,
+  penName,
+  usedNote,
+  onChanged,
+  onClose,
+}: LiveShareDialogProps<TemplateLink>) => {
   const [problem, setProblem] = useState<string>();
   const stopSharing = () =>
     endShareLink(tree.id).then(

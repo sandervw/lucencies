@@ -1,26 +1,26 @@
-// The reader's place: kept per Share link, and measured from the page.
+// The reader's bookmark: kept per Share link, measured from the page.
 
 /** A Part, and a paragraph within it. */
-export type Place = Readonly<{ part: number; paragraph: number }>;
+export type Bookmark = Readonly<{ part: number; paragraph: number }>;
 
 /** Where the page is read to, and how many words that is. */
-export type Reached = Readonly<{ place: Place; wordsRead: number }>;
+export type Reached = Readonly<{ bookmark: Bookmark; wordsRead: number }>;
 
-const START: Place = { part: 0, paragraph: 0 };
+const START: Bookmark = { part: 0, paragraph: 0 };
 
-const keyOf = (token: string): string => `lucencies-place-${token}`;
+const keyOf = (token: string): string => `lucencies-bookmark-${token}`;
 
-/** The place saved for this link, or the Story's start. */
-export function savedPlace(token: string, partCount: number): Place {
+/** The bookmark saved for this link, or the Story's start. */
+export function savedBookmark(token: string, partCount: number): Bookmark {
   const saved = /^(\d+):(\d+)$/.exec(window.localStorage.getItem(keyOf(token)) ?? "");
   const part = Number(saved?.[1] ?? 0);
   const paragraph = Number(saved?.[2] ?? 0);
   return part < partCount ? { part, paragraph } : START;
 }
 
-/** Keep the place for the next visit. */
-export function savePlace(token: string, place: Place): void {
-  window.localStorage.setItem(keyOf(token), `${place.part}:${place.paragraph}`);
+/** Keep the bookmark for the next visit. */
+export function saveBookmark(token: string, bookmark: Bookmark): void {
+  window.localStorage.setItem(keyOf(token), `${bookmark.part}:${bookmark.paragraph}`);
 }
 
 const topOf = (element: Element): number => element.getBoundingClientRect().top;
@@ -35,7 +35,7 @@ export function readingLine(): number {
   return parseFloat(getComputedStyle(bar).top) + bar.offsetHeight + parseFloat(getComputedStyle(layout).rowGap);
 }
 
-/** The paragraphs on the page, each marked with its place. */
+/** The paragraphs on the page, each marked with its bookmark. */
 export const shownParagraphs = (text: HTMLElement): HTMLElement[] => [
   ...text.querySelectorAll<HTMLElement>("p[data-part]"),
 ];
@@ -54,7 +54,7 @@ export function shownRange(text: HTMLElement): Readonly<{ first: number; last: n
   return { first: numberIn(first, "part"), last: numberIn(last, "part") };
 }
 
-/** The place at the reading line, and the words read. */
+/** The bookmark at the reading line, and the words read. */
 export function reachedIn(text: HTMLElement): Reached | undefined {
   const shown = shownParagraphs(text);
   const line = readingLine();
@@ -62,26 +62,26 @@ export function reachedIn(text: HTMLElement): Reached | undefined {
   if (first === undefined) return undefined;
   const read = shown.filter((paragraph) => bottomOf(paragraph) <= window.innerHeight).at(-1);
   const wordsRead = read === undefined ? numberIn(first, "before") : numberIn(read, "before") + numberIn(read, "words");
-  return { place: { part: numberIn(first, "part"), paragraph: numberIn(first, "paragraph") }, wordsRead };
+  return { bookmark: { part: numberIn(first, "part"), paragraph: numberIn(first, "paragraph") }, wordsRead };
 }
 
-/** Bring a place, or its Part's heading, under the top bar. */
-export function scrollToPlace(text: HTMLElement, place: Place): void {
+/** Bring a bookmark, or its Part's heading, under the top bar. */
+export function scrollToBookmark(text: HTMLElement, bookmark: Bookmark): void {
   // The Story's first Part opens at the page's top, under the title.
-  if (place.part === 0 && place.paragraph === 0) {
+  if (bookmark.part === 0 && bookmark.paragraph === 0) {
     window.scrollTo(0, 0);
     return;
   }
   const selector =
-    place.paragraph === 0
-      ? `section[data-part="${place.part}"]`
-      : `p[data-part="${place.part}"][data-paragraph="${place.paragraph}"]`;
+    bookmark.paragraph === 0
+      ? `section[data-part="${bookmark.part}"]`
+      : `p[data-part="${bookmark.part}"][data-paragraph="${bookmark.paragraph}"]`;
   const target = text.querySelector(selector) ?? text;
   window.scrollBy(0, topOf(target) - readingLine());
 }
 
 /** Change the text, then scroll so the words in view stay put. */
-export function keepingPlace(text: HTMLElement): () => void {
+export function keepingView(text: HTMLElement): () => void {
   const anchor = shownParagraphs(text).find((paragraph) => bottomOf(paragraph) > 0);
   if (anchor === undefined) return () => undefined;
   const before = topOf(anchor);

@@ -4,7 +4,7 @@ import { and, asc, count, eq, sql, type SQL } from "drizzle-orm";
 import type { BatchItem } from "drizzle-orm/batch";
 import { drizzle, type DrizzleD1Database } from "drizzle-orm/d1";
 
-import type { Published, PublishedNode, ShareLink, Sharing } from "../../core/trees/index";
+import type { Headings, Published, PublishedNode, ShareLink, TreeKind } from "../../core/trees/index";
 import { publishedNodes, shareLinks, trees } from "../../db/schema";
 import { batchWithinCeilings, type Batch, type Ceilings, type PassedCeiling } from "./write-guard";
 
@@ -44,17 +44,41 @@ function selectLinks(ownerId: string, database: D1Database) {
     .innerJoin(trees, and(eq(trees.id, shareLinks.treeId), eq(trees.ownerId, ownerId)));
 }
 
+type LinkRow = Readonly<{
+  token: string;
+  treeId: string;
+  kind: TreeKind;
+  name: string;
+  createdAt: number;
+  publishedAt: number | null;
+  showHeadings: boolean;
+  changedAt: number;
+}>;
+
+// A Story's link is written by Publish, which dates it.
+function linkOf(row: LinkRow): ShareLink {
+  const { token, treeId, name, createdAt, publishedAt, showHeadings, changedAt } = row;
+  if (row.kind === "template") {
+    return { kind: "template", token, treeId, name, createdAt };
+  }
+  if (publishedAt === null) {
+    throw new Error(`Story ${treeId} has a Share link that was never published`);
+  }
+  return { kind: "story", token, treeId, name, createdAt, publishedAt, showHeadings, changedAt };
+}
+
 /** The Owner's Share links, oldest first, named as their Trees are now. */
 export async function listShareLinks(ownerId: string, database: D1Database): Promise<ShareLink[]> {
-  return selectLinks(ownerId, database)
+  const rows = await selectLinks(ownerId, database)
     .where(eq(shareLinks.ownerId, ownerId))
     .orderBy(asc(shareLinks.createdAt), asc(shareLinks.token));
+  return rows.map(linkOf);
 }
 
 /** The Owner's Share link for one Tree, or undefined. */
 export async function loadShareLink(ownerId: string, database: D1Database, treeId: string): Promise<ShareLink | undefined> {
-  const [link] = await selectLinks(ownerId, database).where(ownedLink(ownerId, treeId));
-  return link;
+  const [row] = await selectLinks(ownerId, database).where(ownedLink(ownerId, treeId));
+  return row === undefined ? undefined : linkOf(row);
 }
 
 /** How many Share links the Owner holds. */
@@ -71,7 +95,7 @@ export type Publishing = Readonly<{
   treeId: string;
   token: string;
   published: Published;
-  sharing: Sharing;
+  headings: Headings;
   ceilings: Ceilings;
   now: number;
 }>;
@@ -95,7 +119,7 @@ export async function publishStory(
 ): Promise<PassedCeiling | undefined> {
   const connection = drizzle(database);
   const { treeId, token, published, now } = publishing;
-  const story = { publishedAt: now, showHeadings: publishing.sharing.showHeadings, name: published.name };
+  const story = { publishedAt: now, showHeadings: publishing.headings.showHeadings, name: published.name };
   const batch: Batch = [
     connection
       .insert(shareLinks)
@@ -121,18 +145,16 @@ export async function shareTemplate(
   await drizzle(database).insert(shareLinks).values({ token, treeId, ownerId, createdAt: now }).onConflictDoNothing();
 }
 
-/** Show or hide headings; false when the Owner has no such link. */
+/** Show or hide the headings of the Owner's published Story. */
 export async function setShowHeadings(
   ownerId: string,
   database: D1Database,
-  change: Readonly<{ treeId: string; sharing: Sharing }>,
-): Promise<boolean> {
-  const updated = await drizzle(database)
+  change: Readonly<{ treeId: string; headings: Headings }>,
+): Promise<void> {
+  await drizzle(database)
     .update(shareLinks)
-    .set({ showHeadings: change.sharing.showHeadings })
-    .where(ownedLink(ownerId, change.treeId))
-    .returning({ token: shareLinks.token });
-  return updated.length > 0;
+    .set({ showHeadings: change.headings.showHeadings })
+    .where(ownedLink(ownerId, change.treeId));
 }
 
 /** End the Tree's Share link; false when the Owner had none. */

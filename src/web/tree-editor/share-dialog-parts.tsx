@@ -2,38 +2,22 @@ import { useState } from "react";
 import type { ReactNode } from "react";
 import { createPortal } from "react-dom";
 
-import { shareLinkCapFor, type Plan } from "../../core/accounts/index";
 import { readPathOf, type ShareLink, type Tree } from "../../core/trees/index";
 
 /** What every Publish and Share dialog is told. */
 export interface ShareDialogProps {
   readonly tree: Tree;
   readonly penName: string;
-  /** The Share links used; empty on the paid Plan. */
-  readonly usedNote: string;
+  /** The Share links used; undefined when the Plan has no cap. */
+  readonly usedNote: string | undefined;
   /** Called after the Writer's Share links changed. */
   readonly onChanged: () => void;
   readonly onClose: () => void;
 }
 
 /** A dialog for a Tree that has its Share link. */
-export interface LiveShareDialogProps extends ShareDialogProps {
-  readonly link: ShareLink;
-}
-
-const dateFormat = new Intl.DateTimeFormat("en-US", {
-  day: "numeric",
-  month: "long",
-  year: "numeric",
-});
-
-/** A date as a Writer reads it, like December 7, 2026. */
-export const dateOf = (time: number): string => dateFormat.format(time);
-
-/** The Share links used; empty when the Plan has no cap. */
-export function usedNoteFor(plan: Plan, linkCount: number): string {
-  const cap = shareLinkCapFor(plan);
-  return cap === undefined ? "" : `${linkCount} of ${cap} Share links used.`;
+export interface LiveShareDialogProps<Link extends ShareLink> extends ShareDialogProps {
+  readonly link: Link;
 }
 
 interface DialogProps {

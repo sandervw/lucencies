@@ -28,8 +28,7 @@ const nextId = (): string => crypto.randomUUID();
 async function pageOf(token: string, link: LiveLink, database: D1Database): Promise<SharedPage | undefined> {
   if (link.kind === "story") {
     const parts = await listPartSummaries(token, database);
-    const stored = { name: link.name ?? "", showHeadings: link.showHeadings, parts };
-    return sharedStoryOf(stored, link.penName);
+    return sharedStoryOf({ name: link.name, showHeadings: link.showHeadings, parts }, link.penName);
   }
   const template = await loadTree(link.ownerId, database, link.treeId);
   return template === undefined ? undefined : sharedTemplateOf(template, link.penName);

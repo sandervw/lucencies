@@ -1,17 +1,12 @@
 import { useState } from "react";
 
-import { shareLinkCapFor, type Plan } from "../../core/accounts/index";
+import { shareLinksUsedFor, type Plan } from "../../core/accounts/index";
 import { readPathOf, type ShareLink } from "../../core/trees/index";
 import { describeProblem, endShareLink, useShareLinks } from "../api-client/index";
+import { dateOf } from "../frame/index";
 
-const dateFormat = new Intl.DateTimeFormat("en-US", { day: "numeric", month: "long", year: "numeric" });
-
-// How many Share links are used, against the Plan's cap if any.
-function usedText(plan: Plan, linkCount: number): string {
-  const cap = shareLinkCapFor(plan);
-  if (cap !== undefined) {
-    return `${linkCount} of ${cap} Share links used.`;
-  }
+// A Plan with no cap counts its Share links without one.
+function uncappedText(linkCount: number): string {
   const counted = linkCount === 1 ? "1 Share link" : `${linkCount} Share links`;
   return `${counted}. On the paid plan every Story and Template can have one.`;
 }
@@ -19,8 +14,8 @@ function usedText(plan: Plan, linkCount: number): string {
 // A Story's link dates from its publishing; a Template's from its making.
 const kindAndDate = (link: ShareLink): string =>
   link.kind === "story"
-    ? `Story, published ${dateFormat.format(link.publishedAt ?? link.createdAt)}`
-    : `Template, shared since ${dateFormat.format(link.createdAt)}`;
+    ? `Story, published ${dateOf(link.publishedAt)}`
+    : `Template, shared since ${dateOf(link.createdAt)}`;
 
 interface ShareLinkRowProps {
   readonly link: ShareLink;
@@ -57,7 +52,7 @@ export const ShareLinkList = ({ plan }: { readonly plan: Plan }) => {
     <>
       <h2 className="page-title">Share links</h2>
       <p className="page-meta" data-testid="share-links-used">
-        {usedText(plan, shareLinks.links.length)}
+        {shareLinksUsedFor(plan, shareLinks.links.length) ?? uncappedText(shareLinks.links.length)}
       </p>
       {problem === undefined ? null : <p role="alert">{problem}</p>}
       <ul className="list display-flex-column gap-small" aria-label="Share links">
