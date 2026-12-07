@@ -1,6 +1,6 @@
 /** Filler for the reader mockup: one Story of reused paragraphs. */
 
-const PARAGRAPHS_A_SCENE = 6;
+const PARAGRAPHS_A_LEAF = 6;
 
 const OUTLINE = [
   ["The storm", ["The glass sings", "Shutters"]],
@@ -26,7 +26,7 @@ const POOL = [
   "Morning came grey and ordinary. The sea had gone down to a long slow breathing and the rock steamed where the sun found it. Osk trimmed the wick, wiped the glass, and wrote in the log, in his square hand, the hour the storm had ended and the hour the light was put out, and after a while he wrote one line more.",
 ];
 
-/** The filler paragraphs of one scene, a different run for each. */
-function paragraphsFor(scene) {
-  return Array.from({ length: PARAGRAPHS_A_SCENE }, (_, step) => POOL[(scene * 5 + step) % POOL.length]);
+/** The filler paragraphs of one leaf, a different run for each. */
+function paragraphsFor(leaf) {
+  return Array.from({ length: PARAGRAPHS_A_LEAF }, (_, step) => POOL[(leaf * 5 + step) % POOL.length]);
 }
