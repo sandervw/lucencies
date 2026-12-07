@@ -71,7 +71,8 @@ interface ShareLinkMarksRowProps {
 /** A published Story's badges, then the like count and control. */
 export const ShareLinkMarksRow = ({ token, marks, work }: ShareLinkMarksRowProps) => {
   const loaded = marks.marks;
-  if (loaded === undefined) return null;
+  // The row keeps its place while the marks load.
+  if (loaded === undefined) return <div className="read-marks" />;
   return (
     <div className="read-marks">
       {work === "story" ? <BadgeList badges={loaded.badges} /> : <span className="flex-child-grow" />}

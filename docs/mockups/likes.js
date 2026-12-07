@@ -4,7 +4,7 @@ const reader = document.documentElement;
 
 reader.dataset.like = new URLSearchParams(location.search).get("like") ?? "writer";
 
-// Each switch picks a reader: a Visitor, a Writer, or one who liked.
+// Each switch picks a reader: Visitor, Writer, or one who liked.
 document.querySelectorAll("[data-set]").forEach((button) => {
   button.addEventListener("click", () => {
     reader.dataset.like = button.dataset.set.split(":")[1];

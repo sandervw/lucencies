@@ -1433,11 +1433,13 @@ main.container > h2 {
   align-items: center;
   gap: var(--xsmall);
 }
+/* As tall as its like button, so the text below never jumps */
 .read-marks {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: var(--small);
+  min-height: 74px;
   margin-top: var(--small);
 }
 /* Like: a heart that fills when liked */

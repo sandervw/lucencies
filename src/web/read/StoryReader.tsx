@@ -137,6 +137,14 @@ export const StoryReader = ({ token, story, marks }: StoryReaderProps) => {
     followScroll();
   }, [shown]);
 
+  // The bookmark places the page, not the browser's remembered scroll.
+  useEffect(() => {
+    window.history.scrollRestoration = "manual";
+    return () => {
+      window.history.scrollRestoration = "auto";
+    };
+  }, []);
+
   useEffect(() => {
     const onScroll = () => requestAnimationFrame(() => followScroll());
     window.addEventListener("scroll", onScroll);
