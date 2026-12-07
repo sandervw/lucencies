@@ -8,8 +8,8 @@
     <link rel="stylesheet" href="share.css" />
   </head>
   <body data-start="reading">
-    <div class="frame reading sided">
-      <nav class="panel row" aria-label="Shared page">
+    <div class="frame reading">
+      <nav class="panel row pinned" aria-label="Shared page">
         <a class="wordmark row" href="#">
           <svg class="icon leaf" aria-hidden="true"><use href="icons.svg#leaf" /></svg>
           <span>Lucencies</span>
@@ -21,34 +21,26 @@
           <svg class="icon sun" aria-hidden="true"><use href="icons.svg#sun" /></svg>
           <svg class="icon moon" aria-hidden="true"><use href="icons.svg#moon" /></svg>
         </button>
-      </nav>
-
-      <div class="columns">
-        <main class="panel stack story" data-show="reading">
-          <header>
-            <h1 class="title big">The Lighthouse</h1>
-            <p class="muted">by Sam Vale</p>
-          </header>
-          <div class="meter" aria-hidden="true"><div id="meter"></div></div>
-          <div class="prose" id="text" tabindex="0" role="region" aria-label="Text of The Lighthouse"></div>
-        </main>
-
-        <main class="panel stack" data-show="gone">
-          <h1 class="title big">This link is no longer shared</h1>
-          <p>Its Writer unpublished it, or it never existed.</p>
-          <div class="row"><a class="chip" href="#">See what Lucencies is</a></div>
-        </main>
-
-        <aside class="panel stack contents" aria-label="Contents" data-show="reading">
+        <div class="panel stack contents" data-show="reading">
           <h2 class="title">Contents</h2>
           <ol class="stack" id="contents"></ol>
-        </aside>
-      </div>
+        </div>
+      </nav>
 
-      <footer class="row foot muted" data-show="reading">
-        <span>Written with <a href="#">Lucencies</a>.</span>
-        <a href="#">Report this page</a>
-      </footer>
+      <main class="panel stack story" data-show="reading">
+        <header>
+          <h1 class="title big">The Lighthouse</h1>
+          <p class="muted">by Sam Vale</p>
+        </header>
+        <div class="meter" aria-hidden="true"><div id="meter"></div></div>
+        <div class="prose" id="text"></div>
+      </main>
+
+      <main class="panel stack" data-show="gone">
+        <h1 class="title big">This link is no longer shared</h1>
+        <p>Its Writer unpublished it, or it never existed.</p>
+        <div class="row"><a class="chip" href="#">See what Lucencies is</a></div>
+      </main>
     </div>
 
     <div class="switches" aria-label="Mockup switches">
