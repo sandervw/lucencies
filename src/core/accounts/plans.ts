@@ -1,4 +1,4 @@
-// Plans, their Word allowances, the Tree cap, and the Storage ceiling.
+// Plans, their Word allowances, both caps, and the Storage ceiling.
 
 /** Every Plan, cheapest first. */
 export const PLANS = ["free", "paid"] as const;
@@ -20,6 +20,22 @@ export function mayAddTree(treeCount: number): boolean {
 export function treeCapRefusalFor(kindName: string): string {
   return `You can keep ${TREE_CAP} ${kindName}. Delete one to add another.`;
 }
+
+const FREE_SHARE_LINK_CAP = 3;
+
+/** A Plan's Share link cap; undefined when it has none. */
+export function shareLinkCapFor(plan: Plan): number | undefined {
+  return isPaid(plan) ? undefined : FREE_SHARE_LINK_CAP;
+}
+
+/** Whether a Writer holding this many Share links may add one. */
+export function mayAddShareLink(plan: Plan, shareLinkCount: number): boolean {
+  const cap = shareLinkCapFor(plan);
+  return cap === undefined || shareLinkCount < cap;
+}
+
+/** What a Writer reads at the Share link cap. */
+export const SHARE_LINK_CAP_REFUSAL = `The free plan keeps ${FREE_SHARE_LINK_CAP} Share links. Unpublish a Story or stop sharing a Template to make room. On the paid plan every Story and Template can have one.`;
 
 /** The most words a Plan stores across all Stories. */
 export function wordAllowanceFor(plan: Plan): number {
@@ -48,7 +64,7 @@ export function allowanceRefusalFor(plan: Plan): string {
 
 const STORAGE_CEILING_MEGABYTES = 32;
 
-/** The most bytes of Node text a Writer may store. */
+/** The most bytes of text a Writer may store. */
 export const STORAGE_CEILING_BYTES = STORAGE_CEILING_MEGABYTES * 1024 * 1024;
 
 /** What a Writer reads when text would pass the Storage ceiling. */

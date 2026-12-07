@@ -5,12 +5,13 @@ import * as validation from "zod";
 import { billingPeriodSchema, type BillingInterval } from "./billing-period";
 import { PLANS, isPaid, wordAllowanceFor, type Plan } from "./plans";
 
-/** A Writer's Plan, Billing period, Word total, and Word allowance. */
+/** A Writer's Plan, Billing period, words, and Pen name. */
 export const meResponseSchema = validation.object({
   plan: validation.enum(PLANS),
   billingPeriod: billingPeriodSchema.nullable(),
   wordTotal: validation.number(),
   wordAllowance: validation.number(),
+  penName: validation.string().nullable(),
 });
 
 /** What GET /api/me answers. */
@@ -24,14 +25,18 @@ export type StoredBilling = Readonly<{
   cancelAtPeriodEnd: boolean;
 }>;
 
+/** What a Writer holds besides billing; no Pen name until chosen. */
+export type StoredWriting = Readonly<{ wordTotal: number; penName: string | null }>;
+
 /** Build the MeResponse; a free Plan shows no Billing period. */
-export function meResponseFor(billing: StoredBilling, wordTotal: number): MeResponse {
+export function meResponseFor(billing: StoredBilling, writing: StoredWriting): MeResponse {
   const { plan, interval, periodEnd, cancelAtPeriodEnd } = billing;
   const hasPeriod = isPaid(plan) && interval !== null && periodEnd !== null;
   return {
     plan,
     billingPeriod: hasPeriod ? { interval, periodEnd, cancelAtPeriodEnd } : null,
-    wordTotal,
+    wordTotal: writing.wordTotal,
     wordAllowance: wordAllowanceFor(plan),
+    penName: writing.penName,
   };
 }

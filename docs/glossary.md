@@ -36,6 +36,11 @@ The ubiquitous language of Lucencies, one line per term, grouped by bounded cont
 - **Story file:** a Story as Markdown, either with headings (Node names as headings, importable) or text only (Leaf texts in order).
 - **Template file:** a Template as JSON, carrying its Format version.
 - **Format version:** the number on every stored Tree and Template file that says which reader understands it.
+- **Share link:** an unlisted address, `/read/<token>`, where anyone who has it reads one published Story or one shared Template; a Tree has at most one.
+- **Publish:** to copy a Story as it is now to its Share link; later Edits reach the link only when the Writer republishes. To unpublish ends the link.
+- **Published Story:** the copy a Share link shows: the Story's name, and each Node under the Root with its name and, for a Leaf, its text.
+- **Part:** one Node under a published Story's Root with everything under it; the Share link's page fetches a Part at a time.
+- **Share:** to show a Template at its Share link as it is now, notes and Word weights included, where a Writer may copy it into their own Templates. To stop sharing ends the link.
 
 ## Accounts
 
@@ -45,11 +50,13 @@ The ubiquitous language of Lucencies, one line per term, grouped by bounded cont
 - **Word allowance:** the most words a Plan lets a Writer store across all Stories, archived ones included.
 - **Word total:** the words a Writer stores across all Stories now.
 - **Word ceiling:** the most words a write may leave stored: the Word allowance, or the Word total when it is already higher.
-- **Storage ceiling:** the most bytes of Node text a Writer may store across all Trees on any Plan, 32 MB.
+- **Storage ceiling:** the most bytes of text a Writer may store across all Trees and published Stories on any Plan, 32 MB.
 - **Tree cap:** the most Trees a Writer may hold on any Plan, 200 Templates and 200 Stories.
+- **Pen name:** the name a Writer chooses to show on what they publish or share, 1 to 40 characters; a Share link needs one.
+- **Share link cap:** the most Share links a Writer may hold on the free Plan, 3; the paid Plan has none.
 - **Price:** what the paid Plan costs, $5 for a monthly Interval and $48 for a yearly one.
 - **Subscription:** the recurring payment, held at Stripe, whose status decides the Plan.
 - **Billable:** a Subscription whose status can still charge; deleting an account cancels it first.
 - **Interval:** monthly or yearly billing.
 - **Billing period:** a paid Subscription's Interval, its period end, and whether billing stops at that end.
-- **Lapsed writer:** a Writer whose paid Subscription ended; everything stays readable, exportable, and deletable, and adding words past the free Word allowance is refused.
+- **Lapsed writer:** a Writer whose paid Subscription ended; everything stays readable, exportable, and deletable, and every Share link stays; adding words past the free Word allowance, or a Share link past the Share link cap, is refused.
