@@ -35,13 +35,13 @@ export function readingLine(): number {
   return parseFloat(getComputedStyle(bar).top) + bar.offsetHeight + parseFloat(getComputedStyle(layout).rowGap);
 }
 
-/** The paragraphs on the page, each marked with its bookmark. */
-export const shownParagraphs = (text: HTMLElement): HTMLElement[] => [
+// The paragraphs on the page, each marked with its bookmark.
+const shownParagraphs = (text: HTMLElement): HTMLElement[] => [
   ...text.querySelectorAll<HTMLElement>("p[data-part]"),
 ];
 
-/** The Parts on the page, in order. */
-export const shownSections = (text: HTMLElement): HTMLElement[] => [
+// The Parts on the page, in order.
+const shownSections = (text: HTMLElement): HTMLElement[] => [
   ...text.querySelectorAll<HTMLElement>("section[data-part]"),
 ];
 

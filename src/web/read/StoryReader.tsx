@@ -81,8 +81,12 @@ export const StoryReader = ({ token, story }: StoryReaderProps) => {
     const range = shownRange(element);
     if (range === undefined) return;
     const box = element.getBoundingClientRect();
-    if (box.bottom - window.innerHeight < LOAD_AHEAD && range.last + 1 < story.parts.length) unrollDown(element, range);
-    else if (readingLine() - box.top < LOAD_AHEAD && range.first > 0) unrollUp(element, range);
+    const runsOutBelow = box.bottom - window.innerHeight < LOAD_AHEAD;
+    const runsOutAbove = readingLine() - box.top < LOAD_AHEAD;
+    const hasPartAfter = range.last + 1 < story.parts.length;
+    const hasPartBefore = range.first > 0;
+    if (runsOutBelow && hasPartAfter) unrollDown(element, range);
+    else if (runsOutAbove && hasPartBefore) unrollUp(element, range);
   };
 
   // After a scroll, fetch what is needed and note the bookmark.

@@ -92,7 +92,10 @@ export async function applySubscription(
 /** The Writer's Pen name; null until they choose one. */
 export async function penNameOf(writerId: string, database: D1Database): Promise<string | null> {
   const [row] = await drizzle(database).select({ penName: user.penName }).from(user).where(eq(user.id, writerId));
-  return row?.penName ?? null;
+  if (row === undefined) {
+    throw new Error(`Writer ${writerId} is not stored`);
+  }
+  return row.penName;
 }
 
 /** Save the Writer's Pen name. */

@@ -32,20 +32,24 @@ export async function findLiveLink(token: string, database: D1Database): Promise
     return undefined;
   }
   const { treeId, ownerId, penName, name, showHeadings } = row;
-  // Sharing sets a Pen name first, and Publish names its copy.
-  if (penName === null || (row.kind === "story" && name === null)) {
-    throw new Error(`Share link of Tree ${treeId} lacks its Pen name or published name`);
+  // Sharing needs a Pen name first, and Publish names its copy.
+  if (penName === null) {
+    throw new Error(`Tree ${treeId} has a Share link, and its Owner no Pen name`);
   }
-  return row.kind === "story" && name !== null
-    ? { kind: "story", treeId, ownerId, penName, name, showHeadings }
-    : { kind: "template", treeId, ownerId, penName };
+  if (row.kind === "template") {
+    return { kind: "template", treeId, ownerId, penName };
+  }
+  if (name === null) {
+    throw new Error(`Story ${treeId} has a Share link with no published name`);
+  }
+  return { kind: "story", treeId, ownerId, penName, name, showHeadings };
 }
 
 /** Each Part's name and words, in reading order. */
 export async function listPartSummaries(token: string, database: D1Database): Promise<PartSummary[]> {
   return drizzle(database)
     .select({
-      name: sql<string>`coalesce(max(case when ${publishedNodes.position} = 0 then ${publishedNodes.name} end), '')`,
+      name: sql<string>`max(case when ${publishedNodes.position} = 0 then ${publishedNodes.name} end)`,
       wordCount: sql<number>`sum(${publishedNodes.wordCount})`,
     })
     .from(publishedNodes)

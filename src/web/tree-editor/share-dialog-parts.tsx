@@ -52,25 +52,26 @@ export const Dialog = ({ title, onClose, children }: DialogProps) =>
 
 /** The Share link's address, with a button that copies it. */
 export const LinkRow = ({ token }: { readonly token: string }) => {
-  const [isCopied, setCopied] = useState(false);
+  const [copying, setCopying] = useState<"idle" | "copied" | "failed">("idle");
   const address = `${window.location.origin}${readPathOf(token)}`;
   const copy = () =>
     navigator.clipboard.writeText(address).then(
-      () => setCopied(true),
-      (error: unknown) => console.error("Couldn't copy the Share link", error),
+      () => setCopying("copied"),
+      (error: unknown) => {
+        console.error("Couldn't copy the Share link", error);
+        setCopying("failed");
+      },
     );
   return (
-    <div className="display-flex gap-small">
-      <input
-        className="input flex-child-grow"
-        aria-label="Share link"
-        readOnly
-        value={address}
-      />
-      <button className="btn" type="button" onClick={copy}>
-        {isCopied ? "Copied" : "Copy link"}
-      </button>
-    </div>
+    <>
+      <div className="display-flex gap-small">
+        <input className="input flex-child-grow" aria-label="Share link" readOnly value={address} />
+        <button className="btn" type="button" onClick={copy}>
+          {copying === "copied" ? "Copied" : "Copy link"}
+        </button>
+      </div>
+      {copying === "failed" ? <p role="alert">Couldn&apos;t copy the link. Select it and copy it yourself.</p> : null}
+    </>
   );
 };
 
