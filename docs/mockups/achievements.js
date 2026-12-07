@@ -1,11 +1,11 @@
-/** The Achievements page: every category, its awards, and the dark slots. */
-
-const HIDDEN_COUNT = 14;
+/** The Achievements page: every category, its awards, and its hidden ones. */
 
 // Each award: badge, name, what earns it, tier, and the date earned.
+// Each category also counts its hidden achievements.
 const CATEGORIES = [
   {
     name: "Writing time",
+    hidden: 8,
     note: "Because nothing is more precious than time.",
     total: "3 hours 12 minutes",
     none: "No time yet",
@@ -22,6 +22,7 @@ const CATEGORIES = [
   },
   {
     name: "Reading time",
+    hidden: 1,
     total: "24 minutes",
     none: "No time yet",
     awards: [
@@ -34,6 +35,7 @@ const CATEGORIES = [
   },
   {
     name: "Words",
+    hidden: 3,
     total: "4,318 words typed",
     none: "No words typed yet",
     awards: [
@@ -50,6 +52,7 @@ const CATEGORIES = [
   },
   {
     name: "Stories",
+    hidden: 2,
     total: "3 started, 1 published",
     none: "None started yet",
     awards: [
@@ -63,6 +66,7 @@ const CATEGORIES = [
   },
   {
     name: "Templates",
+    hidden: 0,
     total: "2 created, 4 used, none shared",
     none: "None created yet",
     awards: [
@@ -75,6 +79,7 @@ const CATEGORIES = [
   },
   {
     name: "Social",
+    hidden: 0,
     total: "2 likes given, 1 received",
     none: "No likes yet",
     awards: [
@@ -103,24 +108,17 @@ function awardMarkup([badge, name, rule, tier, earned]) {
     <div><h3>${name}</h3><p>${rule}</p><p class="muted"><span class="${tierClass}">${tier}</span>${dated}</p></div></li>`;
 }
 
+// A hidden achievement not yet earned: no name, tier, or rule.
+const HIDDEN_AWARD = `<li class="award"><span class="hex dark"><span>?</span></span>
+    <div><h3>???</h3><p>Hidden achievement</p></div></li>`;
+
 /** One category's card: its total, its note, and its awards. */
-function categoryMarkup({ name, note, total, none, awards }) {
+function categoryMarkup({ name, note, total, none, awards, hidden }) {
   const noteLine = note === undefined ? "" : `<p class="muted wrap-text">${note}</p>`;
   return `<section class="panel stack" aria-label="${name}">
     <div class="row wrap"><h2 class="title grow">${name}</h2>
       <span class="muted" data-show="some">${total}</span><span class="muted" data-show="new">${none}</span></div>
-    ${noteLine}<ul class="awards">${awards.map(awardMarkup).join("")}</ul></section>`;
+    ${noteLine}<ul class="awards">${awards.map(awardMarkup).join("")}${HIDDEN_AWARD.repeat(hidden)}</ul></section>`;
 }
 
-/** The hidden achievements: a hexagon each, dark until found. */
-function hiddenMarkup() {
-  const dark = '<li class="hex dark" aria-label="Hidden achievement"><span>?</span></li>';
-  const found = '<li class="hex" aria-label="Hidden achievement, found"><svg class="badge" aria-hidden="true"><use href="badges.svg#test-secret" /></svg></li>';
-  return `<section class="panel stack" aria-label="Hidden">
-    <div class="row wrap"><h2 class="title grow">Hidden</h2>
-      <span class="muted" data-show="some">1 of ${HIDDEN_COUNT} found</span><span class="muted" data-show="new">None of ${HIDDEN_COUNT} found</span></div>
-    <ul class="darks" data-show="some">${found}${dark.repeat(HIDDEN_COUNT - 1)}</ul>
-    <ul class="darks" data-show="new">${dark.repeat(HIDDEN_COUNT)}</ul></section>`;
-}
-
-document.querySelector("#categories").innerHTML = CATEGORIES.map(categoryMarkup).join("") + hiddenMarkup();
+document.querySelector("#categories").innerHTML = CATEGORIES.map(categoryMarkup).join("");

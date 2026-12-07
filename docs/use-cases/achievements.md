@@ -74,7 +74,7 @@ Each Story earns its own.
 ## Use cases
 
 **UC-72 The Achievements page.** Pre: a new Writer. Steps: Choose Achievements in the left sidebar.
-Expected: The page shows Writing time first, with the note "Because nothing is more precious than time.", then Reading time, Words, Stories, Templates, and Social. Each category shows its total so far, at zero. Every open achievement shows unearned, with its name, what earns it, and its tier. Each hidden achievement is one dark slot, with no name, no tier, and nothing about what earns it.
+Expected: The page shows Writing time first, with the note "Because nothing is more precious than time.", then Reading time, Words, Stories, Templates, and Social. Each category shows its total so far, at zero. Every open achievement shows unearned, with its name, what earns it, and its tier. Each hidden achievement shows in its category as a dark question mark, named "???", with the text "Hidden achievement" and no tier.
 
 **UC-73 Earn the first word.** Pre: a Story with a leaf. Steps: Type three words into the leaf at a person's pace without stopping. Stop for 12 seconds. Open Achievements.
 Expected: While the keys keep coming, a mark shows on the Achievements link and no notice shows. After the stop a notice names "First word". The page shows "First word" as earned, with today's date, and 3 Typed words.
@@ -134,7 +134,7 @@ Expected: Reading time shows at least 1 minute. "Glance" is earned.
 Expected: The second Writer's Reading time is 30 seconds or less after the first visit and unchanged after the second. The Story's own Writer earns none. The Visitor sees nothing about Reading time.
 
 **UC-92 Hidden achievements stay hidden.** Pre: a Writer who holds no hidden achievement. Steps: Open Achievements and read everything the browser was sent.
-Expected: Nothing sent names a hidden achievement, shows its picture, or says what earns it. The page shows one dark slot for each.
+Expected: Nothing sent names a hidden achievement, shows its picture, or says what earns it. The page shows each as "???".
 
 **UC-93 Earn a hidden achievement.** Pre: a local host; a new Writer and a second Writer. Steps: As the new Writer, start three Stories and open Achievements. As the second Writer, open Achievements.
-Expected: A notice names "Test secret". Its dark slot now shows its picture, name, tier, and what earned it. The second Writer still sees a dark slot.
+Expected: A notice names "Test secret". Under Stories, one "???" now shows its picture, name, tier, and what earned it. The second Writer still sees "???".

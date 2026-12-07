@@ -122,14 +122,10 @@
 }
 
 /*============================================
-  DARK SLOTS: one for each hidden achievement
+  HIDDEN: a dark hexagon until the achievement is earned
   ============================================*/
-.darks {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--gap-small);
-  list-style: none;
-  padding: 0;
+.award .hex.dark {
+  opacity: 1;
 }
 .dark .hex-frame .fill {
   fill: color-mix(in srgb, var(--color-ink) 82%, var(--color-cel));

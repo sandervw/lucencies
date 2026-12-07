@@ -46,7 +46,7 @@ The ubiquitous language of Lucencies, one line per term, grouped by bounded cont
 
 - **Achievement:** a mark a Writer earns once and keeps, for Writing time, Reading time, Typed words, Stories, Templates, or likes.
 - **Hidden achievement:** an Achievement whose name, picture, and rule reach only a Writer who holds it; it is kept in the database, never in the repository.
-- **Dark slot:** what the Achievements page shows for a Hidden achievement the Writer does not hold.
+- **Dark slot:** what the Achievements page shows in a category for a Hidden achievement the Writer does not hold: a dark question mark named "???".
 - **Tier:** an Achievement's hand-set rarity: Common, Uncommon, Rare, or Legendary.
 - **Story badge:** a mark one Story earns for its own Typed words, Writing time, publishing, or likes; it goes when the Story is deleted.
 - **Writing time:** the time a Writer's keystrokes change a Story, counted by the server's clock while they come 10 seconds apart or less.
