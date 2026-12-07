@@ -1,18 +1,12 @@
-/** The reader's page: three ways to show a long Story. */
+/** The reader's page: a long Story that unrolls as it is read. */
 
 const PLACE_KEY = "lucencies-mockup-place";
 const KEPT_CHAPTERS = 3;
-const PAGE_GAP = 48;
-const LOAD_AHEAD = "600px";
+const LOAD_AHEAD = 600;
 
 const reader = document.documentElement;
 const text = document.querySelector("#text");
-const where = document.querySelector("#where");
-const previous = document.querySelector("#previous");
-const next = document.querySelector("#next");
 const contents = document.querySelector("#contents");
-const topMark = document.createElement("div");
-const bottomMark = document.createElement("div");
 
 const chapters = OUTLINE.map(([name], number) => ({ name, number }));
 const scenes = OUTLINE.flatMap(([, names], chapter) => names.map((name) => ({ name, chapter }))).map(
@@ -34,16 +28,14 @@ paragraphs.forEach((paragraph, index) => {
 });
 const wordTotal = paragraphs.at(-1).before + paragraphs.at(-1).count;
 
-reader.dataset.mode = new URLSearchParams(location.search).get("mode") ?? "chapters";
-const mode = () => reader.dataset.mode;
-// The text box holds the chapter, page, and page count shown.
-const shownNumber = (name) => Number(text.dataset[name]);
-
 const savedIndex = () => Number(localStorage.getItem(PLACE_KEY) ?? 0);
 const firstIndexOf = (number) => paragraphs.find((paragraph) => paragraph.chapter === number).index;
 const shownParagraphs = () => [...text.querySelectorAll("p[data-index]")];
-const elementOf = (index) => text.querySelector(`p[data-index="${index}"]`);
-const readingLine = () => document.querySelector("nav").getBoundingClientRect().bottom + 12;
+const sections = () => [...text.querySelectorAll("section")];
+const topOf = (element) => element.getBoundingClientRect().top;
+const bottomOf = (element) => element.getBoundingClientRect().bottom;
+// The text fades at its box's edges; reading starts below the fade.
+const fade = () => parseFloat(getComputedStyle(text).paddingTop);
 
 /** One scene as headings and paragraphs. */
 function sceneMarkup(scene) {
@@ -51,7 +43,7 @@ function sceneMarkup(scene) {
   return `<h3>${scene.name}</h3>${body.join("")}`;
 }
 
-/** One chapter, ready to place on the page. */
+/** One chapter, ready to place in the text box. */
 function sectionFor(chapter) {
   const section = document.createElement("section");
   section.dataset.chapter = chapter.number;
@@ -62,6 +54,18 @@ function sectionFor(chapter) {
   return section;
 }
 
+/*============================================
+  THE PLACE: saved in the browser, shown as a percentage
+  ============================================*/
+
+/** Mark the chapter being read in Contents. */
+function markChapter(number) {
+  contents.querySelectorAll("a").forEach((link, place) => {
+    if (place === number) link.setAttribute("aria-current", "location");
+    else link.removeAttribute("aria-current");
+  });
+}
+
 /** Save the reader's place and show how much is read. */
 function mark(first, read) {
   localStorage.setItem(PLACE_KEY, first.dataset.index);
@@ -70,72 +74,43 @@ function mark(first, read) {
   const share = Math.round((100 * wordsRead) / wordTotal);
   document.querySelector("#percent").textContent = `${share}%`;
   document.querySelector("#meter").style.width = `${share}%`;
+  markChapter(paragraphs[first.dataset.index].chapter);
 }
 
-/** Bring a paragraph under the top bar, or its chapter's heading. */
-function scrollToParagraph(index) {
-  const isChapterStart = paragraphs[index].index === firstIndexOf(paragraphs[index].chapter);
-  const target = isChapterStart ? text.querySelector(`[data-chapter="${paragraphs[index].chapter}"]`) : elementOf(index);
-  const top = target.getBoundingClientRect().top + window.scrollY - readingLine();
-  window.scrollTo(0, isChapterStart && paragraphs[index].chapter === 0 ? 0 : top);
-}
-
-/** Work out the place from where the page is scrolled. */
+/** Work out the place from where the text is scrolled. */
 function readScroll() {
-  if (mode() === "book" || reader.dataset.state !== "reading") return;
   const shown = shownParagraphs();
-  const first = shown.find((paragraph) => paragraph.getBoundingClientRect().bottom > readingLine()) ?? shown.at(-1);
-  const read = shown.filter((paragraph) => paragraph.getBoundingClientRect().bottom <= window.innerHeight).at(-1);
+  const first = shown.find((paragraph) => bottomOf(paragraph) > topOf(text) + fade()) ?? shown.at(-1);
+  const read = shown.filter((paragraph) => bottomOf(paragraph) <= bottomOf(text)).at(-1);
   mark(first, read);
-  if (mode() === "scroll") where.textContent = chapters[paragraphs[first.dataset.index].chapter].name;
+}
+
+/** Bring a paragraph to the top, or its chapter's heading. */
+function scrollToParagraph(index) {
+  const { chapter } = paragraphs[index];
+  const isChapterStart = index === firstIndexOf(chapter);
+  const target = isChapterStart ? text.querySelector("section") : text.querySelector(`p[data-index="${index}"]`);
+  text.scrollTop += topOf(target) - topOf(text) - fade();
 }
 
 /*============================================
-  A: one chapter a page
+  THE UNROLLING: chapters arrive when reached; three are kept
   ============================================*/
 
-/** Show one chapter alone, with Back and Next under it. */
-function showChapter(number) {
-  text.dataset.chapter = number;
-  text.replaceChildren(sectionFor(chapters[number]));
-  where.textContent = `Chapter ${number + 1} of ${chapters.length}`;
-  previous.disabled = number === 0;
-  next.disabled = number === chapters.length - 1;
-}
-
-/** Open the chapter that holds the reader's place. */
-function startChapters(index) {
-  showChapter(paragraphs[index].chapter);
-  scrollToParagraph(index);
-}
-
-/** Step to the chapter before or after, from its top. */
-function stepChapter(step) {
-  showChapter(shownNumber("chapter") + step);
-  scrollToParagraph(firstIndexOf(shownNumber("chapter")));
-  readScroll();
-}
-
-/*============================================
-  B: an unrolling scroll that keeps three chapters
-  ============================================*/
-
-/** Change the page without moving the words under the reader's eye. */
+/** Change the text without moving the words under the reader's eye. */
 function keepingPlace(change) {
-  const anchor = shownParagraphs().find((paragraph) => paragraph.getBoundingClientRect().bottom > 0);
-  const before = anchor.getBoundingClientRect().top;
+  const anchor = shownParagraphs().find((paragraph) => bottomOf(paragraph) > topOf(text));
+  const before = topOf(anchor);
   change();
-  window.scrollBy(0, anchor.getBoundingClientRect().top - before);
+  text.scrollTop += topOf(anchor) - before;
 }
-
-const sections = () => [...text.querySelectorAll("section")];
 
 /** Add the next chapter below, and drop the one furthest above. */
 function unrollDown() {
   const number = Number(sections().at(-1).dataset.chapter) + 1;
   if (number >= chapters.length) return;
   keepingPlace(() => {
-    bottomMark.before(sectionFor(chapters[number]));
+    text.append(sectionFor(chapters[number]));
     if (sections().length > KEPT_CHAPTERS) sections()[0].remove();
   });
 }
@@ -145,136 +120,78 @@ function unrollUp() {
   const number = Number(sections()[0].dataset.chapter) - 1;
   if (number < 0) return;
   keepingPlace(() => {
-    topMark.after(sectionFor(chapters[number]));
+    text.prepend(sectionFor(chapters[number]));
     if (sections().length > KEPT_CHAPTERS) sections().at(-1).remove();
   });
 }
 
-const unroller = new IntersectionObserver(
-  (entries) => {
-    for (const entry of entries) {
-      if (!entry.isIntersecting || mode() !== "scroll") continue;
-      if (entry.target === bottomMark) unrollDown();
-      else unrollUp();
-    }
-  },
-  { rootMargin: LOAD_AHEAD },
-);
+/** Add a chapter wherever the shown text is about to run out. */
+function unroll() {
+  if (bottomOf(sections().at(-1)) - bottomOf(text) < LOAD_AHEAD) unrollDown();
+  if (topOf(text) - topOf(sections()[0]) < LOAD_AHEAD) unrollUp();
+}
 
 /** Open at the reader's chapter; more arrives as they scroll. */
-function startScroll(index) {
-  unroller.disconnect();
-  text.replaceChildren(topMark, sectionFor(chapters[paragraphs[index].chapter]), bottomMark);
+function unrollFrom(index) {
+  text.replaceChildren(sectionFor(chapters[paragraphs[index].chapter]));
   scrollToParagraph(index);
-  unroller.observe(topMark);
-  unroller.observe(bottomMark);
+  unroll();
 }
 
-/*============================================
-  C: book pages, one screen at a time
-  ============================================*/
-
-const pageWidth = () => text.clientWidth + PAGE_GAP;
-const pageOf = (paragraph) => Math.floor(paragraph.offsetLeft / pageWidth());
-
-/** Lay one chapter out as screen-sized pages. */
-function layOutBook(number) {
-  text.dataset.chapter = number;
-  const pages = document.createElement("div");
-  pages.className = "pages";
-  pages.style.columnWidth = `${text.clientWidth}px`;
-  pages.append(sectionFor(chapters[number]));
-  text.replaceChildren(pages);
-  text.dataset.pages = Math.max(1, Math.round((pages.scrollWidth + PAGE_GAP) / pageWidth()));
-}
-
-/** Slide to one page and record what is on it. */
-function turnTo(pageNumber) {
-  text.dataset.page = pageNumber;
-  const chapter = shownNumber("chapter");
-  const pageCount = shownNumber("pages");
-  text.firstElementChild.style.transform = `translateX(${-pageNumber * pageWidth()}px)`;
-  where.textContent = `${chapters[chapter].name}, page ${pageNumber + 1} of ${pageCount}`;
-  previous.disabled = pageNumber === 0 && chapter === 0;
-  next.disabled = pageNumber === pageCount - 1 && chapter === chapters.length - 1;
-  const read = shownParagraphs().filter((paragraph) => pageOf(paragraph) <= pageNumber);
-  const first = shownParagraphs().find((paragraph) => pageOf(paragraph) === pageNumber);
-  mark(first ?? read.at(-1) ?? shownParagraphs()[0], read.at(-1));
-}
-
-/** Open the page that holds the reader's place. */
-function startBook(index) {
-  window.scrollTo(0, 0);
-  layOutBook(paragraphs[index].chapter);
-  turnTo(pageOf(elementOf(index)));
-}
-
-/** Turn one page on or back, crossing into the next chapter. */
-function turnPage(step) {
-  const target = shownNumber("page") + step;
-  if (target >= 0 && target < shownNumber("pages")) return turnTo(target);
-  const chapter = shownNumber("chapter") + step;
-  if (chapter < 0 || chapter >= chapters.length) return undefined;
-  layOutBook(chapter);
-  return turnTo(step > 0 ? 0 : shownNumber("pages") - 1);
-}
-
-/*============================================
-  THE PAGE: pick a way, then wire the buttons
-  ============================================*/
-
-const STARTS = { chapters: startChapters, scroll: startScroll, book: startBook };
-
-/** Show the Story at the saved place, in the chosen way. */
-function showStory() {
-  STARTS[mode()](savedIndex());
+/** After a scroll, fetch what is needed and note the place. */
+function followScroll() {
+  unroll();
   readScroll();
 }
 
-/** Go on or back by a page or a chapter. */
-function step(direction) {
-  if (mode() === "book") turnPage(direction);
-  else if (mode() === "chapters") stepChapter(direction);
+/*============================================
+  THE PAGE: Contents, then the buttons
+  ============================================*/
+
+/** A chapter's line in Contents; a number when names are hidden. */
+function contentsLine(chapter) {
+  const item = document.createElement("li");
+  const name = reader.dataset.headings === "on" ? chapter.name : `Part ${chapter.number + 1}`;
+  item.innerHTML = `<a href="#">${name}</a>`;
+  item.firstChild.addEventListener("click", (event) => {
+    event.preventDefault();
+    jumpTo(firstIndexOf(chapter.number));
+  });
+  return item;
+}
+
+/** Show the Story at the saved place. */
+function showStory() {
+  if (reader.dataset.state !== "reading") return;
+  contents.replaceChildren(...chapters.map(contentsLine));
+  unrollFrom(savedIndex());
+  readScroll();
 }
 
 /** Jump to a paragraph and show the Story from there. */
 function jumpTo(index) {
   localStorage.setItem(PLACE_KEY, index);
-  contents.hidden = true;
+  delete reader.dataset.contents;
   showStory();
 }
 
-chapters.forEach((chapter) => {
-  const item = document.createElement("li");
-  item.innerHTML = `<a href="#">${chapter.name}</a>`;
-  item.firstChild.addEventListener("click", (event) => {
-    event.preventDefault();
-    jumpTo(firstIndexOf(chapter.number));
-  });
-  contents.append(item);
-});
-
-previous.addEventListener("click", () => step(-1));
-next.addEventListener("click", () => step(1));
-document.addEventListener("keydown", (event) => {
-  if (event.key === "ArrowRight") step(1);
-  if (event.key === "ArrowLeft") step(-1);
-});
+// On a phone, Contents opens over the text.
 document.querySelector("#contents-button").addEventListener("click", () => {
-  contents.hidden = !contents.hidden;
+  if (reader.dataset.contents === "open") delete reader.dataset.contents;
+  else reader.dataset.contents = "open";
 });
 document.querySelector("#headings").addEventListener("click", () => {
   reader.dataset.headings = reader.dataset.headings === "on" ? "off" : "on";
   showStory();
 });
 document.querySelector("#forget").addEventListener("click", () => jumpTo(0));
-document.querySelectorAll("[data-mode-pick]").forEach((button) => {
-  button.addEventListener("click", () => {
-    reader.dataset.mode = button.dataset.modePick;
-    showStory();
-  });
+document.querySelector('[data-state-pick="reading"]').addEventListener("click", showStory);
+text.addEventListener("scroll", () => requestAnimationFrame(followScroll));
+// A wheel turned anywhere on the page scrolls the Story.
+window.addEventListener("wheel", (event) => {
+  if (!text.contains(event.target)) text.scrollBy(0, event.deltaY);
 });
-window.addEventListener("scroll", () => requestAnimationFrame(readScroll));
 window.addEventListener("resize", showStory);
-// Fonts change every line's length; lay the Story out once they load.
+// Fonts change every line's length; show the Story once they load.
 document.fonts.ready.then(showStory);
+text.focus();

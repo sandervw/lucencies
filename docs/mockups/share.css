@@ -52,9 +52,6 @@ strong {
   max-width: 48rem;
 }
 .reading nav {
-  position: sticky;
-  top: var(--gap-small);
-  z-index: 2;
   padding: 12px 20px;
 }
 .reading .wordmark > span {
@@ -139,52 +136,53 @@ strong {
 [data-headings="off"] .prose .rest {
   display: block;
 }
-.chip:disabled {
-  opacity: 0.35;
-  cursor: default;
-}
-.turn {
-  justify-content: space-between;
-}
-[data-mode="scroll"] .turn .chip {
-  visibility: hidden;
-}
-[data-mode="scroll"] {
-  overflow-anchor: none;
-}
 
 /*============================================
-  BOOK: one screen of text at a time, no scrollbar
+  STORY: the text scrolls inside its card, under the top bar
   ============================================*/
-[data-mode="book"][data-state="reading"] body {
-  overflow: hidden;
+.sided {
+  max-width: 64rem;
 }
-[data-mode="book"][data-state="reading"] .frame {
+[data-state="reading"] .sided {
   height: 100dvh;
   grid-template-rows: auto minmax(0, 1fr) auto;
 }
-[data-mode="book"] .story {
-  grid-template-rows: auto auto minmax(0, 1fr) auto;
+.sided .columns {
+  grid-template-columns: minmax(0, 1fr) 18rem;
+  align-items: stretch;
+  min-height: 0;
+}
+.story {
+  grid-template-rows: auto auto minmax(0, 1fr);
   align-content: stretch;
   min-height: 0;
 }
-[data-mode="book"] .prose {
+/* No scrollbar: the text fades out at the card's top and foot. */
+.story .prose {
+  --fade: 1.75rem;
   min-height: 0;
-  overflow: hidden;
+  padding-block: var(--fade);
+  overflow-y: auto;
+  overflow-anchor: none;
+  scrollbar-width: none;
+  outline: none;
+  mask-image: linear-gradient(to bottom, transparent, #000 var(--fade), #000 calc(100% - var(--fade)), transparent);
 }
-.pages {
-  position: relative;
-  height: 100%;
-  column-gap: 48px;
-  column-fill: auto;
-  transition: transform 0.25s;
+.contents {
+  align-self: start;
 }
-[data-mode="book"] .foot {
+.contents a[aria-current] {
+  color: var(--color-accent);
+}
+#contents-button {
+  display: none;
+}
+.sided .foot {
   padding-bottom: 0;
 }
 @media (min-width: 40.01rem) {
   /* Room for the mockup switches, which are not part of the design. */
-  [data-mode="book"]:not([data-bare]) .frame {
+  [data-state="reading"]:not([data-bare]) .sided {
     padding-bottom: 60px;
   }
 }
@@ -231,5 +229,23 @@ strong {
   }
   .dialog {
     top: 12px;
+  }
+  /* Contents opens over the text from its button in the top bar. */
+  .sided .columns {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .sided #contents-button {
+    display: flex;
+  }
+  .contents {
+    display: none;
+  }
+  [data-contents="open"] .contents {
+    display: grid;
+    position: fixed;
+    top: 5.5rem;
+    left: 12px;
+    right: 12px;
+    z-index: 4;
   }
 }
