@@ -34,15 +34,16 @@ const clockSchema = validation.object({
   lastMonth: validation.number().nullable().default(null),
   blockMilliseconds: validation.number().default(0),
   blockWords: validation.number().default(0),
+  lastReadingAt: validation.number().nullable().default(null),
 });
 
-/** A Writer's stored counts, and the clock that credits writing. */
+/** A Writer's stored counts, and the clock that credits time. */
 export const writerStatsSchema = validation.object({
   counts: validation.record(validation.string(), validation.number()),
   clock: clockSchema,
 });
 
-/** A Writer's counts and writing clock. */
+/** A Writer's counts, and the clock for writing and reading. */
 export type WriterStats = Readonly<validation.infer<typeof writerStatsSchema>>;
 
 /** The stats of a Writer who has done nothing yet. */

@@ -48,7 +48,7 @@ To ship, in order: apply migration `0004_achievements` to the production D1, mer
 - Every push to `main` deploys through Cloudflare Workers Builds; every other branch gets a Preview.
 - A Story's text or name save carries its Writing time and Typed words in the `x-writing-beat` header; the Worker's clock caps both.
 - A Writer's stats are one JSON row with a `version`; every change is a read, a core change, and a write that lands only if the version held.
-- A local host adds one hidden achievement in code, "Test secret"; the real ones live only in the `hidden_achievements` table.
+- `npm run db:seed:local` gives the local database one hidden achievement, "Test secret", for UC-93; the real ones live only in the `hidden_achievements` table.
 - A spec earns Typed words only at a person's pace: `pressSequentially` with a delay, different words, and a pause before reading the page.
 - A new page path needs its title in `src/api/pages.ts`.
 - `notices/seen` takes at most 90 ids.

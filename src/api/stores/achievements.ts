@@ -1,7 +1,6 @@
 // A Writer's stats and earned achievements in D1; the Writer comes first.
 
 import { and, asc, eq, inArray, isNull, sql } from "drizzle-orm";
-import type { BatchItem } from "drizzle-orm/batch";
 import { drizzle, type DrizzleD1Database } from "drizzle-orm/d1";
 
 import {
@@ -27,15 +26,10 @@ import {
 } from "../../core/achievements/index";
 import { earnedAchievements, filledLeaves, hiddenAchievements, storyStats, trees, writerStats } from "../../db/schema";
 
-type Statement = BatchItem<"sqlite">;
-
 // A write that keeps losing to others gives up loudly.
 const ATTEMPTS = 3;
 
-/** When a change happens, and the local host's own hidden achievements. */
-export type Moment = Readonly<{ now: number; local: readonly HiddenAchievement[] }>;
-
-type Held = Readonly<{ stats: WriterStats; version: number; story: StoryCounts }> & Standing;
+type Held = Readonly<{ stats: WriterStats; version: number }> & Standing;
 
 const STORY_COLUMNS = {
   typedWords: storyStats.typedWords,
@@ -48,13 +42,9 @@ const STORY_COLUMNS = {
 const storedHidden = ({ position: _, ...row }: typeof hiddenAchievements.$inferSelect): HiddenAchievement =>
   hiddenAchievementSchema.parse(row);
 
-// One round trip: stats, earned achievements, the hidden list, a Story.
-async function readHeld(
-  connection: DrizzleD1Database,
-  writerId: string,
-  reading: Readonly<{ local: readonly HiddenAchievement[]; storyId?: string }>,
-): Promise<Held> {
-  const [statsRows, earnedRows, hiddenRows, storyRows] = await connection.batch([
+// One round trip: stats, earned achievements, and the hidden list.
+async function readHeld(connection: DrizzleD1Database, writerId: string): Promise<Held> {
+  const [statsRows, earnedRows, hiddenRows] = await connection.batch([
     connection
       .select({ version: writerStats.version, stats: writerStats.stats })
       .from(writerStats)
@@ -64,7 +54,6 @@ async function readHeld(
       .from(earnedAchievements)
       .where(eq(earnedAchievements.writerId, writerId)),
     connection.select().from(hiddenAchievements).orderBy(asc(hiddenAchievements.position)),
-    connection.select(STORY_COLUMNS).from(storyStats).where(eq(storyStats.treeId, reading.storyId ?? "")),
   ]);
   const [statsRow] = statsRows;
   const stats = statsRow === undefined ? FRESH_STATS : writerStatsSchema.parse(statsRow.stats);
@@ -73,9 +62,13 @@ async function readHeld(
     version: statsRow?.version ?? 0,
     counts: stats.counts,
     earnedAt: new Map(earnedRows.map((row) => [row.id, row.earnedAt])),
-    hidden: [...hiddenRows.map(storedHidden), ...reading.local],
-    story: storyRows[0] ?? FRESH_STORY_COUNTS,
+    hidden: hiddenRows.map(storedHidden),
   };
+}
+
+async function readStory(connection: DrizzleD1Database, treeId: string): Promise<StoryCounts> {
+  const [story] = await connection.select(STORY_COLUMNS).from(storyStats).where(eq(storyStats.treeId, treeId));
+  return story ?? FRESH_STORY_COUNTS;
 }
 
 // Lands only if no other write came since the read.
@@ -104,32 +97,29 @@ function earnedBy(writerId: string, held: Held, changed: Readonly<{ stats: Write
   return earned.map((achievement) => ({ writerId, achievementId: achievement.id, earnedAt: changed.now }));
 }
 
-const insertEarned = (connection: DrizzleD1Database, rows: ReturnType<typeof earnedBy>): Statement[] =>
-  rows.length === 0 ? [] : [connection.insert(earnedAchievements).values(rows).onConflictDoNothing()];
-
-async function runAll(connection: DrizzleD1Database, statements: readonly Statement[]): Promise<void> {
-  const [first, ...rest] = statements;
-  if (first !== undefined) {
-    await connection.batch([first, ...rest]);
+async function insertEarned(connection: DrizzleD1Database, rows: ReturnType<typeof earnedBy>): Promise<void> {
+  if (rows.length > 0) {
+    await connection.insert(earnedAchievements).values(rows).onConflictDoNothing();
   }
 }
 
 const gaveUp = (writerId: string): Error =>
   new Error(`Writer ${writerId}'s stats changed ${ATTEMPTS} times while being written`);
 
-/** Change a Writer's stats, then award what the new counts earn. */
+/** Change a Writer's stats; answers how many achievements that earned. */
 export async function changeStats(
   writerId: string,
   database: D1Database,
-  changing: Moment & Readonly<{ change: StatsChange }>,
-): Promise<void> {
+  changing: Readonly<{ now: number; change: StatsChange }>,
+): Promise<number> {
   const connection = drizzle(database);
   for (let attempt = 0; attempt < ATTEMPTS; attempt += 1) {
-    const held = await readHeld(connection, writerId, { local: changing.local });
+    const held = await readHeld(connection, writerId);
     const stats = changing.change(held.stats);
     if (await writeIfUnchanged(connection, writerId, { seenVersion: held.version, stats })) {
-      await runAll(connection, insertEarned(connection, earnedBy(writerId, held, { stats, now: changing.now })));
-      return;
+      const earned = earnedBy(writerId, held, { stats, now: changing.now });
+      await insertEarned(connection, earned);
+      return earned.length;
     }
   }
   throw gaveUp(writerId);
@@ -167,39 +157,33 @@ export async function raiseStoryCounts(
 
 const namedBadgesOf = (story: StoryCounts): NamedBadge[] => storyBadgesOf(story).map(({ id, name }) => ({ id, name }));
 
-/** A beat on the Owner's Story, and a change riding with it. */
-export type Beat = Moment & Readonly<{ treeId: string; beat: WritingBeat; localTime: LocalTime; also: StatsChange }>;
+/** A beat on the Owner's Story, at the Worker's time. */
+export type Beat = Readonly<{ now: number; treeId: string; beat: WritingBeat; localTime: LocalTime }>;
 
-/** Credit a beat; answers what it earned and the Story's badges. */
-export async function creditBeat(
-  writerId: string,
-  database: D1Database,
-  crediting: Beat,
-): Promise<Readonly<{ earned: number; badges: NamedBadge[] }>> {
+/** What a beat was credited: achievements, words, and the Story's badges. */
+export type CreditedBeat = Readonly<{ earned: number; words: number; badges: NamedBadge[] }>;
+
+/** Credit a beat to the Writer, then to the Story. */
+export async function creditBeat(writerId: string, database: D1Database, crediting: Beat): Promise<CreditedBeat> {
   const connection = drizzle(database);
   const { treeId, beat, now, localTime } = crediting;
   for (let attempt = 0; attempt < ATTEMPTS; attempt += 1) {
-    const held = await readHeld(connection, writerId, { local: crediting.local, storyId: treeId });
-    const credit = creditWriting(held.stats, { beat, story: held.story, at: now, local: localTime });
-    const stats = crediting.also(credit.stats);
-    if (await writeIfUnchanged(connection, writerId, { seenVersion: held.version, stats })) {
-      const earned = earnedBy(writerId, held, { stats, now });
+    const [held, story] = await Promise.all([readHeld(connection, writerId), readStory(connection, treeId)]);
+    const credit = creditWriting(held.stats, { beat, story, at: now, local: localTime });
+    if (await writeIfUnchanged(connection, writerId, { seenVersion: held.version, stats: credit.stats })) {
+      const earned = earnedBy(writerId, held, { stats: credit.stats, now });
+      await insertEarned(connection, earned);
       const raise = { typedWords: credit.words, writingMilliseconds: credit.milliseconds };
-      await runAll(connection, [raiseStory(connection, treeId, raise), ...insertEarned(connection, earned)]);
-      const story = {
-        ...held.story,
-        typedWords: held.story.typedWords + credit.words,
-        writingMilliseconds: held.story.writingMilliseconds + credit.milliseconds,
-      };
-      return { earned: earned.length, badges: namedBadgesOf(story) };
+      const raised = await raiseStoryCounts(database, treeId, raise);
+      return { earned: earned.length, words: credit.words, badges: namedBadgesOf(raised) };
     }
   }
   throw gaveUp(writerId);
 }
 
 /** What the Writer has, for their Achievements page. */
-export function loadStanding(writerId: string, database: D1Database, local: readonly HiddenAchievement[]): Promise<Standing> {
-  return readHeld(drizzle(database), writerId, { local });
+export function loadStanding(writerId: string, database: D1Database): Promise<Standing> {
+  return readHeld(drizzle(database), writerId);
 }
 
 /** The Owner's Story's counts; undefined when it is not their Story. */
@@ -221,11 +205,7 @@ export async function storyCountsOf(ownerId: string, database: D1Database, treeI
 }
 
 /** Earned achievements no notice has shown yet, oldest first. */
-export async function listUnnoticed(
-  writerId: string,
-  database: D1Database,
-  local: readonly HiddenAchievement[],
-): Promise<Award[]> {
+export async function listUnnoticed(writerId: string, database: D1Database): Promise<Award[]> {
   const connection = drizzle(database);
   const [earnedRows, hiddenRows] = await connection.batch([
     connection
@@ -235,7 +215,7 @@ export async function listUnnoticed(
       .orderBy(asc(earnedAchievements.earnedAt)),
     connection.select().from(hiddenAchievements),
   ]);
-  const shown: readonly ShownAchievement[] = [...OPEN_ACHIEVEMENTS, ...hiddenRows.map(storedHidden), ...local];
+  const shown: readonly ShownAchievement[] = [...OPEN_ACHIEVEMENTS, ...hiddenRows.map(storedHidden)];
   return earnedRows.flatMap((row) => {
     const achievement = shown.find((listed) => listed.id === row.id);
     // An achievement since withdrawn has nothing to show.

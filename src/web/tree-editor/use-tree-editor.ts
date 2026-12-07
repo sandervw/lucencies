@@ -4,15 +4,13 @@ import { useCallback, useEffect, useRef, useState } from "react";
 
 import { ApiError, describeProblem, getMe, getTree, sendEdit, sendTemplateAdd } from "../api-client/index";
 import { allowanceRefusalFor, canUpgradeFrom, fitsAllowance, type Plan } from "../../core/accounts/index";
-import type { WritingBeat } from "../../core/achievements/index";
+import { LONGEST_HELD_MILLISECONDS, carriesBeat, type WritingBeat } from "../../core/achievements/index";
 import { applyEdit, wordCountOf, type Edit, type Tally, type TemplateAdd, type Tree } from "../../core/trees/index";
 import { useNotices } from "../frame/index";
 
 import { useWritingCredit, type StoryWriting, type WritingCredit } from "./use-writing-credit";
 
 const SAVE_PAUSE_MILLISECONDS = 800;
-// Keys with no pause still save this often.
-const LONGEST_HOLD_MILLISECONDS = 5000;
 const SAVE_FAILURE = "Couldn't save. Your last change was undone.";
 const RELOADING = "Still loading. Try again in a moment.";
 
@@ -81,9 +79,6 @@ export type TreeEditor = Readonly<{
 
 // Text typed into one Node and not yet sent, held since heldSince.
 type HeldText = Readonly<{ nodeId: string; text: string; timer: number; heldSince: number }>;
-
-// The Edits whose save may carry a beat.
-const carriesBeat = (change: Edit): boolean => change.type === "setText" || change.type === "rename";
 
 const whenReady = (change: (ready: Ready) => EditorState) => (state: EditorState) =>
   state.status === "ready" ? change(state) : state;
@@ -186,7 +181,9 @@ export const useTreeEditor = (treeId: string): TreeEditor => {
         setState(whenReady((ready) => ({ ...ready, problem })));
         return false;
       }
-      const beat = carriesBeat(change) ? writing.beatAfterPause() : undefined;
+      const treeKind = newestTree.current?.kind;
+      const isBeatCarried = treeKind !== undefined && carriesBeat({ treeKind, editType: change.type });
+      const beat = isBeatCarried ? writing.beatAfterPause() : undefined;
       queue(() => sendEdit(treeId, change, beat).then(writing.credit), SAVE_FAILURE);
       return true;
     },
@@ -205,7 +202,7 @@ export const useTreeEditor = (treeId: string): TreeEditor => {
       const now = performance.now();
       const heldSince = held?.heldSince ?? now;
       heldText.current = { nodeId, text, heldSince, timer: window.setTimeout(saveText, SAVE_PAUSE_MILLISECONDS) };
-      if (now - heldSince >= LONGEST_HOLD_MILLISECONDS) sendHeld(writing.beatWhileTyping);
+      if (now - heldSince >= LONGEST_HELD_MILLISECONDS) sendHeld(writing.beatWhileTyping);
       return undefined;
     },
     [saveText, sendHeld, applyToCopy, writing.beatWhileTyping],

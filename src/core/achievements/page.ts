@@ -7,10 +7,12 @@ import {
   CATEGORIES,
   OPEN_ACHIEVEMENTS,
   TIERS,
+  storyBadgesOf,
   type Achievement,
   type Category,
   type HiddenAchievement,
 } from "./open-list";
+import type { StoryCounts } from "./writing-credit";
 
 /*============================================
   AN AWARD: one achievement as a Writer sees it
@@ -213,6 +215,31 @@ export const shareLinkMarksSchema = validation.strictObject({
 
 /** A Share link's badges and likes, for the one reading it. */
 export type ShareLinkMarks = Readonly<validation.infer<typeof shareLinkMarksSchema>>;
+
+/** One who opens a Share link. */
+export type Reader = (typeof READERS)[number];
+
+/** Who a reader is to the Owner; no id means a Visitor. */
+export function readerOf(readerId: string | undefined, ownerId: string): Reader {
+  if (readerId === undefined) {
+    return "visitor";
+  }
+  return readerId === ownerId ? "owner" : "writer";
+}
+
+/** True for the only reader whose like, copy, or reading counts. */
+export const isOtherWriter = (reader: Reader): boolean => reader === "writer";
+
+/** A Share link's likes and Story counts, for one reader. */
+export type MarkedLink = Readonly<{ isStory: boolean; story: StoryCounts; likeCount: number; isLiked: boolean; reader: Reader }>;
+
+/** What the link's page shows; only a Story has badges. */
+export const shareLinkMarksOf = (link: MarkedLink): ShareLinkMarks => ({
+  badges: link.isStory ? storyBadgesOf(link.story).map((badge) => badge.id) : [],
+  likeCount: link.likeCount,
+  reader: link.reader,
+  isLiked: link.isLiked,
+});
 
 /** The Refusal for a Writer who likes their own work. */
 export const OWN_WORK_REFUSAL = "You can't like your own work.";

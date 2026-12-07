@@ -41,7 +41,7 @@ A card is carried by a drag, or by a tap on its grip. While it is carried, landi
 - The editor's `main` carries `data-saving`; it is `false` once every change is stored.
 - Type into a leaf with a word limit key by key; a paste that passes the limit is refused whole.
 - Typed words are credited only at a person's pace; a spec that earns them types about four keys a second.
-- UC-93 runs only on a local host, which holds one hidden achievement, "Test secret", earned by starting three Stories.
+- UC-93 runs only on a local host. `npm run db:seed:local` gives its database one hidden achievement, "Test secret", earned by starting three Stories.
 
 ## Not covered
 

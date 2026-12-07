@@ -6,6 +6,7 @@
   "scripts": {
     "db:generate": "drizzle-kit generate",
     "db:migrate:local": "wrangler d1 migrations apply lucencies --local",
+    "db:seed:local": "wrangler d1 execute lucencies --local --file tests/blackbox/local-seed.sql",
     "dev": "vite dev",
     "build": "vite build && node scripts/prerender.mjs",
     "check:architecture": "depcruise src tests --config .dependency-cruiser.cjs",

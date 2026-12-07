@@ -1,14 +1,25 @@
-import { env as environment, exports } from "cloudflare:workers";
+import { env as environment } from "cloudflare:workers";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-import type { AchievementsPage, Award, ShareLinkMarks, WritingBeat } from "../../src/core/achievements/index";
-import type { Edit, ShareLink, Tree } from "../../src/core/trees/index";
-import { ORIGIN } from "./auth-requests";
+import type { AchievementsPage } from "../../src/core/achievements/index";
+import type { Edit } from "../../src/core/trees/index";
+import {
+  beatOf,
+  cardOf,
+  earnedNames,
+  marksOf,
+  noticesOf,
+  pageOf,
+  penNamed,
+  publishedStory,
+  saveWithBeat,
+  share,
+  storyWithLeaf,
+  type Credited,
+  type Written,
+} from "./achievement-requests";
 import { send, testWriter, type TestWriter } from "./billing-requests";
-import { addNode, makeTree, sendEdit } from "./tree-requests";
-
-type Credited = Readonly<{ earned: number; badges: readonly { id: string; name: string }[] }>;
-type Written = Readonly<{ story: Tree; leafId: string }>;
+import { makeTree, sendEdit } from "./tree-requests";
 
 const SECOND = 1000;
 
@@ -24,67 +35,6 @@ function stopClock(): (milliseconds: number) => void {
 afterEach(() => {
   vi.restoreAllMocks();
 });
-
-const beatOf = (activeMilliseconds: number, typedWords: number): WritingBeat => ({ activeMilliseconds, typedWords, offsetMinutes: 0 });
-
-// A save as the editor sends it, its beat in a header.
-function saveWithBeat(writer: TestWriter, treeId: string, sent: Readonly<{ edit: Edit; beat: WritingBeat }>): Promise<Response> {
-  const headers = { cookie: writer.cookie, "content-type": "application/json", "x-writing-beat": JSON.stringify(sent.beat) };
-  const request = new Request(`${ORIGIN}/api/trees/${treeId}`, { method: "PATCH", headers, body: JSON.stringify(sent.edit) });
-  return exports.default.fetch(request);
-}
-
-async function storyWithLeaf(writer: TestWriter, name: string): Promise<Written> {
-  const story = await makeTree(writer.cookie, { from: "blank", kind: "story", name });
-  const leafId = await addNode(writer.cookie, story.id, story.root.id, "Leaf");
-  return { story, leafId };
-}
-
-async function pageOf(writer: TestWriter): Promise<AchievementsPage> {
-  const response = await send("GET", "/api/achievements", writer.cookie);
-  expect(response.status).toBe(200);
-  return response.json();
-}
-
-const cardOf = (page: AchievementsPage, category: string) => {
-  const card = page.categories.find((listed) => listed.category === category);
-  if (card === undefined) {
-    throw new Error(`The page has no ${category} category`);
-  }
-  return card;
-};
-
-const earnedNames = (page: AchievementsPage): string[] =>
-  page.categories.flatMap((card) => card.awards.filter((award) => award.earnedAt !== null).map((award) => award.name));
-
-async function noticesOf(writer: TestWriter): Promise<Award[]> {
-  const body = await (await send("GET", "/api/achievements/notices", writer.cookie)).json<{ notices: Award[] }>();
-  return body.notices;
-}
-
-async function penNamed(label: string): Promise<TestWriter> {
-  const writer = await testWriter(label);
-  expect((await send("PATCH", "/api/me", writer.cookie, { penName: "Quill" })).status).toBe(204);
-  return writer;
-}
-
-async function share(writer: TestWriter, treeId: string, body?: object): Promise<ShareLink> {
-  const response = await send("PUT", `/api/share-links/${treeId}`, writer.cookie, body);
-  expect(response.status).toBe(200);
-  return response.json();
-}
-
-async function publishedStory(writer: TestWriter, name: string): Promise<Readonly<{ story: Tree; link: ShareLink }>> {
-  const { story, leafId } = await storyWithLeaf(writer, name);
-  await sendEdit(writer.cookie, story.id, { type: "setText", nodeId: leafId, text: "first draft words" });
-  return { story, link: await share(writer, story.id, { showHeadings: true }) };
-}
-
-async function marksOf(method: string, token: string, cookie: string, suffix = "marks"): Promise<ShareLinkMarks> {
-  const response = await send(method, `/api/read/${token}/${suffix}`, cookie);
-  expect(response.status).toBe(200);
-  return response.json();
-}
 
 describe("Achievements", () => {
   it("credits a beat by the Worker's clock and at a person's pace", async () => {
@@ -146,7 +96,7 @@ describe("Achievements", () => {
   });
 
   it("tells a hidden achievement only to the Writer who holds it", async () => {
-    const hidden = ["h-1", "words", 0, "Deep secret", "Type 5,000 words at once", "rare", '["typedWords"]', 5000, "M0 0Z", "M1 1Z"];
+    const hidden = ["h-1", "stories", 0, "Deep secret", "Start 3 Stories", "rare", '["storiesStarted"]', 3, "M0 0Z", "M1 1Z"];
     await environment.DATABASE.prepare("insert into hidden_achievements values (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)")
       .bind(...hidden)
       .run();
@@ -155,9 +105,8 @@ describe("Achievements", () => {
 
     const before = await send("GET", "/api/achievements", finder.cookie);
     const sent = await before.clone().text();
-    expect(sent).not.toMatch(/secret|5,000|Start 3|M0 0Z|h-1/);
+    expect(sent).not.toMatch(/secret|Start 3|M0 0Z|h-1/);
     const page: AchievementsPage = await before.json();
-    expect(cardOf(page, "words").darkSlots).toBe(1);
     expect(cardOf(page, "stories").darkSlots).toBe(1);
 
     for (const name of ["One", "Two", "Three"]) {
@@ -165,8 +114,8 @@ describe("Achievements", () => {
     }
     const found = cardOf(await pageOf(finder), "stories");
     expect(found.darkSlots).toBe(0);
-    expect(found.awards.at(-1)).toMatchObject({ name: "Test secret", tier: "rare", picture: { kind: "found" } });
-    expect((await noticesOf(finder)).map((notice) => notice.name)).toContain("Test secret");
+    expect(found.awards.at(-1)).toMatchObject({ name: "Deep secret", tier: "rare", picture: { kind: "found" } });
+    expect((await noticesOf(finder)).map((notice) => notice.name)).toContain("Deep secret");
 
     expect(cardOf(await pageOf(other), "stories").darkSlots).toBe(1);
     expect(await (await send("GET", "/api/achievements/notices", other.cookie)).text()).not.toMatch(/secret/);
@@ -245,6 +194,25 @@ describe("Achievements", () => {
     expect(cardOf(await pageOf(reader), "readingTime").total).toBe("1 second");
     expect(cardOf(await pageOf(owner), "readingTime").total).toBe("No time yet");
     expect((await send("POST", `/api/read/${link.token}/reading`, "", { wordsReached: 3 })).status).toBe(401);
+  });
+
+  it("credits reading two Stories at once for one stretch of time", async () => {
+    const tick = stopClock();
+    const owner = await penNamed("shelf");
+    const reader = await testWriter("skimmer");
+    const hundredWords = Array.from({ length: 100 }, (_, place) => `word${place}`).join(" ");
+    const links = [await publishedStory(owner, "Left", hundredWords), await publishedStory(owner, "Right", hundredWords)];
+    const beatBoth = async () => {
+      for (const { link } of links) {
+        expect((await send("POST", `/api/read/${link.token}/reading`, reader.cookie, { wordsReached: 100 })).status).toBe(204);
+      }
+    };
+
+    await beatBoth();
+    tick(10 * SECOND);
+    await beatBoth();
+
+    expect(cardOf(await pageOf(reader), "readingTime").total).toBe("10 seconds");
   });
 
   it("credits two tabs typing at once for one stretch of time", async () => {

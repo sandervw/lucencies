@@ -3,6 +3,9 @@
 /** Writing time runs while keys come this close together. */
 export const TYPING_GAP_MILLISECONDS = 10_000;
 
+/** Typing with no pause still saves, and sends a beat, this often. */
+export const LONGEST_HELD_MILLISECONDS = 5000;
+
 /** Whether a change was typed, or came whole: a paste, a drop. */
 export type TypedSource = "typed" | "other";
 

@@ -36,17 +36,39 @@ export const likeReceived = counting("likesReceived");
 /** Another Writer copied one of this Writer's Templates. */
 export const templateCopied = counting("templateCopiesReceived");
 
-/** Typing took a Leaf to exactly its Word limit, once a Leaf. */
+/** Typing made a Filled leaf, once a Leaf. */
 export const leafFilled = counting("leavesFilled");
 
-/** A Node's own tally, as the Trees context reads it. */
-export type Filling = Readonly<{ isLeaf: boolean; wordCount: number; wordLimit: number | undefined }>;
+/** A stored Edit, in plain values a shell reads from the Tree. */
+export type StoredEdit = Readonly<{ treeKind: string; editType: string }>;
 
-/** True for a Leaf that holds exactly its Word limit. */
-export const isFilledExactly = (filling: Filling): boolean => filling.isLeaf && filling.wordCount === filling.wordLimit;
+const isStoryEdit = (stored: StoredEdit, editType: string): boolean =>
+  stored.treeKind === "story" && stored.editType === editType;
 
-/** The Writer read a long published Story to its end. */
-export const longStoryFinished = counting("longStoriesFinished");
+/** True for a save that may carry a beat. */
+export const carriesBeat = (stored: StoredEdit): boolean => isStoryEdit(stored, "setText") || isStoryEdit(stored, "rename");
+
+/** A Node's tally after a save, and its beat's credited words. */
+export type TypedInto = StoredEdit & Readonly<{ isLeaf: boolean; wordCount: number; wordLimit: number | undefined; creditedWords: number }>;
+
+/** True when credited typing left a Leaf at exactly its Word limit. */
+export const isFilledLeaf = (typed: TypedInto): boolean =>
+  isStoryEdit(typed, "setText") && typed.creditedWords > 0 && typed.isLeaf && typed.wordCount === typed.wordLimit;
+
+/** A Node an Edit binned, as it stood before. */
+export type Binned = StoredEdit & Readonly<{ isLeaf: boolean; wordCount: number }>;
+
+/** What binning earns: only a Story's Leaf that held words counts. */
+export function binChange(binned: Binned): StatsChange | undefined {
+  const isCounted = isStoryEdit(binned, "remove") && binned.isLeaf && binned.wordCount > 0;
+  return isCounted ? (stats) => lifting(stats, "largestLeafBinned", binned.wordCount) : undefined;
+}
+
+/** A Done tick, and whether every Leaf is now Done. */
+export type Ticked = StoredEdit & Readonly<{ isTicked: boolean; isAllDone: boolean }>;
+
+/** True when a tick finished a Story. */
+export const finishesStory = (ticked: Ticked): boolean => isStoryEdit(ticked, "setDone") && ticked.isTicked && ticked.isAllDone;
 
 /** A Story was published; only its first time counts a Story. */
 export function storyPublished(stats: WriterStats, publishesBefore: number): WriterStats {
@@ -54,15 +76,24 @@ export function storyPublished(stats: WriterStats, publishesBefore: number): Wri
   return publishesBefore === 0 ? counting("storiesPublished")(republished) : republished;
 }
 
-/** A Leaf holding this many words was binned. */
-export const leafBinned = (stats: WriterStats, words: number): WriterStats => lifting(stats, "largestLeafBinned", words);
-
 /** Every Leaf of a Story with this many Typed words is Done. */
 export const storyDone = (stats: WriterStats, typedWords: number): WriterStats =>
   lifting(stats, "bestDoneStoryWords", typedWords);
 
-/** Reading time was credited. */
-export const readingCredited = (stats: WriterStats, milliseconds: number): WriterStats => ({
-  ...stats,
-  counts: raised(stats.counts, "readingMilliseconds", milliseconds),
-});
+/** One reading beat's credit, and the server's time at it. */
+export type Read = Readonly<{ milliseconds: number; finishedLongStory: boolean; at: number }>;
+
+// Reading in many tabs earns one stretch of time.
+function readingCredited(stats: WriterStats, read: Read): WriterStats {
+  const sinceLastCredit = read.at - (stats.clock.lastReadingAt ?? Number.NEGATIVE_INFINITY);
+  const milliseconds = Math.max(0, Math.min(read.milliseconds, sinceLastCredit));
+  const timed = {
+    counts: raised(stats.counts, "readingMilliseconds", milliseconds),
+    clock: { ...stats.clock, lastReadingAt: read.at },
+  };
+  return read.finishedLongStory ? counting("longStoriesFinished")(timed) : timed;
+}
+
+/** What a reading beat earns; undefined when it earned nothing. */
+export const readingChange = (read: Read): StatsChange | undefined =>
+  read.milliseconds > 0 || read.finishedLongStory ? (stats) => readingCredited(stats, read) : undefined;

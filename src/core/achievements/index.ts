@@ -3,13 +3,14 @@
 export { COUNT_NAMES, countOf } from "./counts";
 export type { CountName, Counts } from "./counts";
 export {
-  isFilledExactly,
-  leafBinned,
+  binChange,
+  carriesBeat,
+  finishesStory,
+  isFilledLeaf,
   leafFilled,
   likeGiven,
   likeReceived,
-  longStoryFinished,
-  readingCredited,
+  readingChange,
   storyDone,
   storyPublished,
   storyStarted,
@@ -18,7 +19,7 @@ export {
   templateShared,
   templateUsed,
 } from "./events";
-export type { Filling, StatsChange } from "./events";
+export type { Binned, Read, StatsChange, StoredEdit, Ticked, TypedInto } from "./events";
 export {
   CATEGORIES,
   OPEN_ACHIEVEMENTS,
@@ -34,6 +35,9 @@ export {
   OWN_WORK_REFUSAL,
   READERS,
   WRITING_BEAT_HEADER,
+  isOtherWriter,
+  readerOf,
+  shareLinkMarksOf,
   achievementsPageOf,
   achievementsPageSchema,
   awardOf,
@@ -43,10 +47,18 @@ export {
   storyBadgesSchema,
   writingCreditedSchema,
 } from "./page";
-export type { AchievementsPage, Award, NamedBadge, ShareLinkMarks, ShownAchievement, Standing } from "./page";
+export type { AchievementsPage, Award, MarkedLink, NamedBadge, Reader, ShareLinkMarks, ShownAchievement, Standing } from "./page";
 export { NOT_READ, creditReading, readingBeatSchema } from "./reading";
 export type { Reading, ReadingBeat, ReadingCredit, ReadingProgress } from "./reading";
-export { NOT_TYPING, TYPING_GAP_MILLISECONDS, pausedTyping, takeBeat, typed, typedSourceOf } from "./typing";
+export {
+  LONGEST_HELD_MILLISECONDS,
+  NOT_TYPING,
+  TYPING_GAP_MILLISECONDS,
+  pausedTyping,
+  takeBeat,
+  typed,
+  typedSourceOf,
+} from "./typing";
 export type { Keystroke, TakenBeat, TypedSource, Typing } from "./typing";
 export {
   FRESH_STATS,

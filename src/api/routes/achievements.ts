@@ -5,7 +5,6 @@ import { Hono } from "hono";
 import { achievementsPageOf, seenNoticesSchema, storyBadgesOf } from "../../core/achievements/index";
 import { NOT_FOUND, apiError } from "../api-error";
 import type { AppEnvironment } from "../app-environment";
-import { momentOf } from "../earning";
 import { capBodySize, parseBody } from "../guards/request-body";
 import { requireWriter } from "../guards/session";
 import { listUnnoticed, loadStanding, markNoticed, storyCountsOf } from "../stores/achievements";
@@ -16,13 +15,11 @@ const BODY_BYTE_CAP = 8 * 1024;
 export const achievementRoutes = new Hono<AppEnvironment>()
   .use(requireWriter)
   .get("/", async (context) => {
-    const { local } = momentOf(context);
-    const standing = await loadStanding(context.get("writer").id, context.env.DATABASE, local);
+    const standing = await loadStanding(context.get("writer").id, context.env.DATABASE);
     return context.json(achievementsPageOf(standing));
   })
   .get("/notices", async (context) => {
-    const { local } = momentOf(context);
-    const notices = await listUnnoticed(context.get("writer").id, context.env.DATABASE, local);
+    const notices = await listUnnoticed(context.get("writer").id, context.env.DATABASE);
     return context.json({ notices });
   })
   .post("/notices/seen", capBodySize(BODY_BYTE_CAP), async (context) => {

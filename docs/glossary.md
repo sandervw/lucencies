@@ -54,6 +54,12 @@ The ubiquitous language of Lucencies, one line per term, grouped by bounded cont
 - **Reading time:** the time a signed-in Writer has another Writer's published Story in view, up to its slow-reading length, once for each Story.
 - **Like:** a signed-in Writer's mark on another Writer's published Story or shared Template, one for each Share link, which they may take back.
 - **Notice:** the message that names a newly earned Achievement, shown once the Writing time clock stops.
+- **Counts:** a Writer's running numbers by name; an Achievement is earned when its Counts reach its number.
+- **Beat:** what a browser sends for the server to credit: with a save, its Writing time and Typed words; while reading, the words reached.
+- **Award:** one Achievement as its Writer sees it: its name, picture, Tier, what earns it, and when it was earned.
+- **Filled leaf:** a Leaf that credited typing left holding exactly its own Word limit; it counts once.
+- **Reader:** whoever opens a Share link: a Visitor, its Owner, or another Writer. Only another Writer's Like, copy, or Reading time counts.
+- **Marks:** what a Share link's page shows beside the work: its Story badges, its count of Likes, and whether the Reader has liked it.
 
 ## Accounts
 
