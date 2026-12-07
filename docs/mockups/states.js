@@ -1,4 +1,4 @@
-/** Mockup states: the theme, and what the writer is carrying. */
+/** Mockup states: the theme, what is carried, and which parts show. */
 
 const page = document.documentElement;
 const asked = new URLSearchParams(location.search);
@@ -20,3 +20,17 @@ document.querySelectorAll("[data-pick]").forEach((button) => {
     else page.dataset.carry = button.dataset.pick;
   });
 });
+
+/** Show the parts of the page that belong to one state. */
+function showState(state) {
+  page.dataset.state = state;
+  document.querySelectorAll("[data-show]").forEach((part) => {
+    part.hidden = !part.dataset.show.split(" ").includes(state);
+  });
+}
+
+// Each switch shows a state; a page names its first.
+document.querySelectorAll("[data-state-pick]").forEach((button) => {
+  button.addEventListener("click", () => showState(button.dataset.statePick));
+});
+if (document.body.dataset.start !== undefined) showState(asked.get("state") ?? document.body.dataset.start);

@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Lucencies mockup: a shared Template</title>
+    <link rel="stylesheet" href="mockup.css" />
+    <link rel="stylesheet" href="share.css" />
+  </head>
+  <body data-start="writer">
+    <div class="frame reading">
+      <nav class="panel row" aria-label="Shared page">
+        <a class="wordmark row" href="#">
+          <svg class="icon leaf" aria-hidden="true"><use href="icons.svg#leaf" /></svg>
+          <span>Lucencies</span>
+        </a>
+        <span class="grow"></span>
+        <a class="chip plain" href="#" data-show="visitor">Log in</a>
+        <button class="icon-button" id="theme" type="button" aria-label="Switch theme">
+          <svg class="icon sun" aria-hidden="true"><use href="icons.svg#sun" /></svg>
+          <svg class="icon moon" aria-hidden="true"><use href="icons.svg#moon" /></svg>
+        </button>
+      </nav>
+
+      <main class="panel stack" data-show="visitor writer copied">
+        <header>
+          <h1 class="title big">Three acts</h1>
+          <p class="muted">A Template by Sam Vale</p>
+        </header>
+        <p>Setup, confrontation, resolution.</p>
+        <div class="row wrap">
+          <a class="chip" href="#" data-show="visitor">Sign up to copy</a>
+          <button class="chip" type="button" data-show="writer">Copy to my Templates</button>
+          <p role="status" data-show="copied"><strong>Copied to your Templates.</strong> <a href="#">Open your copy</a></p>
+        </div>
+        <p class="muted wrap-text">
+          A copy is yours to keep and change. Each Branch shows its Word weight.
+        </p>
+
+        <ul class="outline" aria-label="Branches of Three acts">
+          <li>
+            <div class="row"><span class="name grow">Act One</span><span class="muted">25%</span></div>
+            <p>Show the ordinary world, then break it.</p>
+            <ul>
+              <li>
+                <div class="row"><span class="name grow">Opening image</span><span class="muted">20%</span></div>
+                <p>One picture of the hero's life before anything changes.</p>
+              </li>
+              <li>
+                <div class="row"><span class="name grow">Inciting incident</span><span class="muted">30%</span></div>
+                <p>Something arrives that the hero cannot ignore.</p>
+              </li>
+              <li>
+                <div class="row"><span class="name grow">The choice</span><span class="muted">50%</span></div>
+                <p>The hero argues with it, then steps across.</p>
+              </li>
+            </ul>
+          </li>
+          <li>
+            <div class="row"><span class="name grow">Act Two</span><span class="muted">50%</span></div>
+            <p>Every plan fails a little worse than the last.</p>
+            <ul>
+              <li>
+                <div class="row"><span class="name grow">New rules</span><span class="muted">40%</span></div>
+                <p>The hero learns how this world works, mostly by losing.</p>
+              </li>
+              <li>
+                <div class="row"><span class="name grow">Midpoint</span><span class="muted">20%</span></div>
+                <p>A win or a loss that raises the price of turning back.</p>
+              </li>
+              <li>
+                <div class="row"><span class="name grow">All is lost</span><span class="muted">40%</span></div>
+                <p>The thing the hero leaned on is taken away.</p>
+              </li>
+            </ul>
+          </li>
+          <li>
+            <div class="row"><span class="name grow">Act Three</span><span class="muted">25%</span></div>
+            <p>The hero acts on what the story taught them.</p>
+            <ul>
+              <li>
+                <div class="row"><span class="name grow">The last attempt</span><span class="muted">70%</span></div>
+                <p>One more try, done the new way.</p>
+              </li>
+              <li>
+                <div class="row"><span class="name grow">Closing image</span><span class="muted">30%</span></div>
+                <p>The opening picture again, changed.</p>
+              </li>
+            </ul>
+          </li>
+        </ul>
+      </main>
+
+      <main class="panel stack" data-show="gone">
+        <h1 class="title big">This link is no longer shared</h1>
+        <p>Its Writer stopped sharing it, or it never existed.</p>
+        <div class="row"><a class="chip" href="#">See what Lucencies is</a></div>
+      </main>
+
+      <footer class="row foot muted" data-show="visitor writer copied">
+        <span>Made with <a href="#">Lucencies</a>.</span>
+        <a href="#">Report this page</a>
+      </footer>
+    </div>
+
+    <div class="switches" aria-label="Mockup switches">
+      <button type="button" data-state-pick="visitor">A Visitor opens it</button>
+      <button type="button" data-state-pick="writer">A Writer opens it</button>
+      <button type="button" data-state-pick="copied">Copied</button>
+      <button type="button" data-state-pick="gone">Dead link</button>
+    </div>
+
+    <script src="sketch.js"></script>
+    <script src="states.js"></script>
+  </body>
+</html>

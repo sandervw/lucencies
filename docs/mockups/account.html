@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Lucencies mockup: Account, with a Pen name and Share links</title>
+    <link rel="stylesheet" href="mockup.css" />
+    <link rel="stylesheet" href="share.css" />
+  </head>
+  <body data-start="named">
+    <div class="frame">
+      <nav class="panel row" aria-label="Main">
+        <a class="wordmark row" href="#">
+          <svg class="icon leaf" aria-hidden="true"><use href="icons.svg#leaf" /></svg>
+          <span>Lucencies</span>
+        </a>
+        <input class="field grow" type="search" aria-label="Search" placeholder="Search..." />
+        <a href="share.html">Stories</a>
+        <a href="#">Templates</a>
+        <a href="#" aria-current="page">Account</a>
+        <span>Welcome, Sam</span>
+        <button class="chip" type="button">Log out</button>
+        <button class="icon-button" id="theme" type="button" aria-label="Switch theme">
+          <svg class="icon sun" aria-hidden="true"><use href="icons.svg#sun" /></svg>
+          <svg class="icon moon" aria-hidden="true"><use href="icons.svg#moon" /></svg>
+        </button>
+      </nav>
+
+      <div class="columns">
+        <aside class="stack"></aside>
+
+        <main class="panel stack">
+          <h1 class="title">Account</h1>
+          <p class="muted" data-show="named unnamed">Free plan.</p>
+          <p class="muted" data-show="paid">Paid plan, monthly billing. Renews on January 7, 2027.</p>
+          <p class="muted wrap-text" data-show="named unnamed">
+            5,412 of 25,000 words stored, across all Stories and the Archive.
+          </p>
+          <p class="muted wrap-text" data-show="paid">
+            5,412 of 2,000,000 words stored, across all Stories and the Archive.
+          </p>
+
+          <label class="title" for="pen-name">Pen name</label>
+          <div class="row">
+            <input class="field grow" id="pen-name" data-show="named paid" value="Sam Vale" maxlength="40" />
+            <input class="field grow" aria-label="Pen name" data-show="unnamed" placeholder="The name shown on what you share" maxlength="40" />
+            <button class="chip" type="button">Save</button>
+          </div>
+          <p class="muted wrap-text">
+            Anyone with the link sees your Pen name on what you publish or share. They never see your email. You need a
+            Pen name to publish or share.
+          </p>
+
+          <h2 class="title" data-show="named paid">Share links</h2>
+          <p class="muted" data-show="named">2 of 3 Share links used.</p>
+          <p class="muted" data-show="paid">2 Share links. On the paid plan every Story and Template can have one.</p>
+          <ul class="stack" data-show="named paid">
+            <li class="row wrap">
+              <a class="grow" href="read.html">The Lighthouse</a>
+              <span class="muted">Story, published December 7, 2026</span>
+              <button class="chip danger" type="button">Unpublish</button>
+            </li>
+            <li class="row wrap">
+              <a class="grow" href="shared-template.html">Three acts</a>
+              <span class="muted">Template, shared since December 7, 2026</span>
+              <button class="chip danger" type="button">Stop sharing</button>
+            </li>
+          </ul>
+
+          <div class="row">
+            <a class="chip" href="#" data-show="named unnamed">Upgrade</a>
+            <a class="chip" href="#" data-show="paid">Manage billing</a>
+            <button class="chip danger" type="button">Delete account</button>
+          </div>
+        </main>
+
+        <aside class="stack"></aside>
+      </div>
+    </div>
+
+    <div class="switches" aria-label="Mockup switches">
+      <button type="button" data-state-pick="named">With a Pen name and Share links</button>
+      <button type="button" data-state-pick="unnamed">No Pen name yet</button>
+      <button type="button" data-state-pick="paid">Paid plan</button>
+    </div>
+
+    <script src="sketch.js"></script>
+    <script src="states.js"></script>
+  </body>
+</html>
