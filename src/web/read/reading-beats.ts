@@ -3,14 +3,14 @@
 import { useEffect } from "react";
 import type { RefObject } from "react";
 
-import type { ShareLinkMarks } from "../../core/achievements/index";
+import { isOtherWriter, type ShareLinkMarks } from "../../core/achievements/index";
 import { sendReadingBeat } from "../api-client/index";
 
 const READING_BEAT_MILLISECONDS = 10_000;
 
 /** While in view, send the furthest words read every ten seconds. */
 export const useReadingBeats = (token: string, marks: ShareLinkMarks | undefined, wordsReached: RefObject<number>): void => {
-  const isReadingWriter = marks?.reader === "writer";
+  const isReadingWriter = marks !== undefined && isOtherWriter(marks.reader);
   useEffect(() => {
     // A Visitor and the Owner earn no Reading time.
     if (!isReadingWriter) return undefined;

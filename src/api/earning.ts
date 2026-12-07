@@ -9,11 +9,9 @@ import {
   finishesStory,
   isFilledLeaf,
   leafFilled,
+  newTreeChange,
   storyDone,
   storyPublished,
-  storyStarted,
-  templateCreated,
-  templateUsed,
   writingBeatSchema,
   type LocalTime,
   type NamedBadge,
@@ -45,12 +43,8 @@ export const earn = (earner: Earner, change: StatsChange): Promise<number> =>
   changeStats(earner.writerId, earner.database, { now: earner.now, change });
 
 /** A new Tree: a Story started, or a Template created. */
-export function earnFromNewTree(earner: Earner, start: NewTree): Promise<number> {
-  if (kindMadeBy(start) === "template") {
-    return earn(earner, templateCreated);
-  }
-  return earn(earner, start.from === "template" ? (stats) => templateUsed(storyStarted(stats)) : storyStarted);
-}
+export const earnFromNewTree = (earner: Earner, start: NewTree): Promise<number> =>
+  earn(earner, newTreeChange({ kind: kindMadeBy(start), from: start.from }));
 
 /** An Edit as stored: the outline before and after it. */
 export type StoredEdit = Readonly<{ before: Tree; after: Tree; edit: Edit }>;

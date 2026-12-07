@@ -1,7 +1,7 @@
 // What a Writer does that a count records.
 
 import { atLeast, raised, type CountName } from "./counts";
-import type { WriterStats } from "./writing-credit";
+import type { StoryCounts, WriterStats } from "./writing-credit";
 
 /** One change to a Writer's stats. */
 export type StatsChange = (stats: WriterStats) => WriterStats;
@@ -38,6 +38,21 @@ export const templateCopied = counting("templateCopiesReceived");
 
 /** Typing made a Filled leaf, once a Leaf. */
 export const leafFilled = counting("leavesFilled");
+
+/** A new Tree, in plain values: its kind and its source. */
+export type Started = Readonly<{ kind: string; from: string }>;
+
+/** What a new Tree earns; a Story from a Template counts twice. */
+export function newTreeChange(started: Started): StatsChange {
+  if (started.kind === "template") {
+    return templateCreated;
+  }
+  return started.from === "template" ? (stats) => templateUsed(storyStarted(stats)) : storyStarted;
+}
+
+/** What a first like adds to a Story's counts. */
+export const storyCountsFromLike = (linkKind: string): Partial<StoryCounts> | undefined =>
+  linkKind === "story" ? { likesReceived: 1 } : undefined;
 
 /** A stored Edit, in plain values a shell reads from the Tree. */
 export type StoredEdit = Readonly<{ treeKind: string; editType: string }>;

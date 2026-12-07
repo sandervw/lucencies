@@ -13,6 +13,7 @@ import {
   readingBeatSchema,
   readingChange,
   shareLinkMarksOf,
+  storyCountsFromLike,
   templateCopied,
   type ShareLinkMarks,
 } from "../../core/achievements/index";
@@ -72,8 +73,9 @@ async function marksOf(token: string, link: LiveLink, reader: MarksReader): Prom
 async function earnFromLike(liker: Earner, link: LiveLink): Promise<void> {
   await earn(liker, likeGiven);
   await earn({ ...liker, writerId: link.ownerId }, likeReceived);
-  if (link.kind === "story") {
-    await raiseStoryCounts(liker.database, link.treeId, { likesReceived: 1 });
+  const storyCounts = storyCountsFromLike(link.kind);
+  if (storyCounts !== undefined) {
+    await raiseStoryCounts(liker.database, link.treeId, storyCounts);
   }
 }
 

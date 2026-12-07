@@ -10,16 +10,16 @@ export {
   leafFilled,
   likeGiven,
   likeReceived,
+  newTreeChange,
   readingChange,
+  storyCountsFromLike,
   storyDone,
   storyPublished,
-  storyStarted,
   templateCopied,
-  templateCreated,
   templateShared,
   templateUsed,
 } from "./events";
-export type { Binned, Read, StatsChange, StoredEdit, Ticked, TypedInto } from "./events";
+export type { Binned, Read, Started, StatsChange, StoredEdit, Ticked, TypedInto } from "./events";
 export {
   CATEGORIES,
   OPEN_ACHIEVEMENTS,
