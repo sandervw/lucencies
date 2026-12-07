@@ -1,0 +1,235 @@
+/* Sharing mockups: dialogs, shared pages, and reading. Adds to mockup.css. */
+[hidden] {
+  display: none !important;
+}
+p {
+  line-height: 1.6;
+}
+strong {
+  font-weight: 600;
+}
+
+/*============================================
+  DIALOG: a card over the dimmed screen
+  ============================================*/
+.backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 3;
+  background: color-mix(in srgb, var(--color-ink) 55%, transparent);
+}
+.dialog {
+  position: fixed;
+  top: 10vh;
+  left: 50%;
+  z-index: 4;
+  width: min(36rem, calc(100vw - 24px));
+  max-height: 85vh;
+  overflow-y: auto;
+  transform: translateX(-50%);
+}
+.chip.danger {
+  color: var(--color-cel);
+}
+.chip.danger .sketch .fill {
+  fill: var(--color-danger);
+}
+.check {
+  cursor: pointer;
+}
+.link {
+  font-family: monospace;
+  font-size: 0.9rem;
+}
+.muted.wrap-text {
+  white-space: normal;
+}
+
+/*============================================
+  SHARED PAGES: one narrow column, no writer's tools
+  ============================================*/
+.reading {
+  max-width: 48rem;
+}
+.reading nav {
+  position: sticky;
+  top: var(--gap-small);
+  z-index: 2;
+  padding: 12px 20px;
+}
+.reading .wordmark > span {
+  font-size: 1.7rem;
+}
+.reading .icon.leaf {
+  width: 34px;
+  height: 34px;
+}
+.percent {
+  min-width: 3.2rem;
+  text-align: right;
+  font-family: "Grandstander", arial, sans-serif;
+  font-weight: 800;
+  font-size: 1.3rem;
+  color: var(--color-accent);
+}
+.meter {
+  height: 9px;
+  border: 2px solid var(--color-ink);
+  border-radius: 5px 9px 4px 8px / 6px 4px 7px 5px;
+  overflow: hidden;
+}
+.meter > div {
+  width: 0;
+  height: 100%;
+  background: var(--color-accent);
+  transition: width 0.2s;
+}
+.title.big {
+  font-size: 2.2rem;
+  line-height: 1.15;
+}
+.foot {
+  justify-content: center;
+  padding-bottom: var(--gap);
+}
+.foot a {
+  font-family: inherit;
+  font-weight: 400;
+  font-size: inherit;
+  text-decoration: underline;
+}
+
+/*============================================
+  PROSE: the Story as a reader sees it
+  ============================================*/
+.prose {
+  font-size: 1.1rem;
+}
+.prose p {
+  margin-bottom: 1.1em;
+  line-height: 1.85;
+}
+.prose h2,
+.prose h3 {
+  font-family: "Grandstander", arial, sans-serif;
+  font-weight: 800;
+  break-after: avoid;
+}
+.prose h2 {
+  margin: 0.4em 0 0.6em;
+  font-size: 1.6rem;
+  color: var(--color-accent);
+}
+.prose h3 {
+  margin: 1.4em 0 0.6em;
+  font-size: 1.15rem;
+}
+.prose .rest,
+.prose .end {
+  text-align: center;
+  color: var(--color-muted);
+}
+.prose .rest {
+  display: none;
+}
+[data-headings="off"] .prose h2,
+[data-headings="off"] .prose h3 {
+  display: none;
+}
+[data-headings="off"] .prose .rest {
+  display: block;
+}
+.chip:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+.turn {
+  justify-content: space-between;
+}
+[data-mode="scroll"] .turn .chip {
+  visibility: hidden;
+}
+[data-mode="scroll"] {
+  overflow-anchor: none;
+}
+
+/*============================================
+  BOOK: one screen of text at a time, no scrollbar
+  ============================================*/
+[data-mode="book"][data-state="reading"] body {
+  overflow: hidden;
+}
+[data-mode="book"][data-state="reading"] .frame {
+  height: 100dvh;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+}
+[data-mode="book"] .story {
+  grid-template-rows: auto auto minmax(0, 1fr) auto;
+  align-content: stretch;
+  min-height: 0;
+}
+[data-mode="book"] .prose {
+  min-height: 0;
+  overflow: hidden;
+}
+.pages {
+  position: relative;
+  height: 100%;
+  column-gap: 48px;
+  column-fill: auto;
+  transition: transform 0.25s;
+}
+[data-mode="book"] .foot {
+  padding-bottom: 0;
+}
+@media (min-width: 40.01rem) {
+  /* Room for the mockup switches, which are not part of the design. */
+  [data-mode="book"]:not([data-bare]) .frame {
+    padding-bottom: 60px;
+  }
+}
+
+/*============================================
+  OUTLINE: a shared Template, read-only
+  ============================================*/
+.outline,
+.outline ul {
+  display: grid;
+  gap: var(--gap-small);
+  list-style: none;
+  padding: 0;
+}
+.outline ul {
+  margin-top: var(--gap-small);
+  padding-left: 1.25rem;
+  border-left: 3px solid var(--color-ink);
+}
+.outline .name {
+  width: auto;
+}
+
+@media (max-width: 40rem) {
+  .reading .wordmark > span {
+    display: none;
+  }
+  .reading nav.row {
+    flex-wrap: nowrap;
+  }
+  /* The percentage stays on a phone; mockup.css hides a bar's spans. */
+  .reading nav > span {
+    display: block;
+  }
+  .reading #theme {
+    order: 0;
+    margin-left: 0;
+  }
+  .prose {
+    font-size: 1rem;
+  }
+  .title.big {
+    font-size: 1.7rem;
+  }
+  .dialog {
+    top: 12px;
+  }
+}

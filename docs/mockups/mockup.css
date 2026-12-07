@@ -37,10 +37,10 @@ body {
   background: center / cover fixed no-repeat;
 }
 [data-theme="light"] body {
-  background-image: url("../../src/web/backgrounds/woodland-light.jpg");
+  background-image: url("../../src/web/backgrounds/woodland-light.avif");
 }
 [data-theme="dark"] body {
-  background-image: url("../../src/web/backgrounds/woodland-dark.jpg");
+  background-image: url("../../src/web/backgrounds/woodland-dark.avif");
 }
 
 /*============================================

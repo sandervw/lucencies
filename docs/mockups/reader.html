@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en" data-theme="light" data-headings="on">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Lucencies mockup: a published Story, three ways to read it</title>
+    <link rel="stylesheet" href="mockup.css" />
+    <link rel="stylesheet" href="share.css" />
+  </head>
+  <body data-start="reading">
+    <div class="frame reading">
+      <nav class="panel row" aria-label="Reader">
+        <a class="wordmark row" href="#">
+          <svg class="icon leaf" aria-hidden="true"><use href="icons.svg#leaf" /></svg>
+          <span>Lucencies</span>
+        </a>
+        <span class="grow"></span>
+        <button class="chip plain" id="contents-button" type="button" data-show="reading">Contents</button>
+        <span class="percent" id="percent" aria-label="Read so far" data-show="reading">0%</span>
+        <button class="icon-button" id="theme" type="button" aria-label="Switch theme">
+          <svg class="icon sun" aria-hidden="true"><use href="icons.svg#sun" /></svg>
+          <svg class="icon moon" aria-hidden="true"><use href="icons.svg#moon" /></svg>
+        </button>
+      </nav>
+
+      <main class="panel stack story" data-show="reading">
+        <header>
+          <h1 class="title big">The Lighthouse</h1>
+          <p class="muted">by Sam Vale</p>
+        </header>
+        <div class="meter" aria-hidden="true"><div id="meter"></div></div>
+        <ul class="stack" id="contents" aria-label="Contents" hidden></ul>
+        <div class="prose" id="text"></div>
+        <div class="row turn">
+          <button class="chip" id="previous" type="button">Back</button>
+          <span class="muted" id="where"></span>
+          <button class="chip" id="next" type="button">Next</button>
+        </div>
+      </main>
+
+      <main class="panel stack" data-show="gone">
+        <h1 class="title big">This link is no longer shared</h1>
+        <p>Its Writer unpublished it, or it never existed.</p>
+        <div class="row"><a class="chip" href="#">See what Lucencies is</a></div>
+      </main>
+
+      <footer class="row foot muted" data-show="reading">
+        <span>Written with <a href="#">Lucencies</a>.</span>
+        <a href="#">Report this page</a>
+      </footer>
+    </div>
+
+    <div class="switches" aria-label="Mockup switches">
+      <button type="button" data-mode-pick="chapters">A: a chapter a page</button>
+      <button type="button" data-mode-pick="scroll">B: unrolling scroll</button>
+      <button type="button" data-mode-pick="book">C: book pages</button>
+      <button type="button" id="headings">Headings on or off</button>
+      <button type="button" id="forget">Forget my place</button>
+      <button type="button" data-state-pick="gone">Dead link</button>
+      <button type="button" data-state-pick="reading">Live link</button>
+    </div>
+
+    <script src="sketch.js"></script>
+    <script src="states.js"></script>
+    <script src="share.js"></script>
+    <script src="reader-story.js"></script>
+    <script src="reader.js"></script>
+  </body>
+</html>

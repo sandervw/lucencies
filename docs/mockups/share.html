@@ -1,0 +1,187 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Lucencies mockup: publish a Story, share a Template</title>
+    <link rel="stylesheet" href="mockup.css" />
+    <link rel="stylesheet" href="share.css" />
+  </head>
+  <body data-start="before">
+    <div class="frame">
+      <nav class="panel row" aria-label="Main">
+        <a class="wordmark row" href="#">
+          <svg class="icon leaf" aria-hidden="true"><use href="icons.svg#leaf" /></svg>
+          <span>Lucencies</span>
+        </a>
+        <input class="field grow" type="search" aria-label="Search" placeholder="Search..." />
+        <a href="#" aria-current="page">Stories</a>
+        <a href="#">Templates</a>
+        <a href="account.html">Account</a>
+        <span>Welcome, Sam</span>
+        <button class="chip" type="button">Log out</button>
+        <button class="icon-button" id="theme" type="button" aria-label="Switch theme">
+          <svg class="icon sun" aria-hidden="true"><use href="icons.svg#sun" /></svg>
+          <svg class="icon moon" aria-hidden="true"><use href="icons.svg#moon" /></svg>
+        </button>
+      </nav>
+
+      <div class="columns">
+        <aside class="stack">
+          <a class="chip plain" href="#">Stories</a>
+          <button class="chip" type="button">Export with headings</button>
+          <button class="chip" type="button">Export text only</button>
+          <button class="chip" type="button" data-show="before no-name publish cap">Publish</button>
+          <button class="chip" type="button" data-show="published">Published</button>
+          <button class="chip" type="button" data-show="changed">Published, changed</button>
+          <button class="chip" type="button" data-show="template">Share</button>
+          <button class="chip" type="button" data-show="template-shared">Shared</button>
+        </aside>
+
+        <main class="stack">
+          <section class="panel stack" aria-label="The Lighthouse" data-show="before no-name publish published changed cap">
+            <div class="row wrap">
+              <input class="name grow" aria-label="Name of The Lighthouse" value="The Lighthouse" />
+              <span class="muted">Story</span>
+              <span class="muted">5,412 / 6,000 words</span>
+            </div>
+            <textarea class="field" aria-label="Text of The Lighthouse" placeholder="Notes" rows="3">
+A keeper, a storm, and a stranger who should not have been able to cross the causeway.</textarea
+            >
+          </section>
+          <section class="panel stack" aria-label="Three acts" data-show="template template-shared">
+            <div class="row wrap">
+              <input class="name grow" aria-label="Name of Three acts" value="Three acts" />
+              <span class="muted">Template</span>
+            </div>
+            <textarea class="field" aria-label="Text of Three acts" placeholder="Notes" rows="3">
+Setup, confrontation, resolution.</textarea
+            >
+          </section>
+        </main>
+
+        <aside class="stack"></aside>
+      </div>
+    </div>
+
+    <div class="backdrop" data-show="no-name publish published changed cap template template-shared"></div>
+
+    <!-- A Story, before a Pen name is set. -->
+    <section class="panel stack dialog" role="dialog" aria-label="Choose a Pen name" data-show="no-name">
+      <h2 class="title">Choose a Pen name first</h2>
+      <p>Readers see your Pen name under the title. They never see your email.</p>
+      <div class="row">
+        <a class="chip" href="account.html">Go to Account</a>
+        <button class="chip plain" type="button">Cancel</button>
+      </div>
+    </section>
+
+    <!-- A Story, about to be published. -->
+    <section class="panel stack dialog" role="dialog" aria-label="Publish The Lighthouse" data-show="publish">
+      <h2 class="title">Publish The Lighthouse</h2>
+      <p>
+        Anyone with the link can read this Story as it is now. They see its text. They never see your notes, Word limits,
+        or ticks.
+      </p>
+      <label class="row check">
+        <input class="tick" type="checkbox" checked />
+        <span>Show names as headings</span>
+      </label>
+      <p>Published as <strong>Sam Vale</strong>, your Pen name.</p>
+      <p>
+        <strong>You keep all rights to your work.</strong> Publishing only lets us show it to people who have the link,
+        until you unpublish.
+      </p>
+      <p class="muted wrap-text">Search engines are asked not to list it. 1 of 3 links used.</p>
+      <div class="row">
+        <button class="chip" type="button">Publish</button>
+        <button class="chip plain" type="button">Cancel</button>
+      </div>
+    </section>
+
+    <!-- A published Story, unchanged or changed since. -->
+    <section class="panel stack dialog" role="dialog" aria-label="The Lighthouse is published" data-show="published changed">
+      <h2 class="title">The Lighthouse is published</h2>
+      <div class="row">
+        <input class="field link grow" aria-label="Share link" readonly value="https://lucencies.com/read/k3Vq8mZt1xPa7RdLw2Hn" />
+        <button class="chip" type="button">Copy link</button>
+      </div>
+      <p data-show="published">Published on December 7, 2026. Readers see the Story as it was then.</p>
+      <p data-show="changed">
+        <strong>Changed since published.</strong> Readers still see the Story as it was on December 7, 2026.
+      </p>
+      <label class="row check">
+        <input class="tick" type="checkbox" checked />
+        <span>Show names as headings</span>
+      </label>
+      <p class="muted wrap-text">Published as Sam Vale. You keep all rights to your work. 2 of 3 links used.</p>
+      <div class="row">
+        <button class="chip" type="button" data-show="changed">Republish</button>
+        <button class="chip danger" type="button">Unpublish</button>
+        <button class="chip plain" type="button">Close</button>
+      </div>
+    </section>
+
+    <!-- Every link is in use. -->
+    <section class="panel stack dialog" role="dialog" aria-label="No links left" data-show="cap">
+      <h2 class="title">No links left</h2>
+      <p>An account keeps 3 links. Unpublish a Story or stop sharing a Template to make room.</p>
+      <ul class="stack">
+        <li>Salt road, a Story</li>
+        <li>Winter count, a Story</li>
+        <li>Three acts, a Template</li>
+      </ul>
+      <div class="row">
+        <a class="chip" href="account.html">Go to Account</a>
+        <button class="chip plain" type="button">Cancel</button>
+      </div>
+    </section>
+
+    <!-- A Template, about to be shared. -->
+    <section class="panel stack dialog" role="dialog" aria-label="Share Three acts" data-show="template">
+      <h2 class="title">Share Three acts</h2>
+      <p>
+        Anyone with the link can read this Template, notes included, and copy it into their own Templates. A copy is
+        theirs to keep and change. Nobody but you can change yours.
+      </p>
+      <p>The link always shows the Template as it is now.</p>
+      <p>Shared as <strong>Sam Vale</strong>, your Pen name.</p>
+      <p><strong>You keep all rights to your work.</strong></p>
+      <p class="muted wrap-text">Search engines are asked not to list it. 2 of 3 links used.</p>
+      <div class="row">
+        <button class="chip" type="button">Share</button>
+        <button class="chip plain" type="button">Cancel</button>
+      </div>
+    </section>
+
+    <!-- A shared Template. -->
+    <section class="panel stack dialog" role="dialog" aria-label="Three acts is shared" data-show="template-shared">
+      <h2 class="title">Three acts is shared</h2>
+      <div class="row">
+        <input class="field link grow" aria-label="Share link" readonly value="https://lucencies.com/template/Qw7nB2cYt9LsE4VxJ6Rp" />
+        <button class="chip" type="button">Copy link</button>
+      </div>
+      <p>Shared since December 7, 2026. The link shows the Template as it is now.</p>
+      <p class="muted wrap-text">Shared as Sam Vale. You keep all rights to your work. 3 of 3 links used.</p>
+      <div class="row">
+        <button class="chip danger" type="button">Stop sharing</button>
+        <button class="chip plain" type="button">Close</button>
+      </div>
+    </section>
+
+    <div class="switches" aria-label="Mockup switches">
+      <button type="button" data-state-pick="before">Story</button>
+      <button type="button" data-state-pick="no-name">No Pen name</button>
+      <button type="button" data-state-pick="publish">Publish</button>
+      <button type="button" data-state-pick="published">Published</button>
+      <button type="button" data-state-pick="changed">Changed since</button>
+      <button type="button" data-state-pick="cap">At the cap</button>
+      <button type="button" data-state-pick="template">Share a Template</button>
+      <button type="button" data-state-pick="template-shared">Template shared</button>
+    </div>
+
+    <script src="sketch.js"></script>
+    <script src="states.js"></script>
+    <script src="share.js"></script>
+  </body>
+</html>
