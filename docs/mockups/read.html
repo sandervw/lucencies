@@ -9,7 +9,7 @@
   </head>
   <body data-start="reading">
     <div class="frame reading sided">
-      <nav class="panel row" aria-label="Reader">
+      <nav class="panel row" aria-label="Shared page">
         <a class="wordmark row" href="#">
           <svg class="icon leaf" aria-hidden="true"><use href="icons.svg#leaf" /></svg>
           <span>Lucencies</span>
@@ -55,13 +55,12 @@
       <button type="button" id="headings">Headings on or off</button>
       <button type="button" id="forget">Forget my place</button>
       <button type="button" data-state-pick="gone">Dead link</button>
-      <button type="button" data-state-pick="reading">Live link</button>
+      <button type="button" id="live">Live link</button>
     </div>
 
     <script src="sketch.js"></script>
     <script src="states.js"></script>
-    <script src="share.js"></script>
-    <script src="reader-story.js"></script>
-    <script src="reader.js"></script>
+    <script src="read-story.js"></script>
+    <script src="read.js"></script>
   </body>
 </html>

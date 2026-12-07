@@ -1,4 +1,4 @@
-/** Filler for the reader mockup: one Story of reused paragraphs. */
+/** Filler for the read mockup: one Story of reused paragraphs. */
 
 const PARAGRAPHS_A_LEAF = 6;
 

@@ -1,10 +1,9 @@
-/** The reader's page: a long Story that unrolls as it is read. */
+/** The read page: a long Story that unrolls as it is read. */
 
 const PLACE_KEY = "lucencies-mockup-place";
 const KEPT_BRANCHES = 3;
 const LOAD_AHEAD = 600;
 
-const reader = document.documentElement;
 const text = document.querySelector("#text");
 const contents = document.querySelector("#contents");
 
@@ -66,7 +65,7 @@ function markBranch(number) {
   });
 }
 
-/** Save the reader's place and show how much is read. */
+/** Save the place reached and show how much is read. */
 function mark(first, read) {
   localStorage.setItem(PLACE_KEY, first.dataset.index);
   const last = paragraphs[(read ?? first).dataset.index];
@@ -97,7 +96,7 @@ function scrollToParagraph(index) {
   THE UNROLLING: Branches arrive when reached; three are kept
   ============================================*/
 
-/** Change the text without moving the words under the reader's eye. */
+/** Change the text without moving the words in view. */
 function keepingPlace(change) {
   const anchor = shownParagraphs().find((paragraph) => bottomOf(paragraph) > topOf(text));
   const before = topOf(anchor);
@@ -131,7 +130,7 @@ function unroll() {
   if (topOf(text) - topOf(sections()[0]) < LOAD_AHEAD) unrollUp();
 }
 
-/** Open at the reader's Branch; more arrives as they scroll. */
+/** Open at the saved Branch; more arrives on scrolling. */
 function unrollFrom(index) {
   text.replaceChildren(sectionFor(branches[paragraphs[index].branch]));
   scrollToParagraph(index);
@@ -151,7 +150,7 @@ function followScroll() {
 /** A Branch's line in Contents; a number when names are hidden. */
 function contentsLine(branch) {
   const item = document.createElement("li");
-  const name = reader.dataset.headings === "on" ? branch.name : `Part ${branch.number + 1}`;
+  const name = page.dataset.headings === "on" ? branch.name : `Part ${branch.number + 1}`;
   item.innerHTML = `<a href="#">${name}</a>`;
   item.firstChild.addEventListener("click", (event) => {
     event.preventDefault();
@@ -162,7 +161,7 @@ function contentsLine(branch) {
 
 /** Show the Story at the saved place. */
 function showStory() {
-  if (reader.dataset.state !== "reading") return;
+  if (page.dataset.state !== "reading") return;
   contents.replaceChildren(...branches.map(contentsLine));
   unrollFrom(savedIndex());
   readScroll();
@@ -171,21 +170,24 @@ function showStory() {
 /** Jump to a paragraph and show the Story from there. */
 function jumpTo(index) {
   localStorage.setItem(PLACE_KEY, index);
-  delete reader.dataset.contents;
+  delete page.dataset.contents;
   showStory();
 }
 
 // On a phone, Contents opens over the text.
 document.querySelector("#contents-button").addEventListener("click", () => {
-  if (reader.dataset.contents === "open") delete reader.dataset.contents;
-  else reader.dataset.contents = "open";
+  if (page.dataset.contents === "open") delete page.dataset.contents;
+  else page.dataset.contents = "open";
 });
 document.querySelector("#headings").addEventListener("click", () => {
-  reader.dataset.headings = reader.dataset.headings === "on" ? "off" : "on";
+  page.dataset.headings = page.dataset.headings === "on" ? "off" : "on";
   showStory();
 });
 document.querySelector("#forget").addEventListener("click", () => jumpTo(0));
-document.querySelector('[data-state-pick="reading"]').addEventListener("click", showStory);
+document.querySelector("#live").addEventListener("click", () => {
+  showState("reading");
+  showStory();
+});
 text.addEventListener("scroll", () => requestAnimationFrame(followScroll));
 // A wheel turned anywhere on the page scrolls the Story.
 window.addEventListener("wheel", (event) => {

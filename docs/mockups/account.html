@@ -32,7 +32,7 @@
         <main class="panel stack">
           <h1 class="title">Account</h1>
           <p class="muted" data-show="named unnamed">Free plan.</p>
-          <p class="muted" data-show="paid">Paid plan.</p>
+          <p class="muted" data-show="paid">Paid plan, monthly billing. Renews on January 7, 2027.</p>
           <p class="muted wrap-text" data-show="named unnamed">
             5,412 of 25,000 words stored, across all Stories and the Archive.
           </p>
@@ -43,20 +43,20 @@
           <label class="title" for="pen-name">Pen name</label>
           <div class="row">
             <input class="field grow" id="pen-name" data-show="named paid" value="Sam Vale" maxlength="40" />
-            <input class="field grow" aria-label="Pen name" data-show="unnamed" placeholder="The name readers see" maxlength="40" />
+            <input class="field grow" aria-label="Pen name" data-show="unnamed" placeholder="The name shown on what you share" maxlength="40" />
             <button class="chip" type="button">Save</button>
           </div>
           <p class="muted wrap-text">
-            Readers see your Pen name on what you publish or share. They never see your email. You need a Pen name to
-            publish or share.
+            Anyone with the link sees your Pen name on what you publish or share. They never see your email. You need a
+            Pen name to publish or share.
           </p>
 
           <h2 class="title" data-show="named paid">Share links</h2>
           <p class="muted" data-show="named">2 of 3 Share links used.</p>
-          <p class="muted" data-show="paid">2 Share links. The paid plan keeps as many as you like.</p>
+          <p class="muted" data-show="paid">2 Share links. On the paid plan every Story and Template can have one.</p>
           <ul class="stack" data-show="named paid">
             <li class="row wrap">
-              <a class="grow" href="reader.html">The Lighthouse</a>
+              <a class="grow" href="read.html">The Lighthouse</a>
               <span class="muted">Story, published December 7, 2026</span>
               <button class="chip danger" type="button">Unpublish</button>
             </li>
@@ -86,6 +86,5 @@
 
     <script src="sketch.js"></script>
     <script src="states.js"></script>
-    <script src="share.js"></script>
   </body>
 </html>
