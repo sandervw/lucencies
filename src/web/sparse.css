@@ -1290,3 +1290,169 @@ main.container > h2 {
     width: auto;
   }
 }
+
+/*============================================
+  ACHIEVEMENTS: badges in hand-cut hexagons, awards, notices, likes
+  ============================================*/
+/* The mark of an achievement not yet seen; it sits beside the link */
+.marked {
+  position: relative;
+}
+.marked::before {
+  content: "";
+  position: absolute;
+  top: var(--percent-50);
+  right: 100%;
+  transform: translateY(-50%);
+  width: 11px;
+  height: 11px;
+  margin-right: 4px;
+  border: 2px solid var(--color-ink);
+  border-radius: 6px 8px 5px 7px;
+  background: var(--color-accent);
+}
+/* A badge: an accent shape with its ink drawn over */
+.badge,
+.badge * {
+  color: var(--color-ink);
+}
+.badge,
+.hex-frame {
+  stroke: none;
+}
+.hex {
+  position: relative;
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 84px;
+  height: 84px;
+}
+.hex-frame {
+  position: absolute;
+  inset: 0;
+  width: var(--percent-100);
+  height: var(--percent-100);
+}
+.hex-line {
+  fill: var(--color-ink);
+}
+.hex-fill {
+  fill: color-mix(in srgb, var(--color-cel) 86%, var(--color-ink));
+}
+.hex .badge {
+  position: relative;
+  width: 48px;
+  height: 48px;
+}
+.hex-small {
+  width: 56px;
+  height: 56px;
+}
+.hex-small .badge {
+  width: 30px;
+  height: 30px;
+}
+/* A hidden achievement: a dark hexagon round a question mark */
+.hex-dark .hex-fill {
+  fill: color-mix(in srgb, var(--color-ink) 82%, var(--color-cel));
+}
+.hex-dark span {
+  position: relative;
+  color: color-mix(in srgb, var(--color-cel) 45%, transparent);
+  font-family: "grandstander", arial, sans-serif;
+  font-weight: var(--weight-heavy);
+  font-size: var(--xlarge);
+}
+.awards {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(15.5rem, 1fr));
+  gap: var(--medium);
+  list-style: none;
+  padding: 0;
+}
+.award {
+  display: flex;
+  align-items: center;
+  gap: var(--small);
+}
+.award h3 {
+  font-family: "grandstander", arial, sans-serif;
+  font-weight: var(--weight-heavy);
+  font-size: var(--text-label);
+}
+.award p {
+  line-height: 1.35;
+}
+/* Still to earn: the badge fades and loses its colour */
+.award:not(.award-won) .hex:not(.hex-dark) {
+  opacity: 0.45;
+}
+.award:not(.award-won) .badge {
+  fill: var(--color-cel);
+}
+.award:not(.award-won) h3,
+.award:not(.award-won) p {
+  opacity: 0.7;
+}
+.tier-common,
+.tier-uncommon {
+  color: var(--color-muted);
+}
+.tier-rare,
+.tier-legendary {
+  color: var(--color-accent);
+}
+/* Notices stack in the corner once the Writer pauses */
+.notices {
+  position: fixed;
+  right: var(--medium);
+  bottom: var(--medium);
+  z-index: var(--z-nav);
+  display: flex;
+  flex-direction: column;
+  gap: var(--small);
+  width: min(22rem, calc(100vw - var(--large)));
+}
+.notice {
+  display: flex;
+  align-items: center;
+  gap: var(--small);
+  padding: var(--large);
+}
+/* A Story's badges: on its Root, and on its Share link */
+.story-badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--small) var(--medium);
+  list-style: none;
+  padding: 0;
+}
+.story-badges li {
+  display: flex;
+  align-items: center;
+  gap: var(--xsmall);
+}
+.read-marks {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--small);
+  margin-top: var(--small);
+}
+/* Like: a heart that fills when liked */
+.like-button svg {
+  width: 26px;
+  height: 26px;
+  margin-right: var(--small);
+  fill: var(--color-cel);
+}
+.like-button[aria-pressed="true"] svg {
+  fill: var(--color-danger);
+}
+@media (max-width: 40rem) {
+  .notices {
+    right: var(--small);
+    bottom: var(--small);
+  }
+}

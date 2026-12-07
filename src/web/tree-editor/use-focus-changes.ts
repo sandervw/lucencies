@@ -50,7 +50,10 @@ export const useFocusChanges = ({ tree, focus, editor, draft }: Wanted): FocusCh
   const moveBetweenLists = (cardId: string) => {
     const move = archiveMoveFor(tree, cardId);
     if (move === undefined) return;
-    void leaveAfter(() => sendEdit(tree.id, { type: move }), "Couldn't move the Story. Try again.");
+    const send = async () => {
+      await sendEdit(tree.id, { type: move });
+    };
+    void leaveAfter(send, "Couldn't move the Story. Try again.");
   };
 
   const deleteFocus = () => {

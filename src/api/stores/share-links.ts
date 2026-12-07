@@ -138,14 +138,19 @@ export async function publishStory(
   return batchWithinCeilings(connection, ownerId, batch, publishing.ceilings);
 }
 
-/** Share a Template; an existing link stays as it is. */
+/** Share a Template; false when its link was already there. */
 export async function shareTemplate(
   ownerId: string,
   database: D1Database,
   sharing: Readonly<{ treeId: string; token: string; now: number }>,
-): Promise<void> {
+): Promise<boolean> {
   const { treeId, token, now } = sharing;
-  await drizzle(database).insert(shareLinks).values({ token, treeId, ownerId, createdAt: now }).onConflictDoNothing();
+  const added = await drizzle(database)
+    .insert(shareLinks)
+    .values({ token, treeId, ownerId, createdAt: now })
+    .onConflictDoNothing()
+    .returning({ token: shareLinks.token });
+  return added.length > 0;
 }
 
 /** Show or hide the headings of the Owner's published Story. */

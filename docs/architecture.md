@@ -10,13 +10,14 @@ A functional core with adapter shells. One Cloudflare Worker serves the web app 
 |---|---|
 | `trees/` (core domain) | Tree and Node shapes, edits, Levels, Word counts, limits, weights and Room, Done, Start and Add from Template, Story files, Template files, Format versions, the Sample, the published Story and its Parts, the shared Template and its copy |
 | `accounts/` | Plans, Word allowances, Tree caps, the Storage ceiling, Pen names, the Share link cap, Prices, who may check out, subscription-to-plan and Billing period mapping |
+| `achievements/` | Counts, the open achievements and Story badges, Tiers, what earns each, credit for Writing time, Typed words and Reading time, keyboard mash, the Achievements page, notices, a Share link's marks |
 
-Neither context imports the other. A shell calls contexts in turn and passes plain values; it makes no rule of its own. A new arrow or a new context changes this section.
+No context imports another. A shell calls contexts in turn and passes plain values; it makes no rule of its own. A new arrow or a new context changes this section.
 
 | Shell | Runs in | Imports | Does |
 |---|---|---|---|
-| `src/web/` | browser; home is also rendered at build | React, TipTap, dnd-kit, core | Screens, the API client, Turnstile, file download and upload, the Sample, the Share link's page |
-| `src/api/` | Worker | Hono, Better Auth, Drizzle, Stripe SDK, Resend, core, `src/db/` | Routes, sessions, ownership, stores, Share link tokens, webhooks, page titles, the sitemap |
+| `src/web/` | browser; home is also rendered at build | React, TipTap, dnd-kit, core | Screens, the API client, Turnstile, file download and upload, the Sample, the Share link's page, timing keystrokes |
+| `src/api/` | Worker | Hono, Better Auth, Drizzle, Stripe SDK, Resend, core, `src/db/` | Routes, sessions, ownership, stores, Share link tokens, webhooks, page titles, the sitemap, the clock for credit, the Writer's local time |
 | `src/db/` | Worker | Drizzle, core types | Schema and migrations only |
 
 **Rules.** `.dependency-cruiser.cjs` holds the import rules; `npm run check:architecture` fails CI on a breach. Core imports only `zod`. It never touches `fetch`, `Date`, `Math.random`, `crypto`, the DOM, or `console`; the architecture review checks that. Wire shapes are exported from core. No `utils`, `helpers`, `manager`, `common`, `shared`, `misc`, or `data` modules.
@@ -38,6 +39,13 @@ Neither context imports the other. A shell calls contexts in turn and passes pla
 - **Copy a shared Template:** the API reads the Template by its token, core copies it with new IDs, and the store inserts the copy as the caller's own Template.
 - **Upgrade:** checkout makes a Stripe Checkout Session with Managed Payments, putting the Writer's ID and the site's origin in the Subscription's metadata. The webhook refetches the Subscription and acts only when its `origin` is the webhook's own; Previews and local share one Stripe sandbox. `accounts` maps the status to the Plan and Billing period.
 - **Delete account:** a billable Subscription is cancelled first; if Stripe refuses, nothing is deleted. Deleting the `user` row cascades to everything owned.
+- **Typed words and Writing time:** in a Story's editor, core in the browser reads every change to a Node's text or name. It adds the time since the last key when that is 10 seconds or less, and counts a word when a typed space ends it or a pause in typing follows it. A paste or a drop counts none, and core leaves out keyboard mash. The counts ride on the next save of that text or name as a beat, in the `x-writing-beat` header; typing with no pause saves every 5 seconds. A Template and the Sample send none.
+- **Credit:** the API stores the Edit, then core credits the beat against the Writer's stats: time is at most the beat's claim, the time since the last beat by the Worker's clock, and 30 seconds; words are at most 200 for each credited minute. The stats are written only if no other write came first. The Worker turns the beat's zone offset into the Writer's local day, hour, and month; only the last day and month written are stored.
+- **Earn:** every route that changes a count runs the same step: read the Writer's stats, earned achievements, and the hidden list; apply core's change; store the stats; insert each achievement the new counts earn. A Story's badges are read from its counts and never stored.
+- **Notice:** a Writer's screen fetches the earned achievements not yet shown. A credited save answers how many it earned, and the editor fetches again. The frame holds them while keys keep coming, shows them when typing stops for 10 seconds or the Writer leaves the Node, then tells the API they were shown.
+- **Hidden achievements:** rows of `hidden_achievements`, never in the repository. The API sends one's name, picture, Tier, and rule only to a Writer who holds it; to anyone else it is a number of dark slots in a category. A local host adds one of its own, "Test secret".
+- **Like:** a signed-in Writer other than the Owner likes a Share link once and may take the like back. The first like of a link by a Writer raises counts for both Writers and, for a Story, the Story's.
+- **Reading time:** while another Writer's published Story is in view, the page sends the words reached every 10 seconds. Core credits the time since the last beat, up to the words reached at 100 words a minute, once for each Story.
 
 ## 3. Domain model (Trees)
 
@@ -63,10 +71,19 @@ Timestamps are INTEGER epoch ms; IDs are TEXT; foreign keys cascade on delete. D
 | `share_links` | `token`, `tree_id`, `owner_id`, `created_at`, `published_at`, `show_headings`, `name`, `text_bytes` | PK `token`; FK trees, user; one per `tree_id` |
 | `published_nodes` | `token`, `part`, `position`, `level`, `name`, `text`, `word_count` | PK `(token, part, position)`; FK share_links |
 | `processed_webhook_events` | `event_id`, `type`, `received_at` | PK `event_id` |
+| `writer_stats` | `writer_id`, `version`, `stats` | PK `writer_id`; FK user |
+| `story_stats` | `tree_id`, `typed_words`, `writing_milliseconds`, `likes_received`, `publishes` | PK `tree_id`; FK trees |
+| `earned_achievements` | `writer_id`, `achievement_id`, `earned_at`, `noticed_at` | PK `(writer_id, achievement_id)`; FK user |
+| `hidden_achievements` | `id`, `category`, `position`, `name`, `earned_by`, `tier`, `counts`, `threshold`, `shape_path`, `ink_path` | PK `id` |
+| `likes` | `token`, `writer_id`, `active`, `created_at` | PK `(token, writer_id)`; FK share_links, user |
+| `reading_progress` | `reader_id`, `tree_id`, `words_reached`, `milliseconds`, `last_beat_at`, `finished` | PK `(reader_id, tree_id)`; FK user, trees |
+| `filled_leaves` | `writer_id`, `node_id` | PK `(writer_id, node_id)`; FK user |
 
 `nodes.word_count` counts a Node's own text and is written with it; `trees.word_count` sums the Leaves and is summed again in SQL by every save. The Word total is the sum of `trees.word_count` over a Writer's Stories. Schema changes ship as Drizzle migrations; a change to a stored Node's meaning also adds a Format version.
 
 A Story's Share link holds `published_at`, `show_headings`, the published Story's `name`, and the bytes of its text in `text_bytes`; a Template's has no `published_at` or `name`, and keeps the other two at their defaults. A Story has changed since it was published when `trees.updated_at` is later than `published_at`. A published Story is outside the Word allowance and inside the Storage ceiling: the write guard adds every `share_links.text_bytes` to the Writer's text bytes.
+
+`writer_stats.stats` is JSON: a Writer's counts by name and their writing clock, read and written whole. `version` rises with every write, and a write lands only on the version it read. Counts only go up. A Story's counts in `story_stats` go with the Story; the Writer's stats keep the best any Story reached. An unpublished Story's likes go with its Share link. `likes.active` is false for a like taken back; liking again counts nothing new. `filled_leaves` lets a Leaf count once.
 
 The Tree cap is 200 Templates and 200 Stories on every Plan; `accounts` owns it and answers whether a Writer may add a Tree. `accounts` also owns the Share link cap and answers whether a Writer may add a Share link.
 
@@ -87,7 +104,7 @@ JSON; errors are `{ error: { code, message } }`; missing or foreign objects retu
 | GET | `/api/trees/template-branches` | session | Owner filter; every Node under the Roots of the Owner's Templates |
 | POST | `/api/trees` | session | An empty Tree, a Story from the Owner's Template, or an imported file; 2 MB cap, core parse, Tree cap for the kind made, write guard |
 | GET, DELETE | `/api/trees/:id` | session | Owner |
-| PATCH | `/api/trees/:id` | session | Owner; one core edit; write guard |
+| PATCH | `/api/trees/:id` | session | Owner; one core edit; write guard; a Story's set-text or rename may carry a beat, which is credited and answered with what it earned |
 | POST | `/api/trees/:id/template-copies` | session | Owner of the Story and the Template; Add from Template, naming the Template Node; write guard |
 | GET | `/api/share-links` | session | Owner filter; every Share link with its Tree's name and kind |
 | PUT | `/api/share-links/:treeId` | session | Owner; a Pen name; the Share link cap when it adds a link; publishes or republishes a Story under the write guard, or shares a Template |
@@ -96,6 +113,13 @@ JSON; errors are `{ error: { code, message } }`; missing or foreign objects retu
 | GET | `/api/read/:token` | none | Rate limit per IP; what the Share link shows: a published Story's name and Parts, or a shared Template; the Pen name |
 | GET | `/api/read/:token/parts/:part` | none | Rate limit per IP; one Part of a published Story |
 | POST | `/api/read/:token/copies` | session | Copies a shared Template into the caller's Templates; Tree cap, write guard |
+| GET | `/api/read/:token/marks` | optional session | Rate limit per IP; a Story's badges as symbols, the like count, and whether the reader is a Visitor, the Owner, or a Writer who liked it |
+| PUT, DELETE | `/api/read/:token/like` | session | Likes the Share link or takes the like back; refused for the Owner |
+| POST | `/api/read/:token/reading` | session | A reading beat on a published Story; nothing for the Owner |
+| GET | `/api/achievements` | session | The Writer's Achievements page |
+| GET | `/api/achievements/notices` | session | Earned achievements not yet shown |
+| POST | `/api/achievements/notices/seen` | session | Marks the named achievements as shown |
+| GET | `/api/achievements/stories/:treeId` | session | Owner; the Story's badges with their names |
 | POST | `/api/billing/checkout` | session | `accounts` allows a verified Writer on the free Plan; `interval`; returns the Checkout URL |
 | POST | `/api/billing/portal` | session | Has a Stripe customer; returns the portal URL |
 | POST | `/api/webhooks/stripe` | signature | 1 MB cap, raw body, idempotent, own origin only |
@@ -112,11 +136,12 @@ src/
       index.ts          public: Tree and Node types, edits, word rules, files, sample, sharing
       formats/          one reader per Format version
     accounts/index.ts   public: Plan, allowances, Pen name, prices, subscription mapping, Billing period, deletion, MeResponse
+    achievements/index.ts  public: counts, the open list, Story badges, credit, typing, reading, the page, notices, marks
   web/                  React SPA (Vite)
     main.tsx            picks a screen from the path
-    landing/ lists/ tree-editor/ account/ pricing/ legal/ read/
+    landing/ lists/ tree-editor/ account/ achievements/ pricing/ legal/ read/
     api-client/         the only fetch calls
-    frame/              top bar, search, theme toggle, carrying, landing spots, archive area, bin, both sidebars, Turnstile, icons, cut-outs
+    frame/              top bar, search, theme toggle, carrying, landing spots, archive area, bin, both sidebars, Turnstile, icons, cut-outs, badges, notices
     backgrounds/        the painting behind every screen, one per theme, and its middle for tall screens
     fonts/              Poppins and Grandstander, served from this site
     sparse.css          the only stylesheet
@@ -132,7 +157,7 @@ public/
 wrangler.jsonc  vite.config.ts  vitest.config.ts  drizzle.config.ts
 ```
 
-Each `src/api/stores/` function takes the Owner's `ownerId` or, for a Writer's own rows, the `writerId` first. The one exception is `stores/shared-pages.ts`: its functions take a Share link's token first and return only what that link shows. A screen imports only itself, `api-client/`, `frame/`, and core, and holds no business rules.
+Each `src/api/stores/` function takes the Owner's `ownerId` or, for a Writer's own rows, the `writerId` first. The exceptions are `stores/shared-pages.ts` and `stores/share-link-marks.ts`: their functions take a Share link's token first and return only what that link shows. A screen imports only itself, `api-client/`, `frame/`, and core, and holds no business rules.
 
 ## 7. Security
 
@@ -140,6 +165,7 @@ Each `src/api/stores/` function takes the Owner's `ownerId` or, for a Writer's o
 - **Ownership and allowance.** Server-side on every route, tested with a second Writer.
 - **Share links.** A token is the only key to its page: 128 random bits from the Worker's `crypto`, never listed. Its routes need no session, are rate limited per IP, and answer 404 for a dead token. They return the published Story or the shared Template and the Owner's Pen name, never an ID, an email, or a Google name. With headings off, no Node name leaves the server. The page asks not to be indexed and is never cached.
 - **Input.** Body size is checked before parsing; core parsers reject unknown keys, bad numbers, and Trees past the Node or Level caps. Node text renders through the editor, or as plain text on a Share link's page; no `dangerouslySetInnerHTML`.
+- **Achievements.** The server's clock is the only source of time: a browser's claim can lower a credit, never raise it. Typed words are the browser's count, capped by credited time, so a script that types as slowly as a person is credited like one. Hidden achievements are stored only in D1 and sent only to their holders; the repository shows which counts exist, never a hidden name, number, Tier, or picture. A found picture is two path strings drawn as SVG paths.
 - **Webhooks.** Body capped at 1 MB, raw-body signature, dedupe on event ID, state fetched fresh, and only Subscriptions whose metadata names this origin. Production uses a live key; Previews and local use the sandbox key.
 - **Test keys.** Turnstile uses Cloudflare's test keys on local hosts only. Local hosts capture mail when `RESEND_API_KEY` is unset; deployed hosts fail on a missing secret.
 - **Hosts.** Production answers only on its own origin; its old versions' URLs get 404.

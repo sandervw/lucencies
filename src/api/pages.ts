@@ -21,6 +21,7 @@ const PAGES: Readonly<Record<string, Page>> = {
   "/forgot-password": unlistedPage("Forgot password"),
   "/reset-password": unlistedPage("Reset password"),
   "/account": unlistedPage("Account"),
+  "/achievements": unlistedPage("Achievements"),
   "/stories": unlistedPage("Stories"),
   "/archive": unlistedPage("Archive"),
   "/templates": unlistedPage("Templates"),

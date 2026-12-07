@@ -8,6 +8,7 @@ import { DragHandle, Icon, useCarriedClass } from "../frame/index";
 
 import { focusAddress } from "./focus";
 import { NameField, TextField, WordLimitField, WordWeightField } from "./NodeFields";
+import { StoryBadges } from "./StoryBadges";
 import { TallyMarks } from "./TallyMarks";
 import type { NodeActions } from "./use-tree-editor";
 
@@ -63,11 +64,12 @@ export const FocusedNode = ({ place, actions, intro, children }: FocusedNodeProp
           <Icon name="back" />
         </a>
         <DragHandle label={`Drag ${node.name}`} cardId={node.id} drag={drag} />
-        <NameField node={node} edit={actions.edit} />
+        <NameField node={node} edit={actions.edit} writing={actions.writing} />
         <span className="card-description">{typeOf(actions.tree, place)}</span>
         {tally === undefined ? null : <TallyMarks node={node} tally={tally} edit={actions.edit} />}
       </div>
       <TextField node={node} actions={actions} />
+      {isRoot(place) && actions.writing !== undefined ? <StoryBadges badges={actions.writing.badges} /> : null}
       <NumberField place={place} actions={actions} />
       {children}
     </section>

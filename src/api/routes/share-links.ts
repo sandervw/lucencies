@@ -3,9 +3,11 @@
 import { Hono } from "hono";
 
 import { PEN_NAME_NEEDED, SHARE_LINK_CAP_REFUSAL, mayAddShareLink, mayShare } from "../../core/accounts/index";
+import { templateShared } from "../../core/achievements/index";
 import { headingsSchema, publishedStoryOf, type Headings, type Tree } from "../../core/trees/index";
 import { NOT_FOUND, apiError, type ApiErrorBody } from "../api-error";
 import type { AppEnvironment } from "../app-environment";
+import { earn, earnFromPublish, earnerOf, type Earner } from "../earning";
 import { storePublished } from "../guards/ceilings";
 import { capBodySize, parseBody } from "../guards/request-body";
 import { requireWriter } from "../guards/session";
@@ -66,6 +68,24 @@ async function publish(owner: OwnerScope, story: Tree, linked: Readonly<{ token:
   return storePublished(owner.ownerId, owner.database, publishing);
 }
 
+// Share the Template; a link that is new counts for its Writer.
+async function share(earner: Earner, treeId: string, token: string): Promise<undefined> {
+  const isNew = await shareTemplate(earner.writerId, earner.database, { treeId, token, now: earner.now });
+  if (isNew) {
+    await earn(earner, templateShared);
+  }
+  return undefined;
+}
+
+// Publish the Story; a refusal earns nothing.
+async function publishAndEarn(earner: Earner, story: Tree, linked: Readonly<{ token: string; headings: Headings }>) {
+  const refusal = await publish({ ownerId: earner.writerId, database: earner.database }, story, linked);
+  if (refusal === undefined) {
+    await earnFromPublish(earner, story.id);
+  }
+  return refusal;
+}
+
 /** Routes mounted at /api/share-links. */
 export const shareLinkRoutes = new Hono<AppEnvironment>()
   .use(requireWriter)
@@ -89,10 +109,11 @@ export const shareLinkRoutes = new Hono<AppEnvironment>()
     if (typeof token !== "string") {
       return context.json(token, 409);
     }
+    const earner = earnerOf(context);
     const refusal =
       body === undefined
-        ? await shareTemplate(owner.ownerId, owner.database, { treeId, token, now: Date.now() })
-        : await publish(owner, tree, { token, headings: body.value });
+        ? await share(earner, treeId, token)
+        : await publishAndEarn(earner, tree, { token, headings: body.value });
     if (refusal !== undefined) {
       return context.json(refusal, 422);
     }

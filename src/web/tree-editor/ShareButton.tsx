@@ -9,6 +9,7 @@ import {
 } from "../../core/accounts/index";
 import { TREE_KIND_NAMES, hasChangedSincePublished, type ShareLink, type Tree } from "../../core/trees/index";
 import { useAccount, useShareLinks, type Account, type ShareLinks } from "../api-client/index";
+import { useNotices } from "../frame/index";
 
 import { Dialog, type ShareDialogProps } from "./share-dialog-parts";
 import { PublishDialog, PublishedDialog } from "./StoryShareDialogs";
@@ -134,12 +135,21 @@ interface ShareButtonProps {
   readonly tree: Tree;
   /** True while an Edit is on its way to the server. */
   readonly isSaving: boolean;
+  /** Called after the Share link changes. */
+  readonly onShareChanged: () => void;
 }
 
 /** Publish for a Story, Share for a Template, and their dialogs. */
-export const ShareButton = ({ tree, isSaving }: ShareButtonProps) => {
+export const ShareButton = ({ tree, isSaving, onShareChanged }: ShareButtonProps) => {
   const { account } = useAccount();
   const { shareLinks, reload } = useShareLinks();
+  const { refresh } = useNotices();
+  // Publishing and sharing may earn achievements and badges.
+  const changed = () => {
+    reload();
+    refresh();
+    onShareChanged();
+  };
   const [isOpen, setOpen] = useState(false);
   const wasSaving = useRef(false);
 
@@ -158,7 +168,7 @@ export const ShareButton = ({ tree, isSaving }: ShareButtonProps) => {
       <button className="btn" type="button" onClick={() => setOpen(true)}>
         {labelFor(tree, link)}
       </button>
-      {isOpen ? <OpenDialog tree={tree} facts={facts} onChanged={reload} onClose={() => setOpen(false)} /> : null}
+      {isOpen ? <OpenDialog tree={tree} facts={facts} onChanged={changed} onClose={() => setOpen(false)} /> : null}
     </>
   );
 };

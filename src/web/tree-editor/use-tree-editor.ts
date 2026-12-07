@@ -4,9 +4,15 @@ import { useCallback, useEffect, useRef, useState } from "react";
 
 import { ApiError, describeProblem, getMe, getTree, sendEdit, sendTemplateAdd } from "../api-client/index";
 import { allowanceRefusalFor, canUpgradeFrom, fitsAllowance, type Plan } from "../../core/accounts/index";
+import type { WritingBeat } from "../../core/achievements/index";
 import { applyEdit, wordCountOf, type Edit, type Tally, type TemplateAdd, type Tree } from "../../core/trees/index";
+import { useNotices } from "../frame/index";
+
+import { useWritingCredit, type StoryWriting, type WritingCredit } from "./use-writing-credit";
 
 const SAVE_PAUSE_MILLISECONDS = 800;
+// Keys with no pause still save this often.
+const LONGEST_HOLD_MILLISECONDS = 5000;
 const SAVE_FAILURE = "Couldn't save. Your last change was undone.";
 const RELOADING = "Still loading. Try again in a moment.";
 
@@ -56,6 +62,8 @@ export interface NodeActions {
   readonly saveText: () => void;
   /** A Story's Tallies by Node ID; a Template has none. */
   readonly tallies: ReadonlyMap<string, Tally> | undefined;
+  /** A Story's typing and badges; a Template and the Sample track none. */
+  readonly writing?: StoryWriting;
 }
 
 /** The editor's state and the ways to change its Tree. */
@@ -68,10 +76,14 @@ export type TreeEditor = Readonly<{
   addFromTemplate: AddFromTemplate;
   /** Send typed text; resolves once every request has answered. */
   settle: () => Promise<void>;
+  writing: WritingCredit;
 }>;
 
-// Text typed into one Node and not yet sent.
-type HeldText = Readonly<{ nodeId: string; text: string; timer: number }>;
+// Text typed into one Node and not yet sent, held since heldSince.
+type HeldText = Readonly<{ nodeId: string; text: string; timer: number; heldSince: number }>;
+
+// The Edits whose save may carry a beat.
+const carriesBeat = (change: Edit): boolean => change.type === "setText" || change.type === "rename";
 
 const whenReady = (change: (ready: Ready) => EditorState) => (state: EditorState) =>
   state.status === "ready" ? change(state) : state;
@@ -87,6 +99,8 @@ export const useTreeEditor = (treeId: string): TreeEditor => {
   const heldText = useRef<HeldText>(undefined);
   const loadCount = useRef(0);
   const startedLoads = useRef(0);
+  const writing = useWritingCredit(treeId);
+  const { refresh } = useNotices();
 
   const load = useCallback(
     async (problem: Problem | undefined) => {
@@ -127,15 +141,23 @@ export const useTreeEditor = (treeId: string): TreeEditor => {
     [load],
   );
 
-  const saveText = useCallback(() => {
-    const held = heldText.current;
-    if (held === undefined) return;
-    window.clearTimeout(held.timer);
-    heldText.current = undefined;
-    queue(() => sendEdit(treeId, { type: "setText", nodeId: held.nodeId, text: held.text }), SAVE_FAILURE);
-    // The queued request now counts in place of the held text.
-    setUnsavedCount((count) => count - 1);
-  }, [treeId, queue]);
+  // Send the held text with the beat beatOf takes.
+  const sendHeld = useCallback(
+    (beatOf: () => WritingBeat | undefined) => {
+      const held = heldText.current;
+      if (held === undefined) return;
+      window.clearTimeout(held.timer);
+      heldText.current = undefined;
+      const change: Edit = { type: "setText", nodeId: held.nodeId, text: held.text };
+      const beat = beatOf();
+      queue(() => sendEdit(treeId, change, beat).then(writing.credit), SAVE_FAILURE);
+      // The queued request now counts in place of the held text.
+      setUnsavedCount((count) => count - 1);
+    },
+    [treeId, queue, writing.credit],
+  );
+
+  const saveText = useCallback(() => sendHeld(writing.beatAfterPause), [sendHeld, writing.beatAfterPause]);
 
   // Returns why the change did not apply, if it did not.
   const applyToCopy = useCallback((change: Edit): Problem | undefined => {
@@ -164,10 +186,11 @@ export const useTreeEditor = (treeId: string): TreeEditor => {
         setState(whenReady((ready) => ({ ...ready, problem })));
         return false;
       }
-      queue(() => sendEdit(treeId, change), SAVE_FAILURE);
+      const beat = carriesBeat(change) ? writing.beatAfterPause() : undefined;
+      queue(() => sendEdit(treeId, change, beat).then(writing.credit), SAVE_FAILURE);
       return true;
     },
-    [treeId, queue, saveText, applyToCopy],
+    [treeId, queue, saveText, applyToCopy, writing],
   );
 
   const writeText = useCallback<WriteText>(
@@ -176,12 +199,16 @@ export const useTreeEditor = (treeId: string): TreeEditor => {
       const problem = applyToCopy({ type: "setText", nodeId, text });
       if (problem !== undefined) return problem;
       // Each keystroke restarts the pause; one request sends the text.
-      if (heldText.current === undefined) setUnsavedCount((count) => count + 1);
-      else window.clearTimeout(heldText.current.timer);
-      heldText.current = { nodeId, text, timer: window.setTimeout(saveText, SAVE_PAUSE_MILLISECONDS) };
+      const held = heldText.current;
+      if (held === undefined) setUnsavedCount((count) => count + 1);
+      else window.clearTimeout(held.timer);
+      const now = performance.now();
+      const heldSince = held?.heldSince ?? now;
+      heldText.current = { nodeId, text, heldSince, timer: window.setTimeout(saveText, SAVE_PAUSE_MILLISECONDS) };
+      if (now - heldSince >= LONGEST_HOLD_MILLISECONDS) sendHeld(writing.beatWhileTyping);
       return undefined;
     },
-    [saveText, applyToCopy],
+    [saveText, sendHeld, applyToCopy, writing.beatWhileTyping],
   );
 
   const addFromTemplate = useCallback<AddFromTemplate>(
@@ -191,11 +218,12 @@ export const useTreeEditor = (treeId: string): TreeEditor => {
       newestTree.current = undefined;
       const copyThenLoad = async () => {
         await sendTemplateAdd(treeId, add);
+        refresh();
         await load(undefined);
       };
       queue(copyThenLoad, "Couldn't add the Template. Try again.");
     },
-    [treeId, load, queue, saveText],
+    [treeId, load, queue, saveText, refresh],
   );
 
   const settle = useCallback(() => {
@@ -203,5 +231,5 @@ export const useTreeEditor = (treeId: string): TreeEditor => {
     return sending.current;
   }, [saveText]);
 
-  return { state, isSaving: unsavedCount > 0, edit, writeText, saveText, addFromTemplate, settle };
+  return { state, isSaving: unsavedCount > 0, edit, writeText, saveText, addFromTemplate, settle, writing };
 };

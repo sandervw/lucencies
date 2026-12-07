@@ -1,8 +1,8 @@
 // Architecture rules from docs/architecture.md sections 1 and 6.
 
-const CONTEXTS = ["trees", "accounts"];
+const CONTEXTS = ["trees", "accounts", "achievements"];
 const SHELLS = ["api", "db", "web"];
-const WEB_SCREENS = ["landing", "lists", "tree-editor", "account", "pricing", "legal", "read"];
+const WEB_SCREENS = ["landing", "lists", "tree-editor", "account", "achievements", "pricing", "legal", "read"];
 const WEB_SUPPORT = ["api-client", "frame"];
 const WEB_FOLDERS = [...WEB_SCREENS, ...WEB_SUPPORT];
 const GRAB_BAG_NAMES = ["utils", "helpers", "manager", "data", "common", "shared", "misc"];
@@ -50,7 +50,7 @@ module.exports = {
     },
     ...forbidPeerEdges({
       name: "contexts-never-import-each-other",
-      comment: "Neither context imports the other; a shell calls them in turn.",
+      comment: "No context imports another; a shell calls them in turn.",
       folderOf: (context) => `src/core/${context}/`,
       members: CONTEXTS,
       allowedEdges: {},

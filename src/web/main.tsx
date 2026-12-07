@@ -2,6 +2,7 @@ import { StrictMode } from "react";
 import type { ReactElement } from "react";
 import { createRoot, hydrateRoot } from "react-dom/client";
 
+import { AchievementsPage } from "./achievements/AchievementsPage";
 import { AccountPage, CheckEmailPage, EmailVerifiedPage, ForgotPasswordPage, LoginPage, ResetPasswordPage, SignupPage } from "./account/index";
 import { NotFoundPage, drawCutouts } from "./frame/index";
 import { LandingIntro, LandingOutro, LandingPage } from "./landing/LandingPage";
@@ -26,6 +27,7 @@ const SCREENS: Readonly<Record<string, () => ReactElement>> = {
   "/privacy": () => <PrivacyPage />,
   "/pricing": () => <PricingPage />,
   "/account": () => <AccountPage />,
+  "/achievements": () => <AchievementsPage />,
   "/signup": () => <SignupPage />,
   "/check-email": () => <CheckEmailPage />,
   "/email-verified": () => <EmailVerifiedPage />,

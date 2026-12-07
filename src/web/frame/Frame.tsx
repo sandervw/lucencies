@@ -5,6 +5,7 @@ import { describeProblem, logOut, useSession } from "../api-client/index";
 import type { Session } from "../api-client/index";
 
 import { Icon } from "./icons";
+import { NoticesProvider, useNoticeMark } from "./Notices";
 import { Searchbar } from "./Searchbar";
 import { ThemeToggle } from "./ThemeToggle";
 
@@ -14,13 +15,26 @@ const sectionOf = (path: string): string => `/${path.split("/")[1] ?? ""}`;
 interface NavLinkProps {
   readonly href: string;
   readonly children: string;
+  /** Extra classes, like the mark of an unseen achievement. */
+  readonly className?: string;
 }
 
 // A section's link, marked when its page or list shows.
-const NavLink = ({ href, children }: NavLinkProps) => (
-  <a className="link" href={href} aria-current={sectionOf(window.location.pathname) === href ? "page" : undefined}>
+const NavLink = ({ href, children, className = "" }: NavLinkProps) => (
+  <a
+    className={`link${className}`}
+    href={href}
+    aria-current={sectionOf(window.location.pathname) === href ? "page" : undefined}
+  >
     {children}
   </a>
+);
+
+// Marked while a new achievement's notice waits or shows.
+const AchievementsLink = () => (
+  <NavLink href="/achievements" className={useNoticeMark() ? " marked" : ""}>
+    Achievements
+  </NavLink>
 );
 
 /** The left sidebar: a Writer's sections, then a screen's own tools. */
@@ -31,6 +45,7 @@ export const LeftSidebar = ({ children }: { readonly children?: ReactNode }) => 
       <NavLink href="/templates">Templates</NavLink>
       <NavLink href="/archive">Archive</NavLink>
       <NavLink href="/account">Account</NavLink>
+      <AchievementsLink />
     </nav>
     {children}
   </aside>
@@ -136,7 +151,7 @@ export const WriterPage = ({ children }: { readonly children: ReactNode }) => {
   }, [session.status]);
   return (
     <Frame session={session}>
-      {session.status === "signed-in" ? children : null}
+      {session.status === "signed-in" ? <NoticesProvider>{children}</NoticesProvider> : null}
       {session.status === "failed" ? <LoadFailed /> : null}
     </Frame>
   );

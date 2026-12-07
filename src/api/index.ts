@@ -7,6 +7,7 @@ import { googleKeysFor } from "./auth/google";
 import { isProductionHost } from "./hosts";
 import { limitByAddress } from "./guards/client-address";
 import { servePage, serveSharedPage, sitemap } from "./pages";
+import { achievementRoutes } from "./routes/achievements";
 import { authRoutes } from "./routes/auth";
 import { billingRoutes } from "./routes/billing";
 import { localMailRoutes } from "./routes/local-mail";
@@ -68,6 +69,7 @@ app.route("/api/me", meRoutes);
 app.route("/api/trees", treeRoutes);
 app.route("/api/share-links", shareLinkRoutes);
 app.route("/api/read", readRoutes);
+app.route("/api/achievements", achievementRoutes);
 app.route("/api/billing", billingRoutes);
 app.route("/api/webhooks/stripe", stripeWebhookRoutes);
 

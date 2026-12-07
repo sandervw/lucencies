@@ -12,7 +12,7 @@ Current state and next work. Rewrite this file (`.claude/skills/handoff/SKILL.md
 - Accounts (#7), Templates (#8), Stories (#9), and export and import (#10) are live: Start and Add from Template, word limits with the hard stop, Done, the Archive, Story files, and Template files.
 - The landing page, Sample, Terms, Privacy (#11), Pricing, the Account page, billing, the Word allowance, and account deletion (#12) are live.
 - Sharing (#54) is live: a Writer with a Pen name publishes a Story or shares a Template at a Share link, `/read/<token>`, and the Account page lists the links.
-- Production is `https://lucencies.com` with the `lucencies` D1; Previews share the `lucencies-preview` D1. Both hold their secrets and all four migrations. `docs/deployment.md` describes both.
+- Production is `https://lucencies.com` with the `lucencies` D1; Previews share the `lucencies-preview` D1. Both hold their secrets and the first four migrations; the Preview D1 also holds the fifth, `0004_achievements`. `docs/deployment.md` describes both.
 - Mail sends from `mail.lucencies.com` through Resend, with the sending-only key `lucencies-worker`.
 - Billing in production runs on the live mode of the `Lucencies` Stripe account; Previews and local use its sandbox. `docs/deployment.md` lists what each holds.
 - A Writer's stored text stops at the Storage ceiling, 32 MB.
@@ -22,10 +22,13 @@ Current state and next work. Rewrite this file (`.claude/skills/handoff/SKILL.md
 
 ## Next
 
-Achievements (#55), on the `achievements` branch. The planning round is signed off: `docs/use-cases/achievements.md` holds the rules, the open list, and UC-72 to UC-93. The mockup round waits for the CEO's sign-off: `docs/mockups/achievements.html`, `story-badges.html`, and `read-badges.html`. Badges are traced flat shapes; an achievement's sits in a hand-cut hexagon. Build starts after that sign-off.
+Achievements (#55) is built on the `achievements` branch and waits on the CEO's yes for production. `docs/use-cases/achievements.md` holds the rules, the open list, and UC-72 to UC-93; `docs/mockups/achievements.html`, `story-badges.html`, and `read-badges.html` are the signed-off look.
 
-- The hidden achievements' draft is `C:\Users\Sander\Documents\lucencies-private\hidden-achievements.md`. Keep it out of the repository and GitHub; load it into the production D1 with the CEO's yes, then delete it.
-- The same folder holds the six badge sheets and `cut.py`, which cuts a sheet into the traced SVG symbols of `docs/mockups/badges.svg`.
+To ship, in order: apply migration `0004_achievements` to the production D1, merge the pull request, load the hidden list, then delete the private folder.
+
+- `C:\Users\Sander\Documents\lucencies-private\` holds the hidden list: `hidden-achievements.md`, its traced pictures, and `hidden-achievements.sql`, which loads all 14 into a D1's `hidden_achievements` table. Keep it out of the repository and GitHub.
+- The same folder holds the badge sheets and `cut.py`, which cuts a sheet into the traced SVG symbols of `src/web/frame/badges.svg`.
+- The Privacy page's new words wait for the CEO's read; the page promises account holders an email before a change that matters.
 
 ## Parked
 
@@ -43,6 +46,12 @@ Achievements (#55), on the `achievements` branch. The planning round is signed o
 - A user hook caps `CLAUDE.md` at 500 words, and a commit hook asks for a reread of every changed doc.
 - Every comment is 12 words or fewer; the edit hook counts them.
 - Every push to `main` deploys through Cloudflare Workers Builds; every other branch gets a Preview.
+- A Story's text or name save carries its Writing time and Typed words in the `x-writing-beat` header; the Worker's clock caps both.
+- A Writer's stats are one JSON row with a `version`; every change is a read, a core change, and a write that lands only if the version held.
+- A local host adds one hidden achievement in code, "Test secret"; the real ones live only in the `hidden_achievements` table.
+- A spec earns Typed words only at a person's pace: `pressSequentially` with a delay, different words, and a pause before reading the page.
+- A new page path needs its title in `src/api/pages.ts`.
+- `notices/seen` takes at most 90 ids.
 - `compatibility_date` cannot pass what the pinned `@cloudflare/vitest-plugin` runtime supports, or `npm test` fails to start.
 - After a change to `wrangler.jsonc` or a wrangler upgrade, run `npm run types` and commit `worker-configuration.d.ts`; `npm run typecheck` fails on a stale one.
 - A binding goes in `wrangler.jsonc` twice: at the top level and under `previews`.
