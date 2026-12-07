@@ -28,6 +28,7 @@ A card is carried by a drag, or by a tap on its grip. While it is carried, landi
 | Account deletion | [deletion.md](deletion.md) | UC-51, UC-52 |
 | Appearance and navigation | [appearance.md](appearance.md) | UC-53 to UC-56 |
 | Sharing | [sharing.md](sharing.md) | UC-58 to UC-71 |
+| Achievements | [achievements.md](achievements.md) | UC-72 to UC-93 |
 
 ## Testing on a local host
 
@@ -39,7 +40,9 @@ A card is carried by a drag, or by a tap on its grip. While it is carried, landi
 - The specs run at desktop width; UC-54 runs on a phone.
 - The editor's `main` carries `data-saving`; it is `false` once every change is stored.
 - Type into a leaf with a word limit key by key; a paste that passes the limit is refused whole.
+- Typed words are credited only at a person's pace; a spec that earns them types about four keys a second.
+- UC-93 runs only on a local host, which holds one hidden achievement, "Test secret", earned by starting three Stories.
 
 ## Not covered
 
-Integration tests cover what a tester cannot see: server-side ownership and allowance checks under concurrent saves, Stripe webhook handling, a Lapsed writer after the paid period ends, reading Trees and Template files of older Format versions, a Paid writer passing the free plan's Share link cap, and an account's deletion ending its Share links. The Terms and Privacy text is read by the CEO.
+Integration tests cover what a tester cannot see: server-side ownership and allowance checks under concurrent saves, Stripe webhook handling, a Lapsed writer after the paid period ends, reading Trees and Template files of older Format versions, a Paid writer passing the free plan's Share link cap, an account's deletion ending its Share links and likes, a browser that claims more Writing time, Typed words, or Reading time than the server's clock allows, and two tabs typing at once. The Terms and Privacy text is read by the CEO.
