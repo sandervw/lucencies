@@ -2,6 +2,8 @@
 
 # Verdicts are PR comments the CTO posts after a reviewer passes.
 # Only comments from the owner, members, and collaborators count.
+# A Simplicity or Architecture PASS holds while no code file changes.
+# A Security PASS must name the head commit.
 # Paths and suffixes come from the reviews block of .claude/project.json.
 # Fails closed: any error blocks the call with exit code 2.
 
@@ -43,14 +45,32 @@ def required_reviews(paths: list[str], settings: ReviewSettings) -> list[str]:
     return reviews
 
 
-def missing_reviews(required: list[str], comments: list[str], head: str) -> list[str]:
-    """List required reviews with no PASS comment for this head commit."""
-    short_head = head[:7]
-    return [
-        review
-        for review in required
-        if not any(f"{review} review: PASS ({short_head})" in comment for comment in comments)
-    ]
+def passed_commits(review: str, comments: list[str]) -> list[str]:
+    """List the short commits this review's PASS comments name."""
+    verdict = re.compile(rf"{review} review: PASS \(([0-9a-f]{{7}})\)")
+    return [commit for comment in comments for commit in verdict.findall(comment)]
+
+
+def has_same_code(commit: str, head: str, settings: ReviewSettings) -> bool:
+    """Say whether no code file differs between a commit and the head."""
+    diff = subprocess.run(
+        ["git", "diff", "--name-only", commit, head],
+        capture_output=True,
+        text=True,
+        encoding="utf-8",
+        check=False,
+    )
+    if diff.returncode != 0:
+        return False
+    return not any(path.endswith(settings.code_suffixes) for path in diff.stdout.splitlines())
+
+
+def is_covered(review: str, comments: list[str], head: str, settings: ReviewSettings) -> bool:
+    """Say whether a PASS comment of this review covers the head commit."""
+    commits = passed_commits(review, comments)
+    if head[:7] in commits:
+        return True
+    return review != "Security" and any(has_same_code(commit, head, settings) for commit in commits)
 
 
 def target_in(rest: str) -> str | None:
@@ -79,7 +99,12 @@ def merge_problem(command: str) -> str | None:
         for comment in details["comments"]
         if comment["authorAssociation"] in TRUSTED_AUTHORS
     ]
-    missing = missing_reviews(required_reviews(paths, review_settings()), comments, head)
+    settings = review_settings()
+    missing = [
+        review
+        for review in required_reviews(paths, settings)
+        if not is_covered(review, comments, head, settings)
+    ]
     if not missing:
         return None
     names = " and ".join(f"{review.lower()}-reviewer" for review in missing)
