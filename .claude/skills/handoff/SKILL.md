@@ -36,7 +36,7 @@ Nothing is queued; the CEO names the next work.
 
 ## Gotchas
 
-- `gh pr merge` is blocked by `.claude/hooks/require_reviews.py` until the review PASS comments name the head commit. Re-review after every push.
+- `gh pr merge` is blocked by `.claude/hooks/require_reviews.py` until the review PASS comments cover the head commit. A Simplicity or Architecture PASS holds while no code file changes; a Security PASS names the head commit.
 - An unquoted `: ` in an agent `description` breaks loading. Agent, skill, and hook changes need a session restart.
 - The blackbox-tester runs only what `.claude/project.json` allows. Escape backslashes in its `safeFlags` regexes as `\\`.
 - A user hook caps `CLAUDE.md` at 500 words, and a commit hook asks for a reread of every changed doc.
