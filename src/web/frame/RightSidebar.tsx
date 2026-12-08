@@ -96,7 +96,7 @@ interface RightSidebarProps extends CreateCardProps {
 export const RightSidebar = ({ shelf, ...create }: RightSidebarProps) => {
   const fade = useShelfFade();
   return (
-    <aside className={`sidebar-wide${fade.isFading ? " fading" : ""}`} style={fade.style}>
+    <aside className={`sidebar-wide${fade.isFading ? " fading" : ""}`}>
       <CreateCard {...create} />
       <ul className="list" aria-label="Shelf" ref={fade.list} onScroll={fade.onScroll}>
         {shelf.map((templateNode) => (

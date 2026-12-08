@@ -1,61 +1,43 @@
-// The Shelf shows three cards; the fourth fades out, hinting at more.
+// The Shelf fills its column; hidden cards below fade it out.
 
 import { useEffect, useRef, useState } from "react";
-import type { CSSProperties, RefObject } from "react";
+import type { RefObject } from "react";
 
-const SHOWN = 3;
-// How much of the fourth card shows, fading out.
-const PEEK = 0.6;
-
-/** What the Shelf takes to show three cards and fade. */
+/** What the Shelf takes to fade while cards hide below. */
 export interface ShelfFade {
   readonly list: RefObject<HTMLUListElement | null>;
-  /** The cut and the fade's length, set on the sidebar. */
-  readonly style: CSSProperties | undefined;
   readonly isFading: boolean;
   readonly onScroll: () => void;
 }
 
-const isAtEndOf = (element: HTMLElement): boolean => element.scrollTop + element.clientHeight >= element.scrollHeight - 2;
+const hidesBelow = (element: HTMLElement): boolean =>
+  element.scrollTop + element.clientHeight < element.scrollHeight - 2;
 
-/** Cut the Shelf after three cards; fade until scrolled to its end. */
+/** Fade the Shelf while cards hide below its bottom edge. */
 export function useShelfFade(): ShelfFade {
   const list = useRef<HTMLUListElement>(null);
-  const [style, setStyle] = useState<CSSProperties>();
-  const [isAtEnd, setIsAtEnd] = useState(true);
+  const [isFading, setIsFading] = useState(false);
   const onScroll = () => {
-    if (list.current !== null) setIsAtEnd(isAtEndOf(list.current));
+    if (list.current !== null) setIsFading(hidesBelow(list.current));
   };
   useEffect(() => {
     const element = list.current;
     if (element === null) return undefined;
-    const measure = () => {
-      const cards = [...element.children].filter((item) => item instanceof HTMLElement);
-      const [first, peeking] = [cards[0], cards[SHOWN]];
-      setIsAtEnd(isAtEndOf(element));
-      // Three cards or fewer all show.
-      if (first === undefined || peeking === undefined) {
-        setStyle(undefined);
-        return;
-      }
-      const peek = peeking.offsetHeight * PEEK;
-      const height = peeking.offsetTop - first.offsetTop + peek;
-      setStyle({ "--shelf-height": `${height}px`, "--fade": `${peek}px` } as CSSProperties);
-    };
-    // Cards arrive, leave, and open; each changes the cut.
+    const measure = () => setIsFading(hidesBelow(element));
+    // The Shelf or a card resizes, or cards arrive and leave.
     const sizes = new ResizeObserver(measure);
-    const watchCards = () => [...element.children].forEach((item) => sizes.observe(item));
+    const watchAll = () => [element, ...element.children].forEach((item) => sizes.observe(item));
     const arrivals = new MutationObserver(() => {
-      watchCards();
+      watchAll();
       measure();
     });
     arrivals.observe(element, { childList: true });
-    watchCards();
+    watchAll();
     measure();
     return () => {
       sizes.disconnect();
       arrivals.disconnect();
     };
   }, []);
-  return { list, style, isFading: style !== undefined && !isAtEnd, onScroll };
+  return { list, isFading, onScroll };
 }
