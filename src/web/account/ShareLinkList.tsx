@@ -28,7 +28,7 @@ const ShareLinkRow = ({ link, onEnd }: ShareLinkRowProps) => (
       {link.name}
     </a>
     <span className="page-meta flex-child-center">{kindAndDate(link)}</span>
-    <button className="btn-danger" type="button" onClick={onEnd}>
+    <button className="button-danger" type="button" onClick={onEnd}>
       {link.kind === "story" ? "Unpublish" : "Stop sharing"}
     </button>
   </li>

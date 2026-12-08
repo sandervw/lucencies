@@ -144,7 +144,6 @@ src/
     frame/              top bar, search, theme toggle, carrying, landing spots, archive area, bin, both sidebars, Turnstile, icons, cut-outs, badges, notices
     backgrounds/        the painting behind every screen, one per theme, and its middle for tall screens
     fonts/              Poppins and Grandstander, served from this site
-    sparse.css          the only stylesheet
   api/                  Hono entry, routes/, guards/, stores/, auth/
   db/                   schema.ts, auth-schema.ts
 migrations/             Drizzle SQL
@@ -159,6 +158,8 @@ wrangler.jsonc  vite.config.ts  vitest.config.ts  drizzle.config.ts
 ```
 
 Each `src/api/stores/` function takes the Owner's `ownerId` or, for a Writer's own rows, the `writerId` first. The exceptions are `stores/shared-pages.ts` and `stores/share-link-marks.ts`: their functions take a Share link's token first and return only what that link shows. A screen imports only itself, `api-client/`, `frame/`, and core, and holds no business rules.
+
+**Stylesheets** are code. A component's stylesheet sits beside it, named after it, and only that component imports it. A class two or more components render is a part: frame's parts (theme, fonts, elements, layout, columns, pages, cards, buttons, fields, modals, navbar, story badges) load once from `main.tsx`; a screen's parts load from its page. No stylesheet imports another, and no two set the same property on one element at equal specificity. `cutouts.css` holds each cut-out's two colours beside `cutouts.ts`.
 
 ## 7. Security
 

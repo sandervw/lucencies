@@ -1,6 +1,8 @@
-// The app's icons: flat accent shapes that sparse.css outlines in ink.
+// The app's icons: flat accent shapes that icons.css outlines in ink.
 
 import type { ReactNode } from "react";
+
+import "./icons.css";
 
 // A line inked onto a shape, never filled.
 const inked = (path: string): ReactNode => <path d={path} fill="none" />;

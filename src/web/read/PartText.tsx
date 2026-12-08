@@ -1,5 +1,6 @@
 import { countBlockWords, type Block, type PublishedPart } from "../../core/trees/index";
 import { BlockView, readingBlocksOf } from "../frame/index";
+import "./PartText.css";
 
 const HEADINGS = ["h2", "h3", "h4", "h5", "h6"] as const;
 

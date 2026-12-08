@@ -1,0 +1,31 @@
+/* Each cut-out's two colours; cutouts.ts reads them to paint it */
+.container,
+.button,
+.button-plain,
+.button-danger,
+.modal,
+.searchbar-results,
+.landing,
+.seam {
+  --cut-ink: var(--color-ink);
+  --cut-paint: var(--color-cel);
+  border: none;
+  background: center / var(--percent-100) var(--percent-100) no-repeat;
+}
+
+.button,
+.over {
+  --cut-paint: var(--color-accent);
+}
+
+.button-danger,
+.trash-zone {
+  --cut-ink: var(--color-danger);
+}
+
+/* A landing spot is dotted until a card is over it */
+.landing:not(.over),
+.seam:not(.over) {
+  --cut-ink: var(--color-accent);
+  --cut-line: dotted;
+}

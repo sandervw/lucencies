@@ -1,0 +1,40 @@
+/* How a screen's pieces line up: rows, columns, gaps, bare lists */
+.display-flex,
+.display-flex-column,
+.display-flex-center {
+  display: flex;
+}
+
+.display-flex-column {
+  flex-direction: column;
+}
+
+.display-flex-center {
+  justify-content: space-evenly;
+  align-items: center;
+}
+
+.display-none {
+  display: none;
+}
+
+.flex-child-grow {
+  flex: 1;
+}
+
+.flex-child-center {
+  align-self: center;
+}
+
+.gap-small {
+  gap: var(--small);
+}
+
+.gap-medium {
+  gap: var(--medium);
+}
+
+.list {
+  list-style: none;
+  padding: 0;
+}

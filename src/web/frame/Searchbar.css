@@ -1,0 +1,32 @@
+/* The top bar's search: a field, and the trees it finds */
+.searchbar {
+  position: relative;
+  flex: 1;
+}
+
+.searchbar-field {
+  position: relative;
+  z-index: var(--layer-navbar);
+}
+
+.searchbar-input {
+  width: var(--percent-100);
+}
+
+/* The results float over the screen, as wide as what they list */
+.searchbar-results {
+  position: absolute;
+  z-index: var(--layer-hoverable);
+  min-width: var(--percent-100);
+  padding: var(--large);
+  overflow: hidden;
+  transition: var(--transition-fast);
+}
+
+.searchbar-results .link {
+  white-space: nowrap;
+}
+
+.searchbar-result {
+  padding: var(--small) var(--medium);
+}

@@ -27,13 +27,13 @@ function labelFor(tree: Tree, link: ShareLink | undefined): string {
 }
 
 const AccountLink = () => (
-  <a className="btn" href="/account">
+  <a className="button" href="/account">
     Go to Account
   </a>
 );
 
 const CancelButton = ({ onClose }: { readonly onClose: () => void }) => (
-  <button className="btn-plain" type="button" autoFocus onClick={onClose}>
+  <button className="button-plain" type="button" autoFocus onClick={onClose}>
     Cancel
   </button>
 );
@@ -67,7 +67,7 @@ const CapDialog = ({ links, onClose }: CapDialogProps) => (
     </ul>
     <div className="display-flex gap-medium">
       <AccountLink />
-      <a className="btn" href="/pricing">
+      <a className="button" href="/pricing">
         Upgrade
       </a>
       <CancelButton onClose={onClose} />
@@ -165,7 +165,7 @@ export const ShareButton = ({ tree, isSaving, onShareChanged }: ShareButtonProps
 
   return (
     <>
-      <button className="btn" type="button" onClick={() => setOpen(true)}>
+      <button className="button" type="button" onClick={() => setOpen(true)}>
         {labelFor(tree, link)}
       </button>
       {isOpen ? <OpenDialog tree={tree} facts={facts} onChanged={changed} onClose={() => setOpen(false)} /> : null}

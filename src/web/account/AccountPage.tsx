@@ -29,7 +29,7 @@ const planText = (meResponse: MeResponse): string => {
 const PlanAction = ({ meResponse, onProblem }: { readonly meResponse: MeResponse; readonly onProblem: (text: string) => void }) => {
   if (canUpgradeFrom(meResponse.plan)) {
     return (
-      <a className="btn" href="/pricing">
+      <a className="button" href="/pricing">
         Upgrade
       </a>
     );
@@ -37,7 +37,7 @@ const PlanAction = ({ meResponse, onProblem }: { readonly meResponse: MeResponse
   const manage = () =>
     openBillingPortal().catch((error: unknown) => onProblem(describeProblem(error, "Couldn't open billing. Try again.")));
   return (
-    <button className="btn" type="button" onClick={manage}>
+    <button className="button" type="button" onClick={manage}>
       Manage billing
     </button>
   );
@@ -66,7 +66,7 @@ const AccountFacts = ({ meResponse, onSaved }: AccountFactsProps) => {
       {problem === undefined ? null : <p role="alert">{problem}</p>}
       <div className="display-flex gap-medium">
         <PlanAction meResponse={meResponse} onProblem={setProblem} />
-        <button className="btn-danger" type="button" onClick={() => setDeleting(true)}>
+        <button className="button-danger" type="button" onClick={() => setDeleting(true)}>
           Delete account
         </button>
       </div>

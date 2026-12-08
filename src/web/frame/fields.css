@@ -1,0 +1,67 @@
+/* Fields: one-line inputs, names on cards, and Node text boxes */
+.input,
+.input-center,
+.input-stretch,
+.text-box {
+  min-width: 0;
+  padding: var(--small) var(--medium);
+  border: none;
+  border-radius: var(--small);
+  background-color: var(--color-field);
+  font-size: var(--text-medium);
+  line-height: var(--line-height-normal);
+  transition: var(--transition-fast);
+  outline: none;
+}
+
+.input-center {
+  text-align: center;
+}
+
+/* A name: written straight onto its card */
+.input-stretch {
+  flex: 1;
+  padding: 0;
+  background-color: transparent;
+  font-family: var(--font-lettering);
+  font-weight: var(--weight-heavy);
+  font-size: var(--text-label);
+}
+
+.input:focus,
+.input-center:focus,
+.text-box:focus {
+  outline: var(--border-width) solid var(--color-accent);
+}
+
+/* A Node's text: as tall as its lines, up to its clamp */
+.text-box {
+  --padding-vertical: var(--small);
+  overflow: hidden;
+  overflow-wrap: break-word;
+  white-space: pre-wrap;
+}
+
+/* Read-only text sits straight on its card */
+.text-box.on-card {
+  --padding-vertical: 0px;
+  padding: 0;
+  background-color: transparent;
+  cursor: pointer;
+}
+
+.text-box,
+.text-box * {
+  user-select: text;
+}
+
+.text-box :is(ul, ol) {
+  padding-left: var(--large);
+}
+
+/* An empty editor shows its placeholder */
+.ProseMirror p.is-editor-empty:first-child::before {
+  content: attr(data-placeholder);
+  color: var(--color-muted);
+  pointer-events: none;
+}

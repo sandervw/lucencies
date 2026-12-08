@@ -44,7 +44,7 @@ export const ForgotPasswordPage = () => {
       <form className="display-flex-column gap-medium" onSubmit={submit}>
         <p>We&apos;ll email you a reset link.</p>
         <input
-          className="input font-medium"
+          className="input"
           type="email"
           aria-label="Email"
           placeholder="Email"
@@ -55,7 +55,7 @@ export const ForgotPasswordPage = () => {
         />
         {botCheck.box}
         {problem === undefined ? null : <p role="alert">{problem}</p>}
-        <button className="btn" type="submit" disabled={botCheck.token === undefined}>
+        <button className="button" type="submit" disabled={botCheck.token === undefined}>
           Send link
         </button>
         <a className="link" href="/login">
@@ -120,7 +120,7 @@ export const ResetPasswordPage = () => {
     <FormPage title="Reset password">
       <form className="display-flex-column gap-medium" onSubmit={submit}>
         <input
-          className="input font-medium"
+          className="input"
           type="password"
           aria-label="New password"
           placeholder="New password, 8 characters or more"
@@ -131,7 +131,7 @@ export const ResetPasswordPage = () => {
           onChange={(event) => setPassword(event.currentTarget.value)}
         />
         {problem === undefined ? null : <p role="alert">{problem}</p>}
-        <button className="btn" type="submit">
+        <button className="button" type="submit">
           Set password
         </button>
       </form>

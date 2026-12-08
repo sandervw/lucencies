@@ -7,6 +7,7 @@ import { ReadLayout } from "./ReadLayout";
 import { SharedTemplateView } from "./SharedTemplateView";
 import { StoryReader } from "./StoryReader";
 import { useShareLinkMarks } from "./use-share-link-marks";
+import "./ReadPage.css";
 
 type Loaded =
   | Readonly<{ status: "loading" }>
@@ -24,9 +25,9 @@ const loadFailure = (error: unknown): Loaded => {
 
 const DeadLink = () => (
   <main className="container">
-    <h1 className="page-title read-title">This link is no longer shared</h1>
+    <h1 className="read-title">This link is no longer shared</h1>
     <p>Its Writer unpublished it or stopped sharing it, or it never existed.</p>
-    <a className="btn" href="/">
+    <a className="button" href="/">
       See what Lucencies is
     </a>
   </main>

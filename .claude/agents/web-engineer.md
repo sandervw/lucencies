@@ -14,7 +14,7 @@ You are the web engineer for Lucencies: a Vite React SPA in TypeScript with TipT
 - Code lives in `src/web/`, one folder per screen. A screen imports only itself, `api-client/`, `frame/`, and core; `npm run check:architecture` enforces it.
 - Every rule about Trees, words, and Plans comes from `src/core/`. Change core only where the brief names the file.
 - `api-client/` holds the only `fetch` calls.
-- Reuse the styles in `src/web/sparse.css`.
+- Reuse frame's stylesheets; follow the stylesheet rules in `docs/architecture.md` section 6.
 - Keyboard reachable, visible focus, and a label on every control. Screenshot UI work at desktop and phone widths.
 - New visual design needs the CEO's yes.
 - Check React, TipTap, and dnd-kit APIs against current docs.

@@ -29,10 +29,10 @@ export const ShareTemplateDialog = ({ tree, penName, usedNote, onChanged, onClos
       <p className="page-meta">Search engines are asked not to list it. {usedNote}</p>
       <Problem text={problem} />
       <div className="display-flex gap-medium">
-        <button className="btn" type="button" autoFocus onClick={share}>
+        <button className="button" type="button" autoFocus onClick={share}>
           Share
         </button>
-        <button className="btn-plain" type="button" onClick={onClose}>
+        <button className="button-plain" type="button" onClick={onClose}>
           Cancel
         </button>
       </div>
@@ -67,10 +67,10 @@ export const SharedTemplateDialog = ({
       </p>
       <Problem text={problem} />
       <div className="display-flex gap-medium">
-        <button className="btn-danger" type="button" onClick={stopSharing}>
+        <button className="button-danger" type="button" onClick={stopSharing}>
           Stop sharing
         </button>
-        <button className="btn-plain" type="button" autoFocus onClick={onClose}>
+        <button className="button-plain" type="button" autoFocus onClick={onClose}>
           Close
         </button>
       </div>

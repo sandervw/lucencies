@@ -4,6 +4,7 @@ import type { ArchiveMove } from "../../core/trees/index";
 
 import { ARCHIVE_ID, ARCHIVE_LABELS, BIN_ID, useCarry } from "./Carry";
 import { Icon } from "./icons";
+import "./Bin.css";
 
 /** The bin; it shows only while something deletable is carried. */
 export const Bin = ({ isShown }: { readonly isShown: boolean }) => {

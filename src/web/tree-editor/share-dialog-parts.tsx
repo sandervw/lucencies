@@ -66,7 +66,7 @@ export const LinkRow = ({ token }: { readonly token: string }) => {
     <>
       <div className="display-flex gap-small">
         <input className="input flex-child-grow" aria-label="Share link" readOnly value={address} />
-        <button className="btn" type="button" onClick={copy}>
+        <button className="button" type="button" onClick={copy}>
           {copying === "copied" ? "Copied" : "Copy link"}
         </button>
       </div>

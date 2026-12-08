@@ -1,0 +1,8 @@
+/* A Leaf's word count: lit when full, red when over its limit */
+.card-description[data-fill="full"] {
+  color: var(--color-accent);
+}
+
+.card-description[data-fill="over"] {
+  color: var(--color-danger);
+}

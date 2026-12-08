@@ -1,0 +1,46 @@
+/* Landing spots: where a carried card may be placed */
+.landing,
+.seam {
+  position: relative;
+  z-index: var(--layer-base);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--small);
+  width: var(--percent-100);
+  min-height: calc(var(--extra-large) * 2);
+  padding: var(--medium);
+  cursor: pointer;
+}
+
+.landing span,
+.seam span {
+  font-family: var(--font-lettering);
+  font-weight: var(--weight-heavy);
+  font-size: var(--text-label);
+}
+
+.over span {
+  color: var(--color-ink);
+}
+
+.over svg {
+  fill: var(--color-cel);
+}
+
+/* With a pointer, a seam stays a dotted line until reached */
+@media (min-width: 40.01rem) {
+  .seam {
+    margin: calc(var(--small) * -1) 0;
+  }
+  .seam:not(.over) {
+    height: var(--medium);
+    min-height: 0;
+    padding: 0;
+    background: repeating-linear-gradient(90deg, var(--color-accent) 0 var(--medium), transparent var(--medium) var(--large))
+      center / var(--percent-100) var(--extra-small) no-repeat;
+  }
+  .seam:not(.over) > * {
+    display: none;
+  }
+}

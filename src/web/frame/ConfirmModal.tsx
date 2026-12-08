@@ -20,10 +20,10 @@ export const ConfirmModal = ({ question, confirmLabel, onConfirm, onCancel }: Co
       <div className="display-flex-column gap-medium">
         <p>{question}</p>
         <div className="display-flex-center">
-          <button className="btn-danger" type="button" onClick={onConfirm}>
+          <button className="button-danger" type="button" onClick={onConfirm}>
             {confirmLabel}
           </button>
-          <button className="btn" type="button" autoFocus onClick={onCancel}>
+          <button className="button" type="button" autoFocus onClick={onCancel}>
             Cancel
           </button>
         </div>

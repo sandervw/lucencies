@@ -1,0 +1,82 @@
+/* The top bar: wordmark, search, and links */
+.navbar {
+  padding: var(--medium) var(--large);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--medium);
+}
+
+.navbar-title {
+  display: flex;
+  align-items: center;
+  gap: var(--small);
+  font-family: var(--font-lettering);
+  font-weight: var(--weight-heavy);
+  font-size: var(--text-wordmark);
+  line-height: var(--line-height-tight);
+  color: var(--color-accent);
+  cursor: pointer;
+}
+
+.navbar-title svg {
+  width: var(--text-wordmark);
+  height: var(--text-wordmark);
+}
+
+.navbar-links {
+  display: flex;
+  align-items: center;
+  gap: var(--medium);
+}
+
+.navbar span {
+  font-family: var(--font-lettering);
+  font-weight: var(--weight-heavy);
+  font-size: var(--text-label);
+}
+
+/* A phone: wordmark, then links or search */
+@media (max-width: 40rem) {
+  .navbar {
+    padding: var(--large);
+    column-gap: var(--small);
+  }
+  .navbar .button {
+    padding: var(--medium);
+  }
+  .navbar-title {
+    flex: 1;
+    font-size: var(--extra-large);
+  }
+  .navbar-title svg {
+    width: var(--extra-large);
+    height: var(--extra-large);
+  }
+  .navbar-links {
+    display: contents;
+  }
+  .navbar::after {
+    content: "";
+    order: 1;
+    flex-basis: var(--percent-100);
+    margin-top: calc(var(--medium) * -1);
+  }
+  /* The theme switch ends the row of links or search */
+  .navbar .link,
+  .navbar a.button {
+    order: 2;
+  }
+  .navbar .searchbar,
+  .navbar .icon {
+    order: 3;
+  }
+  .navbar .icon {
+    margin-left: auto;
+  }
+  .navbar [role="alert"] {
+    order: 4;
+    flex-basis: var(--percent-100);
+  }
+}

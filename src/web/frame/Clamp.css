@@ -1,0 +1,75 @@
+/* Clamped text: so many lines, a faded last line, then "…" */
+.clamp {
+  --row: calc(var(--line-height-normal) * var(--text-medium));
+  position: relative;
+}
+
+.clamp.fill {
+  --rows: 10;
+}
+
+.clamp:not(.open) .text-box {
+  max-height: calc(var(--rows) * var(--row) + var(--padding-vertical) * 2);
+}
+
+.clamp.cut .text-box {
+  padding-bottom: 0;
+  max-height: calc(var(--rows) * var(--row) + var(--padding-vertical));
+  mask-image: linear-gradient(to bottom, black calc(100% - var(--row)), rgb(0 0 0 / 0.2));
+}
+
+.clamp-more {
+  --behind: color-mix(in srgb, var(--color-ink) 10%, var(--color-cel));
+  position: absolute;
+  right: var(--medium);
+  bottom: 0.2rem;
+  padding: 0 0 0 var(--extra-large);
+  border: none;
+  background: linear-gradient(to right, transparent, var(--behind) var(--extra-large));
+  color: var(--color-accent);
+  font: inherit;
+  font-size: 1.3rem;
+  font-weight: 700;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.clamp-more:hover {
+  text-decoration: underline;
+}
+
+.clamp:has(.on-card) .clamp-more {
+  --behind: var(--color-cel);
+  right: 0;
+}
+
+/* Signed in on a wide screen, a focused Leaf fills the column */
+@media (min-width: 40.01rem) {
+  .fits-screen .card:has(> .clamp.fill) {
+    flex: 1 0 auto;
+  }
+  .fits-screen .card:has(> .clamp.fill:not(.open)) {
+    flex-basis: 0;
+    min-height: 0;
+  }
+  .fits-screen .clamp.fill {
+    flex: 1 0 auto;
+    min-height: calc(var(--row) * 3);
+    display: flex;
+    flex-direction: column;
+  }
+  .fits-screen .clamp.fill:not(.open) {
+    flex-basis: 0;
+  }
+  .fits-screen .clamp.fill > div {
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+  }
+  .fits-screen .clamp.fill .text-box {
+    flex: 1;
+    min-height: 0;
+    max-height: none;
+  }
+}

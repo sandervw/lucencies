@@ -1,0 +1,77 @@
+/* Bare elements: the reset, reading lines, scrollbars, placeholders, tick boxes */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  font-family: var(--font-writing);
+  color: var(--color-text-primary);
+  text-decoration: none;
+  user-select: none;
+  margin: 0;
+}
+
+body {
+  min-height: var(--height-screen);
+  font-size: var(--text-medium);
+}
+
+p,
+li {
+  line-height: var(--line-height-normal);
+}
+
+/* Scrollbars: an inked accent thumb, with no track */
+::-webkit-scrollbar {
+  width: var(--medium);
+  height: var(--medium);
+}
+
+::-webkit-scrollbar-track,
+::-webkit-scrollbar-corner {
+  background-color: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  border: var(--border-width) solid var(--color-ink);
+  border-radius: var(--small);
+  background-color: var(--color-accent);
+}
+
+/* Browsers without those parts take the accent alone */
+@supports not selector(::-webkit-scrollbar) {
+  html {
+    scrollbar-color: var(--color-accent) transparent;
+  }
+}
+
+::placeholder {
+  color: var(--color-muted);
+  pointer-events: none;
+}
+
+/* A tick box: inked, and filled with the accent when ticked */
+input[type="checkbox"] {
+  appearance: none;
+  flex: none;
+  width: var(--extra-large);
+  height: var(--extra-large);
+  border: var(--border-width) solid var(--color-ink);
+  border-radius: var(--small);
+  background-color: var(--color-cel);
+  cursor: pointer;
+}
+
+input[type="checkbox"]:checked {
+  background-color: var(--color-accent);
+}
+
+input[type="checkbox"]:checked::after {
+  content: "";
+  display: block;
+  width: var(--small);
+  height: var(--medium);
+  margin: 0 auto;
+  border: solid var(--color-ink);
+  border-width: 0 var(--extra-small) var(--extra-small) 0;
+  transform: rotate(40deg);
+}

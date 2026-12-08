@@ -1,0 +1,23 @@
+/* A carried card dims where it was picked up */
+.carried {
+  opacity: var(--percent-50);
+}
+
+/* What is held; only a phone shows it */
+.tray {
+  display: none;
+}
+
+@media (max-width: 40rem) {
+  .tray {
+    position: fixed;
+    left: var(--small);
+    right: var(--small);
+    bottom: var(--small);
+    z-index: var(--layer-navbar);
+    display: flex;
+    align-items: center;
+    gap: var(--small);
+    padding: var(--large);
+  }
+}

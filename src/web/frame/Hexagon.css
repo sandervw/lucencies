@@ -1,0 +1,63 @@
+/* A badge: an accent shape inked over, in a hand-cut hexagon */
+.badge,
+.badge * {
+  color: var(--color-ink);
+}
+
+.badge,
+.hexagon-frame {
+  stroke: none;
+}
+
+.hexagon {
+  position: relative;
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 84px;
+  height: 84px;
+}
+
+.hexagon-frame {
+  position: absolute;
+  inset: 0;
+  width: var(--percent-100);
+  height: var(--percent-100);
+}
+
+.hexagon-line {
+  fill: var(--color-ink);
+}
+
+.hexagon-fill {
+  fill: color-mix(in srgb, var(--color-cel) 86%, var(--color-ink));
+}
+
+.hexagon .badge {
+  position: relative;
+  width: 48px;
+  height: 48px;
+}
+
+.hexagon-small {
+  width: 56px;
+  height: 56px;
+}
+
+.hexagon-small .badge {
+  width: 30px;
+  height: 30px;
+}
+
+/* A hidden achievement: a dark hexagon round a question mark */
+.hexagon-dark .hexagon-fill {
+  fill: color-mix(in srgb, var(--color-ink) 82%, var(--color-cel));
+}
+
+.hexagon-dark span {
+  position: relative;
+  color: color-mix(in srgb, var(--color-cel) 45%, transparent);
+  font-family: var(--font-lettering);
+  font-weight: var(--weight-heavy);
+  font-size: var(--extra-large);
+}

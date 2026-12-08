@@ -17,7 +17,7 @@ export const GoogleButton = () => {
     );
   return (
     <>
-      <button className="btn" type="button" onClick={start}>
+      <button className="button" type="button" onClick={start}>
         Continue with Google
       </button>
       {problem === undefined ? null : <p role="alert">{problem}</p>}

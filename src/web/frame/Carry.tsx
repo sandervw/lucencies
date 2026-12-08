@@ -7,6 +7,7 @@ import type { ReactNode } from "react";
 import type { ArchiveMove } from "../../core/trees/index";
 
 import { Icon } from "./icons";
+import "./Carry.css";
 
 /** The drop target that deletes what lands on it. */
 export const BIN_ID = "bin";
@@ -102,7 +103,7 @@ const Tray = ({ name, isBinnable, archiveMove }: TrayProps) => {
       <p className="flex-child-grow card-description">
         Holding <strong className="link">{name}</strong>
       </p>
-      <button className="btn-plain" type="button" onClick={carrying.putBack}>
+      <button className="button-plain" type="button" onClick={carrying.putBack}>
         Put back
       </button>
     </div>

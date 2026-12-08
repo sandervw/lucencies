@@ -1,0 +1,33 @@
+/* Contents hangs from the top bar; a wide screen has room beside */
+.read-contents {
+  position: absolute;
+  top: calc(var(--percent-100) + var(--small));
+  right: 0;
+  display: grid;
+  gap: var(--small);
+  width: 14rem;
+  padding: var(--large);
+}
+
+.read-contents ol {
+  max-height: calc(var(--height-screen) - 14rem);
+  overflow-y: auto;
+}
+
+.read-contents [aria-current="location"] {
+  color: var(--color-accent);
+}
+
+@media (min-width: 80rem) {
+  .read-contents {
+    right: auto;
+    left: calc(var(--percent-100) + var(--small));
+  }
+}
+
+@media (max-width: 40rem) {
+  .read-contents {
+    left: 0;
+    width: auto;
+  }
+}

@@ -1,0 +1,27 @@
+/* A dialog over a dimmed screen */
+.modal {
+  position: fixed;
+  top: var(--percent-50);
+  left: var(--percent-50);
+  transform: translate(-50%, -50%);
+  z-index: var(--layer-modal);
+  padding: var(--extra-large);
+}
+
+/* A dialog with paragraphs to read: a form and a half wide */
+.modal-wide {
+  width: min(36rem, calc(var(--percent-100) - var(--large)));
+  max-height: 85vh;
+  overflow-y: auto;
+}
+
+.modal-backdrop {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: var(--percent-100);
+  height: var(--percent-100);
+  z-index: var(--layer-overlay);
+  background-color: var(--color-ink);
+  opacity: var(--percent-75);
+}

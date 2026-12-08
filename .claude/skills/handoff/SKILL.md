@@ -87,14 +87,14 @@ Nothing is queued; the CEO names the next work.
 - The Phone walk-through runs in the `phone` Playwright project; every other one runs in `desktop`.
 - A landing spot's colours change with its class; `cutouts.ts` repaints a box when its class changes.
 - Vite can keep serving a stale module after many edits; restart `npm run dev`.
-- `src/web/frame/cutouts.ts` paints every `.container`, button, modal, and search list as a background image. A new kind of box needs its class in `CUT` there and its two colours in `sparse.css`.
-- A `main` with `container` spaces its children by one rule in `sparse.css`; `page-reading` and `page-form` centre it, and `page` fills the centre column.
+- `src/web/frame/cutouts.ts` paints every `.container`, button, modal, and search list as a background image. A new kind of box needs its class in `CUT` there and its two colours in `frame/cutouts.css`.
+- A `main` with `container` spaces its children by one rule in `frame/pages.css`; `page-reading` and `page-form` centre it, and `page` fills the centre column.
 - The landing page's words sit inside the Sample's card; `main.tsx` hands them to `SampleStory`.
 - Scrollbars are styled by `::-webkit-scrollbar`; a `scrollbar-color` on any box turns that styling off in Chrome.
 - One rule scrolls every column: hover switches its `overflow-y` to show the scrollbar, and a scroll-driven animation fades each edge with content past it. The mask must leave the scrollbar's strip whole. Headless Chromium draws no scrollbars; check them in the browser pane.
 - `Clamp` cuts every text box at its lines; a Leaf in focus fills the column by flex rules under `.fits-screen`.
 - `docs/mockups/scrollbars/` holds the signed-off clamp look; its pages open only under `npm run dev`.
 - A cut-out's shape sits a few pixels inside its box.
-- Generate a new background painting with the `image` skill, then save it as AVIF at quality 55, with a 3:4 middle crop for tall screens and a 32 px inline sketch in `sparse.css`.
+- Generate a new background painting with the `image` skill, then save it as AVIF at quality 55, with a 3:4 middle crop for tall screens and a 32 px inline sketch in `frame/theme.css`.
 - `index.html` sets the remembered theme before the first paint; `ThemeToggle` keeps the same `theme` key.
 - Fonts are self-hosted in `src/web/fonts/`; `index.html` preloads the two that every screen uses.

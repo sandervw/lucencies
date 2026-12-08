@@ -7,6 +7,7 @@ import { describeProblem, likeShareLink, unlikeShareLink } from "../api-client/i
 import { BadgeHexagon, Icon } from "../frame/index";
 
 import type { Marks } from "./use-share-link-marks";
+import "./Marks.css";
 
 const likesText = (count: number): string => `${count.toLocaleString("en-US")} ${count === 1 ? "like" : "likes"}`;
 
@@ -21,7 +22,7 @@ const LikeControl = ({ token, marks, replace }: LikeProps) => {
   const [problem, setProblem] = useState<string>();
   if (marks.reader === "visitor") {
     return (
-      <a className="btn-plain" href="/login">
+      <a className="button-plain" href="/login">
         Log in to like
       </a>
     );
@@ -39,7 +40,7 @@ const LikeControl = ({ token, marks, replace }: LikeProps) => {
   };
   return (
     <>
-      <button className="btn-plain like-button" type="button" aria-pressed={marks.isLiked} onClick={toggle}>
+      <button className="button-plain like-button" type="button" aria-pressed={marks.isLiked} onClick={toggle}>
         <Icon name="heart" />
         {marks.isLiked ? "Liked" : "Like"}
       </button>

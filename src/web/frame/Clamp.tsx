@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import type { CSSProperties, FocusEvent, MouseEvent, ReactNode, RefObject } from "react";
+import "./Clamp.css";
 
 /** Rows shown before the "…"; "fill" fills the screen. */
 export type Rows = number | "fill";

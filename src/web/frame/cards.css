@@ -1,0 +1,57 @@
+/* A card: one Tree, Node, or panel of content */
+.card {
+  padding: var(--large) var(--extra-large);
+  display: flex;
+  flex-direction: column;
+  gap: var(--small);
+}
+
+/* A nested card's ink lines up with the text above */
+.card .card {
+  margin: 0 calc(var(--small) * -1);
+}
+
+/* Stacked cards share the see-through rim round their ink */
+.list > li:not(:first-child) > .card:first-child,
+.card > .display-flex + .list {
+  margin-top: calc(var(--extra-small) * -1);
+}
+
+.card-header {
+  display: flex;
+  align-items: center;
+  gap: var(--small);
+  transition: var(--transition-fast);
+}
+
+/* A card's icons and Done tick stand no taller than its name */
+.card-header .icon svg {
+  width: auto;
+  height: var(--large);
+}
+
+.card-header input[type="checkbox"] {
+  width: var(--large);
+  height: var(--large);
+}
+
+.card-header:hover {
+  color: var(--color-accent);
+}
+
+.card-description {
+  color: var(--color-muted);
+  font-size: var(--text-small);
+}
+
+@media (max-width: 40rem) {
+  .card {
+    padding: var(--large);
+  }
+  .card-header {
+    flex-wrap: wrap;
+  }
+  .card-header .input-stretch {
+    flex-basis: var(--percent-50);
+  }
+}

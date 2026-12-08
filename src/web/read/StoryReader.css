@@ -1,0 +1,54 @@
+/* A published Story: how far it is read, then its prose */
+.read-percent {
+  min-width: 3.2rem;
+  text-align: right;
+  color: var(--color-accent);
+}
+
+.read-meter {
+  height: 9px;
+  border: var(--border-width) solid var(--color-ink);
+  border-radius: 5px 9px 4px 8px / 6px 4px 7px 5px;
+  overflow: hidden;
+}
+
+.read-meter > div {
+  height: var(--percent-100);
+  background: var(--color-accent);
+  transition: width var(--transition-fast);
+}
+
+.read-story {
+  overflow-anchor: none;
+}
+
+.read-prose {
+  font-size: var(--text-label);
+}
+
+.read-prose :is(p, ul, ol) {
+  margin-bottom: 1.1em;
+  line-height: 1.85;
+}
+
+.read-prose :is(h2, h3, h4, h5, h6) {
+  font-family: var(--font-lettering);
+  font-weight: var(--weight-heavy);
+}
+
+.read-prose h2 {
+  margin: 0.4em 0 0.6em;
+  font-size: 1.6rem;
+  color: var(--color-accent);
+}
+
+.read-prose :is(h3, h4, h5, h6) {
+  margin: 1.4em 0 0.6em;
+  font-size: 1.15rem;
+}
+
+@media (max-width: 40rem) {
+  .read-prose {
+    font-size: var(--text-medium);
+  }
+}

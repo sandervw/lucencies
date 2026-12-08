@@ -58,7 +58,7 @@ export const SignupPage = () => {
     <FormPage title="Sign up">
       <form className="display-flex-column gap-medium" onSubmit={submit}>
         <input
-          className="input font-medium"
+          className="input"
           type="email"
           aria-label="Email"
           placeholder="Email"
@@ -68,7 +68,7 @@ export const SignupPage = () => {
           onChange={(event) => setEmail(event.currentTarget.value)}
         />
         <input
-          className="input font-medium"
+          className="input"
           type="password"
           aria-label="Password"
           placeholder="Password, 8 characters or more"
@@ -80,7 +80,7 @@ export const SignupPage = () => {
         />
         {botCheck.box}
         {problem === undefined ? null : <p role="alert">{problem}</p>}
-        <button className="btn" type="submit" disabled={botCheck.token === undefined}>
+        <button className="button" type="submit" disabled={botCheck.token === undefined}>
           Sign up
         </button>
         <GoogleButton />

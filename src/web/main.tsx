@@ -14,7 +14,19 @@ import { PricingPage } from "./pricing/PricingPage";
 import { ReadPage } from "./read/ReadPage";
 import { SampleStory } from "./tree-editor/SampleStory";
 import { TreeEditorPage } from "./tree-editor/TreeEditorPage";
-import "./sparse.css";
+// Frame's parts, the look every screen shares.
+import "./frame/fonts.css";
+import "./frame/theme.css";
+import "./frame/elements.css";
+import "./frame/layout.css";
+import "./frame/columns.css";
+import "./frame/pages.css";
+import "./frame/cards.css";
+import "./frame/buttons.css";
+import "./frame/fields.css";
+import "./frame/modals.css";
+import "./frame/navbar.css";
+import "./frame/story-badges.css";
 
 const rootElement = document.getElementById("root");
 if (rootElement === null) {

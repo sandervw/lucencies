@@ -12,6 +12,7 @@ import { ShareLinkMarksRow } from "./Marks";
 import { ReadLayout } from "./ReadLayout";
 import { useReadingBeats } from "./reading-beats";
 import type { Marks } from "./use-share-link-marks";
+import "./StoryReader.css";
 
 const KEPT_PARTS = 3;
 // Pixels of text left unread before the next Part loads.
@@ -161,7 +162,7 @@ export const StoryReader = ({ token, story, marks }: StoryReaderProps) => {
   const links = (
     <>
       <button
-        className="btn-plain"
+        className="button-plain"
         type="button"
         aria-expanded={isContentsOpen}
         aria-controls="read-contents"
@@ -179,7 +180,7 @@ export const StoryReader = ({ token, story, marks }: StoryReaderProps) => {
     <ReadLayout links={links}>
       <main className="container read-story">
         <header>
-          <h1 className="page-title read-title">{story.name}</h1>
+          <h1 className="read-title">{story.name}</h1>
           <p className="page-meta">by {story.penName}</p>
           <ShareLinkMarksRow token={token} marks={marks} work="story" />
         </header>

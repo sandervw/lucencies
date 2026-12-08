@@ -26,17 +26,17 @@ const ExportButtons = ({ tree }: { readonly tree: Tree }) => {
   const fileName = fileNameOf(tree);
   if (tree.kind === "template") {
     return (
-      <button className="btn" type="button" onClick={() => download(fileName, templateFileOf(tree))}>
+      <button className="button" type="button" onClick={() => download(fileName, templateFileOf(tree))}>
         Export
       </button>
     );
   }
   return (
     <>
-      <button className="btn" type="button" onClick={() => download(fileName, storyFileWithHeadings(tree))}>
+      <button className="button" type="button" onClick={() => download(fileName, storyFileWithHeadings(tree))}>
         Export with headings
       </button>
-      <button className="btn" type="button" onClick={() => download(fileName, storyFileTextOnly(tree))}>
+      <button className="button" type="button" onClick={() => download(fileName, storyFileTextOnly(tree))}>
         Export text only
       </button>
     </>

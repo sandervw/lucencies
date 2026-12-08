@@ -1,0 +1,48 @@
+/* Each category's awards: a badge beside its name and rule */
+.awards {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(15.5rem, 1fr));
+  gap: var(--medium);
+  list-style: none;
+  padding: 0;
+}
+
+.award {
+  display: flex;
+  align-items: center;
+  gap: var(--small);
+}
+
+.award h3 {
+  font-family: var(--font-lettering);
+  font-weight: var(--weight-heavy);
+  font-size: var(--text-label);
+}
+
+.award p {
+  line-height: 1.35;
+}
+
+/* Still to earn: the badge fades and loses its colour */
+.award:not(.award-won) .hexagon:not(.hexagon-dark) {
+  opacity: 0.45;
+}
+
+.award:not(.award-won) .badge {
+  fill: var(--color-cel);
+}
+
+.award:not(.award-won) h3,
+.award:not(.award-won) p {
+  opacity: 0.7;
+}
+
+.tier-common,
+.tier-uncommon {
+  color: var(--color-muted);
+}
+
+.tier-rare,
+.tier-legendary {
+  color: var(--color-accent);
+}

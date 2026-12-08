@@ -1,0 +1,6 @@
+/* What is still to load, and the Story's end */
+.read-rest,
+.read-end {
+  text-align: center;
+  color: var(--color-muted);
+}

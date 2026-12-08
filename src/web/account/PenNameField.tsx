@@ -46,7 +46,7 @@ export const PenNameField = ({ penName, onSaved }: PenNameFieldProps) => {
           value={typed}
           onChange={(event) => setTyped(event.currentTarget.value)}
         />
-        <button className="btn" type="button" onClick={save}>
+        <button className="button" type="button" onClick={save}>
           Save
         </button>
       </div>

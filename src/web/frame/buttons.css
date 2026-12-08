@@ -1,0 +1,72 @@
+/* Buttons, icon buttons, and links */
+.button,
+.button-plain,
+.button-danger {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--large);
+  color: var(--color-ink);
+  cursor: pointer;
+  transition: var(--transition-fast);
+}
+
+.button,
+.button-plain,
+.button-danger,
+.link {
+  font-family: var(--font-lettering);
+  font-weight: var(--weight-heavy);
+  font-size: var(--text-label);
+}
+
+.button-plain {
+  color: var(--color-text-primary);
+}
+
+.button-danger {
+  color: var(--color-danger);
+}
+
+.button:hover,
+.button-plain:hover,
+.button-danger:hover {
+  filter: brightness(var(--brighten));
+}
+
+.button:disabled,
+.button-danger:disabled,
+.icon:disabled {
+  opacity: var(--percent-50);
+  cursor: default;
+}
+
+/* An icon alone, lifting a little under the pointer */
+.icon,
+.icon-danger {
+  flex: none;
+  padding: 0;
+  border: none;
+  background-color: transparent;
+  cursor: pointer;
+  transition: var(--transition-fast);
+}
+
+.icon:hover,
+.icon-danger:hover {
+  transform: translateY(calc(var(--extra-small) * -0.5));
+}
+
+.icon-danger svg {
+  fill: var(--color-danger);
+}
+
+.link {
+  display: block;
+  transition: var(--transition-fast);
+  cursor: pointer;
+}
+
+.link:hover {
+  color: var(--color-accent);
+}

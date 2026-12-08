@@ -41,7 +41,7 @@ const CreateCard = ({ type, draft, onChange }: CreateCardProps) => {
       <div className="card-header">
         <DragHandle label={`Drag ${label}`} cardId={CREATE_ID} drag={drag} />
         <input
-          className="input-stretch font-medium"
+          className="input-stretch"
           aria-label={`${label} name`}
           placeholder={label}
           value={draft.name}

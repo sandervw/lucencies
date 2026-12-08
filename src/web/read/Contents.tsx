@@ -1,6 +1,7 @@
 import type { MouseEvent } from "react";
 
 import type { PartSummary } from "../../core/trees/index";
+import "./Contents.css";
 
 interface ContentsProps {
   readonly parts: readonly PartSummary[];

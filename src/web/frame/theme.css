@@ -1,0 +1,96 @@
+/* The values every stylesheet names, and each theme's colours */
+:root {
+  background-color: var(--color-cel);
+  /* Sizes */
+  --extra-small: 0.25rem;
+  --small: 0.5rem;
+  --medium: 1rem;
+  --large: 1.5rem;
+  --extra-large: 2rem;
+  --fade: 5rem;
+  /* Text sizes */
+  --text-small: 0.85rem;
+  --text-medium: 0.95rem;
+  --text-label: 1.1rem;
+  --text-title: 1.5rem;
+  --text-wordmark: 3rem;
+  /* Percentages */
+  --percent-25: 25%;
+  --percent-50: 50%;
+  --percent-75: 75%;
+  --percent-100: 100%;
+  /* Fonts: Poppins for writing, Grandstander for labels */
+  --font-writing: "poppins", arial, sans-serif;
+  --font-lettering: "grandstander", arial, sans-serif;
+  --weight-normal: 400;
+  --weight-heavy: 800;
+  /* Line heights */
+  --line-height-tight: 1;
+  --line-height-normal: 1.6;
+  /* Borders */
+  --border-width: 3px;
+  /* Layout */
+  --width-page: 80rem;
+  --width-reading: 48rem;
+  --width-form: 26rem;
+  --width-sidebar: 12rem;
+  --height-screen: 100dvh;
+  /* Layers, lowest first */
+  --layer-base: 0;
+  --layer-overlay: 100;
+  --layer-navbar: 200;
+  --layer-modal: 300;
+  --layer-hoverable: 400;
+  /* Transitions */
+  --transition-fast: 0.15s ease;
+  --brighten: 1.1;
+}
+
+:root,
+[data-theme="dark"] {
+  /* Surfaces: the cel, its ink line, and a text box on it */
+  --color-cel: #35416f;
+  --color-ink: #080b1d;
+  --color-field: color-mix(in srgb, var(--color-ink) 10%, transparent);
+  /* Text */
+  --color-text-primary: #f6edd5;
+  --color-muted: #a3abcf;
+  /* Signals */
+  --color-accent: #f4c04a;
+  --color-danger: #ff7a70;
+  --painting: url("../backgrounds/woodland-dark.avif");
+  --sketch: url("data:image/webp;base64,UklGRmAAAABXRUJQVlA4IFQAAAAQBACdASogABIAPrVQnUunJKKhqA1Q4BaJZQDDNBEl+QP1ypZLTybjAAD+8sWNsUI2UIMq9XmVOT9LgwuWoj1Cl01tEYGkNtfO2/jpvwtnamccAAA=");
+}
+
+[data-theme="light"] {
+  --color-cel: #fff6df;
+  --color-ink: #2f2118;
+  --color-text-primary: #2f2118;
+  --color-muted: #8c7b68;
+  --color-accent: #e4572e;
+  --color-danger: #b3202f;
+  --painting: url("../backgrounds/woodland-light.avif");
+  --sketch: url("data:image/webp;base64,UklGRpAAAABXRUJQVlA4IIQAAAAQBACdASogABIAPrVKoEunJCMisBgIAOAWiWMAvzgKqYp8bRglyXn1QAD8s3lAu8rtf35yMyhYRb7BSLdC7HszlJgWRDI9HS85T+vWlubhPwLjYCwlSRsVA/cgWYPEKJxLMkkQk4CowIjBXXArr7D6gvPO3U5eK/5S7VN2qLIM6bgAAAA=");
+}
+
+/* A tall screen shows only the painting's middle; send just that */
+@media (max-aspect-ratio: 3 / 4) {
+  :root,
+  [data-theme="dark"] {
+    --painting: url("../backgrounds/woodland-dark-tall.avif");
+  }
+  [data-theme="light"] {
+    --painting: url("../backgrounds/woodland-light-tall.avif");
+  }
+}
+
+/* One painting behind every screen, over its sketch until it loads */
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  background:
+    var(--painting) center / cover no-repeat,
+    var(--sketch) center / cover no-repeat;
+}

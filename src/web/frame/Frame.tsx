@@ -8,6 +8,7 @@ import { Icon } from "./icons";
 import { NoticesProvider, useNoticeMark } from "./Notices";
 import { Searchbar } from "./Searchbar";
 import { ThemeToggle } from "./ThemeToggle";
+import "./Frame.css";
 
 // The link an address sits under; a Tree sits under its list.
 const sectionOf = (path: string): string => `/${path.split("/")[1] ?? ""}`;
@@ -61,7 +62,7 @@ const WriterLinks = ({ name }: { readonly name: string }) => {
   return (
     <div className="navbar-links">
       <span className="greeting">Welcome, {name}</span>
-      <button className="btn" type="button" onClick={leave}>
+      <button className="button" type="button" onClick={leave}>
         Log out
       </button>
       <ThemeToggle />
@@ -72,10 +73,10 @@ const WriterLinks = ({ name }: { readonly name: string }) => {
 
 const VisitorLinks = () => (
   <div className="navbar-links">
-    <a className="btn" href="/login">
+    <a className="button" href="/login">
       Log in
     </a>
-    <a className="btn" href="/signup">
+    <a className="button" href="/signup">
       Sign up
     </a>
     <NavLink href="/pricing">Pricing</NavLink>
@@ -85,11 +86,11 @@ const VisitorLinks = () => (
 
 // Terms and Privacy for Visitors; Writer screens keep their height.
 const LegalFooter = () => (
-  <footer className="display-flex-center gap-medium padding-small" aria-label="Legal">
-    <a className="btn-plain" href="/terms">
+  <footer className="legal-footer" aria-label="Legal">
+    <a className="button-plain" href="/terms">
       Terms
     </a>
-    <a className="btn-plain" href="/privacy">
+    <a className="button-plain" href="/privacy">
       Privacy
     </a>
   </footer>
@@ -137,7 +138,7 @@ const LoadFailed = () => (
     <p className="page-meta" role="alert">
       Couldn&apos;t load. Try again.
     </p>
-    <button className="btn" type="button" onClick={() => window.location.reload()}>
+    <button className="button" type="button" onClick={() => window.location.reload()}>
       Retry
     </button>
   </main>
