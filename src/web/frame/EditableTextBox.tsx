@@ -22,24 +22,45 @@ const FlatListItem = ListItem.extend({
   },
 });
 
-// A paste, a drop, or a cut was not typed.
-const inputTypeOf = (transaction: Transaction): string | undefined =>
-  transaction.getMeta("uiEvent") === undefined ? "insertText" : undefined;
+// Keys the editor handles itself, named as a textarea names them.
+const KEY_INPUTS: Readonly<Record<string, string>> = {
+  Enter: "insertParagraph",
+  Backspace: "deleteContentBackward",
+  Delete: "deleteContentForward",
+};
+
+// A shortcut like Ctrl+B or Ctrl+Z was not typed.
+const keyInputOf = (event: KeyboardEvent): string | undefined => {
+  const isShortcut = event.ctrlKey || event.metaKey || event.altKey;
+  return isShortcut ? undefined : KEY_INPUTS[event.key];
+};
 
 // Every change the Writer makes passes takeChange, or never happens.
 const guardOf = (takeChange: RefObject<TakeChange>) =>
   Extension.create({
     name: "guard",
-    addProseMirrorPlugins: () => [
-      new Plugin({
-        filterTransaction: (transaction) => {
-          const isFromOutside = transaction.getMeta("preventUpdate") === true;
-          if (!transaction.docChanged || isFromOutside) return true;
-          const text = textOfDocument(transaction.doc.toJSON());
-          return takeChange.current({ text, inputType: inputTypeOf(transaction) });
+    addProseMirrorPlugins: () => {
+      // The last input, named as the browser names it.
+      let lastInput: string | undefined;
+      const inputTypeOf = (transaction: Transaction) => (transaction.getMeta("uiEvent") === undefined ? lastInput : undefined);
+      const handleDOMEvents = {
+        keydown: (_view: unknown, event: KeyboardEvent) => {
+          lastInput = keyInputOf(event);
+          return false;
         },
-      }),
-    ],
+        beforeinput: (_view: unknown, event: InputEvent) => {
+          lastInput = event.inputType;
+          return false;
+        },
+      };
+      const filterTransaction = (transaction: Transaction) => {
+        const isFromOutside = transaction.getMeta("preventUpdate") === true;
+        if (!transaction.docChanged || isFromOutside) return true;
+        const text = textOfDocument(transaction.doc.toJSON());
+        return takeChange.current({ text, inputType: inputTypeOf(transaction) });
+      };
+      return [new Plugin({ props: { handleDOMEvents }, filterTransaction })];
+    },
   });
 
 const attributesOf = (label: string, placeholder: string, rows: number) => ({

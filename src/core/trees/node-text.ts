@@ -1,6 +1,6 @@
 // A Node's text as Markdown lines: lists, bold, and italics only.
 
-/** A run of text and its marks. */
+/** A run of text and its emphases. */
 export type Span = Readonly<{ text: string; isBold: boolean; isItalic: boolean }>;
 
 /** One line of text, or one list item. */
@@ -12,7 +12,7 @@ export type BlockKind = "paragraph" | "bullets" | "numbers";
 /** Lines of one kind in a row; numbers count up from start. */
 export type Block = Readonly<{ kind: BlockKind; lines: readonly Line[]; start: number }>;
 
-type Mark = "bold" | "italic";
+type Emphasis = "bold" | "italic";
 
 type LineMatch = Readonly<{ kind: BlockKind; number: number; content: string }>;
 
@@ -26,7 +26,7 @@ const SPACE = /\s/;
 const LETTER_OR_DIGIT = /[\p{L}\p{N}]/u;
 const PUNCTUATION = /[!-/:-@[-`{-~]/;
 const ESCAPABLE = new Set(["\\", "*", "_"]);
-const DELIMITERS: Readonly<Record<Mark, string>> = { bold: "**", italic: "*" };
+const DELIMITERS: Readonly<Record<Emphasis, string>> = { bold: "**", italic: "*" };
 
 function lineMatchOf(line: string): LineMatch {
   const bullet = RULE.test(line) ? null : BULLET.exec(line);
@@ -36,65 +36,68 @@ function lineMatchOf(line: string): LineMatch {
   return { kind: "paragraph", number: 1, content: line.replace(ESCAPED_BULLET, "$1").replace(ESCAPED_NUMBER, "$1. ") };
 }
 
-// A run of * or _ that may open or close marks.
+// A run of * or _ that may open or close emphases.
 type Run = {
-  readonly char: string;
+  readonly character: string;
   readonly count: number;
   readonly canOpen: boolean;
   readonly canClose: boolean;
-  readonly closes: Mark[];
+  readonly closes: Emphasis[];
   readonly opens: Opener[];
 };
-type Opener = { readonly mark: Mark; readonly run: Run; isMatched: boolean };
+type Opener = { readonly emphasis: Emphasis; readonly run: Run; isMatched: boolean };
 type Token = string | Run;
 
-const isSpaceOrEdge = (char: string | undefined): boolean => char === undefined || SPACE.test(char);
-const isLetterOrDigit = (char: string | undefined): boolean => char !== undefined && LETTER_OR_DIGIT.test(char);
+const isSpaceOrEdge = (character: string | undefined): boolean => character === undefined || SPACE.test(character);
+const isLetterOrDigit = (character: string | undefined): boolean => character !== undefined && LETTER_OR_DIGIT.test(character);
 
 function runAt(content: string, index: number): Run {
-  const char = content[index] ?? "";
+  const character = content[index] ?? "";
   let count = 1;
-  while (content[index + count] === char) count += 1;
+  while (content[index + count] === character) count += 1;
   const before = content[index - 1];
   const after = content[index + count];
   // An underscore inside a word stays text.
-  const isUnderscore = char === "_";
+  const isUnderscore = character === "_";
   const canOpen = !isSpaceOrEdge(after) && !(isUnderscore && isLetterOrDigit(before));
   const canClose = !isSpaceOrEdge(before) && !(isUnderscore && isLetterOrDigit(after));
-  return { char, count, canOpen, canClose, closes: [], opens: [] };
+  return { character, count, canOpen, canClose, closes: [], opens: [] };
 }
 
 function tokensOf(content: string): Token[] {
   const tokens: Token[] = [];
   let index = 0;
   while (index < content.length) {
-    const char = content[index] ?? "";
+    const character = content[index] ?? "";
     const next = content[index + 1];
-    if (char === "\\" && next !== undefined && ESCAPABLE.has(next)) {
+    const isEscape = character === "\\" && next !== undefined && ESCAPABLE.has(next);
+    if (isEscape) {
       tokens.push(next);
       index += 2;
-    } else if (char === "*" || char === "_") {
+    } else if (character === "*" || character === "_") {
       const run = runAt(content, index);
       tokens.push(run);
       index += run.count;
     } else {
-      tokens.push(char);
+      tokens.push(character);
       index += 1;
     }
   }
   return tokens;
 }
 
-const sizeOf = (mark: Mark): number => DELIMITERS[mark].length;
+const sizeOf = (emphasis: Emphasis): number => DELIMITERS[emphasis].length;
 
 // Close what the run can, innermost first; returns the characters left.
 function closeWith(run: Run, stack: Opener[]): number {
   let left = run.count;
   let top = stack.at(-1);
-  while (run.canClose && top !== undefined && top.run.char === run.char && sizeOf(top.mark) <= left) {
+  const closesTop = (opener: Opener | undefined): opener is Opener =>
+    opener !== undefined && opener.run.character === run.character && sizeOf(opener.emphasis) <= left;
+  while (run.canClose && closesTop(top)) {
     top.isMatched = true;
-    run.closes.push(top.mark);
-    left -= sizeOf(top.mark);
+    run.closes.push(top.emphasis);
+    left -= sizeOf(top.emphasis);
     stack.pop();
     top = stack.at(-1);
   }
@@ -104,10 +107,10 @@ function closeWith(run: Run, stack: Opener[]): number {
 function openWith(run: Run, left: number, stack: Opener[]): void {
   let rest = left;
   while (run.canOpen && rest > 0) {
-    const opener: Opener = { mark: rest >= 2 ? "bold" : "italic", run, isMatched: false };
+    const opener: Opener = { emphasis: rest >= 2 ? "bold" : "italic", run, isMatched: false };
     run.opens.push(opener);
     stack.push(opener);
-    rest -= sizeOf(opener.mark);
+    rest -= sizeOf(opener.emphasis);
   }
 }
 
@@ -123,7 +126,8 @@ function spansOf(content: string): Span[] {
     const isBold = depth.bold > 0;
     const isItalic = depth.italic > 0;
     const last = spans.at(-1);
-    if (last !== undefined && last.isBold === isBold && last.isItalic === isItalic) {
+    const hasSameEmphases = last?.isBold === isBold && last.isItalic === isItalic;
+    if (last !== undefined && hasSameEmphases) {
       spans[spans.length - 1] = { ...last, text: last.text + text };
     } else if (text !== "") spans.push({ text, isBold, isItalic });
   };
@@ -132,11 +136,11 @@ function spansOf(content: string): Span[] {
       add(token);
       continue;
     }
-    token.closes.forEach((mark) => (depth[mark] -= 1));
+    token.closes.forEach((emphasis) => (depth[emphasis] -= 1));
     const opened = token.opens.filter((opener) => opener.isMatched);
-    const used = [...token.closes, ...opened.map((opener) => opener.mark)].reduce((sum, mark) => sum + sizeOf(mark), 0);
-    add(token.char.repeat(token.count - used));
-    opened.forEach((opener) => (depth[opener.mark] += 1));
+    const used = [...token.closes, ...opened.map((opener) => opener.emphasis)].reduce((sum, emphasis) => sum + sizeOf(emphasis), 0);
+    add(token.character.repeat(token.count - used));
+    opened.forEach((opener) => (depth[opener.emphasis] += 1));
   }
   return spans;
 }
@@ -154,52 +158,52 @@ export function blocksOf(text: string): Block[] {
   return blocks;
 }
 
-const isSpace = (char: string | undefined): boolean => char !== undefined && SPACE.test(char);
+const isSpace = (character: string | undefined): boolean => character !== undefined && SPACE.test(character);
 
 // A star between spaces, or an underscore inside a word, reads as text.
-function isMarkChar(char: string, before: string | undefined, after: string | undefined): boolean {
-  if (char === "*") return !(isSpace(before) && isSpace(after));
-  if (char === "_") return !(isLetterOrDigit(before) && isLetterOrDigit(after));
+function isEmphasisCharacter(character: string, before: string | undefined, after: string | undefined): boolean {
+  if (character === "*") return !(isSpace(before) && isSpace(after));
+  if (character === "_") return !(isLetterOrDigit(before) && isLetterOrDigit(after));
   return false;
 }
 
-// Escape what would read as a mark; keep "3 * 4" and snake_case plain.
+// Escape what would read as an emphasis; keep "3 * 4" and snake_case plain.
 function escaped(core: string): string {
   return [...core]
-    .map((char, index, chars) => {
-      const after = chars[index + 1];
-      const isBackslashMark = char === "\\" && (after === undefined || PUNCTUATION.test(after));
-      return isBackslashMark || isMarkChar(char, chars[index - 1], after) ? `\\${char}` : char;
+    .map((character, index, characters) => {
+      const after = characters[index + 1];
+      const isBackslashMark = character === "\\" && (after === undefined || PUNCTUATION.test(after));
+      return isBackslashMark || isEmphasisCharacter(character, characters[index - 1], after) ? `\\${character}` : character;
     })
     .join("");
 }
 
-const marksOf = (span: Span): Mark[] => [...(span.isBold ? ["bold" as const] : []), ...(span.isItalic ? ["italic" as const] : [])];
+const emphasesOf = (span: Span): Emphasis[] => [...(span.isBold ? ["bold" as const] : []), ...(span.isItalic ? ["italic" as const] : [])];
 
-const opening = (marks: readonly Mark[]): string => marks.map((mark) => DELIMITERS[mark]).join("");
+const opening = (emphases: readonly Emphasis[]): string => emphases.map((emphasis) => DELIMITERS[emphasis]).join("");
 
-const closing = (marks: readonly Mark[]): string => opening([...marks].reverse());
+const closing = (emphases: readonly Emphasis[]): string => opening([...emphases].reverse());
 
-const startsWith = (marks: readonly Mark[], start: readonly Mark[]): boolean =>
-  start.every((mark, index) => marks[index] === mark);
+const startsWith = (emphases: readonly Emphasis[], start: readonly Emphasis[]): boolean =>
+  start.every((emphasis, index) => emphases[index] === emphasis);
 
-type Change = Readonly<{ before: string; after: string; open: Mark[] }>;
+type Change = Readonly<{ before: string; after: string; open: Emphasis[] }>;
 
-// The delimiters around a space that move open marks to the wanted ones.
-function changeTo(open: Mark[], wanted: readonly Mark[], textBefore: string): Change {
+// The delimiters around a space that move open emphases to the wanted ones.
+function changeTo(open: Emphasis[], wanted: readonly Emphasis[], textBefore: string): Change {
   const isNarrowing = startsWith(open, wanted);
   if (isNarrowing) return { before: closing(open.slice(wanted.length)), after: "", open: open.slice(0, wanted.length) };
-  // An opener after a space can never close a mark.
-  const added = wanted.filter((mark) => !open.includes(mark));
+  // An opener after a space can never close an emphasis.
+  const added = wanted.filter((emphasis) => !open.includes(emphasis));
   const isSpaceBefore = isSpaceOrEdge(textBefore.at(-1));
-  const isWidening = isSpaceBefore && open.every((mark) => wanted.includes(mark));
+  const isWidening = isSpaceBefore && open.every((emphasis) => wanted.includes(emphasis));
   if (isWidening) return { before: "", after: opening(added), open: [...open, ...added] };
   return { before: closing(open), after: opening(wanted), open: [...wanted] };
 }
 
 // Marks open and close against the text, never against spaces.
 function lineText(line: Line): string {
-  let open: Mark[] = [];
+  let open: Emphasis[] = [];
   let out = "";
   let heldSpace = "";
   for (const span of line) {
@@ -209,7 +213,7 @@ function lineText(line: Line): string {
       continue;
     }
     const space = heldSpace + lead;
-    const change = changeTo(open, marksOf(span), out + space);
+    const change = changeTo(open, emphasesOf(span), out + space);
     out += change.before + space + change.after + escaped(core);
     open = change.open;
     heldSpace = trail;
@@ -244,5 +248,5 @@ export function textOf(blocks: readonly Block[]): string {
   return blocks.map(blockText).join("\n");
 }
 
-/** A line's text without its marks. */
+/** A line's text without its emphases. */
 export const plainTextOf = (line: Line): string => line.map((span) => span.text).join("");

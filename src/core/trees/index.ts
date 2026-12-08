@@ -53,5 +53,5 @@ export {
   treeSummarySchema,
 } from "./tree";
 export type { CreatedType, Node, Place, TemplateNode, Tree, TreeKind, TreeSummary } from "./tree";
-export { countWords, formatWords, talliesOf, wordCountOf } from "./words";
+export { countBlockWords, countWords, formatWords, talliesOf, wordCountOf } from "./words";
 export type { Fill, Tally } from "./words";

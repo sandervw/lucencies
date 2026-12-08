@@ -1,4 +1,4 @@
-import { plainTextOf, type Block, type PublishedPart } from "../../core/trees/index";
+import { countBlockWords, type Block, type PublishedPart } from "../../core/trees/index";
 import { BlockView, readingBlocksOf } from "../frame/index";
 
 const HEADINGS = ["h2", "h3", "h4", "h5", "h6"] as const;
@@ -10,16 +10,13 @@ type ShownNode = Readonly<{ level: number; name: string; paragraphs: readonly Pa
 // A Node's Level picks its heading: level 2 is h2.
 const headingOf = (level: number) => HEADINGS[Math.min(Math.max(level - 2, 0), HEADINGS.length - 1)] ?? "h6";
 
-const wordsIn = (block: Block): number =>
-  block.lines.reduce((sum, line) => sum + (plainTextOf(line).match(/\S+/g)?.length ?? 0), 0);
-
 // Number each paragraph in the Part and count the words before it.
 function shownNodesOf(part: PublishedPart, wordsBefore: number): ShownNode[] {
   let before = wordsBefore;
   let number = 0;
   return part.nodes.map(({ level, name, text }) => {
     const paragraphs = readingBlocksOf(text).map((block) => {
-      const paragraph = { block, number, before, words: wordsIn(block) };
+      const paragraph = { block, number, before, words: countBlockWords(block) };
       number += 1;
       before += paragraph.words;
       return paragraph;
