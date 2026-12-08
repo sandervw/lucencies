@@ -3,6 +3,7 @@ import { useState } from "react";
 import { copySharedTemplate, describeProblem, editorPath, useSession } from "../api-client/index";
 import type { Session } from "../api-client/index";
 import type { SharedBranch, SharedTemplate } from "../../core/trees/index";
+import { ShownText } from "../frame/index";
 
 import { ShareLinkMarksRow } from "./Marks";
 import { ReadLayout } from "./ReadLayout";
@@ -71,7 +72,7 @@ const BranchList = ({ branches, label }: BranchListProps) => (
           <span className="read-branch-name">{branch.name}</span>
           <span className="page-meta">{branch.wordWeight}%</span>
         </div>
-        {branch.text === "" ? null : <p>{branch.text}</p>}
+        <ShownText text={branch.text} />
         {branch.children.length === 0 ? null : <BranchList branches={branch.children} />}
       </li>
     ))}
@@ -101,7 +102,7 @@ export const SharedTemplateView = ({ token, template, marks }: SharedTemplateVie
           <p className="page-meta">A Template by {template.penName}</p>
           <ShareLinkMarksRow token={token} marks={marks} work="template" />
         </header>
-        {template.text === "" ? null : <p>{template.text}</p>}
+        <ShownText text={template.text} />
         <CopyOffer token={token} session={session} />
         <p className="page-meta">A copy is yours to keep and change. Each Branch shows its Word weight.</p>
         <BranchList branches={template.branches} label={`Branches of ${template.name}`} />

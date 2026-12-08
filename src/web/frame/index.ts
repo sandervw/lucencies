@@ -17,5 +17,8 @@ export type { NoticeActions } from "./Notices";
 export { CREATE_ID, EMPTY_DRAFT, RightSidebar, shelvedOf } from "./RightSidebar";
 export type { Draft } from "./RightSidebar";
 export { SavedText } from "./SavedText";
+export { BlockView, ShownLines, ShownText, readingBlocksOf } from "./ShownText";
+export { TextBox } from "./TextBox";
+export type { TextChange } from "./StillTextBox";
 export { ThemeToggle } from "./ThemeToggle";
 export { Turnstile } from "./Turnstile";

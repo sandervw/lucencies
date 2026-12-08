@@ -88,5 +88,5 @@ test("UC-36 Restore a Story", async ({ page }) => {
   await page.goto("/stories");
   await openTree(page, "Stories", "Shelved");
   expect(await namesUnder(page, "Shelved")).toEqual(["Scene"]);
-  await expect(page.getByRole("textbox", { name: "Text of Scene", exact: true })).toHaveValue("One two three");
+  await expect(page.getByRole("textbox", { name: "Text of Scene", exact: true })).toHaveText("One two three");
 });

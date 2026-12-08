@@ -29,11 +29,11 @@ test("UC-02 Play with the sample", async ({ page }) => {
   await expect(countOf(page, sampleRoot)).toHaveText(/^35\s*\//);
 
   await leaf.pressSequentially(" extra more", { delay: 40 });
-  const afterRefusal = await leaf.inputValue();
+  const afterRefusal = await leaf.innerText();
   expect(countWords(afterRefusal)).toBe(15);
   expect(afterRefusal).not.toContain("extra");
   for (let index = afterRefusal.length; index > words(14).length; index -= 1) await leaf.press("Backspace");
-  await expect(leaf).toHaveValue(words(14));
+  await expect(leaf).toHaveText(words(14));
   await expect(countOf(page, "Ending")).toHaveText(/^14\s*\//);
 
   const card = page.getByRole("listitem", { name: "Ending", exact: true });
@@ -43,7 +43,7 @@ test("UC-02 Play with the sample", async ({ page }) => {
   expect((await card.screenshot()).equals(beforeTick)).toBe(false);
 
   await page.reload();
-  await expect(textOf(page, "Ending")).toHaveValue("");
+  await expect(textOf(page, "Ending")).toHaveText("");
   await expect(countOf(page, "Ending")).toHaveText(/^0\s*\/\s*15 words$/);
   await expect(countOf(page, sampleRoot)).toHaveText(/^20\s*\/\s*60 words$/);
   await expect(page.getByRole("checkbox", { name: "Done: Ending" })).not.toBeChecked();

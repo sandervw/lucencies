@@ -8,6 +8,7 @@ import {
   importFile,
   sampleStory,
 } from "./file-actions";
+import { shownTextOf } from "./story-actions";
 import { goBack, makeTemplate, namesUnder, openNode } from "./template-actions";
 
 /** Opens the listed copy that is not at the given path. */
@@ -22,7 +23,7 @@ async function openOtherCopy(page: Page, listName: string, name: string, origina
 
 /** Expects a node on the screen to hold the text. */
 async function expectText(page: Page, name: string, text: string): Promise<void> {
-  await expect(page.getByRole("textbox", { name: `Text of ${name}`, exact: true })).toHaveValue(text);
+  await expect(page.getByRole("textbox", { name: `Text of ${name}`, exact: true })).toHaveText(text);
 }
 
 test("UC-37 Export a Story with headings", async ({ page }) => {
@@ -81,8 +82,7 @@ test("UC-40 Import plain text", async ({ page }) => {
   const leaves = page.getByRole("checkbox", { name: /^Done: / });
   await expect(leaves).toHaveCount(1);
   const leafName = ((await leaves.getAttribute("aria-label")) ?? "").replace(/^Done: /, "");
-  const leafText = await page.getByRole("textbox", { name: `Text of ${leafName}`, exact: true }).inputValue();
-  expect(leafText.trim()).toBe(words);
+  expect(await shownTextOf(page, leafName)).toBe(words);
 });
 
 test("UC-41 Export a Template", async ({ page }) => {

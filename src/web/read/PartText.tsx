@@ -1,26 +1,22 @@
-import { countWords, type PublishedPart } from "../../core/trees/index";
+import { countBlockWords, type Block, type PublishedPart } from "../../core/trees/index";
+import { BlockView, readingBlocksOf } from "../frame/index";
 
 const HEADINGS = ["h2", "h3", "h4", "h5", "h6"] as const;
 
-type Paragraph = Readonly<{ text: string; number: number; before: number; words: number }>;
+/** A paragraph or a list, bookmarked by its number. */
+type Paragraph = Readonly<{ block: Block; number: number; before: number; words: number }>;
 type ShownNode = Readonly<{ level: number; name: string; paragraphs: readonly Paragraph[] }>;
 
 // A Node's Level picks its heading: level 2 is h2.
 const headingOf = (level: number) => HEADINGS[Math.min(Math.max(level - 2, 0), HEADINGS.length - 1)] ?? "h6";
-
-const blocksOf = (text: string): string[] =>
-  text
-    .split(/\n\s*\n/)
-    .map((block) => block.trim())
-    .filter((block) => block !== "");
 
 // Number each paragraph in the Part and count the words before it.
 function shownNodesOf(part: PublishedPart, wordsBefore: number): ShownNode[] {
   let before = wordsBefore;
   let number = 0;
   return part.nodes.map(({ level, name, text }) => {
-    const paragraphs = blocksOf(text).map((block) => {
-      const paragraph = { text: block, number, before, words: countWords(block) };
+    const paragraphs = readingBlocksOf(text).map((block) => {
+      const paragraph = { block, number, before, words: countBlockWords(block) };
       number += 1;
       before += paragraph.words;
       return paragraph;
@@ -46,15 +42,14 @@ const NodeText = ({ partNumber, node, hasRest }: NodeTextProps) => {
       ) : null}
       {node.name === "" ? null : <Heading>{node.name}</Heading>}
       {node.paragraphs.map((paragraph) => (
-        <p
+        <BlockView
           key={paragraph.number}
+          block={paragraph.block}
           data-part={partNumber}
           data-paragraph={paragraph.number}
           data-before={paragraph.before}
           data-words={paragraph.words}
-        >
-          {paragraph.text}
-        </p>
+        />
       ))}
     </>
   );

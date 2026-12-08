@@ -28,10 +28,10 @@ test("UC-14 Create a Template", async ({ page }) => {
   await createByDrag(page, "root", "Plot", "Templates");
   const templates = page.getByRole("list", { name: "Templates", exact: true });
   await expect(templates.getByRole("link", { name: "Plot", exact: true })).toBeVisible();
-  await expect(templates.getByRole("textbox", { name: "Text of Plot", exact: true })).toHaveValue("A plan for plots");
+  await expect(templates.getByRole("textbox", { name: "Text of Plot", exact: true })).toHaveText("A plan for plots");
 
   await page.reload();
-  await expect(templates.getByRole("textbox", { name: "Text of Plot", exact: true })).toHaveValue("A plan for plots");
+  await expect(templates.getByRole("textbox", { name: "Text of Plot", exact: true })).toHaveText("A plan for plots");
   await openTree(page, "Templates", "Plot");
   await expect(page.getByRole("textbox", { name: "Name of Plot", exact: true })).toHaveValue("Plot");
   expect(await namesUnder(page, "Plot")).toEqual([]);
@@ -77,7 +77,7 @@ test("UC-16 Edit a node", async ({ page }) => {
   await page.reload();
   await expect(focusedNode(page, "Opening")).toBeVisible({ timeout: 15_000 });
   await expect(page.getByRole("textbox", { name: "Name of Opening", exact: true })).toHaveValue("Opening");
-  await expect(page.getByRole("textbox", { name: "Text of Opening" })).toHaveValue("Notes for the opening");
+  await expect(page.getByRole("textbox", { name: "Text of Opening" })).toHaveText("Notes for the opening");
   await expect(weight).toHaveValue("40");
 
   for (const refusedWeight of ["0", "101", "abc"]) {

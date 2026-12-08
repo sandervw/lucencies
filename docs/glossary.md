@@ -7,6 +7,11 @@ The ubiquitous language of Lucencies, one line per term, grouped by bounded cont
 - **Tree:** a root Node and all its descendants, owned by one Writer; either a Template or a Story.
 - **Owner:** the Writer a Tree belongs to; `ownerId` in code.
 - **Node:** one element of a Tree, with a name, a text, and an ordered list of children.
+- **Node text:** a Node's text as Markdown lines, read into Blocks; Markdown beyond these terms stays text.
+- **Block:** a run of lines of one kind in a Node text: a paragraph, bullets, or numbers.
+- **Line:** one line of a paragraph, or one list item, made of Spans.
+- **Span:** a stretch of a Line with the same Emphasis.
+- **Emphasis:** bold, italics, or both, on a Span.
 - **Root:** the top Node of a Tree; it has no parent and names the Tree.
 - **Branch:** a Node under the Root that groups; its text is a note. In a Template every Node under the Root is a Branch.
 - **Leaf:** a Story's Node under the Root with no children; its text is the writing. Every Node added to a Story starts as a Leaf, becomes a Branch when it gains a child, and is a Leaf again when it loses its last one.

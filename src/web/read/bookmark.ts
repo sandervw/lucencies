@@ -38,7 +38,7 @@ export function readingLine(): number {
 
 // The paragraphs on the page, each marked with its bookmark.
 const shownParagraphs = (text: HTMLElement): HTMLElement[] => [
-  ...text.querySelectorAll<HTMLElement>("p[data-part]"),
+  ...text.querySelectorAll<HTMLElement>("[data-paragraph]"),
 ];
 
 // The Parts on the page, in order.
@@ -78,7 +78,7 @@ export function scrollToBookmark(text: HTMLElement, bookmark: Bookmark): void {
   const selector =
     bookmark.paragraph === 0
       ? `section[data-part="${bookmark.part}"]`
-      : `p[data-part="${bookmark.part}"][data-paragraph="${bookmark.paragraph}"]`;
+      : `[data-part="${bookmark.part}"][data-paragraph="${bookmark.paragraph}"]`;
   const target = text.querySelector(selector) ?? text;
   window.scrollBy(0, topOf(target) - readingLine());
 }

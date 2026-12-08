@@ -7,6 +7,8 @@ export type { StoredNode, StoredTree } from "./formats/index";
 export type { Applied, NextId, Refusal } from "./refusals";
 export { addFromTemplate, kindMadeBy, newTreeSchema, startTree, storyFromTemplate, templateAddSchema } from "./starts";
 export type { NewTree, TemplateAdd } from "./starts";
+export { blocksOf, plainTextOf, textOf } from "./node-text";
+export type { Block, BlockKind, Line, Span } from "./node-text";
 export { SAMPLE_STORY } from "./sample";
 export {
   copySharedTemplate,
@@ -51,5 +53,5 @@ export {
   treeSummarySchema,
 } from "./tree";
 export type { CreatedType, Node, Place, TemplateNode, Tree, TreeKind, TreeSummary } from "./tree";
-export { countWords, formatWords, talliesOf, wordCountOf } from "./words";
+export { countBlockWords, countWords, formatWords, talliesOf, wordCountOf } from "./words";
 export type { Fill, Tally } from "./words";

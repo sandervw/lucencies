@@ -236,7 +236,7 @@ test("UC-76 Deleted words stay counted", async ({ page }) => {
   const box = textOf(page, "Scene");
   await box.press("Control+A");
   await box.press("Backspace");
-  await expect(box).toHaveValue("");
+  await expect(box).toHaveText("");
   await typeAtPace(page, "Scene", shortWords(10, "e"));
   await openAchievements(page);
   expect(await typedWords(page)).toBe(20);
