@@ -3,6 +3,7 @@ import type { ReactNode } from "react";
 import { createPortal } from "react-dom";
 
 import { readPathOf, type ShareLink, type Tree } from "../../core/trees/index";
+import "./share-dialog-parts.css";
 
 /** What every Publish and Share dialog is told. */
 export interface ShareDialogProps {

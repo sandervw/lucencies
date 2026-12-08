@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 
 import { useSession } from "../api-client/index";
 import { Frame } from "../frame/index";
+import "./LandingPage.css";
 
 /** What the landing screen says above the Sample's Root. */
 export const LandingIntro = () => (

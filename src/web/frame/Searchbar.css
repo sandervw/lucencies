@@ -10,14 +10,14 @@
 }
 
 .searchbar-input {
-  width: var(--percent-100);
+  width: 100%;
 }
 
 /* The results float over the screen, as wide as what they list */
 .searchbar-results {
   position: absolute;
   z-index: var(--layer-hoverable);
-  min-width: var(--percent-100);
+  min-width: 100%;
   padding: var(--large);
   overflow: hidden;
   transition: var(--transition-fast);

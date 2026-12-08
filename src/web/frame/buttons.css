@@ -37,13 +37,12 @@
 .button:disabled,
 .button-danger:disabled,
 .icon:disabled {
-  opacity: var(--percent-50);
+  opacity: 50%;
   cursor: default;
 }
 
 /* An icon alone, lifting a little under the pointer */
-.icon,
-.icon-danger {
+.icon {
   flex: none;
   padding: 0;
   border: none;
@@ -52,13 +51,8 @@
   transition: var(--transition-fast);
 }
 
-.icon:hover,
-.icon-danger:hover {
+.icon:hover {
   transform: translateY(calc(var(--extra-small) * -0.5));
-}
-
-.icon-danger svg {
-  fill: var(--color-danger);
 }
 
 .link {

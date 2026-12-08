@@ -10,7 +10,7 @@
   --cut-ink: var(--color-ink);
   --cut-paint: var(--color-cel);
   border: none;
-  background: center / var(--percent-100) var(--percent-100) no-repeat;
+  background: center / 100% 100% no-repeat;
 }
 
 .button,

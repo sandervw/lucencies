@@ -4,6 +4,7 @@ import { shareLinksUsedFor, type Plan } from "../../core/accounts/index";
 import { readPathOf, type ShareLink } from "../../core/trees/index";
 import { describeProblem, endShareLink, useShareLinks } from "../api-client/index";
 import { dateOf } from "../frame/index";
+import "./ShareLinkList.css";
 
 // A Plan with no cap counts its Share links without one.
 function uncappedText(linkCount: number): string {
@@ -24,10 +25,10 @@ interface ShareLinkRowProps {
 
 const ShareLinkRow = ({ link, onEnd }: ShareLinkRowProps) => (
   <li className="display-flex gap-medium">
-    <a className="link flex-child-grow flex-child-center" href={readPathOf(link.token)}>
+    <a className="link flex-child-grow share-link-centred" href={readPathOf(link.token)}>
       {link.name}
     </a>
-    <span className="page-meta flex-child-center">{kindAndDate(link)}</span>
+    <span className="page-meta share-link-centred">{kindAndDate(link)}</span>
     <button className="button-danger" type="button" onClick={onEnd}>
       {link.kind === "story" ? "Unpublish" : "Stop sharing"}
     </button>

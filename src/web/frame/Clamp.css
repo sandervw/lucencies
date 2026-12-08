@@ -38,11 +38,6 @@
   text-decoration: underline;
 }
 
-.clamp:has(.on-card) .clamp-more {
-  --behind: var(--color-cel);
-  right: 0;
-}
-
 /* Signed in on a wide screen, a focused Leaf fills the column */
 @media (min-width: 40.01rem) {
   .fits-screen .card:has(> .clamp.fill) {

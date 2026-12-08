@@ -16,8 +16,7 @@ main.container {
 }
 
 /* One rhythm: each piece of reading sits a step below the last */
-main.container > * + *,
-.page-text > * + * {
+main.container > * + * {
   margin-top: var(--medium);
 }
 

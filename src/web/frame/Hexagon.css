@@ -21,8 +21,8 @@
 .hexagon-frame {
   position: absolute;
   inset: 0;
-  width: var(--percent-100);
-  height: var(--percent-100);
+  width: 100%;
+  height: 100%;
 }
 
 .hexagon-line {

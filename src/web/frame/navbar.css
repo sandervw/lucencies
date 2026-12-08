@@ -60,7 +60,7 @@
   .navbar::after {
     content: "";
     order: 1;
-    flex-basis: var(--percent-100);
+    flex-basis: 100%;
     margin-top: calc(var(--medium) * -1);
   }
   /* The theme switch ends the row of links or search */
@@ -77,6 +77,6 @@
   }
   .navbar [role="alert"] {
     order: 4;
-    flex-basis: var(--percent-100);
+    flex-basis: 100%;
   }
 }

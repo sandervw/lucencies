@@ -14,11 +14,6 @@
   --text-label: 1.1rem;
   --text-title: 1.5rem;
   --text-wordmark: 3rem;
-  /* Percentages */
-  --percent-25: 25%;
-  --percent-50: 50%;
-  --percent-75: 75%;
-  --percent-100: 100%;
   /* Fonts: Poppins for writing, Grandstander for labels */
   --font-writing: "poppins", arial, sans-serif;
   --font-lettering: "grandstander", arial, sans-serif;

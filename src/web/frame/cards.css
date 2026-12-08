@@ -52,6 +52,6 @@
     flex-wrap: wrap;
   }
   .card-header .input-stretch {
-    flex-basis: var(--percent-50);
+    flex-basis: 50%;
   }
 }

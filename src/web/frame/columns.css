@@ -1,6 +1,6 @@
-/* A screen's columns: the sidebars, the centre, and how each scrolls */
+/* A screen's columns: the app's width, the wide sidebar, the centre */
 .app-layout {
-  width: var(--percent-100);
+  width: 100%;
   max-width: var(--width-page);
   min-height: var(--height-screen);
   margin-left: auto;
@@ -10,46 +10,21 @@
   flex-direction: column;
 }
 
-.app-content {
-  flex: 1;
-  display: flex;
-  align-items: flex-start;
-}
-
-.sidebar,
-.sidebar-wide,
-.sidebar-links {
-  display: flex;
-  flex-direction: column;
-}
-
-/* Both sidebars stay in view while the page scrolls */
-.sidebar,
+/* The wide sidebar stays in view while the page scrolls */
 .sidebar-wide {
   position: sticky;
   top: var(--medium);
   flex: none;
   max-height: calc(var(--height-screen) - var(--medium) * 2);
-}
-
-.sidebar {
-  width: var(--width-sidebar);
-}
-
-.sidebar-wide {
-  width: var(--percent-25);
+  display: flex;
+  flex-direction: column;
+  width: 25%;
 }
 
 /* A Shelf taller than the screen scrolls in its sidebar */
 .sidebar-wide .list {
   min-height: 0;
   overflow-y: auto;
-}
-
-.sidebar-links {
-  align-items: flex-start;
-  gap: var(--large);
-  padding: var(--large);
 }
 
 .page,
@@ -77,73 +52,6 @@
   max-width: var(--width-form);
 }
 
-/* How far a scrolling column's edges fade, set by its scroll */
-@property --fade-top {
-  syntax: "<length>";
-  inherits: false;
-  initial-value: 0px;
-}
-
-@property --fade-bottom {
-  syntax: "<length>";
-  inherits: false;
-  initial-value: 0px;
-}
-
-@keyframes fade-top {
-  to {
-    --fade-top: var(--fade);
-  }
-}
-
-@keyframes fade-bottom {
-  from {
-    --fade-bottom: var(--fade);
-  }
-}
-
-/* Signed in on a wide screen, only the columns scroll */
-@media (min-width: 40.01rem) {
-  .fits-screen {
-    height: var(--height-screen);
-  }
-  .fits-screen .app-content {
-    min-height: 0;
-  }
-  .fits-screen .app-content > main {
-    max-height: var(--percent-100);
-  }
-  /* A column scrolls, and shows its scrollbar, only under the pointer */
-  .fits-screen .app-content > main,
-  .sidebar-wide .list {
-    overflow-y: hidden;
-    scrollbar-gutter: stable;
-    /* Each edge fades while content hides past it; the scrollbar stays */
-    @supports (animation-timeline: scroll()) {
-      animation: fade-top linear both, fade-bottom linear both;
-      animation-timeline: scroll(self), scroll(self);
-      animation-range: 0 var(--fade), calc(100% - var(--fade)) 100%;
-    }
-    mask-image:
-      linear-gradient(to bottom, transparent, black var(--fade-top), black calc(100% - var(--fade-bottom)), transparent),
-      linear-gradient(black, black);
-    mask-size: 100% 100%, var(--medium) 100%;
-    mask-position: left top, right top;
-    mask-repeat: no-repeat;
-  }
-  .fits-screen .app-content > main:hover,
-  .sidebar-wide .list:hover {
-    overflow-y: auto;
-  }
-  .fits-screen .app-content > .page {
-    align-self: stretch;
-    padding: 0 var(--small);
-  }
-  .fits-screen .sidebar-wide {
-    max-height: var(--percent-100);
-  }
-}
-
 /* A phone: one column, and the page itself scrolls */
 @media (max-width: 40rem) {
   .app-layout {
@@ -153,18 +61,12 @@
   .app-layout:has(.tray) {
     padding-bottom: calc(var(--extra-large) * 3);
   }
-  .app-content {
-    flex-direction: column;
-    align-items: stretch;
-  }
   /* In one column a page is only as tall as it holds */
   .page,
   .page-reading,
   .page-form {
     flex: none;
   }
-  /* The sidebars lie flat */
-  .sidebar,
   .sidebar-wide {
     position: static;
     width: auto;
@@ -172,12 +74,5 @@
   }
   .sidebar-wide .list {
     overflow-y: visible;
-  }
-  /* The five sections sit two by two */
-  .sidebar-links {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    justify-items: start;
-    padding: var(--large);
   }
 }

@@ -8,6 +8,7 @@ import { useCarriedClass } from "./Carry";
 import { Clamp } from "./Clamp";
 import { DragHandle } from "./DragHandle";
 import { ShownLines } from "./ShownText";
+import "./RightSidebar.css";
 
 /** The drag ID of the create card. */
 export const CREATE_ID = "create";

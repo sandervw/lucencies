@@ -1,4 +1,4 @@
-/* Bare elements: the reset, reading lines, scrollbars, placeholders, tick boxes */
+/* Bare elements: the reset, reading lines, scrollbars, icons, placeholders, tick boxes */
 *,
 *::before,
 *::after {
@@ -42,6 +42,19 @@ li {
   html {
     scrollbar-color: var(--color-accent) transparent;
   }
+}
+
+/* Every icon: a flat accent shape with an ink outline */
+svg {
+  display: block;
+  flex: none;
+  width: var(--extra-large);
+  height: var(--extra-large);
+  overflow: visible;
+  fill: var(--color-accent);
+  stroke: var(--color-ink);
+  stroke-linejoin: round;
+  stroke-linecap: round;
 }
 
 ::placeholder {

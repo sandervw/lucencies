@@ -86,7 +86,7 @@ const Tray = ({ name, isBinnable, archiveMove }: TrayProps) => {
   return (
     <div className="tray container" aria-label="Holding">
       {isBinnable ? (
-        <button className="icon-danger" type="button" aria-label={`Delete ${name}`} onClick={() => carrying.place(BIN_ID)}>
+        <button className="icon icon-danger" type="button" aria-label={`Delete ${name}`} onClick={() => carrying.place(BIN_ID)}>
           <Icon name="bin" />
         </button>
       ) : null}

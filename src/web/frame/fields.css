@@ -1,6 +1,5 @@
 /* Fields: one-line inputs, names on cards, and Node text boxes */
 .input,
-.input-center,
 .input-stretch,
 .text-box {
   min-width: 0;
@@ -14,10 +13,6 @@
   outline: none;
 }
 
-.input-center {
-  text-align: center;
-}
-
 /* A name: written straight onto its card */
 .input-stretch {
   flex: 1;
@@ -29,7 +24,6 @@
 }
 
 .input:focus,
-.input-center:focus,
 .text-box:focus {
   outline: var(--border-width) solid var(--color-accent);
 }
@@ -40,14 +34,6 @@
   overflow: hidden;
   overflow-wrap: break-word;
   white-space: pre-wrap;
-}
-
-/* Read-only text sits straight on its card */
-.text-box.on-card {
-  --padding-vertical: 0px;
-  padding: 0;
-  background-color: transparent;
-  cursor: pointer;
 }
 
 .text-box,

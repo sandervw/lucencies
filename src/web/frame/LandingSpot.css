@@ -7,7 +7,7 @@
   align-items: center;
   justify-content: center;
   gap: var(--small);
-  width: var(--percent-100);
+  width: 100%;
   min-height: calc(var(--extra-large) * 2);
   padding: var(--medium);
   cursor: pointer;
@@ -38,7 +38,7 @@
     min-height: 0;
     padding: 0;
     background: repeating-linear-gradient(90deg, var(--color-accent) 0 var(--medium), transparent var(--medium) var(--large))
-      center / var(--percent-100) var(--extra-small) no-repeat;
+      center / 100% var(--extra-small) no-repeat;
   }
   .seam:not(.over) > * {
     display: none;
