@@ -791,6 +791,15 @@ input[type="checkbox"]:checked::after {
   gap: var(--small);
   transition: var(--transition-fast);
 }
+/* A card's icons and Done tick stand no taller than its name */
+.card-header .icon svg {
+  width: auto;
+  height: var(--large);
+}
+.card-header input[type="checkbox"] {
+  width: var(--large);
+  height: var(--large);
+}
 .card-header:hover {
   color: var(--color-accent);
 }

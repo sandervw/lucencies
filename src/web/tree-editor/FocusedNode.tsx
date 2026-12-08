@@ -13,7 +13,7 @@ import { TallyMarks } from "./TallyMarks";
 import type { NodeActions } from "./use-tree-editor";
 
 // The Node in focus gets the most room to write.
-const FOCUSED_ROWS = 8;
+const FOCUSED_ROWS = 6;
 
 const typeOf = (tree: Tree, place: Place): string => {
   if (isRoot(place)) return "Root";

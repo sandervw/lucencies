@@ -57,9 +57,12 @@ const ICONS = {
 /** The names of the icons the app draws. */
 export type IconName = keyof typeof ICONS;
 
+// The back arrow's box hugs it, leaving no blank band.
+const VIEW_BOXES: Partial<Record<IconName, string>> = { back: "1.7 3.5 20.4 17.1" };
+
 /** One icon; its button carries the label. */
 export const Icon = ({ name }: { readonly name: IconName }) => (
-  <svg viewBox="0 0 24 24" strokeWidth="1.4" aria-hidden="true">
+  <svg viewBox={VIEW_BOXES[name] ?? "0 0 24 24"} strokeWidth="1.4" aria-hidden="true">
     {ICONS[name]}
   </svg>
 );
