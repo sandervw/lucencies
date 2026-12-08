@@ -11,7 +11,7 @@ const PAGES = [
 ];
 const DIRECTIONS = [
   ["today", "Today"],
-  ["a", "A · “…”"],
+  ["a", "A · “…” + fade"],
   ["b", "B · Fade + more"],
 ];
 const state = {

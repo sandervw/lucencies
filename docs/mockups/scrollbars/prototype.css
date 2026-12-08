@@ -91,10 +91,11 @@ html.trial[data-direction="a"] .more {
   background: linear-gradient(to right, transparent, var(--behind) var(--xlarge));
 }
 
-/* Direction B: the last line fades out under a "more" link */
-html.trial[data-direction="b"] .clamped.cut {
+/* Both directions: the last line fades out */
+html.trial .clamped.cut {
   mask-image: linear-gradient(to bottom, black calc(100% - var(--line)), rgb(0 0 0 / 0.2));
 }
+/* Direction B: a "more" link in place of "…" */
 html.trial[data-direction="b"] .more {
   background: linear-gradient(to right, transparent, var(--behind) var(--xlarge));
 }
