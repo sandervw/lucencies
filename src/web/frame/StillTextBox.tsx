@@ -1,4 +1,4 @@
-import type { Lines } from "./Clamp";
+import type { Rows } from "./Clamp";
 import { ShownLines } from "./ShownText";
 
 /** A change to the text; a paste or drop has none. */
@@ -12,14 +12,14 @@ export interface TextBoxProps {
   readonly label: string;
   readonly placeholder: string;
   readonly text: string;
-  /** Lines shown before the "…". */
-  readonly lines: Lines;
+  /** Rows shown before the "…". */
+  readonly rows: Rows;
   readonly onChange: TakeChange;
   readonly onBlur: () => void;
 }
 
 /** What the text box's editor takes. */
-export type EditorProps = Omit<TextBoxProps, "lines">;
+export type EditorProps = Omit<TextBoxProps, "rows">;
 
 type StillTextBoxProps = Pick<TextBoxProps, "label" | "placeholder" | "text">;
 

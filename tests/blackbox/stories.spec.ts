@@ -189,14 +189,14 @@ test("Stories: long text on one screen", async ({ page }) => {
   await test.step("UC-97 Long text on one screen", async () => {
     await expect.poll(pageScroll).toBe(0);
     const note = fieldOf(page, "Text", "Long");
-    const cutHeight = (await note.boundingBox())?.height ?? 0;
+    const cutHeight = (await note.boundingBox())?.height ?? Number.NaN;
     await showAll.first().click();
     await expect.poll(async () => (await note.boundingBox())?.height ?? 0).toBeGreaterThan(cutHeight * 1.5);
     await expect.poll(pageScroll).toBe(0);
 
     await openNode(page, "Scene");
     const weight = fieldOf(page, "Word weight", "Scene");
-    const viewport = page.viewportSize()?.height ?? 0;
+    const viewport = page.viewportSize()?.height ?? Number.NaN;
     await expect.poll(async () => (await weight.boundingBox())?.y ?? 0).toBeGreaterThan(viewport - 150);
     await expect(focusedNode(page, "Scene").getByRole("button", { name: "Show all the text" })).toBeVisible();
     await expect.poll(pageScroll).toBe(0);

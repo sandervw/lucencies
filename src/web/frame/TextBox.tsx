@@ -7,8 +7,8 @@ import { StillTextBox, type TextBoxProps } from "./StillTextBox";
 const LazyEditableTextBox = lazy(async () => ({ default: (await import("./EditableTextBox")).EditableTextBox }));
 
 /** A text box with bold, italics, and lists, kept as Markdown. */
-export const TextBox = ({ lines, ...props }: TextBoxProps) => (
-  <Clamp lines={lines}>
+export const TextBox = ({ rows, ...props }: TextBoxProps) => (
+  <Clamp rows={rows}>
     <Suspense fallback={<StillTextBox label={props.label} placeholder={props.placeholder} text={props.text} />}>
       <LazyEditableTextBox {...props} />
     </Suspense>

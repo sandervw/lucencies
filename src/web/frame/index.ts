@@ -1,7 +1,7 @@
 // The frame every screen sits in: top bar, gates, and shared pieces.
 
 export { ArchiveArea, Bin } from "./Bin";
-export type { Lines } from "./Clamp";
+export type { Rows } from "./Clamp";
 export { ARCHIVE_ID, BIN_ID, CarryArea, useCarriedClass, useCarry, useCarrying } from "./Carry";
 export type { Carrying } from "./Carry";
 export { ConfirmModal } from "./ConfirmModal";

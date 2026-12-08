@@ -77,7 +77,7 @@ const ShelfCard = ({ templateNode }: { readonly templateNode: TemplateNode }) =>
           </a>
         </div>
         {/* Read here; a click on the whole text opens it to edit */}
-        <Clamp lines={2} onWholeClick={() => window.location.assign(address)}>
+        <Clamp rows={2} onWholeClick={() => window.location.assign(address)}>
           <div className="text-box on-card" aria-label={`Text of Template ${name}`}>
             <ShownLines text={templateNode.text} />
           </div>

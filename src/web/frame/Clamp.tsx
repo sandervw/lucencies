@@ -1,10 +1,10 @@
-// Text cut after a few lines; "…" shows the rest.
+// Text cut after a few rows; "…" shows the rest.
 
 import { useEffect, useRef, useState } from "react";
 import type { CSSProperties, FocusEvent, MouseEvent, ReactNode, RefObject } from "react";
 
-/** Lines shown before the "…"; "fill" fills the screen. */
-export type Lines = number | "fill";
+/** Rows shown before the "…"; "fill" fills the screen. */
+export type Rows = number | "fill";
 
 // Whether the text box inside runs past what shows.
 function useIsCut(wrap: RefObject<HTMLDivElement | null>): boolean {
@@ -31,19 +31,19 @@ function useIsCut(wrap: RefObject<HTMLDivElement | null>): boolean {
 }
 
 interface ClampProps {
-  readonly lines: Lines;
+  readonly rows: Rows;
   /** A click on text shown whole; read-only text uses it. */
   readonly onWholeClick?: () => void;
   readonly children: ReactNode;
 }
 
-/** A text box cut at its lines; "…" or typing opens it. */
-export const Clamp = ({ lines, onWholeClick, children }: ClampProps) => {
+/** A text box cut at its rows; "…" or typing opens it. */
+export const Clamp = ({ rows, onWholeClick, children }: ClampProps) => {
   const wrap = useRef<HTMLDivElement>(null);
   const [isOpen, setIsOpen] = useState(false);
   const isCut = useIsCut(wrap) && !isOpen;
-  const classes = ["clamp", lines === "fill" ? "fill" : "", isOpen ? "open" : "", isCut ? "cut" : ""];
-  const style = lines === "fill" ? undefined : ({ "--lines": lines } as CSSProperties);
+  const classes = ["clamp", rows === "fill" ? "fill" : "", isOpen ? "open" : "", isCut ? "cut" : ""];
+  const style = rows === "fill" ? undefined : ({ "--rows": rows } as CSSProperties);
   const openOnTyping = (event: FocusEvent<HTMLDivElement>) => {
     if (event.target.classList.contains("text-box")) setIsOpen(true);
   };

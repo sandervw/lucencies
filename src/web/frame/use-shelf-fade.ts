@@ -32,10 +32,15 @@ export function useShelfFade(): ShelfFade {
     const measure = () => {
       const cards = [...element.children].filter((item) => item instanceof HTMLElement);
       const [first, peeking] = [cards[0], cards[SHOWN]];
-      const peek = (peeking?.offsetHeight ?? 0) * PEEK;
-      const height = first === undefined || peeking === undefined ? undefined : peeking.offsetTop - first.offsetTop + peek;
-      setStyle(height === undefined ? undefined : ({ "--shelf-height": `${height}px`, "--fade": `${peek}px` } as CSSProperties));
       setIsAtEnd(isAtEndOf(element));
+      // Three cards or fewer all show.
+      if (first === undefined || peeking === undefined) {
+        setStyle(undefined);
+        return;
+      }
+      const peek = peeking.offsetHeight * PEEK;
+      const height = peeking.offsetTop - first.offsetTop + peek;
+      setStyle({ "--shelf-height": `${height}px`, "--fade": `${peek}px` } as CSSProperties);
     };
     // Cards arrive, leave, and open; each changes the cut.
     const sizes = new ResizeObserver(measure);

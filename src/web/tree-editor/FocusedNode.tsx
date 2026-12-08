@@ -12,8 +12,8 @@ import { StoryBadges } from "./StoryBadges";
 import { TallyMarks } from "./TallyMarks";
 import type { NodeActions } from "./use-tree-editor";
 
-// A Branch in focus shows 6 lines; a Leaf fills the screen.
-const FOCUSED_LINES = 6;
+// A Branch in focus shows 6 rows; a Leaf fills the screen.
+const FOCUSED_ROWS = 6;
 
 const typeOf = (tree: Tree, place: Place): string => {
   if (isRoot(place)) return "Root";
@@ -75,7 +75,7 @@ export const FocusedNode = ({ place, actions, intro, children }: FocusedNodeProp
         key={node.id}
         node={node}
         actions={actions}
-        lines={isLeaf(actions.tree.kind, place) ? "fill" : FOCUSED_LINES}
+        rows={isLeaf(actions.tree.kind, place) ? "fill" : FOCUSED_ROWS}
       />
       {isRoot(place) && actions.writing !== undefined ? <StoryBadges badges={actions.writing.badges} /> : null}
       <NumberField place={place} actions={actions} />

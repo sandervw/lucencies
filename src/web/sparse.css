@@ -667,19 +667,19 @@ svg {
 }
 /* Clamped text: so many lines, a faded last line, then "…" */
 .clamp {
-  --line: calc(var(--line-height-normal) * var(--text-medium));
+  --row: calc(var(--line-height-normal) * var(--text-medium));
   position: relative;
 }
 .clamp.fill {
-  --lines: 10;
+  --rows: 10;
 }
 .clamp:not(.open) .text-box {
-  max-height: calc(var(--lines) * var(--line) + var(--pad-y) * 2);
+  max-height: calc(var(--rows) * var(--row) + var(--pad-y) * 2);
 }
 .clamp.cut .text-box {
   padding-bottom: 0;
-  max-height: calc(var(--lines) * var(--line) + var(--pad-y));
-  mask-image: linear-gradient(to bottom, black calc(100% - var(--line)), rgb(0 0 0 / 0.2));
+  max-height: calc(var(--rows) * var(--row) + var(--pad-y));
+  mask-image: linear-gradient(to bottom, black calc(100% - var(--row)), rgb(0 0 0 / 0.2));
 }
 .clamp-more {
   --behind: color-mix(in srgb, var(--color-ink) 10%, var(--color-cel));
@@ -1029,7 +1029,7 @@ main.container > h2 {
   display: flex;
   align-items: flex-start;
 }
-/* Signed in on a wide screen, the page never scrolls; its columns do */
+/* Signed in on a wide screen, only the columns scroll */
 @media (min-width: 40.01rem) {
   .fits-screen {
     height: var(--height-screen);
@@ -1075,7 +1075,7 @@ main.container > h2 {
   }
   .fits-screen .clamp.fill {
     flex: 1 0 auto;
-    min-height: calc(var(--line) * 3);
+    min-height: calc(var(--row) * 3);
     display: flex;
     flex-direction: column;
   }
