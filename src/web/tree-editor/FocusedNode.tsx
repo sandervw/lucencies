@@ -2,7 +2,7 @@ import { useDraggable } from "@dnd-kit/core";
 import type { ReactNode } from "react";
 
 import { listPathOf } from "../api-client/index";
-import { isLeaf, isRoot, takesWordWeight, type Place, type Tree } from "../../core/trees/index";
+import { isLeaf, isRoot, type Place, type Tree } from "../../core/trees/index";
 
 import { DragHandle, Icon, useCarriedClass } from "../frame/index";
 
@@ -11,6 +11,9 @@ import { NameField, TextField, WordLimitField, WordWeightField } from "./NodeFie
 import { StoryBadges } from "./StoryBadges";
 import { TallyMarks } from "./TallyMarks";
 import type { NodeActions } from "./use-tree-editor";
+
+// The Node in focus gets the most room to write.
+const FOCUSED_ROWS = 12;
 
 const typeOf = (tree: Tree, place: Place): string => {
   if (isRoot(place)) return "Root";
@@ -26,7 +29,7 @@ interface FocusedNodeProps {
   readonly children: ReactNode;
 }
 
-// A Story Root's Word limit, or a Template Node's Word weight.
+// A Story Root's Word limit, or any other Node's Word weight.
 const NumberField = ({ place, actions }: Pick<FocusedNodeProps, "place" | "actions">) => {
   const { tree } = actions;
   if (isRoot(place) && tree.kind === "story") {
@@ -37,7 +40,7 @@ const NumberField = ({ place, actions }: Pick<FocusedNodeProps, "place" | "actio
       </div>
     );
   }
-  if (!takesWordWeight(tree.kind, place)) return null;
+  if (isRoot(place)) return null;
   return (
     <div className="card-header">
       <span className="card-description">Word weight</span>
@@ -68,7 +71,7 @@ export const FocusedNode = ({ place, actions, intro, children }: FocusedNodeProp
         <span className="card-description">{typeOf(actions.tree, place)}</span>
         {tally === undefined ? null : <TallyMarks node={node} tally={tally} edit={actions.edit} />}
       </div>
-      <TextField node={node} actions={actions} />
+      <TextField node={node} actions={actions} rows={FOCUSED_ROWS} />
       {isRoot(place) && actions.writing !== undefined ? <StoryBadges badges={actions.writing.badges} /> : null}
       <NumberField place={place} actions={actions} />
       {children}

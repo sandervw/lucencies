@@ -771,7 +771,7 @@ input[type="checkbox"]:checked::after {
   - Text, image, title, etc. 
   ============================================*/
 .card {
-  padding: var(--xlarge);
+  padding: var(--large);
   display: flex;
   flex-direction: column;
   gap: var(--small);
@@ -779,6 +779,7 @@ input[type="checkbox"]:checked::after {
 /* A nested card's ink lines up with the text above */
 .card .card {
   margin: 0 calc(var(--small) * -1);
+  padding: var(--medium) var(--large);
 }
 .card-header {
   display: flex;
@@ -799,7 +800,7 @@ input[type="checkbox"]:checked::after {
   - Use for website title, nav links, searchbar, notifications, etc.
   ============================================*/
 .navbar {
-  padding: var(--large) var(--xlarge);
+  padding: var(--medium) var(--large);
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -855,9 +856,9 @@ input[type="checkbox"]:checked::after {
 .sidebar,
 .sidebar-wide {
   position: sticky;
-  top: var(--large);
+  top: var(--medium);
   flex: none;
-  max-height: calc(var(--height-screen) - var(--large) * 2);
+  max-height: calc(var(--height-screen) - var(--medium) * 2);
 }
 .sidebar {
   width: var(--width-sidebar);
@@ -873,7 +874,7 @@ input[type="checkbox"]:checked::after {
 .sidebar-links {
   align-items: flex-start;
   gap: var(--large);
-  padding: var(--xlarge);
+  padding: var(--large);
 }
 /* Each zone shows only while a card it takes is carried */
 .trash-zone,
@@ -947,7 +948,7 @@ main.container > h2 {
   min-height: var(--height-screen);
   margin-left: auto;
   margin-right: auto;
-  padding: var(--large);
+  padding: var(--medium);
   display: flex;
   flex-direction: column;
   gap: var(--small);
@@ -1046,7 +1047,7 @@ main.container > h2 {
   }
   .card,
   main.container {
-    padding: var(--large);
+    padding: var(--large) var(--medium);
   }
   .card-header {
     flex-wrap: wrap;

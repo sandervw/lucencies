@@ -136,3 +136,32 @@ test("UC-28 Over the limit", async ({ page }) => {
   await expect(box).toHaveValue(words(19));
   await expect(countOf(page, "Scene")).toHaveText(/^19\b/);
 });
+
+test("UC-94 Weight a Story's node", async ({ page }) => {
+  await signUpAndVerify(page, "uc94");
+  await makeStory(page, "Book");
+  await addLeaf(page, "Book", "Part");
+  await setStoryLimit(page, 1000);
+  await expect(countOf(page, "Part")).toHaveText(/\/\s*1,?000 words/);
+  await openNode(page, "Part");
+  await addLeaf(page, "Part", "First");
+  await addLeaf(page, "Part", "Second");
+  await expect(countOf(page, "First")).toHaveText(/\/\s*1,?000 words/);
+  await expect(countOf(page, "Second")).toHaveText(/\/\s*1,?000 words/);
+
+  await openNode(page, "First");
+  const weight = page.getByRole("textbox", { name: "Word weight of First", exact: true });
+  await expect(weight).toHaveValue("100");
+  await weight.fill("30");
+  await weight.blur();
+  await expect(countOf(page, "First")).toHaveText(/\/\s*300 words/);
+  await waitForSaved(page);
+
+  await page.reload();
+  await expect(focusedNode(page, "First")).toBeVisible({ timeout: 15_000 });
+  await expect(weight).toHaveValue("30");
+  await expect(countOf(page, "First")).toHaveText(/\/\s*300 words/);
+  await goBack(page, "Part");
+  await expect(countOf(page, "First")).toHaveText(/\/\s*300 words/);
+  await expect(countOf(page, "Second")).toHaveText(/\/\s*1,?000 words/);
+});

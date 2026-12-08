@@ -1,4 +1,4 @@
-# Stories and word limits (UC-21 to UC-32)
+# Stories and word limits (UC-21 to UC-32, UC-94)
 
 Actors and terms are in [README.md](README.md).
 
@@ -37,3 +37,6 @@ Expected: With the child, the first node shows as a branch, keeps its text as a 
 
 **UC-32 Delete a Story.** Steps: Drag a Story from the Stories list to the bin and confirm.
 Expected: It leaves the list, and the Account page's word total drops by its word count.
+
+**UC-94 Weight a Story's node.** Pre: a Story with a word limit of 1,000 and a branch with two leaves, all weighted 100. Steps: Open the first leaf, set its word weight to 30, and reload.
+Expected: The leaf shows a limit of 300 and keeps its weight of 30 after the reload. In the branch's list, the second leaf still shows a limit of 1,000.
