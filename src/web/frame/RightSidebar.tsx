@@ -8,7 +8,7 @@ import { useCarriedClass } from "./Carry";
 import { Clamp } from "./Clamp";
 import { DragHandle } from "./DragHandle";
 import { ShownLines } from "./ShownText";
-import { useShelfFade } from "./use-shelf-fade";
+import { useBottomFade } from "./use-bottom-fade";
 
 /** The drag ID of the create card. */
 export const CREATE_ID = "create";
@@ -94,11 +94,11 @@ interface RightSidebarProps extends CreateCardProps {
 
 /** The create card, then the Templates to drag into a Story. */
 export const RightSidebar = ({ shelf, ...create }: RightSidebarProps) => {
-  const fade = useShelfFade();
+  const fade = useBottomFade<HTMLUListElement>();
   return (
     <aside className={`sidebar-wide${fade.isFading ? " fading" : ""}`}>
       <CreateCard {...create} />
-      <ul className="list" aria-label="Shelf" ref={fade.list} onScroll={fade.onScroll}>
+      <ul className="list" aria-label="Shelf" ref={fade.box} onScroll={fade.onScroll}>
         {shelf.map((templateNode) => (
           <ShelfCard key={templateNode.nodeId} templateNode={templateNode} />
         ))}

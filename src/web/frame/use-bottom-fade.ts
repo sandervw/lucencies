@@ -1,11 +1,11 @@
-// The Shelf fills its column; hidden cards below fade it out.
+// A scrolling column fades at its bottom while content hides below.
 
 import { useEffect, useRef, useState } from "react";
 import type { RefObject } from "react";
 
-/** What the Shelf takes to fade while cards hide below. */
-export interface ShelfFade {
-  readonly list: RefObject<HTMLUListElement | null>;
+/** What a scrolling box takes to fade while content hides below. */
+export interface BottomFade<Box extends HTMLElement> {
+  readonly box: RefObject<Box | null>;
   readonly isFading: boolean;
   readonly onScroll: () => void;
 }
@@ -13,18 +13,18 @@ export interface ShelfFade {
 const hidesBelow = (element: HTMLElement): boolean =>
   element.scrollTop + element.clientHeight < element.scrollHeight - 2;
 
-/** Fade the Shelf while cards hide below its bottom edge. */
-export function useShelfFade(): ShelfFade {
-  const list = useRef<HTMLUListElement>(null);
+/** Fade a scrolling box while content hides below its bottom edge. */
+export function useBottomFade<Box extends HTMLElement>(): BottomFade<Box> {
+  const box = useRef<Box>(null);
   const [isFading, setIsFading] = useState(false);
   const onScroll = () => {
-    if (list.current !== null) setIsFading(hidesBelow(list.current));
+    if (box.current !== null) setIsFading(hidesBelow(box.current));
   };
   useEffect(() => {
-    const element = list.current;
+    const element = box.current;
     if (element === null) return undefined;
     const measure = () => setIsFading(hidesBelow(element));
-    // The Shelf or a card resizes, or cards arrive and leave.
+    // The box or its content resizes, or content arrives and leaves.
     const sizes = new ResizeObserver(measure);
     const watchAll = () => [element, ...element.children].forEach((item) => sizes.observe(item));
     const arrivals = new MutationObserver(() => {
@@ -39,5 +39,5 @@ export function useShelfFade(): ShelfFade {
       arrivals.disconnect();
     };
   }, []);
-  return { list, isFading, onScroll };
+  return { box, isFading, onScroll };
 }

@@ -193,6 +193,8 @@ test("Stories: long text on one screen", async ({ page }) => {
     await showAll.first().click();
     await expect.poll(async () => (await note.boundingBox())?.height ?? 0).toBeGreaterThan(cutHeight * 1.5);
     await expect.poll(pageScroll).toBe(0);
+    const columnMask = "getComputedStyle(document.querySelector('main')).maskImage";
+    await expect.poll(() => page.evaluate(columnMask)).not.toBe("none");
 
     await openNode(page, "Scene");
     const viewport = page.viewportSize()?.height ?? Number.NaN;
