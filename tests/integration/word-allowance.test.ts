@@ -28,7 +28,7 @@ async function storyCount(writerId: string): Promise<number | undefined> {
 }
 
 describe("the Word allowance", () => {
-  it("lets exactly one of two concurrent saves past the allowance", async () => {
+  it("lets exactly one of two concurrent saves past the allowance (UC-46)", async () => {
     const writer = await testWriter("concurrent");
     const story = await makeTree(writer.cookie, { from: "blank", kind: "story", name: "Race" });
     const first = await addNode(writer.cookie, story.id, story.root.id, "First");
@@ -45,7 +45,7 @@ describe("the Word allowance", () => {
     expect(await meOf(writer)).toMatchObject({ wordTotal: 25_000, wordAllowance: 25_000 });
   });
 
-  it("refuses an import past the allowance and creates no Story", async () => {
+  it("refuses an import past the allowance and creates no Story (UC-47)", async () => {
     const writer = await testWriter("import");
     const source = await makeTree(writer.cookie, { from: "blank", kind: "story", name: "Source" });
     const leaf = await addNode(writer.cookie, source.id, source.root.id, "Scene");

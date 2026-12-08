@@ -54,7 +54,7 @@ const template = (writer: TestWriter, name: string) =>
   makeTree(writer.cookie, { from: "blank", kind: "template", name });
 
 describe("Share links", () => {
-  it("refuses to publish before a Pen name is chosen", async () => {
+  it("refuses to publish before a Pen name is chosen (UC-59)", async () => {
     const writer = await testWriter("no-pen-name");
     const { story } = await writtenStory(writer);
 
@@ -112,7 +112,7 @@ describe("Share links", () => {
     }
   });
 
-  it("answers 404 for a made-up or ended token, on the API and the page", async () => {
+  it("answers 404 for a made-up or ended token, on the API and the page (UC-63)", async () => {
     stubAssets();
     const writer = await sharer("ended");
     const { story } = await writtenStory(writer);
@@ -131,7 +131,7 @@ describe("Share links", () => {
     }
   });
 
-  it("refuses the free Plan's fourth link but not a republish or a paid Writer's", async () => {
+  it("refuses the free Plan's fourth link but not a republish or a paid Writer's (UC-68)", async () => {
     const free = await sharer("cap-free");
     const paid = await sharer("cap-paid");
     await makePaid(paid, freshId("sub"));
@@ -168,7 +168,7 @@ describe("Share links", () => {
     expect(await response.json()).toMatchObject({ error: { code: "storage_ceiling" } });
   });
 
-  it("ends the link when the Tree or the account is deleted", async () => {
+  it("ends the link when the Tree or the account is deleted (UC-70)", async () => {
     const writer = await sharer("deleted");
     const { story } = await writtenStory(writer);
     const kept = await template(writer, "Kept");
@@ -189,7 +189,7 @@ describe("Share links", () => {
     expect(rows?.left).toBe(0);
   });
 
-  it("copies a shared Template into the caller's Templates with new IDs", async () => {
+  it("copies a shared Template into the caller's Templates with new IDs (UC-66)", async () => {
     const owner = await sharer("copy-owner");
     const reader = await testWriter("copy-reader");
     const shared = await template(owner, "Heist");

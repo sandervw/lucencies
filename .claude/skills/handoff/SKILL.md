@@ -44,8 +44,8 @@ Nothing is queued; the CEO names the next work.
 - Every push to `main` deploys through Cloudflare Workers Builds; every other branch gets a Preview.
 - A Story's text or name save carries its Writing time and Typed words in the `x-writing-beat` header; the Worker's clock caps both.
 - A Writer's stats are one JSON row with a `version`; every change is a read, a core change, and a write that lands only if the version held.
-- `npm run db:seed:local` gives the local database one hidden achievement, "Test secret", for UC-93; the real ones live only in the `hidden_achievements` table.
-- A spec earns Typed words only at a person's pace: `pressSequentially` with a delay, different words, and a pause before reading the page.
+- `npm run db:seed:local` gives the local database one hidden achievement, "Test secret", for UC-72; the real ones live only in the `hidden_achievements` table.
+- A walk-through earns Typed words only at a person's pace: keys a tenth of a second apart, and different words.
 - A new page path needs its title in `src/api/pages.ts`.
 - `notices/seen` takes at most 90 ids.
 - `compatibility_date` cannot pass what the pinned `@cloudflare/vitest-plugin` runtime supports, or `npm test` fails to start.
@@ -55,7 +55,7 @@ Nothing is queued; the CEO names the next work.
 - D1 allows 100 bound parameters a statement; `src/api/stores/trees.ts` chunks its inserts and deletes.
 - The edit hook also fails a boolean parameter and a function past complexity 8.
 - A black-box spec types into a limited Leaf with `pressSequentially`; `fill` is a paste.
-- A Node's text box is a TipTap editor; specs read it with `toHaveText` or `shownTextOf`.
+- A Node's text box is a TipTap editor; specs read it with `toHaveText`.
 - Add from Template has its own route, and the editor reloads the Story after it.
 - A Share link's page and routes are rate limited per address; a spec that opens many sends its own `cf-connecting-ip`.
 - A published Story counts toward the Storage ceiling.
@@ -70,7 +70,10 @@ Nothing is queued; the CEO names the next work.
 - Never make a test payment on production.
 - The CEO's Google account is on the paid Plan by hand in production, with no Stripe Subscription; its Manage billing button fails.
 - The CEO keeps the `StorymakerApps` MongoDB Atlas project, the first version's paused dev database.
-- Run a black-box spec against a Preview with `BASE_URL=<preview url> npm run test:blackbox`.
+- `npm run test:blackbox` builds the app and serves it on port 4173; a server already there fails the run.
+- Run the walk-throughs against a Preview with `BASE_URL=<preview url> npm run test:blackbox`.
+- CI runs `npm test` and `npm run test:blackbox`; `docs/use-cases/README.md` says which layer tests what.
+- A spec passes `evaluate` a string; its tsconfig has no browser types.
 - The Turnstile widget `Lucencies` allows `lucencies.com` and `sam-vanwilligen.workers.dev`; its site key is in `src/web/frame/Turnstile.tsx`.
 - `frontend/.env` and `backend/.env` hold the first version's secrets, untracked.
 - `privacy@lucencies.com` forwards through Cloudflare Email Routing to the Resend inbox `privacy@mail.lucencies.com`.
@@ -78,10 +81,10 @@ Nothing is queued; the CEO names the next work.
 - A second sandbox, `Lucencies sandbox`, is empty; the app uses the sandbox of `Lucencies`.
 - The repository is public. A fork's pull request runs CI with no secrets; never check one out locally.
 - The first version's source is in git history: `git show 0083b21^:frontend/src/<path>`. Read its screen before building or changing one here.
-- The page itself scrolls and both sidebars stick; a spec's drop follows its target with `finishDrag`.
+- The page itself scrolls and both sidebars stick; a spec's drop follows its target with `drag`.
 - The node in focus holds its children's cards; a spec reads its own marks through `:scope > :not(ul)`.
 - The editor shows no saving status; a spec waits on `data-saving` on the editor's `main`.
-- UC-54 runs in the `phone` Playwright project; every other spec runs in `desktop`.
+- The Phone walk-through runs in the `phone` Playwright project; every other one runs in `desktop`.
 - A landing spot's colours change with its class; `cutouts.ts` repaints a box when its class changes.
 - Vite can keep serving a stale module after many edits; restart `npm run dev`.
 - `src/web/frame/cutouts.ts` paints every `.container`, button, modal, and search list as a background image. A new kind of box needs its class in `CUT` there and its two colours in `sparse.css`.

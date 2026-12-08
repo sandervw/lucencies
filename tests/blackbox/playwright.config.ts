@@ -2,24 +2,25 @@ import { defineConfig, devices } from "@playwright/test";
 
 // Set BASE_URL to run against a pull request Preview instead.
 const previewUrl = process.env.BASE_URL;
-const baseURL = previewUrl ?? "http://localhost:5173";
+const baseURL = previewUrl ?? "http://localhost:4173";
 const isContinuousIntegration = process.env.CI !== undefined;
 
-/** Black-box specs, one per use case; UC-54 runs on a phone. */
+/** Browser walk-throughs, one per area, against the built app. */
 export default defineConfig({
   testDir: ".",
   testMatch: "**/*.spec.ts",
   fullyParallel: true,
   forbidOnly: isContinuousIntegration,
   retries: isContinuousIntegration ? 1 : 0,
+  workers: isContinuousIntegration ? 4 : undefined,
   reporter: isContinuousIntegration ? "github" : "list",
   use: { baseURL, trace: "on-first-retry" },
   projects: [
-    { name: "desktop", use: { ...devices["Desktop Chrome"] }, grepInvert: /UC-54/ },
-    { name: "phone", use: { ...devices["Pixel 7"] }, grep: /UC-54/ },
+    { name: "desktop", use: { ...devices["Desktop Chrome"] }, grepInvert: /Phone:/ },
+    { name: "phone", use: { ...devices["Pixel 7"] }, grep: /Phone:/ },
   ],
   webServer:
     previewUrl === undefined
-      ? { command: "npm run dev", url: baseURL, reuseExistingServer: !isContinuousIntegration, timeout: 120_000 }
+      ? { command: "npm run build && npx vite preview --port 4173 --strictPort", cwd: "../..", url: baseURL, timeout: 120_000 }
       : undefined,
 });

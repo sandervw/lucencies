@@ -26,8 +26,8 @@ npm run dev
 `npm run dev` serves the app at the printed local URL, with the API under `/api/`. Local data lives in `.wrangler/state`.
 
 ```bash
-npm test                    # integration tests
-npm run test:blackbox       # browser tests (Playwright)
+npm test                    # rule tables and server tests
+npm run test:blackbox       # browser walk-throughs (Playwright)
 npm run typecheck           # TypeScript
 npm run check:architecture  # import boundaries
 ```
@@ -41,7 +41,7 @@ One Cloudflare Worker serves a Vite React SPA and a Hono API. Data lives in D1 t
 - [docs/vision.md](docs/vision.md): what Lucencies is and who it is for.
 - [docs/glossary.md](docs/glossary.md): the names used in code, issues, and the UI.
 - [docs/architecture.md](docs/architecture.md): contexts, storage, routes, and folder layout.
-- [docs/use-cases/](docs/use-cases/README.md): what a user does and sees; each one is a black-box test.
+- [docs/use-cases/](docs/use-cases/README.md): what a user does and sees; every test names the ones it proves.
 - [docs/research/](docs/research/README.md): the tradeoffs behind each decision.
 - [CLAUDE.md](CLAUDE.md): how the CTO agent works in this repo.
 

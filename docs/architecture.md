@@ -150,8 +150,9 @@ src/
 migrations/             Drizzle SQL
 scripts/prerender.mjs   builds the home page's HTML after vite build
 tests/
-  blackbox/             Playwright specs, one per use case
+  rules/                rule tables on core: no browser, server, or clock
   integration/          storage, auth, billing, older Format versions
+  blackbox/             Playwright walk-throughs, one per area
 public/
 .dependency-cruiser.cjs
 wrangler.jsonc  vite.config.ts  vitest.config.ts  drizzle.config.ts

@@ -84,7 +84,7 @@ async function providersOf(email: string): Promise<string[]> {
 }
 
 describe("GET /api/sign-in-options", () => {
-  it("offers Google only with both keys and off previews", async () => {
+  it("offers Google only with both keys and off previews (UC-12)", async () => {
     const url = `${ORIGIN}/api/sign-in-options`;
     const answer = async (bindings: object) => (await app.request(url, {}, { ...environment, ...bindings })).json();
 
@@ -102,7 +102,7 @@ describe("Continue with Google", () => {
     expect(response.status).toBeGreaterThanOrEqual(400);
   });
 
-  it("creates a verified account on first use and signs in", async () => {
+  it("creates a verified account on first use and signs in (UC-10)", async () => {
     const email = freshEmail("google-new");
 
     const response = await finishGoogle({ email, emailVerified: true });
@@ -113,7 +113,7 @@ describe("Continue with Google", () => {
     expect(row).toEqual({ email_verified: 1 });
   });
 
-  it("links a verified password account, revokes old sessions, and emails", async () => {
+  it("links a verified password account, revokes old sessions, and emails (UC-10)", async () => {
     const email = freshEmail("google-link");
     await signUp(email, freshIp());
     await verifyEmail(email);
