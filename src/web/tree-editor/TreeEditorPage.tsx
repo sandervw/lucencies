@@ -15,7 +15,6 @@ import {
 import {
   CREATE_ID,
   CarryArea,
-  Column,
   ConfirmModal,
   EMPTY_DRAFT,
   NotFound,
@@ -137,12 +136,12 @@ const Editor = ({ ready, editor }: EditorProps) => {
         isSaving={editor.isSaving}
         onShareChanged={isStory ? reloadBadges : () => undefined}
       />
-      <Column data-saving={editor.isSaving}>
+      <main className="page" data-saving={editor.isSaving}>
         <ProblemCard editorProblem={ready.problem} dropProblem={changes.problem} />
         <FocusedNode key={`${focus.node.id} ${ready.loadCount}`} place={focus} actions={actions}>
           <ChildList place={focus} actions={actions} />
         </FocusedNode>
-      </Column>
+      </main>
       <RightSidebar type={createdType} draft={draft} onChange={setDraft} shelf={shelf} />
       {changes.isAskingDelete ? (
         <ConfirmModal

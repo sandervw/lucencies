@@ -42,7 +42,6 @@ One Cloudflare Worker serves a Vite React SPA and a Hono API, with D1, Drizzle, 
 - Follow the `simple-code` skill.
 - Domain-driven design: `core/<context>/` is pure (no I/O, clock, or randomness); shells hold no business rules. `docs/architecture.md` is binding, and the boundary check enforces it. Use the names in `docs/glossary.md`.
 - Fewest tests possible: each rule once, at the cheapest layer: core rule table, server test, or browser walk-through.
-- Reuse `src/web/sparse.css` styles; add little.
 
 ## Security
 
