@@ -46,3 +46,10 @@ jobs:
           npm run typecheck
           npm test
           npm run build
+
+      - name: Browser walk-throughs
+        run: |
+          npx playwright install --with-deps chromium
+          npm run db:migrate:local
+          npm run db:seed:local
+          npm run test:blackbox

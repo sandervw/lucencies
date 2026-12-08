@@ -68,7 +68,7 @@ describe("POST /api/webhooks/stripe", () => {
     });
   });
 
-  it("shows a Subscription set to end at the period's end", async () => {
+  it("shows a Subscription set to end at the period's end (UC-50)", async () => {
     const writer = await testWriter("cancelend");
     const subscription = { ...storedSubscription(writer.id, "active"), cancel_at_period_end: true };
     fakeStripe.subscriptions.set(subscription.id, subscription);
@@ -93,7 +93,7 @@ describe("POST /api/webhooks/stripe", () => {
 });
 
 describe("POST /api/billing/checkout", () => {
-  it("opens a Managed Payments Checkout for a free Writer", async () => {
+  it("opens a Managed Payments Checkout for a free Writer (UC-48, UC-49)", async () => {
     const writer = await testWriter("checkout");
 
     const response = await send("POST", "/api/billing/checkout", writer.cookie, { interval: "yearly" });

@@ -21,7 +21,7 @@ export default defineConfig({
     })),
   ],
   test: {
-    include: ["tests/integration/**/*.test.ts"],
+    include: ["tests/{rules,integration}/**/*.test.ts"],
     setupFiles: ["./tests/integration/apply-migrations.ts"],
   },
 });

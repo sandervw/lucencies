@@ -14,5 +14,5 @@
     "noUncheckedIndexedAccess": true,
     "noFallthroughCasesInSwitch": true
   },
-  "include": ["src/api", "src/db", "src/core", "tests/integration"]
+  "include": ["src/api", "src/db", "src/core", "tests/integration", "tests/rules"]
 }

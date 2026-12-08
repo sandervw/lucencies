@@ -30,19 +30,23 @@ A card is carried by a drag, or by a tap on its grip. While it is carried, landi
 | Sharing | [sharing.md](sharing.md) | UC-58 to UC-71 |
 | Achievements | [achievements.md](achievements.md) | UC-72 to UC-93 |
 
+## Where each use case is tested
+
+Every test names the use cases it proves. Each rule is tested once, at the cheapest layer that sees it.
+
+- `tests/rules/`: rule tables on core, with no browser, server, or clock. Word limits, weights, Done, file formats, formatting, Pen names, and the browser's own count of typing.
+- `tests/integration/`: server tests. Storage, ownership, allowances, billing, Share links, likes, Reading time, and credit by the server's clock.
+- `tests/blackbox/`: browser walk-throughs, one per area.
+- By hand: UC-10 on production; paying, UC-50, and UC-52 in the Stripe sandbox on a Preview. The CEO reads the Terms and Privacy text.
+
 ## Testing on a local host
 
-- `npm run dev` serves the app at `http://localhost:5173`, and the bot check always passes there.
+- `npm run test:blackbox` builds the app and serves it at `http://localhost:4173`, and the bot check always passes there.
 - Mail is captured: `GET /api/local-mail?to=<address>` returns `{ "mail": [{ "to", "subject", "text" }] }`, oldest first.
-- Sign-up, log-in, and reset attempts are limited per client address. Each test sends its own `cf-connecting-ip` request header.
-- UC-10 runs only on production.
-- For UC-48 and UC-49 a spec checks that choosing a plan leads to Stripe Checkout; it answers `POST /api/billing/checkout` itself with `{ "url": ... }`. Paying, UC-50, and UC-52 run by hand on a Preview.
-- The specs run at desktop width; UC-54 runs on a phone.
+- Sign-up, log-in, and reset attempts are limited per client address. Each walk-through sends its own `cf-connecting-ip` request header.
+- For UC-48 and UC-49 a walk-through checks that choosing a plan leads to Stripe Checkout; it answers `POST /api/billing/checkout` itself with `{ "url": ... }`.
+- The walk-throughs run at desktop width; UC-54 runs on a phone.
 - The editor's `main` carries `data-saving`; it is `false` once every change is stored.
 - Type into a leaf with a word limit key by key; a paste that passes the limit is refused whole.
-- Typed words are credited only at a person's pace; a spec that earns them types about four keys a second.
-- UC-93 runs only on a local host. `npm run db:seed:local` gives its database one hidden achievement, "Test secret", earned by starting three Stories.
-
-## Not covered
-
-Integration tests cover what a tester cannot see: server-side ownership and allowance checks under concurrent saves, Stripe webhook handling, a Lapsed writer after the paid period ends, reading Trees and Template files of older Format versions, a Paid writer passing the free plan's Share link cap, an account's deletion ending its Share links and likes, a browser that claims more Writing time, Typed words, or Reading time than the server's clock allows, and two tabs typing at once. The Terms and Privacy text is read by the CEO.
+- Typed words are credited only at a person's pace; a walk-through that earns them types about ten keys a second.
+- `npm run db:seed:local` gives a local database one hidden achievement, "Test secret", which UC-72 shows as "???".

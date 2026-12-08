@@ -107,7 +107,7 @@ describe("Stories", () => {
     expect([await storedWordCount(shared.id), await storedWordCount(over.id)]).toEqual([10, 19]);
   });
 
-  it("starts a Story from a Template and adds a Template to a Story (UC-21, UC-23)", async () => {
+  it("starts a Story from a Template and adds a Template to a Story (UC-19, UC-21, UC-23)", async () => {
     const { cookie } = await verifiedWriter("templates");
     const template = await importActs(cookie);
     const novel = await startStory(cookie, "Novel");
@@ -142,6 +142,9 @@ describe("Stories", () => {
     expect([await storedNodeCount(novel.id), await storedWordCount(novel.id)]).toEqual([9, 0]);
     expect(shelf.branches).toHaveLength(12);
     expect(shelf.branches).toContainEqual(expect.objectContaining({ nodeId: actOneId, name: "Act One" }));
+    // A deleted Template leaves the Stories started from it whole.
+    expect((await treeRequest(cookie, "DELETE", `/${template.id}`)).status).toBe(204);
+    expect(await storedNodeCount(story.id)).toBe(22);
   });
 
   it("keeps the word count right under concurrent saves", async () => {

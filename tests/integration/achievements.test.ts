@@ -37,7 +37,7 @@ afterEach(() => {
 });
 
 describe("Achievements", () => {
-  it("credits a beat by the Worker's clock and at a person's pace", async () => {
+  it("credits a beat by the Worker's clock and at a person's pace (UC-77, UC-80)", async () => {
     const tick = stopClock();
     const writer = await testWriter("credit");
     const { story, leafId } = await storyWithLeaf(writer, "Clocked");
@@ -58,7 +58,7 @@ describe("Achievements", () => {
     expect(earnedNames(page)).toEqual(["First word", "First line", "Once upon a time"]);
   });
 
-  it("credits nothing for a save with no beat, or a Template's", async () => {
+  it("credits nothing for a save with no beat, or a Template's (UC-74, UC-79)", async () => {
     const writer = await testWriter("uncredited");
     const { story, leafId } = await storyWithLeaf(writer, "Pasted");
     const pasted = await sendEdit(writer.cookie, story.id, { type: "setText", nodeId: leafId, text: "two hundred pasted words" });
@@ -95,7 +95,7 @@ describe("Achievements", () => {
     expect(earnedNames(await pageOf(writer))).toEqual(["Once upon a time"]);
   });
 
-  it("tells a hidden achievement only to the Writer who holds it", async () => {
+  it("tells a hidden achievement only to the Writer who holds it (UC-92, UC-93)", async () => {
     const hidden = ["h-1", "stories", 0, "Deep secret", "Start 3 Stories", "rare", '["storiesStarted"]', 3, "M0 0Z", "M1 1Z"];
     await environment.DATABASE.prepare("insert into hidden_achievements values (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)")
       .bind(...hidden)
@@ -121,7 +121,7 @@ describe("Achievements", () => {
     expect(await (await send("GET", "/api/achievements/notices", other.cookie)).text()).not.toMatch(/secret/);
   });
 
-  it("shows a Story's badges to its Owner only", async () => {
+  it("shows a Story's badges to its Owner only (UC-81)", async () => {
     const owner = await testWriter("badge-owner");
     const stranger = await testWriter("badge-stranger");
     const { story, leafId } = await storyWithLeaf(owner, "Badged");
@@ -135,7 +135,7 @@ describe("Achievements", () => {
     expect((await send("GET", path, stranger.cookie)).status).toBe(404);
   });
 
-  it("counts a like once, and ends it with its Share link", async () => {
+  it("counts a like once, and ends it with its Share link (UC-86, UC-87, UC-89)", async () => {
     const owner = await penNamed("liked");
     const liker = await testWriter("liker");
     const { story, link } = await publishedStory(owner, "Lantern");
@@ -159,7 +159,7 @@ describe("Achievements", () => {
     expect(earnedNames(await pageOf(owner))).toContain("First reader");
   });
 
-  it("counts another Writer's copy of a shared Template", async () => {
+  it("counts another Writer's copy of a shared Template (UC-88)", async () => {
     const owner = await penNamed("shared");
     const copier = await testWriter("copier");
     const template = await makeTree(owner.cookie, { from: "blank", kind: "template", name: "Atlas" });
@@ -176,7 +176,7 @@ describe("Achievements", () => {
     expect(cardOf(await pageOf(copier), "templates").total).toBe("None created yet");
   });
 
-  it("credits Reading time up to the words reached, and none to the Owner", async () => {
+  it("credits Reading time up to the words reached, and none to the Owner (UC-90, UC-91)", async () => {
     const tick = stopClock();
     const owner = await penNamed("read");
     const reader = await testWriter("reader");

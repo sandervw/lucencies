@@ -21,7 +21,7 @@ Expected: Before Republish the link shows the old text, the sidebar button reads
 Expected: The old link says "This link is no longer shared" and shows nothing of the Story. Publishing again gives a different link.
 
 **UC-64 Read a long Story.** Pre: a published Story with six branches, each longer than a screen. Steps: As anyone with the link, open the Share link, scroll to the fourth branch, and reload. Open Contents, choose the last branch, then close Contents.
-Expected: The top bar stays in view while the page scrolls, and its percentage rises. After the reload the page opens in the fourth branch, with the same percentage. Contents names each branch and marks the one in view; choosing the last branch brings its heading under the top bar. At the Story's end the percentage is 100%.
+Expected: The top bar stays in view while the page scrolls, and its percentage rises. After the reload the page opens in the fourth branch. Contents names each branch and marks the one in view; choosing the last branch brings its heading under the top bar. At the Story's end the percentage is 100%.
 
 **UC-65 Share a Template.** Pre: a Pen name; a Template with a note on its root and two branches with notes and word weights. Steps: Choose Share and confirm. As anyone with the link, open the Share link. Change a branch's note in the Template, and reload the Share link.
 Expected: The Share link's page shows the Template's name, "A Template by" the Pen name, the root's note, and every branch with its note and word weight. It offers "Sign up to copy". After the change the reloaded page shows the new note.

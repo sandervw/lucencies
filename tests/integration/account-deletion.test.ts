@@ -32,7 +32,7 @@ describe("DELETE /api/me", () => {
     expect(await ownedRowCount(writer.id)).toBeGreaterThan(0);
   });
 
-  it("deletes a free Writer and everything owned, and signs out", async () => {
+  it("deletes a free Writer and everything owned, and signs out (UC-51)", async () => {
     const writer = await testWriter("deletefree");
     await makeTree(writer.cookie, { from: "blank", kind: "story", name: "Gone" });
 
@@ -45,7 +45,7 @@ describe("DELETE /api/me", () => {
     expect((await signIn(writer.email, PASSWORD, freshIp())).status).toBe(401);
   });
 
-  it("cancels a paid Writer's Subscription before deleting", async () => {
+  it("cancels a paid Writer's Subscription before deleting (UC-52)", async () => {
     const writer = await testWriter("deletepaid");
     const subscriptionId = freshId("sub");
     await makePaid(writer, subscriptionId);

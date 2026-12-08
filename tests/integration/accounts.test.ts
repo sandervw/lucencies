@@ -100,7 +100,7 @@ describe("sessions", () => {
     expect(await sessionEmail(writer.cookie)).toBeUndefined();
   });
 
-  it("answer a wrong password and an unknown email alike", async () => {
+  it("answer a wrong password and an unknown email alike (UC-07)", async () => {
     const writer = await verifiedWriter("wrong-password");
 
     const wrongPassword = await signIn(writer.email, "not the password", freshIp());
@@ -111,7 +111,7 @@ describe("sessions", () => {
     expect(await wrongPassword.json()).toEqual(await unknownEmail.json());
   });
 
-  it("refuse the eleventh attempt from one address within a minute", async () => {
+  it("refuse the eleventh attempt from one address within a minute (UC-11)", async () => {
     const statuses = await elevenWrongSignIns();
 
     expect(statuses.slice(0, 10)).toEqual(Array.from({ length: 10 }, () => 401));

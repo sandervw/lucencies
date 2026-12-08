@@ -1,106 +1,83 @@
-import { expect, test } from "@playwright/test";
-import { signUpAndVerify } from "./account-actions";
-import { countOf, countWords, textOf, typeInto, words } from "./story-actions";
+import { expect, type Page, test } from "@playwright/test";
+import { countOf, fieldOf, typeInto } from "./actions";
 
-const sampleRoot = "My First Story";
+const fifteenWords = Array.from({ length: 15 }, (_unused, index) => `word${index + 1}`).join(" ");
 
-test("UC-01 Landing page", async ({ page }) => {
-  await page.goto("/");
-  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Lucencies");
-  const sample = page.getByRole("region", { name: "Sample Story" });
-  await expect(sample.getByRole("textbox", { name: "Text of Ending", exact: true })).toBeEditable();
-  const menu = page.getByRole("navigation", { name: "Main" });
-  for (const name of ["Sign up", "Log in", "Pricing"]) {
-    await expect(menu.getByRole("link", { name, exact: true })).toBeVisible();
-  }
-});
+/** Opens a public page; expects its own title and canonical address. */
+async function openPublicPage(page: Page, path: string, titles: Set<string>): Promise<void> {
+  if (new URL(page.url()).pathname !== path) await page.goto(path);
+  await expect(page.locator('link[rel="canonical"]')).toHaveAttribute("href", new URL(path, page.url()).href);
+  await expect(page.locator('meta[name="robots"]')).toHaveCount(0);
+  titles.add(await page.title());
+}
 
-test("UC-02 Play with the sample", async ({ page }) => {
-  await page.goto("/");
-  const leaf = textOf(page, "Ending");
-  await expect(countOf(page, "Ending")).toHaveText(/^0\s*\/\s*15 words$/);
-  await expect(countOf(page, sampleRoot)).toHaveText(/^20\s*\/\s*60 words$/);
-
-  await typeInto(page, "Ending", "word1");
-  await expect(countOf(page, "Ending")).toHaveText(/^1\s*\//);
-  await expect(countOf(page, sampleRoot)).toHaveText(/^21\s*\//);
-  await leaf.pressSequentially(words(15).slice("word1".length), { delay: 40 });
-  await expect(countOf(page, "Ending")).toHaveText(/^15\s*\/\s*15 words$/);
-  await expect(countOf(page, sampleRoot)).toHaveText(/^35\s*\//);
-
-  await leaf.pressSequentially(" extra more", { delay: 40 });
-  const afterRefusal = await leaf.innerText();
-  expect(countWords(afterRefusal)).toBe(15);
-  expect(afterRefusal).not.toContain("extra");
-  for (let index = afterRefusal.length; index > words(14).length; index -= 1) await leaf.press("Backspace");
-  await expect(leaf).toHaveText(words(14));
-  await expect(countOf(page, "Ending")).toHaveText(/^14\s*\//);
-
-  const card = page.getByRole("listitem", { name: "Ending", exact: true });
-  const beforeTick = await card.screenshot();
-  await page.getByRole("checkbox", { name: "Done: Ending" }).check();
-  await expect(page.getByRole("checkbox", { name: "Done: Ending" })).toBeChecked();
-  expect((await card.screenshot()).equals(beforeTick)).toBe(false);
-
-  await page.reload();
-  await expect(textOf(page, "Ending")).toHaveText("");
-  await expect(countOf(page, "Ending")).toHaveText(/^0\s*\/\s*15 words$/);
-  await expect(countOf(page, sampleRoot)).toHaveText(/^20\s*\/\s*60 words$/);
-  await expect(page.getByRole("checkbox", { name: "Done: Ending" })).not.toBeChecked();
-});
-
-test("UC-03 Keeping needs an account", async ({ page }) => {
-  await page.goto("/");
-  await typeInto(page, "Ending", "Sample words to keep");
-  await page.goto("/stories");
-  await expect(page).toHaveURL(/\/(signup|login)$/);
-
-  await signUpAndVerify(page, "uc03");
-  await page.goto("/stories");
-  await expect(page.getByRole("heading", { name: "Stories" })).toBeVisible();
-  await expect(page.getByRole("list", { name: "Stories", exact: true }).getByRole("link")).toHaveCount(0);
-});
-
-test("UC-56 Terms and Privacy", async ({ page }) => {
-  for (const [link, heading] of [
-    ["Terms", /terms/i],
-    ["Privacy", /privacy/i],
-  ] as const) {
-    await page.goto("/");
-    await page.getByRole("contentinfo").getByRole("link", { name: link, exact: true }).click();
-    await expect(page.getByRole("heading", { level: 1 })).toHaveText(heading);
-    await expect(page.getByRole("main")).toContainText("Lucencies");
-  }
-});
-
-test("UC-57 Search engines find the public pages", async ({ page, request }) => {
-  const robots = await request.get("/robots.txt");
-  expect(robots.headers()["content-type"]).toContain("text/plain");
-  const robotsText = await robots.text();
-  expect(robotsText).toMatch(/^Allow: \/$/m);
-  const sitemapUrl = /^Sitemap: (\S+)$/m.exec(robotsText)?.[1] ?? "";
-  expect(new URL(sitemapUrl).pathname).toBe("/sitemap.xml");
-
-  const sitemap = await request.get("/sitemap.xml");
-  expect(sitemap.headers()["content-type"]).toContain("xml");
-  const listed = [...(await sitemap.text()).matchAll(/<loc>([^<]+)<\/loc>/g)].map((match) => new URL(match[1] ?? "").pathname);
-  expect(listed).toEqual(["/", "/pricing", "/terms", "/privacy"]);
-
+test("Visitor: landing, sample, pricing, legal pages, search engines", async ({ page, request }) => {
   const titles = new Set<string>();
-  for (const path of listed) {
-    await page.goto(path);
-    titles.add(await page.title());
-    await expect(page.locator('link[rel="canonical"]')).toHaveAttribute("href", new URL(path, page.url()).href);
-    await expect(page.locator('meta[name="robots"]')).toHaveCount(0);
-  }
-  expect(titles.size).toBe(listed.length);
 
-  // Read as a crawler; a browser at Stories moves to log in.
-  const stories = await request.get("/stories");
-  expect(await stories.text()).toContain('<meta name="robots" content="noindex">');
+  await test.step("UC-01 Landing page", async () => {
+    await page.goto("/");
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText("Lucencies");
+    const menu = page.getByRole("navigation", { name: "Main" });
+    for (const name of ["Sign up", "Log in", "Pricing"]) await expect(menu.getByRole("link", { name, exact: true })).toBeVisible();
+    await openPublicPage(page, "/", titles);
+  });
 
-  const missing = await page.goto("/no-such-page");
-  expect(missing?.status()).toBe(404);
-  await expect(page.getByRole("heading", { name: "Page not found" })).toBeVisible();
-  await expect(page.locator('meta[name="robots"]')).toHaveAttribute("content", "noindex");
+  await test.step("UC-02 Play with the sample", async () => {
+    const leaf = fieldOf(page, "Text", "Ending");
+    await expect(countOf(page, "Ending")).toHaveText(/^0\s*\/\s*15 words$/);
+    await typeInto(page, "Ending", `${fifteenWords} extra`);
+    await expect(leaf).toHaveText(fifteenWords);
+    await expect(countOf(page, "Ending")).toHaveText(/^15\s*\/\s*15 words$/);
+    await expect(countOf(page, "My First Story")).toHaveText(/^35\s*\/\s*60 words$/);
+    await leaf.press("Control+Backspace");
+    await expect(countOf(page, "Ending")).toHaveText(/^14\s*\//);
+
+    const card = page.getByRole("listitem", { name: "Ending", exact: true });
+    const beforeTick = await card.screenshot();
+    await page.getByRole("checkbox", { name: "Done: Ending" }).check();
+    expect((await card.screenshot()).equals(beforeTick)).toBe(false);
+    await page.reload();
+    await expect(countOf(page, "Ending")).toHaveText(/^0\s*\/\s*15 words$/);
+    await expect(page.getByRole("checkbox", { name: "Done: Ending" })).not.toBeChecked();
+  });
+
+  await test.step("UC-44 Pricing page", async () => {
+    await page.getByRole("link", { name: "Pricing", exact: true }).first().click();
+    const free = page.getByRole("region", { name: "Free plan" });
+    const paid = page.getByRole("region", { name: "Paid plan" });
+    await expect(free).toContainText("25,000 words");
+    for (const text of ["2,000,000 words", "$5 a month", "$48 a year"]) await expect(paid).toContainText(text);
+    for (const plan of [free, paid]) await expect(plan).toContainText(/export and import: free/i);
+    await openPublicPage(page, "/pricing", titles);
+  });
+
+  await test.step("UC-56 Terms and Privacy", async () => {
+    for (const name of ["Terms", "Privacy"]) {
+      await page.getByRole("contentinfo").getByRole("link", { name, exact: true }).click();
+      await expect(page.getByRole("heading", { level: 1 })).toHaveText(new RegExp(name, "i"));
+      await expect(page.getByRole("main")).toContainText("Lucencies");
+      await openPublicPage(page, `/${name.toLowerCase()}`, titles);
+    }
+  });
+
+  await test.step("UC-57 Search engines find the public pages", async () => {
+    expect(titles.size).toBe(4);
+    const robots = await (await request.get("/robots.txt")).text();
+    expect(robots).toMatch(/^Allow: \/$/m);
+    expect(new URL(/^Sitemap: (\S+)$/m.exec(robots)?.[1] ?? "").pathname).toBe("/sitemap.xml");
+    const sitemap = await (await request.get("/sitemap.xml")).text();
+    const paths = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map((match) => new URL(match[1] ?? "").pathname);
+    expect(paths).toEqual(["/", "/pricing", "/terms", "/privacy"]);
+    // Read as a crawler; a browser at Stories moves to log in.
+    expect(await (await request.get("/stories")).text()).toContain('<meta name="robots" content="noindex">');
+    const missing = await page.goto("/no-such-page");
+    expect(missing?.status()).toBe(404);
+    await expect(page.getByRole("heading", { name: "Page not found" })).toBeVisible();
+    await expect(page.locator('meta[name="robots"]')).toHaveAttribute("content", "noindex");
+  });
+
+  await test.step("UC-03 Keeping needs an account", async () => {
+    await page.goto("/stories");
+    await expect(page).toHaveURL(/\/(signup|login)$/);
+  });
 });
