@@ -1,0 +1,21 @@
+/* As tall as its like button, so the text below never jumps */
+.read-marks {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--small);
+  min-height: 74px;
+  margin-top: var(--small);
+}
+
+/* Like: a heart that fills when liked */
+.like-button svg {
+  width: 26px;
+  height: 26px;
+  margin-right: var(--small);
+  fill: var(--color-cel);
+}
+
+.like-button[aria-pressed="true"] svg {
+  fill: var(--color-danger);
+}

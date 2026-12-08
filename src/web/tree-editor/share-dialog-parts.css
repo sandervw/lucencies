@@ -1,0 +1,6 @@
+/* A dialog with paragraphs to read: a form and a half wide */
+.modal-wide {
+  width: min(36rem, calc(100% - var(--large)));
+  max-height: 85vh;
+  overflow-y: auto;
+}

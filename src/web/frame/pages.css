@@ -1,0 +1,35 @@
+/* A page's title, its notes, and the rhythm of its reading */
+.page-title {
+  font-family: var(--font-lettering);
+  font-weight: var(--weight-heavy);
+  font-size: var(--text-title);
+}
+
+.page-meta {
+  color: var(--color-muted);
+}
+
+/* A page on one cut-out holds reading */
+main.container {
+  display: block;
+  padding: var(--extra-large);
+}
+
+/* One rhythm: each piece of reading sits a step below the last */
+main.container > * + * {
+  margin-top: var(--medium);
+}
+
+main.container > h2 {
+  margin-top: var(--extra-large);
+}
+
+@media (max-width: 40rem) {
+  main.container {
+    padding: var(--large);
+  }
+  /* A reading page stacks what sat side by side */
+  main.container .display-flex {
+    flex-direction: column;
+  }
+}

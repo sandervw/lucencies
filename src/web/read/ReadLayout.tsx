@@ -2,6 +2,7 @@ import { useEffect, useRef } from "react";
 import type { ReactNode } from "react";
 
 import { Icon, ThemeToggle } from "../frame/index";
+import "./ReadLayout.css";
 
 // Tell each card how far the top bar reaches down it.
 function fadeUnderBar(layout: HTMLElement): void {

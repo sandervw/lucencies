@@ -41,7 +41,7 @@ export const ResendButton = ({ send }: ResendButtonProps) => {
       {isCoolingDown ? <p role="status">Sent again.</p> : null}
       {problem === undefined ? null : <p role="alert">{problem}</p>}
       {botCheck.box}
-      <button className="btn" type="button" disabled={isCoolingDown || botCheck.token === undefined} onClick={resend}>
+      <button className="button" type="button" disabled={isCoolingDown || botCheck.token === undefined} onClick={resend}>
         {isCoolingDown ? `Resend in ${secondsLeft} seconds` : "Resend link"}
       </button>
     </>

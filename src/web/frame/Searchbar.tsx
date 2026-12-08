@@ -3,6 +3,8 @@ import { useEffect, useState } from "react";
 import { editorPath, listTrees } from "../api-client/index";
 import type { TreeSummary } from "../../core/trees/index";
 
+import "./Searchbar.css";
+
 async function loadEveryTree(): Promise<TreeSummary[]> {
   const lists = await Promise.all([listTrees("stories"), listTrees("templates"), listTrees("archive")]);
   return lists.flat();
@@ -19,10 +21,10 @@ export const Searchbar = () => {
   const wanted = search.trim().toLowerCase();
   const found = wanted === "" ? [] : trees.filter((tree) => tree.name.toLowerCase().includes(wanted));
   return (
-    <div className="position-relative flex-child-grow">
-      <div className="z-nav">
+    <div className="searchbar">
+      <div className="searchbar-field">
         <input
-          className="input width-100"
+          className="input searchbar-input"
           type="search"
           aria-label="Search"
           placeholder="Search..."
@@ -32,10 +34,10 @@ export const Searchbar = () => {
       </div>
       {found.length === 0 ? null : (
         <>
-          <div className="floatable revealed">
+          <div className="searchbar-results">
             <ul className="list" aria-label="Search results">
               {found.map((tree) => (
-                <li className="list-item" key={tree.id}>
+                <li className="searchbar-result" key={tree.id}>
                   <a className="link" href={editorPath(tree)}>
                     {tree.name}
                   </a>

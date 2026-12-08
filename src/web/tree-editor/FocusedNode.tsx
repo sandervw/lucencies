@@ -60,7 +60,7 @@ export const FocusedNode = ({ place, actions, intro, children }: FocusedNodeProp
       {intro}
       <div className="card-header">
         <a
-          className="icon display-inline-block"
+          className="icon"
           href={parent === undefined ? listPathOf(actions.tree.kind) : focusAddress(parent.id)}
           aria-label="Back"
         >

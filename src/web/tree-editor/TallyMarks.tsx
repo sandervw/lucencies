@@ -1,6 +1,7 @@
 import { formatWords, type Node, type Tally } from "../../core/trees/index";
 
 import type { ApplyEdit } from "./use-tree-editor";
+import "./TallyMarks.css";
 
 const wordsLabel = (tally: Tally): string => {
   const count = formatWords(tally.wordCount);

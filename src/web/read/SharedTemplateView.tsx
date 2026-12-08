@@ -8,6 +8,7 @@ import { ShownText } from "../frame/index";
 import { ShareLinkMarksRow } from "./Marks";
 import { ReadLayout } from "./ReadLayout";
 import type { Marks } from "./use-share-link-marks";
+import "./SharedTemplateView.css";
 
 type Copying =
   | Readonly<{ status: "idle" }>
@@ -25,7 +26,7 @@ const CopyOffer = ({ token, session }: CopyOfferProps) => {
   const [copying, setCopying] = useState<Copying>({ status: "idle" });
   if (session.status === "visitor") {
     return (
-      <a className="btn" href="/signup">
+      <a className="button" href="/signup">
         Sign up to copy
       </a>
     );
@@ -50,7 +51,7 @@ const CopyOffer = ({ token, session }: CopyOfferProps) => {
   };
   return (
     <div>
-      <button className="btn" type="button" disabled={copying.status === "copying"} onClick={copy}>
+      <button className="button" type="button" disabled={copying.status === "copying"} onClick={copy}>
         Copy to my Templates
       </button>
       {copying.status === "failed" ? <p role="alert">{copying.problem}</p> : null}
@@ -90,7 +91,7 @@ export const SharedTemplateView = ({ token, template, marks }: SharedTemplateVie
   const session = useSession();
   const logIn =
     session.status === "visitor" ? (
-      <a className="btn-plain" href="/login">
+      <a className="button-plain" href="/login">
         Log in
       </a>
     ) : null;
@@ -98,7 +99,7 @@ export const SharedTemplateView = ({ token, template, marks }: SharedTemplateVie
     <ReadLayout links={logIn}>
       <main className="container">
         <header>
-          <h1 className="page-title read-title">{template.name}</h1>
+          <h1 className="read-title">{template.name}</h1>
           <p className="page-meta">A Template by {template.penName}</p>
           <ShareLinkMarksRow token={token} marks={marks} work="template" />
         </header>

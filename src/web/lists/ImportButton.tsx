@@ -43,7 +43,7 @@ export const ImportButton = ({ kind, list }: ToolProps) => {
   };
   return (
     <>
-      <button className="btn" type="button" onClick={() => picker.current?.click()}>
+      <button className="button" type="button" onClick={() => picker.current?.click()}>
         Import
       </button>
       <input

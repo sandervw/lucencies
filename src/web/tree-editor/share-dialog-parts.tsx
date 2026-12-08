@@ -3,6 +3,7 @@ import type { ReactNode } from "react";
 import { createPortal } from "react-dom";
 
 import { readPathOf, type ShareLink, type Tree } from "../../core/trees/index";
+import "./share-dialog-parts.css";
 
 /** What every Publish and Share dialog is told. */
 export interface ShareDialogProps {
@@ -66,7 +67,7 @@ export const LinkRow = ({ token }: { readonly token: string }) => {
     <>
       <div className="display-flex gap-small">
         <input className="input flex-child-grow" aria-label="Share link" readOnly value={address} />
-        <button className="btn" type="button" onClick={copy}>
+        <button className="button" type="button" onClick={copy}>
           {copying === "copied" ? "Copied" : "Copy link"}
         </button>
       </div>

@@ -1,4 +1,4 @@
-// The app's icons: flat accent shapes that sparse.css outlines in ink.
+// The app's icons: flat accent shapes that elements.css outlines in ink.
 
 import type { ReactNode } from "react";
 

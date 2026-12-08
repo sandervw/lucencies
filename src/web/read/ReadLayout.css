@@ -1,0 +1,46 @@
+/* A Share link's page: one column under a pinned top bar */
+.app-layout.read-layout {
+  max-width: var(--width-reading);
+}
+
+.read-layout > .navbar {
+  position: sticky;
+  top: var(--small);
+  z-index: var(--layer-navbar);
+  padding: 0.75rem 1.25rem;
+}
+
+/* A slimmer wordmark than the app's, so the bar stays low */
+.read-layout .navbar-title {
+  font-size: 1.7rem;
+}
+
+.read-layout .navbar-title svg {
+  width: 34px;
+  height: 34px;
+}
+
+/* A card fades out where it passes under the top bar */
+.read-layout > main {
+  mask-image: linear-gradient(to bottom, transparent var(--under, 0px), #000 calc(var(--under, 0px) + var(--large)));
+}
+
+/* A phone keeps one row; the wordmark shows only its leaf */
+@media (max-width: 40rem) {
+  .read-layout > .navbar {
+    flex-wrap: nowrap;
+    padding: var(--medium);
+  }
+  .read-layout > .navbar::after {
+    display: none;
+  }
+  .read-layout .navbar-title {
+    font-size: 0;
+  }
+  .read-layout .navbar .icon {
+    margin-left: 0;
+  }
+  .read-layout .navbar .button-plain {
+    padding: var(--medium);
+  }
+}

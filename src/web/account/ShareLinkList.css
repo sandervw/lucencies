@@ -1,0 +1,4 @@
+/* A Share link's name and date sit at its row's middle */
+.share-link-centred {
+  align-self: center;
+}

@@ -18,7 +18,7 @@ const INTERVAL_LABELS: Readonly<Record<BillingInterval, string>> = {
 };
 
 const SignUpLink = () => (
-  <a className="btn" href="/signup">
+  <a className="button" href="/signup">
     Sign up
   </a>
 );
@@ -39,10 +39,10 @@ const WriterUpgrade = () => {
     startCheckout(interval).catch((error: unknown) => setProblem(describeProblem(error, "Couldn't open checkout. Try again.")));
   return (
     <>
-      <button className="btn" type="button" onClick={() => choose("monthly")}>
+      <button className="button" type="button" onClick={() => choose("monthly")}>
         {INTERVAL_LABELS.monthly}
       </button>
-      <button className="btn" type="button" onClick={() => choose("yearly")}>
+      <button className="button" type="button" onClick={() => choose("yearly")}>
         {INTERVAL_LABELS.yearly}
       </button>
       {problem === undefined ? null : <p role="alert">{problem}</p>}

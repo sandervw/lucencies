@@ -5,6 +5,7 @@ import { useEffect, useState } from "react";
 import { TIER_NAMES, type AchievementsPage as Page, type Award } from "../../core/achievements/index";
 import { describeProblem, getAchievementsPage } from "../api-client/index";
 import { BadgeHexagon, DarkHexagon, LeftSidebar, WriterPage, dateOf } from "../frame/index";
+import "./AchievementsPage.css";
 
 type Category = Page["categories"][number];
 

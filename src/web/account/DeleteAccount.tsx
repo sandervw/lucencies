@@ -34,7 +34,7 @@ export const DeleteAccount = ({ subscriptionNote, onCancel }: DeleteAccountProps
           <p>Delete your account? Your Templates, Stories, and Archive are deleted for good.</p>
           {subscriptionNote === undefined ? null : <p>{subscriptionNote}</p>}
           <input
-            className="input font-medium"
+            className="input"
             type="text"
             autoComplete="off"
             autoFocus
@@ -45,10 +45,10 @@ export const DeleteAccount = ({ subscriptionNote, onCancel }: DeleteAccountProps
           />
           {problem === undefined ? null : <p role="alert">{problem}</p>}
           <div className="display-flex-center">
-            <button className="btn-danger" type="button" disabled={!confirmsDeletion(phrase)} onClick={remove}>
+            <button className="button-danger" type="button" disabled={!confirmsDeletion(phrase)} onClick={remove}>
               Delete account
             </button>
-            <button className="btn" type="button" onClick={onCancel}>
+            <button className="button" type="button" onClick={onCancel}>
               Cancel
             </button>
           </div>

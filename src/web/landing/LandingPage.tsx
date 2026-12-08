@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 
 import { useSession } from "../api-client/index";
 import { Frame } from "../frame/index";
+import "./LandingPage.css";
 
 /** What the landing screen says above the Sample's Root. */
 export const LandingIntro = () => (
@@ -23,13 +24,13 @@ export const LandingOutro = () => (
       <li>File downloads</li>
     </ol>
     <div className="display-flex gap-medium">
-      <a className="btn" href="/signup">
+      <a className="button" href="/signup">
         Sign up
       </a>
-      <a className="btn" href="/login">
+      <a className="button" href="/login">
         Log in
       </a>
-      <a className="btn" href="/pricing">
+      <a className="button" href="/pricing">
         Pricing
       </a>
     </div>

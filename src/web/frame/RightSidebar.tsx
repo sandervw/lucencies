@@ -8,6 +8,7 @@ import { useCarriedClass } from "./Carry";
 import { Clamp } from "./Clamp";
 import { DragHandle } from "./DragHandle";
 import { ShownLines } from "./ShownText";
+import "./RightSidebar.css";
 
 /** The drag ID of the create card. */
 export const CREATE_ID = "create";
@@ -41,7 +42,7 @@ const CreateCard = ({ type, draft, onChange }: CreateCardProps) => {
       <div className="card-header">
         <DragHandle label={`Drag ${label}`} cardId={CREATE_ID} drag={drag} />
         <input
-          className="input-stretch font-medium"
+          className="input-stretch"
           aria-label={`${label} name`}
           placeholder={label}
           value={draft.name}

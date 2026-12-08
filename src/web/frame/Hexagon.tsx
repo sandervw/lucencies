@@ -6,6 +6,7 @@ import type { ReactNode } from "react";
 import type { Award } from "../../core/achievements/index";
 
 import badgesUrl from "./badges.svg";
+import "./Hexagon.css";
 
 const HEX_SIZE = 100;
 const HEX_LINE = 5;
@@ -69,9 +70,9 @@ const Hexagon = ({ className, children }: HexagonProps) => {
   const [frame] = useState(cutFrame);
   return (
     <span className={className}>
-      <svg className="hex-frame" viewBox={`0 0 ${HEX_SIZE} ${HEX_SIZE}`} aria-hidden="true">
-        <path className="hex-line" d={frame.line} />
-        <path className="hex-fill" d={frame.fill} />
+      <svg className="hexagon-frame" viewBox={`0 0 ${HEX_SIZE} ${HEX_SIZE}`} aria-hidden="true">
+        <path className="hexagon-line" d={frame.line} />
+        <path className="hexagon-fill" d={frame.fill} />
       </svg>
       {children}
     </span>
@@ -108,14 +109,14 @@ interface BadgeHexagonProps {
 
 /** A badge in its hand-cut hexagon. */
 export const BadgeHexagon = ({ picture, size }: BadgeHexagonProps) => (
-  <Hexagon className={size === "small" ? "hex hex-small" : "hex"}>
+  <Hexagon className={size === "small" ? "hexagon hexagon-small" : "hexagon"}>
     <Badge picture={picture} />
   </Hexagon>
 );
 
 /** A hidden achievement's dark hexagon, holding a question mark. */
 export const DarkHexagon = () => (
-  <Hexagon className="hex hex-dark">
+  <Hexagon className="hexagon hexagon-dark">
     <span aria-hidden="true">?</span>
   </Hexagon>
 );

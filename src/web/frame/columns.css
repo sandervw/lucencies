@@ -1,0 +1,78 @@
+/* A screen's columns: the app's width, the wide sidebar, the centre */
+.app-layout {
+  width: 100%;
+  max-width: var(--width-page);
+  min-height: var(--height-screen);
+  margin-left: auto;
+  margin-right: auto;
+  padding: var(--medium);
+  display: flex;
+  flex-direction: column;
+}
+
+/* The wide sidebar stays in view while the page scrolls */
+.sidebar-wide {
+  position: sticky;
+  top: var(--medium);
+  flex: none;
+  max-height: calc(var(--height-screen) - var(--medium) * 2);
+  display: flex;
+  flex-direction: column;
+  width: 25%;
+}
+
+/* A Shelf taller than the screen scrolls in its sidebar */
+.sidebar-wide .list {
+  min-height: 0;
+  overflow-y: auto;
+}
+
+.page,
+.page-reading,
+.page-form {
+  position: relative;
+  min-width: 0;
+  flex: 1;
+}
+
+/* The centre column, between the two sidebars */
+.page {
+  display: flex;
+  flex-direction: column;
+}
+
+/* A centred column: wide for reading, narrow for a form */
+.page-reading,
+.page-form {
+  max-width: var(--width-reading);
+  margin: 0 auto;
+}
+
+.page-form {
+  max-width: var(--width-form);
+}
+
+/* A phone: one column, and the page itself scrolls */
+@media (max-width: 40rem) {
+  .app-layout {
+    padding: var(--small);
+  }
+  /* Room below for the tray of what is held */
+  .app-layout:has(.tray) {
+    padding-bottom: calc(var(--extra-large) * 3);
+  }
+  /* In one column a page is only as tall as it holds */
+  .page,
+  .page-reading,
+  .page-form {
+    flex: none;
+  }
+  .sidebar-wide {
+    position: static;
+    width: auto;
+    max-height: none;
+  }
+  .sidebar-wide .list {
+    overflow-y: visible;
+  }
+}

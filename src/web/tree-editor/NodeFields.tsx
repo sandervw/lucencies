@@ -7,6 +7,7 @@ import { TextBox, type Rows, type TextChange } from "../frame/index";
 import { ProblemLine } from "./ProblemLine";
 import type { ApplyEdit, NodeActions, Problem } from "./use-tree-editor";
 import type { StoryWriting } from "./use-writing-credit";
+import "./NodeFields.css";
 
 const blurOnEnter = (event: KeyboardEvent<HTMLInputElement>) => {
   if (event.key === "Enter") event.currentTarget.blur();
@@ -101,7 +102,7 @@ export const WordWeightField = ({ node, edit }: NodeFieldProps) => {
   };
   return (
     <input
-      className="input-center"
+      className="input input-center"
       aria-label={`Word weight of ${node.name}`}
       placeholder="Word weight"
       inputMode="numeric"
@@ -128,7 +129,7 @@ export const WordLimitField = ({ tree, edit }: { readonly tree: Tree; readonly e
   };
   return (
     <input
-      className="input-center"
+      className="input input-center"
       aria-label="Word limit"
       placeholder="No limit"
       inputMode="numeric"

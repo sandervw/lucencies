@@ -38,10 +38,10 @@ export const PublishDialog = ({ tree, penName, usedNote, onChanged, onClose }: S
       <p className="page-meta">Search engines are asked not to list it. {usedNote}</p>
       <Problem text={problem} />
       <div className="display-flex gap-medium">
-        <button className="btn" type="button" autoFocus onClick={publish}>
+        <button className="button" type="button" autoFocus onClick={publish}>
           Publish
         </button>
-        <button className="btn-plain" type="button" onClick={onClose}>
+        <button className="button-plain" type="button" onClick={onClose}>
           Cancel
         </button>
       </div>
@@ -95,14 +95,14 @@ export const PublishedDialog = ({
       <Problem text={problem} />
       <div className="display-flex gap-medium">
         {isChanged ? (
-          <button className="btn" type="button" onClick={republish}>
+          <button className="button" type="button" onClick={republish}>
             Republish
           </button>
         ) : null}
-        <button className="btn-danger" type="button" onClick={unpublish}>
+        <button className="button-danger" type="button" onClick={unpublish}>
           Unpublish
         </button>
-        <button className="btn-plain" type="button" autoFocus onClick={onClose}>
+        <button className="button-plain" type="button" autoFocus onClick={onClose}>
           Close
         </button>
       </div>

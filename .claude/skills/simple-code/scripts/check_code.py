@@ -20,9 +20,10 @@ from rules import (
     check_names,
     run_ruff,
 )
+from css_rules import CSS_SUFFIXES, check_css, run_stylelint
 from typescript_rules import TYPESCRIPT_SUFFIXES, check_typescript, run_eslint
 
-CHECKED_SUFFIXES = {".py", ".md"} | TYPESCRIPT_SUFFIXES | OTHER_CODE_SUFFIXES
+CHECKED_SUFFIXES = {".py", ".md"} | TYPESCRIPT_SUFFIXES | CSS_SUFFIXES | OTHER_CODE_SUFFIXES
 
 
 def check_python(path: str, source: str) -> list[Finding]:
@@ -71,6 +72,8 @@ def check_file(path: Path) -> list[Finding]:
         return check_markdown(str(path), text)
     if path.suffix in TYPESCRIPT_SUFFIXES:
         return check_typescript(str(path), text)
+    if path.suffix in CSS_SUFFIXES:
+        return check_css(str(path), text)
     return check_other_code(str(path), text)
 
 
@@ -88,8 +91,9 @@ def collect_files(targets: list[str]) -> list[Path]:
 
 
 def check_files(paths: list[Path]) -> list[Finding]:
-    """Run every check on these files, with ESLint batched."""
+    """Run every check on these files, with the linters batched."""
     findings = run_eslint([str(path) for path in paths if path.suffix in TYPESCRIPT_SUFFIXES])
+    findings += run_stylelint([str(path) for path in paths if path.suffix in CSS_SUFFIXES])
     for path in paths:
         findings += check_file(path)
     return findings

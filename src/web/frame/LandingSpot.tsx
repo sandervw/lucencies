@@ -2,6 +2,7 @@ import { useState } from "react";
 
 import { useCarry } from "./Carry";
 import { Icon } from "./icons";
+import "./LandingSpot.css";
 
 interface LandingSpotProps {
   /** The drop target a tap on the spot stands for. */

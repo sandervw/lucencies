@@ -1,0 +1,14 @@
+/* A Story's badges: on its Root, and on its Share link */
+.story-badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--small) var(--medium);
+  list-style: none;
+  padding: 0;
+}
+
+.story-badges li {
+  display: flex;
+  align-items: center;
+  gap: var(--extra-small);
+}

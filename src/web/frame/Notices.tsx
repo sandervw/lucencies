@@ -7,6 +7,7 @@ import { TIER_NAMES, type Award } from "../../core/achievements/index";
 import { getNotices, markNoticesSeen } from "../api-client/index";
 
 import { BadgeHexagon } from "./Hexagon";
+import "./Notices.css";
 
 /** What a screen does with notices: fetch, hold, and let go. */
 export type NoticeActions = Readonly<{

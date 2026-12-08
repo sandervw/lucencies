@@ -90,9 +90,16 @@ module.exports = {
     }),
     ...forbidModulesNamed({
       name: "no-web-root-files",
-      comment: "Web holds main.tsx, sparse.css, and named folders only.",
-      pattern: `^src/web/(?!(${webFolderPattern})/|main\\.tsx$|sparse\\.css$)`,
+      comment: "Web holds main.tsx and named folders only.",
+      pattern: `^src/web/(?!(${webFolderPattern})/|main\\.tsx$)`,
     }),
+    {
+      name: "no-orphan-stylesheets",
+      severity: "error",
+      comment: "A component that renders a stylesheet's classes imports it.",
+      from: { orphan: true, path: "^src/web/.+\\.css$" },
+      to: {},
+    },
     ...forbidModulesNamed({
       name: "no-grab-bag-names",
       comment: "Name a file or folder for what it does, using the glossary.",
@@ -108,6 +115,7 @@ module.exports = {
   ],
   options: {
     doNotFollow: { path: "node_modules" },
+    extraExtensionsToScan: [".css"],
     tsPreCompilationDeps: true,
     enhancedResolveOptions: {
       exportsFields: ["exports"],

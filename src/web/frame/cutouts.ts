@@ -1,7 +1,9 @@
 // Hand-cut boxes: each panel and button gets its own inked outline.
 
-// What gets a cut-out; sparse.css gives each its two colours.
-const CUT = ".container, .btn, .btn-plain, .btn-danger, .modal, .floatable, .landing, .seam";
+import "./cutouts.css";
+
+// What gets a cut-out; cutouts.css gives each its two colours.
+const CUT = ".container, .button, .button-plain, .button-danger, .modal, .searchbar-results, .landing, .seam";
 const LINE = 4;
 const SPACING = 45;
 const RIPPLE = 1.6;

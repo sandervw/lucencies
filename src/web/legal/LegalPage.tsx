@@ -21,7 +21,7 @@ export const LegalPage = ({ heading, children }: LegalPageProps) => (
       <h1 className="page-title">{heading}</h1>
       <p className="page-meta">Last updated: December 7, 2026</p>
       {children}
-      <a className="btn" href="/">
+      <a className="button" href="/">
         Back home
       </a>
     </main>

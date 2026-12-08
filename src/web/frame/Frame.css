@@ -1,0 +1,158 @@
+/* The current section: a brush stroke under its link */
+[aria-current="page"] {
+  position: relative;
+}
+
+[aria-current="page"]::after {
+  content: "";
+  position: absolute;
+  top: 100%;
+  left: calc(var(--extra-small) * -1);
+  right: calc(var(--extra-small) * -1);
+  height: calc(var(--small) + var(--extra-small));
+  border: var(--border-width) solid var(--color-ink);
+  border-radius: var(--small);
+  background-color: var(--color-accent);
+  transform: rotate(-1.5deg);
+}
+
+/* The mark of an achievement not yet seen, beside its link */
+.marked {
+  position: relative;
+}
+
+.marked::before {
+  content: "";
+  position: absolute;
+  top: 50%;
+  right: 100%;
+  transform: translateY(-50%);
+  width: 11px;
+  height: 11px;
+  margin-right: 4px;
+  border: 2px solid var(--color-ink);
+  border-radius: 6px 8px 5px 7px;
+  background: var(--color-accent);
+}
+
+.legal-footer {
+  display: flex;
+  justify-content: space-evenly;
+  align-items: center;
+  gap: var(--medium);
+  padding: var(--small);
+}
+
+/* The row of columns under the top bar */
+.app-content {
+  flex: 1;
+  display: flex;
+  align-items: flex-start;
+}
+
+/* The left sidebar stays in view while the page scrolls */
+.sidebar {
+  position: sticky;
+  top: var(--medium);
+  flex: none;
+  max-height: calc(var(--height-screen) - var(--medium) * 2);
+  display: flex;
+  flex-direction: column;
+  width: var(--width-sidebar);
+}
+
+.sidebar-links {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--large);
+  padding: var(--large);
+}
+
+/* How far a scrolling column's edges fade, set by its scroll */
+@property --fade-top {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0px;
+}
+
+@property --fade-bottom {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0px;
+}
+
+@keyframes fade-top {
+  to {
+    --fade-top: var(--fade);
+  }
+}
+
+@keyframes fade-bottom {
+  from {
+    --fade-bottom: var(--fade);
+  }
+}
+
+/* Signed in on a wide screen, only the columns scroll */
+@media (min-width: 40.01rem) {
+  .fits-screen {
+    height: var(--height-screen);
+  }
+  .fits-screen .app-content {
+    min-height: 0;
+  }
+  .fits-screen .app-content > main {
+    max-height: 100%;
+  }
+  /* A column scrolls, and shows its scrollbar, only under the pointer */
+  .fits-screen .app-content > main,
+  .fits-screen .sidebar-wide .list {
+    overflow-y: hidden;
+    scrollbar-gutter: stable;
+    /* Each edge fades while content hides past it; the scrollbar stays */
+    @supports (animation-timeline: scroll()) {
+      animation: fade-top linear both, fade-bottom linear both;
+      animation-timeline: scroll(self), scroll(self);
+      animation-range: 0 var(--fade), calc(100% - var(--fade)) 100%;
+    }
+    mask-image:
+      linear-gradient(to bottom, transparent, black var(--fade-top), black calc(100% - var(--fade-bottom)), transparent),
+      linear-gradient(black, black);
+    mask-size: 100% 100%, var(--medium) 100%;
+    mask-position: left top, right top;
+    mask-repeat: no-repeat;
+  }
+  .fits-screen .app-content > main:hover,
+  .fits-screen .sidebar-wide .list:hover {
+    overflow-y: auto;
+  }
+  .fits-screen .app-content > .page {
+    align-self: stretch;
+    padding: 0 var(--small);
+  }
+  .fits-screen .sidebar-wide {
+    max-height: 100%;
+  }
+}
+
+/* A phone: one column, the sidebar flat, its sections two by two */
+@media (max-width: 40rem) {
+  .greeting {
+    display: none;
+  }
+  .app-content {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .sidebar {
+    position: static;
+    width: auto;
+    max-height: none;
+  }
+  .sidebar-links {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    justify-items: start;
+  }
+}

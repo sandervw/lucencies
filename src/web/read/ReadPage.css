@@ -1,0 +1,13 @@
+/* The title of a published Story or shared Template */
+.read-title {
+  font-family: var(--font-lettering);
+  font-weight: var(--weight-heavy);
+  font-size: 2.2rem;
+  line-height: 1.15;
+}
+
+@media (max-width: 40rem) {
+  .read-title {
+    font-size: 1.7rem;
+  }
+}
