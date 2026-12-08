@@ -27,13 +27,11 @@ const topOf = (element: Element): number => element.getBoundingClientRect().top;
 const bottomOf = (element: Element): number => element.getBoundingClientRect().bottom;
 const numberIn = (element: HTMLElement, name: string): number => Number(element.dataset[name]);
 
-/** Reading starts a gap below the stuck top bar. */
+/** Reading starts where the stuck top bar ends. */
 export function readingLine(): number {
   const bar = document.querySelector("nav");
   if (bar === null) throw new Error("The read page has no top bar");
-  const layout = bar.parentElement;
-  if (layout === null) throw new Error("The read page's top bar has no layout around it");
-  return parseFloat(getComputedStyle(bar).top) + bar.offsetHeight + parseFloat(getComputedStyle(layout).rowGap);
+  return parseFloat(getComputedStyle(bar).top) + bar.offsetHeight;
 }
 
 // The paragraphs on the page, each marked with its bookmark.
