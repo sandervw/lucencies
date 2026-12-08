@@ -1068,9 +1068,11 @@ main.container > h2 {
     overflow-y: hidden;
     scrollbar-gutter: stable;
     /* Each edge fades while content hides past it; the scrollbar stays */
-    animation: fade-top linear both, fade-bottom linear both;
-    animation-timeline: scroll(self), scroll(self);
-    animation-range: 0 var(--fade), calc(100% - var(--fade)) 100%;
+    @supports (animation-timeline: scroll()) {
+      animation: fade-top linear both, fade-bottom linear both;
+      animation-timeline: scroll(self), scroll(self);
+      animation-range: 0 var(--fade), calc(100% - var(--fade)) 100%;
+    }
     mask-image:
       linear-gradient(to bottom, transparent, black var(--fade-top), black calc(100% - var(--fade-bottom)), transparent),
       linear-gradient(black, black);
