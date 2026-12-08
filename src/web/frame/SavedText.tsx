@@ -18,7 +18,7 @@ export const SavedText = ({ label, text, onSave }: SavedTextProps) => {
     <TextBox
       label={label}
       placeholder="Write something here..."
-      rows={3}
+      lines={3}
       text={draft}
       onChange={(change) => {
         setDraft(change.text);

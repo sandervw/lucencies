@@ -102,7 +102,7 @@ interface FrameProps {
 
 /** The top bar over a screen, in its signed-in or signed-out state. */
 export const Frame = ({ session, children }: FrameProps) => (
-  <div className="app-layout">
+  <div className={session.status === "signed-in" ? "app-layout fits-screen" : "app-layout"}>
     <nav className="navbar container" aria-label="Main">
       <a className="navbar-title" href="/">
         <Icon name="leaf" />
