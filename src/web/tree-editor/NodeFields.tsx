@@ -55,10 +55,12 @@ export const NameField = ({ node, edit, writing }: NameFieldProps) => {
 interface TextFieldProps {
   readonly node: Node;
   readonly actions: NodeActions;
+  /** Lines shown; a card's leaf shows 6 and its branch 3. */
+  readonly rows?: number;
 }
 
 /** A Node's text; every keystroke goes to the editor's Tree. */
-export const TextField = ({ node, actions }: TextFieldProps) => {
+export const TextField = ({ node, actions, rows }: TextFieldProps) => {
   const [problem, setProblem] = useState<Problem>();
   const change = (event: ChangeEvent<HTMLTextAreaElement>) => {
     const field = event.currentTarget;
@@ -80,7 +82,7 @@ export const TextField = ({ node, actions }: TextFieldProps) => {
         className="input"
         aria-label={`Text of ${node.name}`}
         placeholder={isLeaf ? "Write here" : "Notes"}
-        rows={isLeaf ? 6 : 3}
+        rows={rows ?? (isLeaf ? 6 : 3)}
         value={node.text}
         onChange={change}
         onBlur={() => {

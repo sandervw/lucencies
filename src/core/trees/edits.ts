@@ -28,7 +28,6 @@ import {
   placeOf,
   positionSchema,
   replaceNode,
-  takesWordWeight,
   type Node,
   type Tree,
 } from "./tree";
@@ -153,8 +152,8 @@ function setText(tree: Tree, edit: Extract<Edit, { type: "setText" }>): Applied 
 
 function setWordWeight(tree: Tree, edit: Extract<Edit, { type: "setWordWeight" }>): Applied | Refusal {
   const place = placeOf(tree, edit.nodeId);
-  if (place === undefined || !takesWordWeight(tree.kind, place)) {
-    return refuse("A word weight is set only on a Template's branches.");
+  if (place === undefined || isRoot(place)) {
+    return refuse("The root has no word weight.");
   }
   const { wordWeight } = edit;
   if (!wordWeightSchema.safeParse(wordWeight).success) {

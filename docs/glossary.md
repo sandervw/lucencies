@@ -22,7 +22,7 @@ The ubiquitous language of Lucencies, one line per term, grouped by bounded cont
 - **Blank leaf:** the empty Leaf, named "Untitled", that a Template copy adds.
 - **Word count:** the words in a Leaf's text; a Branch's or Story's count is the sum of its Leaves.
 - **Word limit:** the most words a Node may hold; the Writer sets a Story's, and every other Node's is its parent's limit times its Word weight.
-- **Word weight:** a Node's share of its parent's Word limit, 1 to 100 percent; set on a Template's Branches and copied into a Story.
+- **Word weight:** a Node's share of its parent's Word limit, 1 to 100 percent; set on any Node under the Root, and copied from a Template into a Story.
 - **Room:** the words a Leaf may still take before it or any ancestor reaches its Word limit.
 - **Full:** a Leaf with no Room; it accepts only edits that lower its Word count.
 - **Over:** a Leaf whose Word count is above its Word limit, after an import, a lowered limit, or a Branch turning back into a Leaf.
