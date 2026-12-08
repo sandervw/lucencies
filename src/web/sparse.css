@@ -688,6 +688,11 @@ input[type="checkbox"]:checked::after {
   list-style: none;
   padding: 0;
 }
+/* Stacked cards share the see-through rim round their ink */
+.list > li + li > .card:first-child,
+.card > .display-flex + .list {
+  margin-top: calc(var(--xsmall) * -1);
+}
 .list-item {
   padding: var(--small) var(--medium);
 }
@@ -771,7 +776,7 @@ input[type="checkbox"]:checked::after {
   - Text, image, title, etc. 
   ============================================*/
 .card {
-  padding: var(--large);
+  padding: var(--large) var(--xlarge);
   display: flex;
   flex-direction: column;
   gap: var(--small);
@@ -779,7 +784,6 @@ input[type="checkbox"]:checked::after {
 /* A nested card's ink lines up with the text above */
 .card .card {
   margin: 0 calc(var(--small) * -1);
-  padding: var(--medium) var(--large);
 }
 .card-header {
   display: flex;
@@ -951,13 +955,11 @@ main.container > h2 {
   padding: var(--medium);
   display: flex;
   flex-direction: column;
-  gap: var(--small);
 }
 .app-content {
   flex: 1;
   display: flex;
   align-items: flex-start;
-  gap: var(--small);
 }
 
 /*============================================
@@ -1047,7 +1049,7 @@ main.container > h2 {
   }
   .card,
   main.container {
-    padding: var(--large) var(--medium);
+    padding: var(--large);
   }
   .card-header {
     flex-wrap: wrap;
