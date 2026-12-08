@@ -174,6 +174,12 @@ test("Stories: files, search, archive, word total, delete", async ({ page }) => 
   });
 });
 
+const SHELF = "[aria-label=Shelf]";
+
+/** Returns a script reading how far a scrolling box's edge fades. */
+const edgeFade = (selector: string, edge: "top" | "bottom"): string =>
+  `getComputedStyle(document.querySelector("${selector}")).getPropertyValue("--fade-${edge}")`;
+
 /** Returns so many short paragraphs, parted by blank lines. */
 const paragraphs = (count: number): string =>
   Array.from({ length: count }, (_, index) => `Line ${index} of a long text that runs on.`).join("\n\n");
@@ -193,8 +199,7 @@ test("Stories: long text on one screen", async ({ page }) => {
     await showAll.first().click();
     await expect.poll(async () => (await note.boundingBox())?.height ?? 0).toBeGreaterThan(cutHeight * 1.5);
     await expect.poll(pageScroll).toBe(0);
-    const columnMask = "getComputedStyle(document.querySelector('main')).maskImage";
-    await expect.poll(() => page.evaluate(columnMask)).not.toBe("none");
+    await expect.poll(() => page.evaluate(edgeFade("main", "bottom"))).not.toBe("0px");
 
     await openNode(page, "Scene");
     const viewport = page.viewportSize()?.height ?? Number.NaN;
@@ -211,8 +216,10 @@ test("Stories: long text on one screen", async ({ page }) => {
       return box === null ? 0 : box.y + box.height;
     };
     await expect.poll(shelfBottom).toBeGreaterThan(1100 - 80);
-    const shelfMask = "getComputedStyle(document.querySelector('[aria-label=Shelf]').parentElement).maskImage";
-    await expect.poll(() => page.evaluate(shelfMask)).not.toBe("none");
+    await expect.poll(() => page.evaluate(edgeFade(SHELF, "bottom"))).not.toBe("0px");
+    await page.evaluate(`document.querySelector("${SHELF}").scrollTop = 1e6`);
+    await expect.poll(() => page.evaluate(edgeFade(SHELF, "top"))).not.toBe("0px");
+    await expect.poll(() => page.evaluate(edgeFade(SHELF, "bottom"))).toBe("0px");
 
     const shelved = page.getByRole("listitem", { name: "Template One", exact: true });
     await expect(page.getByRole("textbox", { name: "Text of Template One" })).toHaveCount(0);
