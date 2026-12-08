@@ -225,11 +225,11 @@ export async function fillField(field: Locator, value: string): Promise<void> {
 }
 
 /** Types into the end of a node's text, key by key. */
-export async function typeInto(page: Page, name: string, text: string, delay = 0): Promise<void> {
+export async function typeInto(page: Page, name: string, text: string): Promise<void> {
   const box = fieldOf(page, "Text", name);
   await box.click();
   await box.press("Control+End");
-  await box.pressSequentially(text, { delay });
+  await box.pressSequentially(text);
 }
 
 /** Returns the word count shown on the named node. */

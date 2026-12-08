@@ -290,7 +290,7 @@ test("Reading: a long Story keeps its place", async ({ page, browser }) => {
     await expect(async () => {
       const bar = await topBar.boundingBox();
       const heading = await reader.getByRole("heading", { name: "Book 6", exact: true }).boundingBox();
-      const gap = (heading?.y ?? Number.NaN) - (bar?.y ?? 0) - (bar?.height ?? 0);
+      const gap = (heading?.y ?? Number.NaN) - (bar?.y ?? Number.NaN) - (bar?.height ?? 0);
       expect(gap).toBeGreaterThanOrEqual(-2);
       expect(gap).toBeLessThan(80);
     }).toPass();
