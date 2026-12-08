@@ -180,7 +180,7 @@ const paragraphs = (count: number): string =>
 
 test("Stories: long text on one screen", async ({ page }) => {
   await signUpAndVerify(page, "long-text");
-  const branches = ["One", "Two", "Three", "Four", "Five"].map((name) => ({ name, text: paragraphs(4) }));
+  const branches = ["One", "Two", "Three", "Four", "Five", "Six", "Seven", "Eight"].map((name) => ({ name, text: paragraphs(4) }));
   await importAndOpen(page, "Templates", templateFile("Shelved", branches));
   await importAndOpen(page, "Stories", { name: "Long.md", text: `# Long\n\n${paragraphs(10)}\n\n## Scene\n\n${paragraphs(60)}\n` });
   const pageScroll = () => page.evaluate("document.documentElement.scrollHeight - innerHeight");
@@ -195,11 +195,22 @@ test("Stories: long text on one screen", async ({ page }) => {
     await expect.poll(pageScroll).toBe(0);
 
     await openNode(page, "Scene");
-    const weight = fieldOf(page, "Word weight", "Scene");
     const viewport = page.viewportSize()?.height ?? Number.NaN;
+    const weight = fieldOf(page, "Word weight", "Scene");
     await expect.poll(async () => (await weight.boundingBox())?.y ?? 0).toBeGreaterThan(viewport - 150);
     await expect(focusedNode(page, "Scene").getByRole("button", { name: "Show all the text" })).toBeVisible();
     await expect.poll(pageScroll).toBe(0);
+
+    await page.setViewportSize({ width: 1280, height: 1100 });
+    await page.reload();
+    const shelf = page.getByRole("list", { name: "Shelf" });
+    const shelfBottom = async () => {
+      const box = await shelf.boundingBox();
+      return box === null ? 0 : box.y + box.height;
+    };
+    await expect.poll(shelfBottom).toBeGreaterThan(1100 - 80);
+    const shelfMask = "getComputedStyle(document.querySelector('[aria-label=Shelf]').parentElement).maskImage";
+    await expect.poll(() => page.evaluate(shelfMask)).not.toBe("none");
 
     const shelved = page.getByRole("listitem", { name: "Template One", exact: true });
     await expect(page.getByRole("textbox", { name: "Text of Template One" })).toHaveCount(0);

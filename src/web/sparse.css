@@ -1057,13 +1057,9 @@ main.container > h2 {
   .fits-screen .sidebar-wide {
     max-height: var(--percent-100);
   }
-  /* The Shelf shows three cards; the fourth fades out */
-  .sidebar-wide .list {
-    max-height: var(--shelf-height, none);
-  }
-  /* A mask on the Shelf itself would hide its scrollbar */
+  /* Fades while cards hide below; a mask on the list hides its scrollbar */
   .sidebar-wide.fading {
-    mask-image: linear-gradient(to bottom, black calc(100% - var(--fade)), transparent);
+    mask-image: linear-gradient(to bottom, black calc(100% - 5rem), transparent);
   }
   /* A Leaf in focus: its text fills the column's height */
   .fits-screen .card:has(> .clamp.fill) {
