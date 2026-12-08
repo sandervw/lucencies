@@ -152,7 +152,10 @@ function setText(tree: Tree, edit: Extract<Edit, { type: "setText" }>): Applied 
 
 function setWordWeight(tree: Tree, edit: Extract<Edit, { type: "setWordWeight" }>): Applied | Refusal {
   const place = placeOf(tree, edit.nodeId);
-  if (place === undefined || isRoot(place)) {
+  if (place === undefined) {
+    return refuse(GONE);
+  }
+  if (isRoot(place)) {
     return refuse("The root has no word weight.");
   }
   const { wordWeight } = edit;
