@@ -21,6 +21,7 @@ import {
   Bin,
   CREATE_ID,
   CarryArea,
+  Column,
   ConfirmModal,
   DragHandle,
   EMPTY_DRAFT,
@@ -187,7 +188,7 @@ export const ListScreen = ({ title, list, kind, tools, archiveMove, shelf }: Lis
         <ArchiveArea move={carriedMove} />
         <Bin isShown={isTreeCarried} />
       </LeftSidebar>
-      <main className="page">
+      <Column>
         <div className="card container">
           <h1 className="page-title">{title}</h1>
           {tools}
@@ -198,7 +199,7 @@ export const ListScreen = ({ title, list, kind, tools, archiveMove, shelf }: Lis
             ))}
           </DropList>
         </div>
-      </main>
+      </Column>
       <RightSidebar type="root" draft={draft} onChange={setDraft} shelf={shelf} />
       {doomed === undefined ? null : (
         <ConfirmModal

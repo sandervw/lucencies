@@ -91,7 +91,7 @@ Nothing is queued; the CEO names the next work.
 - A `main` with `container` spaces its children by one rule in `sparse.css`; `page-reading` and `page-form` centre it, and `page` fills the centre column.
 - The landing page's words sit inside the Sample's card; `main.tsx` hands them to `SampleStory`.
 - Scrollbars are styled by `::-webkit-scrollbar`; a `scrollbar-color` on any box turns that styling off in Chrome.
-- Hover switches a column's `overflow-y` to show its scrollbar. A mask on a scroll box hides its scrollbar.
+- Hover switches a column's `overflow-y` to show its scrollbar. A mask on a scroll box hides its scrollbar unless a mask layer leaves the scrollbar's strip whole. Headless Chromium draws no scrollbars; check them in the browser pane.
 - `Clamp` cuts every text box at its lines; a Leaf in focus fills the column by flex rules under `.fits-screen`.
 - `docs/mockups/scrollbars/` holds the signed-off clamp look; its pages open only under `npm run dev`.
 - A cut-out's shape sits a few pixels inside its box.

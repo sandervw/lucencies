@@ -1061,6 +1061,13 @@ main.container > h2 {
   .sidebar-wide.fading {
     mask-image: linear-gradient(to bottom, black calc(100% - 5rem), transparent);
   }
+  /* The centre column fades too; its scrollbar's strip stays unmasked */
+  .fits-screen .app-content > main.fading {
+    mask-image: linear-gradient(to bottom, black calc(100% - 5rem), transparent), linear-gradient(black, black);
+    mask-size: 100% 100%, var(--medium) 100%;
+    mask-position: left top, right top;
+    mask-repeat: no-repeat;
+  }
   /* A Leaf in focus: its text fills the column's height */
   .fits-screen .card:has(> .clamp.fill) {
     flex: 1 0 auto;
