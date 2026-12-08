@@ -1057,7 +1057,7 @@ main.container > h2 {
   .fits-screen .sidebar-wide {
     max-height: var(--percent-100);
   }
-  /* Fades while cards hide below; a mask on the list hides its scrollbar */
+  /* Fades while cards hide below; masking the list hides its scrollbar */
   .sidebar-wide.fading {
     mask-image: linear-gradient(to bottom, black calc(100% - 5rem), transparent);
   }
