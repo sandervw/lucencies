@@ -172,8 +172,8 @@ function escaped(core: string): string {
   return [...core]
     .map((character, index, characters) => {
       const after = characters[index + 1];
-      const isBackslashMark = character === "\\" && (after === undefined || PUNCTUATION.test(after));
-      return isBackslashMark || isEmphasisCharacter(character, characters[index - 1], after) ? `\\${character}` : character;
+      const isBackslashEscape = character === "\\" && (after === undefined || PUNCTUATION.test(after));
+      return isBackslashEscape || isEmphasisCharacter(character, characters[index - 1], after) ? `\\${character}` : character;
     })
     .join("");
 }
@@ -201,7 +201,7 @@ function changeTo(open: Emphasis[], wanted: readonly Emphasis[], textBefore: str
   return { before: closing(open), after: opening(wanted), open: [...wanted] };
 }
 
-// Marks open and close against the text, never against spaces.
+// Emphases open and close against the text, never against spaces.
 function lineText(line: Line): string {
   let open: Emphasis[] = [];
   let out = "";

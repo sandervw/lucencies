@@ -27,12 +27,14 @@ const KEY_INPUTS: Readonly<Record<string, string>> = {
   Enter: "insertParagraph",
   Backspace: "deleteContentBackward",
   Delete: "deleteContentForward",
+  "Control+Backspace": "deleteWordBackward",
+  "Control+Delete": "deleteWordForward",
 };
 
 // A shortcut like Ctrl+B or Ctrl+Z was not typed.
 const keyInputOf = (event: KeyboardEvent): string | undefined => {
-  const isShortcut = event.ctrlKey || event.metaKey || event.altKey;
-  return isShortcut ? undefined : KEY_INPUTS[event.key];
+  if (event.metaKey || event.altKey) return undefined;
+  return KEY_INPUTS[event.ctrlKey ? `Control+${event.key}` : event.key];
 };
 
 // Every change the Writer makes passes takeChange, or never happens.
