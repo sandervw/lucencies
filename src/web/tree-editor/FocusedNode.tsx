@@ -12,7 +12,7 @@ import { StoryBadges } from "./StoryBadges";
 import { TallyMarks } from "./TallyMarks";
 import type { NodeActions } from "./use-tree-editor";
 
-// The Node in focus gets the most room to write.
+// A Branch in focus shows 6 rows; a Leaf fills the screen.
 const FOCUSED_ROWS = 6;
 
 const typeOf = (tree: Tree, place: Place): string => {
@@ -71,7 +71,12 @@ export const FocusedNode = ({ place, actions, intro, children }: FocusedNodeProp
         <span className="card-description">{typeOf(actions.tree, place)}</span>
         {tally === undefined ? null : <TallyMarks node={node} tally={tally} edit={actions.edit} />}
       </div>
-      <TextField node={node} actions={actions} rows={FOCUSED_ROWS} />
+      <TextField
+        key={node.id}
+        node={node}
+        actions={actions}
+        rows={isLeaf(actions.tree.kind, place) ? "fill" : FOCUSED_ROWS}
+      />
       {isRoot(place) && actions.writing !== undefined ? <StoryBadges badges={actions.writing.badges} /> : null}
       <NumberField place={place} actions={actions} />
       {children}

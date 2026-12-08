@@ -2,7 +2,7 @@ import { useState } from "react";
 import type { ChangeEvent, KeyboardEvent } from "react";
 
 import type { Node, Tree } from "../../core/trees/index";
-import { TextBox, type TextChange } from "../frame/index";
+import { TextBox, type Rows, type TextChange } from "../frame/index";
 
 import { ProblemLine } from "./ProblemLine";
 import type { ApplyEdit, NodeActions, Problem } from "./use-tree-editor";
@@ -56,12 +56,12 @@ export const NameField = ({ node, edit, writing }: NameFieldProps) => {
 interface TextFieldProps {
   readonly node: Node;
   readonly actions: NodeActions;
-  /** Lines shown; a card's leaf shows 6 and its branch 3. */
-  readonly rows?: number;
+  /** Rows shown before the "…"; a card shows 3. */
+  readonly rows?: Rows;
 }
 
 /** A Node's text; every keystroke goes to the editor's Tree. */
-export const TextField = ({ node, actions, rows }: TextFieldProps) => {
+export const TextField = ({ node, actions, rows = 3 }: TextFieldProps) => {
   const [problem, setProblem] = useState<Problem>();
   // A refused change never reaches the box, so the caret stays.
   const change = ({ text, inputType }: TextChange): boolean => {
@@ -77,7 +77,7 @@ export const TextField = ({ node, actions, rows }: TextFieldProps) => {
       <TextBox
         label={`Text of ${node.name}`}
         placeholder={isLeaf ? "Write here" : "Notes"}
-        rows={rows ?? (isLeaf ? 6 : 3)}
+        rows={rows}
         text={node.text}
         onChange={change}
         onBlur={() => {

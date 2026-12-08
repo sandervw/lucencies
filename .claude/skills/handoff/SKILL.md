@@ -81,7 +81,7 @@ Nothing is queued; the CEO names the next work.
 - A second sandbox, `Lucencies sandbox`, is empty; the app uses the sandbox of `Lucencies`.
 - The repository is public. A fork's pull request runs CI with no secrets; never check one out locally.
 - The first version's source is in git history: `git show 0083b21^:frontend/src/<path>`. Read its screen before building or changing one here.
-- The page itself scrolls and both sidebars stick; a spec's drop follows its target with `drag`.
+- Signed in on a wide screen, the page never scrolls: the centre column and the Shelf do, only under the pointer. A spec's drop follows its target with `drag`.
 - The node in focus holds its children's cards; a spec reads its own marks through `:scope > :not(ul)`.
 - The editor shows no saving status; a spec waits on `data-saving` on the editor's `main`.
 - The Phone walk-through runs in the `phone` Playwright project; every other one runs in `desktop`.
@@ -91,6 +91,9 @@ Nothing is queued; the CEO names the next work.
 - A `main` with `container` spaces its children by one rule in `sparse.css`; `page-reading` and `page-form` centre it, and `page` fills the centre column.
 - The landing page's words sit inside the Sample's card; `main.tsx` hands them to `SampleStory`.
 - Scrollbars are styled by `::-webkit-scrollbar`; a `scrollbar-color` on any box turns that styling off in Chrome.
+- Hover switches a column's `overflow-y` to show its scrollbar. A mask on a scroll box hides its scrollbar.
+- `Clamp` cuts every text box at its lines; a Leaf in focus fills the column by flex rules under `.fits-screen`.
+- `docs/mockups/scrollbars/` holds the signed-off clamp look; its pages open only under `npm run dev`.
 - A cut-out's shape sits a few pixels inside its box.
 - Generate a new background painting with the `image` skill, then save it as AVIF at quality 55, with a 3:4 middle crop for tall screens and a 32 px inline sketch in `sparse.css`.
 - `index.html` sets the remembered theme before the first paint; `ThemeToggle` keeps the same `theme` key.

@@ -12,7 +12,7 @@ import { Plugin, type Transaction } from "@tiptap/pm/state";
 import { EditorContent, useEditor } from "@tiptap/react";
 import { useEffect, useRef, type RefObject } from "react";
 
-import { StillTextBox, type TakeChange, type TextBoxProps } from "./StillTextBox";
+import { StillTextBox, type EditorProps, type TakeChange } from "./StillTextBox";
 import { documentOf, textOfDocument } from "./text-document";
 
 // Items stay one level deep; Tab leaves the box, as before.
@@ -65,17 +65,16 @@ const guardOf = (takeChange: RefObject<TakeChange>) =>
     },
   });
 
-const attributesOf = (label: string, placeholder: string, rows: number) => ({
+const attributesOf = (label: string, placeholder: string) => ({
   class: "text-box",
   role: "textbox",
   "aria-multiline": "true",
   "aria-label": label,
   "aria-placeholder": placeholder,
-  style: `--rows: ${rows}`,
 });
 
 /** The text box's editor, with bold, italics, and lists. */
-export const EditableTextBox = ({ label, placeholder, text, rows, onChange, onBlur }: TextBoxProps) => {
+export const EditableTextBox = ({ label, placeholder, text, onChange, onBlur }: EditorProps) => {
   const takeChange = useRef(onChange);
   const leave = useRef(onBlur);
   const shownPlaceholder = useRef(placeholder);
@@ -108,7 +107,7 @@ export const EditableTextBox = ({ label, placeholder, text, rows, onChange, onBl
     ],
     content: documentOf(text),
     editorProps: {
-      attributes: attributesOf(label, placeholder, rows),
+      attributes: attributesOf(label, placeholder),
       // The caret scrolls flush to the bottom, as a textarea's does.
       scrollMargin: { top: 0, right: 0, bottom: 0, left: 0 },
       // Pasted text reads as Markdown, like the stored text.
@@ -119,8 +118,8 @@ export const EditableTextBox = ({ label, placeholder, text, rows, onChange, onBl
   });
 
   useEffect(() => {
-    editor?.setOptions({ editorProps: { ...editor.options.editorProps, attributes: attributesOf(label, placeholder, rows) } });
-  }, [editor, label, placeholder, rows]);
+    editor?.setOptions({ editorProps: { ...editor.options.editorProps, attributes: attributesOf(label, placeholder) } });
+  }, [editor, label, placeholder]);
 
   // A text changed elsewhere, like a reload, replaces the box's.
   useEffect(() => {
@@ -129,6 +128,6 @@ export const EditableTextBox = ({ label, placeholder, text, rows, onChange, onBl
     editor.commands.setContent(documentOf(text), { emitUpdate: false });
   }, [editor, text]);
 
-  if (editor === null) return <StillTextBox label={label} placeholder={placeholder} text={text} rows={rows} />;
+  if (editor === null) return <StillTextBox label={label} placeholder={placeholder} text={text} />;
   return <EditorContent editor={editor} />;
 };

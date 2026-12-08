@@ -117,26 +117,24 @@ p,
 li {
   line-height: var(--line-height-normal);
 }
-/* Scrollbars: an inked accent thumb on the cel */
+/* Scrollbars: an inked accent thumb, with no track */
 ::-webkit-scrollbar {
   width: var(--medium);
   height: var(--medium);
 }
-::-webkit-scrollbar-track {
-  background-color: var(--color-cel);
+::-webkit-scrollbar-track,
+::-webkit-scrollbar-corner {
+  background-color: transparent;
 }
 ::-webkit-scrollbar-thumb {
   border: var(--border-width) solid var(--color-ink);
   border-radius: var(--small);
   background-color: var(--color-accent);
 }
-::-webkit-scrollbar-corner {
-  background-color: var(--color-cel);
-}
-/* Browsers without those parts take the two colours */
+/* Browsers without those parts take the accent alone */
 @supports not selector(::-webkit-scrollbar) {
   html {
-    scrollbar-color: var(--color-accent) var(--color-cel);
+    scrollbar-color: var(--color-accent) transparent;
   }
 }
 
@@ -653,13 +651,57 @@ svg {
 .text-box:focus {
   outline: var(--border-width) solid var(--color-accent);
 }
-/* A Node's text: its rows of lines, then it scrolls */
+/* A Node's text: as tall as its lines, up to its clamp */
 .text-box {
-  height: calc(var(--rows) * var(--line-height-normal) * var(--text-medium) + var(--small) * 2);
-  overflow: auto;
+  --pad-y: var(--small);
+  overflow: hidden;
   overflow-wrap: break-word;
   white-space: pre-wrap;
-  resize: both;
+}
+/* Read-only text sits straight on its card */
+.text-box.on-card {
+  --pad-y: 0px;
+  padding: 0;
+  background-color: transparent;
+  cursor: pointer;
+}
+/* Clamped text: so many lines, a faded last line, then "…" */
+.clamp {
+  --row: calc(var(--line-height-normal) * var(--text-medium));
+  position: relative;
+}
+.clamp.fill {
+  --rows: 10;
+}
+.clamp:not(.open) .text-box {
+  max-height: calc(var(--rows) * var(--row) + var(--pad-y) * 2);
+}
+.clamp.cut .text-box {
+  padding-bottom: 0;
+  max-height: calc(var(--rows) * var(--row) + var(--pad-y));
+  mask-image: linear-gradient(to bottom, black calc(100% - var(--row)), rgb(0 0 0 / 0.2));
+}
+.clamp-more {
+  --behind: color-mix(in srgb, var(--color-ink) 10%, var(--color-cel));
+  position: absolute;
+  right: var(--medium);
+  bottom: 0.2rem;
+  padding: 0 0 0 var(--xlarge);
+  border: none;
+  background: linear-gradient(to right, transparent, var(--behind) var(--xlarge));
+  color: var(--color-accent);
+  font: inherit;
+  font-size: 1.3rem;
+  font-weight: 700;
+  line-height: 1;
+  cursor: pointer;
+}
+.clamp-more:hover {
+  text-decoration: underline;
+}
+.clamp:has(.on-card) .clamp-more {
+  --behind: var(--color-cel);
+  right: 0;
 }
 .text-box,
 .text-box * {
@@ -986,6 +1028,71 @@ main.container > h2 {
   flex: 1;
   display: flex;
   align-items: flex-start;
+}
+/* Signed in on a wide screen, only the columns scroll */
+@media (min-width: 40.01rem) {
+  .fits-screen {
+    height: var(--height-screen);
+  }
+  .fits-screen .app-content {
+    min-height: 0;
+  }
+  .fits-screen .app-content > main {
+    max-height: var(--percent-100);
+  }
+  /* A column scrolls, and shows its scrollbar, only under the pointer */
+  .fits-screen .app-content > main,
+  .sidebar-wide .list {
+    overflow-y: hidden;
+    scrollbar-gutter: stable;
+  }
+  .fits-screen .app-content > main:hover,
+  .sidebar-wide .list:hover {
+    overflow-y: auto;
+  }
+  .fits-screen .app-content > .page {
+    align-self: stretch;
+    padding: 0 var(--small);
+  }
+  .fits-screen .sidebar-wide {
+    max-height: var(--percent-100);
+  }
+  /* The Shelf shows three cards; the fourth fades out */
+  .sidebar-wide .list {
+    max-height: var(--shelf-height, none);
+  }
+  /* A mask on the Shelf itself would hide its scrollbar */
+  .sidebar-wide.fading {
+    mask-image: linear-gradient(to bottom, black calc(100% - var(--fade)), transparent);
+  }
+  /* A Leaf in focus: its text fills the column's height */
+  .fits-screen .card:has(> .clamp.fill) {
+    flex: 1 0 auto;
+  }
+  .fits-screen .card:has(> .clamp.fill:not(.open)) {
+    flex-basis: 0;
+    min-height: 0;
+  }
+  .fits-screen .clamp.fill {
+    flex: 1 0 auto;
+    min-height: calc(var(--row) * 3);
+    display: flex;
+    flex-direction: column;
+  }
+  .fits-screen .clamp.fill:not(.open) {
+    flex-basis: 0;
+  }
+  .fits-screen .clamp.fill > div {
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+  }
+  .fits-screen .clamp.fill .text-box {
+    flex: 1;
+    min-height: 0;
+    max-height: none;
+  }
 }
 
 /*============================================

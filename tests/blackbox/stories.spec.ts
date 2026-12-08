@@ -173,3 +173,38 @@ test("Stories: files, search, archive, word total, delete", async ({ page }) => 
     await expectWordTotal(page, 4);
   });
 });
+
+/** Returns so many short paragraphs, parted by blank lines. */
+const paragraphs = (count: number): string =>
+  Array.from({ length: count }, (_, index) => `Line ${index} of a long text that runs on.`).join("\n\n");
+
+test("Stories: long text on one screen", async ({ page }) => {
+  await signUpAndVerify(page, "long-text");
+  const branches = ["One", "Two", "Three", "Four", "Five"].map((name) => ({ name, text: paragraphs(4) }));
+  await importAndOpen(page, "Templates", templateFile("Shelved", branches));
+  await importAndOpen(page, "Stories", { name: "Long.md", text: `# Long\n\n${paragraphs(10)}\n\n## Scene\n\n${paragraphs(60)}\n` });
+  const pageScroll = () => page.evaluate("document.documentElement.scrollHeight - innerHeight");
+  const showAll = page.getByRole("button", { name: "Show all the text" });
+
+  await test.step("UC-97 Long text on one screen", async () => {
+    await expect.poll(pageScroll).toBe(0);
+    const note = fieldOf(page, "Text", "Long");
+    const cutHeight = (await note.boundingBox())?.height ?? Number.NaN;
+    await showAll.first().click();
+    await expect.poll(async () => (await note.boundingBox())?.height ?? 0).toBeGreaterThan(cutHeight * 1.5);
+    await expect.poll(pageScroll).toBe(0);
+
+    await openNode(page, "Scene");
+    const weight = fieldOf(page, "Word weight", "Scene");
+    const viewport = page.viewportSize()?.height ?? Number.NaN;
+    await expect.poll(async () => (await weight.boundingBox())?.y ?? 0).toBeGreaterThan(viewport - 150);
+    await expect(focusedNode(page, "Scene").getByRole("button", { name: "Show all the text" })).toBeVisible();
+    await expect.poll(pageScroll).toBe(0);
+
+    const shelved = page.getByRole("listitem", { name: "Template One", exact: true });
+    await expect(page.getByRole("textbox", { name: "Text of Template One" })).toHaveCount(0);
+    await shelved.getByRole("button", { name: "Show all the text" }).click();
+    await shelved.getByLabel("Text of Template One").click();
+    await expect(focusedNode(page, "One")).toBeVisible();
+  });
+});

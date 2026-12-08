@@ -1,4 +1,4 @@
-# Appearance and navigation (UC-53 to UC-56)
+# Appearance and navigation (UC-53 to UC-56, UC-97)
 
 Actors and terms are in [README.md](README.md).
 
@@ -13,3 +13,6 @@ Expected: Each opens, and the left sidebar marks the current one.
 
 **UC-56 Terms and Privacy.** Actor: Visitor. Steps: Open Terms and Privacy from the landing page's footer.
 Expected: Each page opens and names Lucencies.
+
+**UC-97 Long text on one screen.** Pre: a wide screen; a Story whose root has a long note and one leaf of long text; a Template with five branches of long text. Steps: Open the Story and click the "…" under the root's note. Open the leaf. Click the "…" on the first branch's card in the right sidebar, then click its text.
+Expected: The page itself never scrolls. The root's note shows 6 lines, then all of it. The leaf's text fills the screen down to its word weight and ends in a "…". The branch's card shows 2 lines it cannot edit, then all of it; clicking the text opens that branch in its Template.

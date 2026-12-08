@@ -1,0 +1,187 @@
+/* Fewer scrollbars (#72): two directions over captured app pages */
+
+/* The page itself never scrolls; columns scroll inside */
+html.trial,
+html.trial body {
+  height: 100dvh;
+  overflow: hidden;
+}
+html.trial .app-layout {
+  height: 100dvh;
+  min-height: 0;
+}
+html.trial .app-content {
+  min-height: 0;
+}
+html.trial main.page {
+  max-height: 100%;
+  overflow-y: auto;
+  /* Room for the cut-out's ink inside the scrolling column */
+  padding: 0 var(--small);
+}
+
+/* A scrollbar shows only while the pointer is over its box */
+html.trial .hover-scroll::-webkit-scrollbar-track,
+html.trial .hover-scroll::-webkit-scrollbar-corner {
+  background-color: transparent;
+}
+html.trial .hover-scroll::-webkit-scrollbar-thumb {
+  border-color: transparent;
+  background-color: transparent;
+}
+html.trial .hover-scroll:hover::-webkit-scrollbar-thumb {
+  border-color: var(--color-ink);
+  background-color: var(--color-accent);
+}
+
+/* Clamped text: a set number of lines, no scrollbar */
+html.trial .clamp-wrap {
+  position: relative;
+}
+html.trial .clamped {
+  --pad: var(--small);
+  --line: calc(var(--line-height-normal) * var(--text-medium));
+  height: auto;
+  min-height: calc(var(--line) + var(--pad) * 2);
+  max-height: calc(var(--lines) * var(--line) + var(--pad) * 2);
+  overflow: hidden;
+  resize: none;
+}
+/* A cut box ends on a whole line, not inside its padding */
+html.trial .clamped.cut {
+  padding-bottom: 0;
+  max-height: calc(var(--lines) * var(--line) + var(--pad));
+}
+/* A Leaf's box: as many lines as fill the screen */
+html.trial .clamped.fill {
+  height: calc(var(--lines) * var(--line) + var(--pad) * 2);
+}
+html.trial .clamped.fill.cut {
+  height: calc(var(--lines) * var(--line) + var(--pad));
+}
+html.trial .clamped.open {
+  height: auto;
+  max-height: none;
+}
+html.trial .more {
+  position: absolute;
+  right: var(--medium);
+  bottom: 0;
+  padding: 0 0 0 var(--xlarge);
+  border: none;
+  font: inherit;
+  font-size: var(--text-medium);
+  line-height: var(--line-height-normal);
+  font-weight: 700;
+  color: var(--color-accent);
+  cursor: pointer;
+}
+html.trial .more:hover {
+  text-decoration: underline;
+}
+
+/* Direction A: the last line ends in a clickable "…" */
+html.trial .more {
+  --behind: color-mix(in srgb, var(--color-ink) 10%, var(--color-cel));
+}
+html.trial[data-direction="a"] .more {
+  font-size: 1.3rem;
+  line-height: 1;
+  bottom: 0.2rem;
+  background: linear-gradient(to right, transparent, var(--behind) var(--xlarge));
+}
+
+/* Both directions: the last line fades out */
+html.trial .clamped.cut {
+  mask-image: linear-gradient(to bottom, black calc(100% - var(--line)), rgb(0 0 0 / 0.2));
+}
+/* Direction B: a "more" link in place of "…" */
+html.trial[data-direction="b"] .more {
+  background: linear-gradient(to right, transparent, var(--behind) var(--xlarge));
+}
+
+/* The Shelf: read-only text that opens its Template Node */
+html.trial .sidebar-wide {
+  max-height: 100%;
+}
+html.trial .shelf-text {
+  cursor: pointer;
+  user-select: none;
+}
+html.trial .shelf-text,
+html.trial .shelf-text * {
+  user-select: none;
+}
+html.trial .shelf-text:focus {
+  outline: none;
+}
+html.trial[data-shelf-field="off"] .shelf-text {
+  --pad: 0px;
+  padding: 0;
+  background-color: transparent;
+}
+html.trial[data-shelf-field="off"] .shelf-text + .more {
+  right: 0;
+}
+html.trial[data-shelf-field="off"] .shelf-text + .more {
+  --behind: var(--color-cel);
+}
+/* Three Template cards, then a fourth fading out */
+html.trial .shelf-list {
+  flex: none;
+  overflow-y: auto;
+}
+html.trial .shelf-list.fading {
+  mask-image: linear-gradient(to bottom, black calc(100% - var(--fade)), transparent);
+}
+
+/* A Leaf's box opened to edit: it grows from the click */
+html.trial .clamped.open:focus {
+  outline: var(--border-width) solid var(--color-accent);
+}
+
+/* Mockup controls: not part of the design */
+.switcher {
+  position: fixed;
+  left: 50%;
+  bottom: 0.75rem;
+  transform: translateX(-50%);
+  z-index: 50;
+  display: flex;
+  gap: 0.4rem;
+  align-items: center;
+  padding: 0.4rem 0.6rem;
+  border-radius: 0.5rem;
+  background: #222;
+  color: #eee;
+  font: 13px/1.2 system-ui, sans-serif;
+  box-shadow: 0 2px 10px rgb(0 0 0 / 0.35);
+}
+.switcher button,
+.switcher a {
+  padding: 0.3rem 0.55rem;
+  border: 1px solid #555;
+  border-radius: 0.35rem;
+  background: #333;
+  color: #eee;
+  font: inherit;
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.switcher [aria-pressed="true"],
+.switcher [aria-current="page"] {
+  border-color: #f4c04a;
+  background: #f4c04a;
+  color: #222;
+}
+.switcher .gap {
+  width: 1px;
+  height: 1.4rem;
+  margin: 0 0.2rem;
+  background: #555;
+}
+.switcher .note {
+  max-width: 22rem;
+  color: #bbb;
+}
