@@ -61,6 +61,7 @@ def has_same_code(commit: str, head: str, settings: ReviewSettings) -> bool:
         check=False,
     )
     if diff.returncode != 0:
+        print(f"Cannot compare {commit} with {head[:7]}: {diff.stderr.strip()}", file=sys.stderr)
         return False
     return not any(path.endswith(settings.code_suffixes) for path in diff.stdout.splitlines())
 
