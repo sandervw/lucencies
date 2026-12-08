@@ -135,8 +135,12 @@ describe("Share links", () => {
     const free = await sharer("cap-free");
     const paid = await sharer("cap-paid");
     await makePaid(paid, freshId("sub"));
-    const freeTemplates = await Promise.all([1, 2, 3, 4].map((index) => template(free, `Free ${index}`)));
-    const paidTemplates = await Promise.all([1, 2, 3, 4].map((index) => template(paid, `Paid ${index}`)));
+    const freeTemplates = [];
+    const paidTemplates = [];
+    for (const index of [1, 2, 3, 4]) {
+      freeTemplates.push(await template(free, `Free ${index}`));
+      paidTemplates.push(await template(paid, `Paid ${index}`));
+    }
 
     const freeAnswers = [];
     for (const tree of freeTemplates) freeAnswers.push(await share(free, tree.id));
