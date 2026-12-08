@@ -1,7 +1,7 @@
 // Fewer scrollbars (#72): lays a direction over a captured app page.
 import { drawCutouts } from "/src/web/frame/cutouts.ts";
 
-const html = document.documentElement;
+const page = document.documentElement;
 const root = document.getElementById("root");
 const pristine = root.innerHTML;
 const PAGES = [
@@ -152,9 +152,9 @@ function trialCentre() {
 
 function apply() {
   root.innerHTML = pristine;
-  html.classList.toggle("trial", state.direction !== "today");
-  html.dataset.direction = state.direction;
-  html.dataset.shelfField = state.field;
+  page.classList.toggle("trial", state.direction !== "today");
+  page.dataset.direction = state.direction;
+  page.dataset.shelfField = state.field;
   localStorage.setItem("trial-direction", state.direction);
   localStorage.setItem("trial-field", state.field);
   drawSwitcher();
