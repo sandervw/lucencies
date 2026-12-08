@@ -51,6 +51,12 @@ export function textOf(page: Page, name: string): Locator {
   return page.getByRole("textbox", { name: `Text of ${name}`, exact: true }).first();
 }
 
+/** Returns a node's text as shown, one line per row. */
+export async function shownTextOf(page: Page, name: string): Promise<string> {
+  const lines = await textOf(page, name).locator("p").allTextContents();
+  return lines.join("\n");
+}
+
 /** Types into the end of a node's text, key by key. */
 export async function typeInto(page: Page, name: string, text: string): Promise<void> {
   const box = textOf(page, name);

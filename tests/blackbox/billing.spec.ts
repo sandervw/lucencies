@@ -50,7 +50,7 @@ test("UC-46 Free allowance wall", async ({ page }) => {
   const wall = page.getByRole("alert");
   await expect(wall).toContainText("25,000 words");
   await expect(wall.getByRole("link")).toHaveAttribute("href", "/pricing");
-  const kept = await textOf(page, "Scene").inputValue();
+  const kept = await textOf(page, "Scene").innerText();
   expect(countWords(kept)).toBe(10);
   expect(kept).not.toContain("word11");
   await textOf(page, "Scene").blur();

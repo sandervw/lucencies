@@ -1,4 +1,4 @@
-# Stories and word limits (UC-21 to UC-32, UC-94)
+# Stories and word limits (UC-21 to UC-32, UC-94 to UC-96)
 
 Actors and terms are in [README.md](README.md).
 
@@ -40,3 +40,9 @@ Expected: It leaves the list, and the Account page's word total drops by its wor
 
 **UC-94 Weight a Story's node.** Pre: a Story with a word limit of 1,000 and a branch with two leaves, all weighted 100. Steps: Open the first leaf, set its word weight to 30, and reload.
 Expected: The leaf shows a limit of 300 and keeps its weight of 30 after the reload. In the branch's list, the second leaf still shows a limit of 1,000.
+
+**UC-95 Bold and italics.** Pre: a Story with a leaf, and a Template with a branch. Steps: In the leaf, type `**strong** *soft* plain `, press Ctrl+B, type `loud`, press Ctrl+B, and type ` last`. Select `last`, press Ctrl+I, and reload. In the Template's branch, type `_quiet_` and reload.
+Expected: The leaf shows strong and loud in bold, soft and last in italics, and plain as plain text, with no marks showing. It counts 5 words. Both texts keep their look after the reload, and quiet shows in italics.
+
+**UC-96 Lists.** Pre: a Story with a leaf, and a Pen name. Steps: In the leaf, type `- apples`, Enter, `pears`, Enter twice, `1. first`, Enter, `second`, Enter twice, and `**done**`. Publish the Story and open its Share link.
+Expected: The leaf shows a bulleted list of apples and pears, a numbered list of first and second, and then done in bold, with no marks showing. It counts 5 words. The Share link shows the same lists and bold word.

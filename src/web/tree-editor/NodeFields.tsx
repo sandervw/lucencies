@@ -2,6 +2,7 @@ import { useState } from "react";
 import type { ChangeEvent, KeyboardEvent } from "react";
 
 import type { Node, Tree } from "../../core/trees/index";
+import { TextBox, type TextChange } from "../frame/index";
 
 import { ProblemLine } from "./ProblemLine";
 import type { ApplyEdit, NodeActions, Problem } from "./use-tree-editor";
@@ -62,28 +63,22 @@ interface TextFieldProps {
 /** A Node's text; every keystroke goes to the editor's Tree. */
 export const TextField = ({ node, actions, rows }: TextFieldProps) => {
   const [problem, setProblem] = useState<Problem>();
-  const change = (event: ChangeEvent<HTMLTextAreaElement>) => {
-    const field = event.currentTarget;
-    const typedLength = field.value.length;
-    const refused = actions.writeText(node.id, field.value);
+  // A refused change never reaches the box, so the caret stays.
+  const change = ({ text, inputType }: TextChange): boolean => {
+    const refused = actions.writeText(node.id, text);
     setProblem(refused);
-    if (refused === undefined) {
-      actions.writing?.track({ field: `text ${node.id}`, before: node.text, after: field.value, inputType: inputTypeOf(event) });
-      return;
-    }
-    // The refused words vanish; the caret returns to where they went.
-    const caret = field.selectionStart - (typedLength - node.text.length);
-    window.requestAnimationFrame(() => field.setSelectionRange(caret, caret));
+    if (refused !== undefined) return false;
+    actions.writing?.track({ field: `text ${node.id}`, before: node.text, after: text, inputType });
+    return true;
   };
   const isLeaf = actions.tallies?.get(node.id)?.isLeaf === true;
   return (
     <>
-      <textarea
-        className="input"
-        aria-label={`Text of ${node.name}`}
+      <TextBox
+        label={`Text of ${node.name}`}
         placeholder={isLeaf ? "Write here" : "Notes"}
         rows={rows ?? (isLeaf ? 6 : 3)}
-        value={node.text}
+        text={node.text}
         onChange={change}
         onBlur={() => {
           actions.saveText();

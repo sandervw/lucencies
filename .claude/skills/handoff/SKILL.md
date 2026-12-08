@@ -20,6 +20,7 @@ Current state and next work. Rewrite this file (`.claude/skills/handoff/SKILL.md
 - The cel look is live on every screen in both themes, with a phone layout. `docs/mockups/` holds the cel look the CEO signed off; the app's layout differs from theirs.
 - Achievements (#55) are live: Writing time, Typed words, Story badges, likes, and Reading time, on the Achievements page. `docs/use-cases/achievements.md` holds the rules and the open list.
 - The 14 hidden achievements live only in the production D1's `hidden_achievements` table. Keep them out of the repository and GitHub.
+- Node text takes bold, italics, and lists in a TipTap box; core reads the Markdown lines.
 - The MVP is launched; the one open issue is #56, a listed library of shared work.
 
 ## Next
@@ -32,7 +33,6 @@ Nothing is queued; the CEO names the next work.
 - The phone layout is checked only in an emulated phone.
 - A paste that passes a Leaf's Room is refused whole.
 - The differences from the first version the CEO has left in place: plain text boxes, export buttons, Blank leaves in a Template copy, the level limits, and the Done tick.
-- Node text is a plain text box; TipTap is in the architecture but not installed.
 
 ## Gotchas
 
@@ -55,6 +55,7 @@ Nothing is queued; the CEO names the next work.
 - D1 allows 100 bound parameters a statement; `src/api/stores/trees.ts` chunks its inserts and deletes.
 - The edit hook also fails a boolean parameter and a function past complexity 8.
 - A black-box spec types into a limited Leaf with `pressSequentially`; `fill` is a paste.
+- A Node's text box is a TipTap editor; specs read it with `toHaveText` or `shownTextOf`.
 - Add from Template has its own route, and the editor reloads the Story after it.
 - A Share link's page and routes are rate limited per address; a spec that opens many sends its own `cf-connecting-ip`.
 - A published Story counts toward the Storage ceiling.

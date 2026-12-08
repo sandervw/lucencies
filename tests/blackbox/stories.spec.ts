@@ -1,6 +1,7 @@
-import { expect, test } from "@playwright/test";
+import { expect, type Locator, test } from "@playwright/test";
 import { signUpAndVerify } from "./account-actions";
 import { expectWordTotal } from "./billing-actions";
+import { openAsAnyone, publishStory, setPenName, useOwnReadAddress } from "./sharing-actions";
 import {
   addLeaf,
   countOf,
@@ -44,7 +45,7 @@ test("UC-21 Start from a Template", async ({ page }) => {
   await startStoryFromTemplate(page, "Saga");
   expect(await namesUnder(page, "Saga")).toEqual(["Alpha", "Beta"]);
   await expect(countOf(page, "Saga")).toHaveText(/^0 words/);
-  await expect(textOf(page, "Alpha")).toHaveValue("Notes on alpha");
+  await expect(textOf(page, "Alpha")).toHaveText("Notes on alpha");
   // The copied weights show as each branch's share of the limit.
   await setStoryLimit(page, 1000);
   await expect(countOf(page, "Alpha")).toHaveText(/\/\s*600 words/);
@@ -191,8 +192,8 @@ test("UC-31 Leaf to branch and back", async ({ page }) => {
   await openNode(page, "Scene");
   await addLeaf(page, "Scene", "Child");
   await expect(page.getByRole("checkbox", { name: "Done: Scene" })).toHaveCount(0);
-  await expect(textOf(page, "Scene")).toHaveValue(written);
-  await expect(textOf(page, "Scene")).toHaveAttribute("placeholder", "Notes");
+  await expect(textOf(page, "Scene")).toHaveText(written);
+  await expect(textOf(page, "Scene")).toHaveAttribute("aria-placeholder", "Notes");
   await goBack(page, "Tale");
   await expect(countOf(page, "Tale")).toHaveText(/^0\b/);
 
@@ -225,4 +226,72 @@ test("UC-32 Delete a Story", async ({ page }) => {
   await expect(stories.getByRole("link", { name: "Kept", exact: true })).toBeVisible();
   await expect(stories.getByRole("link", { name: "Gone", exact: true })).toHaveCount(0);
   await expectWordTotal(page, 0);
+});
+
+test("UC-95 Bold and italics", async ({ page }) => {
+  await signUpAndVerify(page, "uc95");
+  await makeStory(page, "Tale");
+  await addLeaf(page, "Tale", "Scene");
+  const box = textOf(page, "Scene");
+  await typeInto(page, "Scene", "**strong** *soft* plain ");
+  await box.press("Control+b");
+  await box.pressSequentially("loud", { delay: 40 });
+  await box.press("Control+b");
+  await box.pressSequentially(" last", { delay: 40 });
+  await box.press("Control+Shift+ArrowLeft");
+  await box.press("Control+i");
+  const expectLook = async () => {
+    await expect(box).toHaveText("strong soft plain loud last");
+    await expect(box.locator("strong")).toHaveText(["strong", "loud"]);
+    await expect(box.locator("em")).toHaveText(["soft", "last"]);
+    await expect(countOf(page, "Scene")).toHaveText(/^5\b/);
+  };
+  await expectLook();
+  await box.blur();
+  await waitForSaved(page);
+  await page.reload();
+  await expectLook();
+
+  await makeTemplate(page, "Plan");
+  await addBranch(page, "Plan", "Part");
+  await typeInto(page, "Part", "_quiet_");
+  await textOf(page, "Part").blur();
+  await waitForSaved(page);
+  await page.reload();
+  await expect(textOf(page, "Part").locator("em")).toHaveText("quiet");
+  await expect(textOf(page, "Part")).toHaveText("quiet");
+});
+
+test("UC-96 Lists", async ({ page, browser }) => {
+  await signUpAndVerify(page, "uc96");
+  await useOwnReadAddress(page);
+  await setPenName(page, "List Keeper");
+  await makeStory(page, "Errands");
+  await addLeaf(page, "Errands", "Basket");
+  const box = textOf(page, "Basket");
+  await typeInto(page, "Basket", "- apples");
+  await box.press("Enter");
+  await box.pressSequentially("pears", { delay: 40 });
+  await box.press("Enter");
+  await box.press("Enter");
+  await box.pressSequentially("1. first", { delay: 40 });
+  await box.press("Enter");
+  await box.pressSequentially("second", { delay: 40 });
+  await box.press("Enter");
+  await box.press("Enter");
+  await box.pressSequentially("**done**", { delay: 40 });
+  const expectLook = async (shown: Locator) => {
+    await expect(shown.getByRole("list").filter({ hasText: "apples" }).getByRole("listitem")).toHaveText(["apples", "pears"]);
+    await expect(shown.getByRole("list").filter({ hasText: "first" }).getByRole("listitem")).toHaveText(["first", "second"]);
+    await expect(shown.locator("strong")).toHaveText("done");
+    await expect(shown).not.toContainText("*");
+  };
+  await expectLook(box);
+  await expect(countOf(page, "Basket")).toHaveText(/^5\b/);
+  await box.blur();
+
+  const link = await publishStory(page);
+  const reader = await openAsAnyone(browser);
+  await reader.goto(link);
+  await expectLook(reader.getByRole("main"));
 });

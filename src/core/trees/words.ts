@@ -1,5 +1,6 @@
 // Word counts, Word limits, Room, and Done, read from a Story.
 
+import { blocksOf, plainTextOf } from "./node-text";
 import type { Node, Tree } from "./tree";
 
 /** Whether a Node has Room, is Full, or is Over. */
@@ -20,9 +21,10 @@ export function formatWords(words: number): string {
   return words.toLocaleString("en-US");
 }
 
-/** The words in a text: runs of non-space characters. */
+/** The words in a text: runs of non-space characters, marks aside. */
 export function countWords(text: string): number {
-  return text.match(/\S+/g)?.length ?? 0;
+  const lines = blocksOf(text).flatMap((block) => block.lines);
+  return lines.reduce((sum, line) => sum + (plainTextOf(line).match(/\S+/g)?.length ?? 0), 0);
 }
 
 // A Leaf counts its own text; a Branch counts its Leaves.

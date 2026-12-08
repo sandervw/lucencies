@@ -62,7 +62,7 @@ test("UC-25 Write in a leaf", async ({ page }) => {
   await expect(focusedNode(page, "Diary")).toBeVisible({ timeout: 15_000 });
   for (const name of ["Week", "Diary"]) await expect(countOf(page, name)).toHaveText(/^20\b/);
   await openNode(page, "Week");
-  await expect(textOf(page, "Entry")).toHaveValue(written);
+  await expect(textOf(page, "Entry")).toHaveText(written);
   await expect(countOf(page, "Entry")).toHaveText(/^20\b/);
 });
 
@@ -75,18 +75,18 @@ test("UC-26 Hard stop", async ({ page }) => {
 
   const box = textOf(page, "Verse");
   await typeInto(page, "Verse", words(10));
-  await expect(box).toHaveValue(words(10));
+  await expect(box).toHaveText(words(10));
   await box.pressSequentially(" eleventh more", { delay: 40 });
   await expect(page.getByRole("alert")).toBeVisible();
-  const afterRefusal = await box.inputValue();
+  const afterRefusal = await box.innerText();
   expect(countWords(afterRefusal)).toBe(10);
   expect(afterRefusal).not.toContain("eleventh");
 
   const kept = words(8);
   for (let index = afterRefusal.length; index > kept.length; index -= 1) await box.press("Backspace");
-  await expect(box).toHaveValue(kept);
+  await expect(box).toHaveText(kept);
   await box.pressSequentially(" new1 new2 new3", { delay: 40 });
-  const final = await box.inputValue();
+  const final = await box.innerText();
   expect(countWords(final)).toBe(10);
   expect(final).toContain("new2");
   expect(final).not.toContain("new3");
@@ -104,9 +104,9 @@ test("UC-27 Shared limit", async ({ page }) => {
   await addLeaf(page, "Act", "Second");
 
   await typeInto(page, "First", words(6));
-  await expect(textOf(page, "First")).toHaveValue(words(6));
+  await expect(textOf(page, "First")).toHaveText(words(6));
   await typeInto(page, "Second", words(5, "more"));
-  const second = await textOf(page, "Second").inputValue();
+  const second = await textOf(page, "Second").innerText();
   expect(countWords(second)).toBe(4);
   expect(second).not.toContain("more5");
   await expect(page.getByRole("alert")).toBeVisible();
@@ -118,7 +118,7 @@ test("UC-28 Over the limit", async ({ page }) => {
   await addLeaf(page, "Book", "Scene");
   await typeInto(page, "Scene", words(20));
   const box = textOf(page, "Scene");
-  await expect(box).toHaveValue(words(20));
+  await expect(box).toHaveText(words(20));
   await box.blur();
   await waitForSaved(page);
 
@@ -129,11 +129,11 @@ test("UC-28 Over the limit", async ({ page }) => {
   await box.press("Control+End");
   await box.pressSequentially(" extra", { delay: 40 });
   await expect(page.getByRole("alert")).toBeVisible();
-  const afterRefusal = await box.inputValue();
+  const afterRefusal = await box.innerText();
   expect(countWords(afterRefusal)).toBe(20);
   expect(afterRefusal).not.toContain("extra");
   for (let index = afterRefusal.length; index > words(19).length; index -= 1) await box.press("Backspace");
-  await expect(box).toHaveValue(words(19));
+  await expect(box).toHaveText(words(19));
   await expect(countOf(page, "Scene")).toHaveText(/^19\b/);
 });
 

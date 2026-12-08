@@ -64,7 +64,7 @@ test("UC-54 Phone", async ({ page }) => {
   await waitForSaved(page);
 
   await page.reload();
-  await expect(textOf(page, "First")).toHaveValue("Small screens write too.", { timeout: 15_000 });
+  await expect(textOf(page, "First")).toHaveText("Small screens write too.", { timeout: 15_000 });
   expect(await namesUnder(page, "Pocket")).toEqual(["First", "Second"]);
 });
 

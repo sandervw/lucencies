@@ -318,9 +318,9 @@ test("UC-66 Copy a shared Template", async ({ page, browser }) => {
   const second = await copyAsSecondWriter(browser, link);
   await openTree(second, "Templates", "Atlas");
   expect(await namesUnder(second, "Atlas")).toEqual(["North", "South"]);
-  await expect(second.getByRole("textbox", { name: "Text of Atlas" })).toHaveValue("Atlas root note");
-  await expect(second.getByRole("textbox", { name: "Text of North" })).toHaveValue("North note");
-  await expect(second.getByRole("textbox", { name: "Text of South" })).toHaveValue("South note");
+  await expect(second.getByRole("textbox", { name: "Text of Atlas" })).toHaveText("Atlas root note");
+  await expect(second.getByRole("textbox", { name: "Text of North" })).toHaveText("North note");
+  await expect(second.getByRole("textbox", { name: "Text of South" })).toHaveText("South note");
   for (const [branch, weight] of [
     ["North", "40"],
     ["South", "60"],

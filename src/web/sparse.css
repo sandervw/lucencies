@@ -626,7 +626,8 @@ svg {
   ============================================*/
 .input,
 .input-center,
-.input-stretch {
+.input-stretch,
+.text-box {
   min-width: 0;
   padding: var(--small) var(--medium);
   border: none;
@@ -648,8 +649,24 @@ svg {
   font-size: var(--text-label);
 }
 .input:focus,
-.input-center:focus {
+.input-center:focus,
+.text-box:focus {
   outline: var(--border-width) solid var(--color-accent);
+}
+/* A Node's text: its rows of lines, then it scrolls */
+.text-box {
+  height: calc(var(--rows) * var(--line-height-normal) * var(--text-medium) + var(--small) * 2);
+  overflow: auto;
+  overflow-wrap: break-word;
+  white-space: pre-wrap;
+  resize: both;
+}
+.text-box,
+.text-box * {
+  user-select: text;
+}
+.text-box :is(ul, ol) {
+  padding-left: var(--large);
 }
 /* Common placeholder styling */
 ::placeholder {
@@ -1199,7 +1216,7 @@ main.container > h2 {
 .read-prose {
   font-size: var(--text-label);
 }
-.read-prose p {
+.read-prose :is(p, ul, ol) {
   margin-bottom: 1.1em;
   line-height: 1.85;
 }
