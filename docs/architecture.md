@@ -29,7 +29,7 @@ No context imports another. A shell calls contexts in turn and passes plain valu
 - **Write:** each keystroke applies a set-text Edit to the web's copy, and the text is sent after a pause in typing. Core counts the words and checks Room. Before every Tree write the API reads the Writer's Plan and Story word total in one query. `accounts` turns them into the Word ceiling (`wordCeilingFor`) and gives the Storage ceiling. Each write sums its Tree's text bytes into `trees.text_bytes`. The batch's last statement fails when the final word total or text bytes are above their ceiling, and D1 rolls the whole batch back.
 - **Start from Template:** the API loads the Template, core builds the Story with its Blank leaves, and the store inserts it. It adds no counted words.
 - **Add from Template:** the API loads the Story's outline and the Template, core copies the chosen Template Node under the Story's Node, and the web reloads the Story.
-- **Create:** a dropped create card sends an add Edit, then a rename, then a set-text; on a list it creates the Tree, then sets its Root's text.
+- **Create:** the create card's typed name is part of the screen's carrying state, which empties it when the card lands. A dropped create card sends an add Edit, then a rename; on a list it creates the Tree.
 - **Export:** no server call; core turns the loaded Tree into a Story file or Template file and the browser downloads it.
 - **Import:** core parses the file in the browser to show errors early; the API parses the same input again before storing it. An imported Story is inserted under the same guard statement, so a refused import stores nothing.
 - **Sample:** core runs in the browser on a bundled Story; nothing is sent.

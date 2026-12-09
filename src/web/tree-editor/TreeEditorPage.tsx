@@ -16,7 +16,6 @@ import {
   CREATE_ID,
   CarryArea,
   ConfirmModal,
-  EMPTY_DRAFT,
   NotFound,
   RightSidebar,
   WriterPage,
@@ -95,13 +94,12 @@ const Editor = ({ ready, editor }: EditorProps) => {
   const tallies = useMemo(() => (isStory ? talliesOf(tree) : undefined), [isStory, tree]);
   // An address naming no Node shows the Root.
   const focus = placeOf(tree, useFocusedId()) ?? { node: tree.root, parent: undefined, level: 1 };
-  const [draft, setDraft] = useState(EMPTY_DRAFT);
-  const changes = useFocusChanges({ tree, focus, editor, draft });
+  const changes = useFocusChanges({ tree, focus, editor });
   const carrying = useCarrying(changes.drop);
   const carriedId = carrying.carriedId ?? "";
   const isNodeCarried = placeOf(tree, carriedId) !== undefined;
   const archiveMove = archiveMoveFor(tree, carrying.carriedId);
-  const createdName = createdNameOf(draft.name, createdType);
+  const createdName = createdNameOf(carrying.typedName, createdType);
   const { writing } = editor;
   const { leave, reloadBadges } = writing;
 
@@ -142,7 +140,7 @@ const Editor = ({ ready, editor }: EditorProps) => {
           <ChildList place={focus} actions={actions} />
         </FocusedNode>
       </main>
-      <RightSidebar type={createdType} draft={draft} onChange={setDraft} shelf={shelf} />
+      <RightSidebar type={createdType} shelf={shelf} />
       {changes.isAskingDelete ? (
         <ConfirmModal
           question={deleteQuestion(tree, focus)}

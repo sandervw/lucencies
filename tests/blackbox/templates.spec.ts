@@ -27,9 +27,8 @@ test("Templates: create, branch, edit, move, delete, export, import", async ({ p
 
   await test.step("UC-14 Create a Template", async () => {
     await page.goto("/templates");
-    await page.getByRole("textbox", { name: "New root text", exact: true }).fill("A plan for plots");
     await createByDrag(page, "root", "Plot", "Templates");
-    await expect(fieldOf(page, "Text", "Plot")).toHaveText("A plan for plots");
+    await expect(page.getByRole("textbox", { name: "New root name", exact: true })).toHaveValue("");
     await openTree(page, "Templates", "Plot");
     expect(await namesUnder(page)).toEqual([]);
   });

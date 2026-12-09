@@ -2,8 +2,8 @@
 
 export { ArchiveArea, Bin } from "./Bin";
 export type { Rows } from "./Clamp";
-export { ARCHIVE_ID, BIN_ID, CarryArea, useCarriedClass, useCarry, useCarrying } from "./Carry";
-export type { Carrying } from "./Carry";
+export { ARCHIVE_ID, BIN_ID, CREATE_ID, CarryArea, useCarriedClass, useCarry, useCarrying } from "./Carry";
+export type { Carrying, Land } from "./Carry";
 export { ConfirmModal } from "./ConfirmModal";
 export { drawCutouts } from "./cutouts";
 export { dateOf } from "./dates";
@@ -15,8 +15,7 @@ export { Icon } from "./icons";
 export { LandingSpot } from "./LandingSpot";
 export { useNotices } from "./Notices";
 export type { NoticeActions } from "./Notices";
-export { CREATE_ID, EMPTY_DRAFT, RightSidebar, shelvedOf } from "./RightSidebar";
-export type { Draft } from "./RightSidebar";
+export { RightSidebar, shelvedOf } from "./RightSidebar";
 export { SavedText } from "./SavedText";
 export { BlockView, ShownLines, ShownText, readingBlocksOf } from "./ShownText";
 export { TextBox } from "./TextBox";
