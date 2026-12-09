@@ -2,7 +2,7 @@
 
 export { ArchiveArea, Bin } from "./Bin";
 export type { Rows } from "./Clamp";
-export { ARCHIVE_ID, BIN_ID, CREATE_ID, CarryArea, useCarriedClass, useCarry, useCarrying } from "./Carry";
+export { ARCHIVE_FAILURE, ARCHIVE_ID, BIN_ID, CREATE_ID, CarryArea, useCarriedClass, useCarry, useCarrying } from "./Carry";
 export type { Carrying, Land } from "./Carry";
 export { ConfirmModal } from "./ConfirmModal";
 export { drawCutouts } from "./cutouts";

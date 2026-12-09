@@ -4,7 +4,7 @@ import { useState } from "react";
 
 import { deleteTree, describeProblem, listPathOf, sendEdit } from "../api-client/index";
 import { archiveMoveOf, type ArchiveMove, type Place, type Tree } from "../../core/trees/index";
-import { ARCHIVE_ID, BIN_ID, CREATE_ID, deleteFailureOf, shelvedOf, type Land } from "../frame/index";
+import { ARCHIVE_FAILURE, ARCHIVE_ID, BIN_ID, CREATE_ID, deleteFailureOf, shelvedOf, type Land } from "../frame/index";
 
 import { showNode } from "./focus";
 import { moveForDrop, positionForDrop } from "./moves";
@@ -52,7 +52,7 @@ export const useFocusChanges = ({ tree, focus, editor }: Wanted): FocusChanges =
     const send = async () => {
       await sendEdit(tree.id, { type: move });
     };
-    void leaveAfter(send, "Couldn't move the Story. Try again.");
+    void leaveAfter(send, ARCHIVE_FAILURE);
   };
 
   const deleteFocus = () => {

@@ -18,6 +18,9 @@ export const ARCHIVE_ID = "archive";
 /** The archive area's name for each move. */
 export const ARCHIVE_LABELS: Readonly<Record<ArchiveMove, string>> = { archive: "Archive", restore: "Restore" };
 
+/** The problem line for a Story's failed archive or restore. */
+export const ARCHIVE_FAILURE = "Couldn't move the Story. Try again.";
+
 // The bin measures zero until a card is carried.
 const MEASURING = { droppable: { strategy: MeasuringStrategy.Always } };
 

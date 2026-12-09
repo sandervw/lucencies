@@ -14,6 +14,7 @@ import {
   type TreeSummary,
 } from "../../core/trees/index";
 import {
+  ARCHIVE_FAILURE,
   ARCHIVE_ID,
   ArchiveArea,
   BIN_ID,
@@ -133,7 +134,7 @@ export const ListScreen = ({ title, list, kind, tools, archiveMove, shelf }: Lis
       await sendEdit(tree.id, { type: move });
       list.showProblem(undefined);
     } catch (error) {
-      list.showProblem(describeProblem(error, "Couldn't move the Story. Try again."));
+      list.showProblem(describeProblem(error, ARCHIVE_FAILURE));
     }
     list.reload();
   };
