@@ -46,11 +46,6 @@
   .navbar-links {
     display: contents;
   }
-  /* A one-row bar stays one row, closer to the edge */
-  .navbar.one-row {
-    flex-wrap: nowrap;
-    padding: var(--medium);
-  }
   .navbar:not(.one-row)::after {
     content: "";
     order: 1;

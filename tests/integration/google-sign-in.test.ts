@@ -108,7 +108,7 @@ describe("Continue with Google", () => {
 
     const response = await finishGoogle({ email, emailVerified: true });
 
-    expect(response.headers.get("location")).toBe("/stories");
+    expect(response.headers.get("location")).toBe(WRITER_LANDING_PATH);
     expect(await sessionEmail(sessionCookieFrom(response))).toBe(email);
     const row = await environment.DATABASE.prepare("select email_verified from user where email = ?").bind(email).first();
     expect(row).toEqual({ email_verified: 1 });

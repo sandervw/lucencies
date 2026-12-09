@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 
 import { CLIENT_ADDRESS_HEADER } from "../../src/api/guards/client-address";
 import { DELETION_CONFIRMATION_PHRASE, SHARE_LINK_CAP_REFUSAL, STORAGE_CEILING_BYTES } from "../../src/core/accounts/index";
+import { ENDED_LINK_TITLE } from "../../src/core/site/index";
 import type { Tree } from "../../src/core/trees/index";
 import { ORIGIN, freshIp, send } from "./auth-requests";
 import { freshId, makePaid, testWriter, type TestWriter } from "./billing-requests";
@@ -111,7 +112,7 @@ describe("Share links", () => {
       const page = await read(`/read/${token}`);
       expect([api.status, page.status]).toEqual([404, 404]);
       expect([api.headers.get("Cache-Control"), page.headers.get("Cache-Control")]).toEqual(["no-store", "no-store"]);
-      expect(await page.text()).toMatch(/This link is no longer shared.*noindex/s);
+      expect(await page.text()).toMatch(new RegExp(`${ENDED_LINK_TITLE}.*noindex`, "s"));
     }
   });
 

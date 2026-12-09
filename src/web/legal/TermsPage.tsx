@@ -1,10 +1,9 @@
-import { PAID_PRICE_DOLLARS, PAID_SHARE_LINKS, formatWords, shareLinkCapFor, wordAllowanceFor } from "../../core/accounts/index";
+import { FREE_SHARE_LINKS, PAID_PRICE_DOLLARS, PAID_SHARE_LINKS, formatWords, wordAllowanceFor } from "../../core/accounts/index";
 
 import { CONTACT_EMAIL, LegalPage, MINIMUM_AGE, OPERATOR } from "./LegalPage";
 
 const FREE_WORDS = formatWords(wordAllowanceFor("free"));
 const PAID_WORDS = formatWords(wordAllowanceFor("paid"));
-const FREE_SHARE_LINKS = shareLinkCapFor("free");
 
 /** Terms of Service. */
 export const TermsPage = () => (
@@ -78,7 +77,9 @@ export const TermsPage = () => (
         Publish or share only work you have the right to share. If something at a Share link infringes your copyright,
         email {CONTACT_EMAIL} and we will take it down.
       </li>
-      <li>The free plan keeps {FREE_SHARE_LINKS} Share links. {PAID_SHARE_LINKS}</li>
+      <li>
+        {FREE_SHARE_LINKS} {PAID_SHARE_LINKS}
+      </li>
     </ul>
 
     <h2 className="page-title">Fair use</h2>

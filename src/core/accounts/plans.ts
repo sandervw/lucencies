@@ -49,8 +49,11 @@ export function shareLinksUsedFor(plan: Plan, shareLinkCount: number): string | 
 /** What the paid Plan gives in place of a Share link cap. */
 export const PAID_SHARE_LINKS = "On the paid plan every Story and Template can have one.";
 
+/** What the free Plan keeps of Share links. */
+export const FREE_SHARE_LINKS = `The free plan keeps ${FREE_SHARE_LINK_CAP} Share links.`;
+
 /** What a Writer reads at the Share link cap. */
-export const SHARE_LINK_CAP_REFUSAL = `The free plan keeps ${FREE_SHARE_LINK_CAP} Share links. Unpublish a Story or stop sharing a Template to make room. ${PAID_SHARE_LINKS}`;
+export const SHARE_LINK_CAP_REFUSAL = `${FREE_SHARE_LINKS} Unpublish a Story or stop sharing a Template to make room. ${PAID_SHARE_LINKS}`;
 
 /** The most words a Plan stores across all Stories. */
 export function wordAllowanceFor(plan: Plan): number {
