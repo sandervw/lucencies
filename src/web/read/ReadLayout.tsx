@@ -37,7 +37,7 @@ export const ReadLayout = ({ links, children }: ReadLayoutProps) => {
   }, []);
   return (
     <div className="app-layout read-layout" ref={layout}>
-      <nav className="navbar container" aria-label="Shared page">
+      <nav className="navbar one-row container" aria-label="Shared page">
         <BrandLink />
         <div className="navbar-links">
           {links}

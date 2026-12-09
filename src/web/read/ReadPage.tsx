@@ -20,7 +20,7 @@ const loadFailure = (error: unknown): Failure =>
 
 const DeadLink = () => (
   <main className="container">
-    <h1 className="read-title">This link is no longer shared</h1>
+    <h1 className="read-title lettering">This link is no longer shared</h1>
     <p>Its Writer unpublished it or stopped sharing it, or it never existed.</p>
     <a className="button" href="/">
       See what Lucencies is

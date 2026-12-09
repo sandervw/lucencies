@@ -88,7 +88,7 @@ const VisitorLinks = () => (
 
 // Terms and Privacy for Visitors; Writer screens keep their height.
 const LegalFooter = () => (
-  <footer className="legal-footer" aria-label="Legal">
+  <footer className="legal-footer display-flex-center gap-medium" aria-label="Legal">
     <a className="button-plain" href="/terms">
       Terms
     </a>

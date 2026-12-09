@@ -36,10 +36,6 @@
 }
 
 .legal-footer {
-  display: flex;
-  justify-content: space-evenly;
-  align-items: center;
-  gap: var(--medium);
   padding: var(--small);
 }
 
@@ -48,17 +44,6 @@
   flex: 1;
   display: flex;
   align-items: flex-start;
-}
-
-/* The left sidebar stays in view while the page scrolls */
-.sidebar {
-  position: sticky;
-  top: var(--medium);
-  flex: none;
-  max-height: calc(var(--height-screen) - var(--medium) * 2);
-  display: flex;
-  flex-direction: column;
-  width: var(--width-sidebar);
 }
 
 .sidebar-links {
@@ -149,11 +134,6 @@
   .app-content {
     flex-direction: column;
     align-items: stretch;
-  }
-  .sidebar {
-    position: static;
-    width: auto;
-    max-height: none;
   }
   .sidebar-links {
     display: grid;

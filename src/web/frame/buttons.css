@@ -11,15 +11,6 @@
   transition: var(--transition-fast);
 }
 
-.button,
-.button-plain,
-.button-danger,
-.link {
-  font-family: var(--font-lettering);
-  font-weight: var(--weight-heavy);
-  font-size: var(--text-label);
-}
-
 .button-plain {
   color: var(--color-text-primary);
 }

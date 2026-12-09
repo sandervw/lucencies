@@ -180,7 +180,7 @@ export const StoryReader = ({ token, story, marks }: StoryReaderProps) => {
     <ReadLayout links={links}>
       <main className="container read-story">
         <header>
-          <h1 className="read-title">{story.name}</h1>
+          <h1 className="read-title lettering">{story.name}</h1>
           <p className="page-meta">by {story.penName}</p>
           <ShareLinkMarksRow token={token} marks={marks} work="story" />
         </header>

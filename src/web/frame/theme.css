@@ -8,6 +8,8 @@
   --large: 1.5rem;
   --extra-large: 2rem;
   --fade: 5rem;
+  /* The gap between the screen's edge and what it shows */
+  --edge: var(--medium);
   /* Text sizes */
   --text-small: 0.85rem;
   --text-medium: 0.95rem;
@@ -46,7 +48,9 @@
   /* Surfaces: the cel, its ink line, and a text box on it */
   --color-cel: #35416f;
   --color-ink: #080b1d;
-  --color-field: color-mix(in srgb, var(--color-ink) 10%, transparent);
+  --tint-field: 10%;
+  --color-field: color-mix(in srgb, var(--color-ink) var(--tint-field), transparent);
+  --color-field-on-cel: color-mix(in srgb, var(--color-ink) var(--tint-field), var(--color-cel));
   /* Text */
   --color-text-primary: #f6edd5;
   --color-muted: #a3abcf;
@@ -66,6 +70,13 @@
   --color-danger: #b3202f;
   --painting: url("../backgrounds/woodland-light.avif");
   --sketch: url("data:image/webp;base64,UklGRpAAAABXRUJQVlA4IIQAAAAQBACdASogABIAPrVKoEunJCMisBgIAOAWiWMAvzgKqYp8bRglyXn1QAD8s3lAu8rtf35yMyhYRb7BSLdC7HszlJgWRDI9HS85T+vWlubhPwLjYCwlSRsVA/cgWYPEKJxLMkkQk4CowIjBXXArr7D6gvPO3U5eK/5S7VN2qLIM6bgAAAA=");
+}
+
+/* A phone keeps a slimmer edge */
+@media (max-width: 40rem) {
+  :root {
+    --edge: var(--small);
+  }
 }
 
 /* A tall screen shows only the painting's middle; send just that */

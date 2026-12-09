@@ -41,7 +41,7 @@ const NodeText = ({ partNumber, node, hasRest }: NodeTextProps) => {
           * * *
         </p>
       ) : null}
-      {node.name === "" ? null : <Heading>{node.name}</Heading>}
+      {node.name === "" ? null : <Heading className="lettering">{node.name}</Heading>}
       {node.paragraphs.map((paragraph) => (
         <BlockView
           key={paragraph.number}

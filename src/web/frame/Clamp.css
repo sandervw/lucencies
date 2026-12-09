@@ -1,6 +1,10 @@
 /* Clamped text: so many lines, a faded last line, then "…" */
 .clamp {
   --row: calc(var(--line-height-normal) * var(--text-medium));
+  /* Its text box's padding, and the paint behind its last line */
+  --padding-vertical: var(--small);
+  --padding-horizontal: var(--medium);
+  --behind: var(--color-field-on-cel);
   position: relative;
 }
 
@@ -19,9 +23,8 @@
 }
 
 .clamp-more {
-  --behind: color-mix(in srgb, var(--color-ink) 10%, var(--color-cel));
   position: absolute;
-  right: var(--medium);
+  right: var(--padding-horizontal);
   bottom: 0.2rem;
   padding: 0 0 0 var(--extra-large);
   border: none;

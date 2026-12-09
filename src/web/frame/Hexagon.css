@@ -57,7 +57,5 @@
 .hexagon-dark span {
   position: relative;
   color: color-mix(in srgb, var(--color-cel) 45%, transparent);
-  font-family: var(--font-lettering);
-  font-weight: var(--weight-heavy);
   font-size: var(--extra-large);
 }

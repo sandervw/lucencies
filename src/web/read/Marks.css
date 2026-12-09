@@ -4,14 +4,15 @@
   flex-wrap: wrap;
   align-items: center;
   gap: var(--small);
-  min-height: 74px;
+  --heart: 26px;
+  min-height: calc(var(--large) * 2 + var(--heart));
   margin-top: var(--small);
 }
 
 /* Like: a heart that fills when liked */
 .like-button svg {
-  width: 26px;
-  height: 26px;
+  width: var(--heart);
+  height: var(--heart);
   margin-right: var(--small);
   fill: var(--color-cel);
 }

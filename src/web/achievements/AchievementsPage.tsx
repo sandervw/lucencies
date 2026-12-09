@@ -25,7 +25,7 @@ const AwardItem = ({ award }: { readonly award: Award }) => (
   <li className={award.earnedAt === null ? "award" : "award award-won"}>
     <BadgeHexagon picture={award.picture} size="normal" />
     <div>
-      <h3>{award.name}</h3>
+      <h3 className="label">{award.name}</h3>
       <p>{award.earnedBy}</p>
       <p className="page-meta">
         <span className={tierClassOf(award)}>{TIER_NAMES[award.tier]}</span>
@@ -40,7 +40,7 @@ const DarkSlot = () => (
   <li className="award">
     <DarkHexagon />
     <div>
-      <h3>???</h3>
+      <h3 className="label">???</h3>
       <p>Hidden achievement</p>
     </div>
   </li>
@@ -54,7 +54,7 @@ const CategoryCard = ({ category }: { readonly category: Category }) => (
       <span className="page-meta">{category.total}</span>
     </div>
     {category.note === null ? null : <p className="page-meta">{category.note}</p>}
-    <ul className="awards" aria-label={`${category.name} achievements`}>
+    <ul className="awards list" aria-label={`${category.name} achievements`}>
       {category.awards.map((award) => (
         <AwardItem key={award.id} award={award} />
       ))}

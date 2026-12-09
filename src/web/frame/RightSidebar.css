@@ -1,12 +1,11 @@
 /* A Template's text sits straight on its Shelf card */
-.text-box.on-card {
+.clamp:has(.on-card) {
   --padding-vertical: 0px;
-  padding: 0;
-  background-color: transparent;
-  cursor: pointer;
+  --padding-horizontal: 0px;
+  --behind: var(--color-cel);
 }
 
-.clamp:has(.on-card) .clamp-more {
-  --behind: var(--color-cel);
-  right: 0;
+.text-box.on-card {
+  background-color: transparent;
+  cursor: pointer;
 }

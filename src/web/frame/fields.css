@@ -18,9 +18,6 @@
   flex: 1;
   padding: 0;
   background-color: transparent;
-  font-family: var(--font-lettering);
-  font-weight: var(--weight-heavy);
-  font-size: var(--text-label);
 }
 
 .input:focus,
@@ -28,9 +25,9 @@
   outline: var(--border-width) solid var(--color-accent);
 }
 
-/* A Node's text: as tall as its lines, up to its clamp */
+/* A Node's text: its clamp sets its padding and its height */
 .text-box {
-  --padding-vertical: var(--small);
+  padding: var(--padding-vertical) var(--padding-horizontal);
   overflow: hidden;
   overflow-wrap: break-word;
   white-space: pre-wrap;
@@ -45,9 +42,13 @@
   padding-left: var(--large);
 }
 
-/* An empty editor shows its placeholder */
+/* A placeholder: muted, in a field or an empty editor */
+::placeholder,
 .ProseMirror p.is-editor-empty:first-child::before {
-  content: attr(data-placeholder);
   color: var(--color-muted);
   pointer-events: none;
+}
+
+.ProseMirror p.is-editor-empty:first-child::before {
+  content: attr(data-placeholder);
 }

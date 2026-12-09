@@ -1,4 +1,4 @@
-/* Bare elements: the reset, reading lines, scrollbars, icons, placeholders, tick boxes */
+/* Bare elements: the reset, reading lines, scrollbars, icons, tick boxes */
 *,
 *::before,
 *::after {
@@ -57,9 +57,9 @@ svg {
   stroke-linecap: round;
 }
 
-::placeholder {
-  color: var(--color-muted);
-  pointer-events: none;
+/* An icon that deletes */
+.icon-danger svg {
+  fill: var(--color-danger);
 }
 
 /* A tick box: inked, and filled with the accent when ticked */

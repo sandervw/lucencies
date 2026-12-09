@@ -3,20 +3,12 @@
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(15.5rem, 1fr));
   gap: var(--medium);
-  list-style: none;
-  padding: 0;
 }
 
 .award {
   display: flex;
   align-items: center;
   gap: var(--small);
-}
-
-.award h3 {
-  font-family: var(--font-lettering);
-  font-weight: var(--weight-heavy);
-  font-size: var(--text-label);
 }
 
 .award p {

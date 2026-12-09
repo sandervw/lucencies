@@ -11,7 +11,7 @@ export const Bin = () => {
   return (
     <button
       ref={drop.setNodeRef}
-      className={carrying.isBinnable ? "trash-zone container" : "display-none"}
+      className={carrying.isBinnable ? "trash-zone icon-danger container" : "display-none"}
       type="button"
       aria-label="Bin"
       onClick={() => carrying.place(BIN_ID)}

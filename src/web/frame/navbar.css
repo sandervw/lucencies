@@ -12,17 +12,16 @@
   display: flex;
   align-items: center;
   gap: var(--small);
-  font-family: var(--font-lettering);
-  font-weight: var(--weight-heavy);
   font-size: var(--text-wordmark);
   line-height: var(--line-height-tight);
   color: var(--color-accent);
   cursor: pointer;
 }
 
+/* The leaf is as tall as the wordmark's letters */
 .navbar-title svg {
-  width: var(--text-wordmark);
-  height: var(--text-wordmark);
+  width: 1em;
+  height: 1em;
 }
 
 .navbar-links {
@@ -31,33 +30,23 @@
   gap: var(--medium);
 }
 
-.navbar span {
-  font-family: var(--font-lettering);
-  font-weight: var(--weight-heavy);
-  font-size: var(--text-label);
-}
-
 /* A phone: wordmark, then links or search */
 @media (max-width: 40rem) {
   .navbar {
     padding: var(--large);
     column-gap: var(--small);
   }
-  .navbar .button {
+  .navbar :is(.button, .button-plain) {
     padding: var(--medium);
   }
   .navbar-title {
     flex: 1;
     font-size: var(--extra-large);
   }
-  .navbar-title svg {
-    width: var(--extra-large);
-    height: var(--extra-large);
-  }
   .navbar-links {
     display: contents;
   }
-  .navbar::after {
+  .navbar:not(.one-row)::after {
     content: "";
     order: 1;
     flex-basis: 100%;
@@ -72,7 +61,7 @@
   .navbar .icon {
     order: 3;
   }
-  .navbar .icon {
+  .navbar:not(.one-row) .icon {
     margin-left: auto;
   }
   .navbar [role="alert"] {

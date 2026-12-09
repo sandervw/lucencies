@@ -1,4 +1,0 @@
-/* The landing words: each piece sits a step below the last */
-.page-text > * + * {
-  margin-top: var(--medium);
-}

@@ -31,16 +31,7 @@
     flex-wrap: nowrap;
     padding: var(--medium);
   }
-  .read-layout > .navbar::after {
-    display: none;
-  }
   .read-layout .navbar-title {
     font-size: 0;
-  }
-  .read-layout .navbar .icon {
-    margin-left: 0;
-  }
-  .read-layout .navbar .button-plain {
-    padding: var(--medium);
   }
 }
