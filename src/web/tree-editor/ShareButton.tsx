@@ -12,7 +12,7 @@ import { useNotices } from "../frame/index";
 
 import { CloseButton, Dialog, SHARED_VERBS, type ShareDialogProps } from "./share-dialog-parts";
 import { PublishDialog, PublishedDialog } from "./StoryShareDialogs";
-import type { Sharer } from "./use-tree-editor";
+import type { PenNameAndPlan } from "./use-tree-editor";
 import { ShareTemplateDialog, SharedTemplateDialog } from "./TemplateShareDialogs";
 
 // The sidebar button names what its dialog will do or show.
@@ -71,13 +71,13 @@ const CapDialog = ({ links, onClose }: CapDialogProps) => (
 type Facts =
   | Readonly<{ status: "loading" }>
   | Readonly<{ status: "failed" }>
-  | Readonly<{ status: "ready"; sharer: Sharer; links: readonly ShareLink[] }>;
+  | Readonly<{ status: "ready"; writer: PenNameAndPlan; links: readonly ShareLink[] }>;
 
-function factsFrom(sharer: Sharer, shareLinks: ShareLinks): Facts {
+function factsFrom(writer: PenNameAndPlan, shareLinks: ShareLinks): Facts {
   if (shareLinks.status === "failed") {
     return { status: "failed" };
   }
-  return shareLinks.status === "ready" ? { status: "ready", sharer, links: shareLinks.links } : { status: "loading" };
+  return shareLinks.status === "ready" ? { status: "ready", writer, links: shareLinks.links } : { status: "loading" };
 }
 
 interface OpenDialogProps {
@@ -101,7 +101,7 @@ const OpenDialog = ({ tree, facts, onChanged, onClose }: OpenDialogProps) => {
     );
   }
   const { links } = facts;
-  const { penName, plan } = facts.sharer;
+  const { penName, plan } = facts.writer;
   const link = links.find((candidate) => candidate.treeId === tree.id);
   if (!mayShare(penName)) {
     return <PenNameDialog onClose={onClose} />;
@@ -123,7 +123,7 @@ const OpenDialog = ({ tree, facts, onChanged, onClose }: OpenDialogProps) => {
 
 interface ShareButtonProps {
   readonly tree: Tree;
-  readonly sharer: Sharer;
+  readonly writer: PenNameAndPlan;
   /** True while an Edit is on its way to the server. */
   readonly isSaving: boolean;
   /** Called after the Share link changes. */
@@ -131,7 +131,7 @@ interface ShareButtonProps {
 }
 
 /** Publish for a Story, Share for a Template, and their dialogs. */
-export const ShareButton = ({ tree, sharer, isSaving, onShareChanged }: ShareButtonProps) => {
+export const ShareButton = ({ tree, writer, isSaving, onShareChanged }: ShareButtonProps) => {
   const { shareLinks, reload } = useShareLinks();
   const { refresh } = useNotices();
   // Publishing and sharing may earn achievements and badges.
@@ -150,7 +150,7 @@ export const ShareButton = ({ tree, sharer, isSaving, onShareChanged }: ShareBut
     wasSaving.current = isSaving;
   }, [isSaving, reload]);
 
-  const facts = factsFrom(sharer, shareLinks);
+  const facts = factsFrom(writer, shareLinks);
   const link = facts.status === "ready" ? facts.links.find((candidate) => candidate.treeId === tree.id) : undefined;
 
   return (

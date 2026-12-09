@@ -112,7 +112,7 @@ const Editor = ({ ready, editor }: EditorProps) => {
     >
       <EditorSidebar
         tree={tree}
-        sharer={ready.sharer}
+        writer={ready.writer}
         isSaving={editor.isSaving}
         onShareChanged={isStory ? reloadBadges : () => undefined}
       />

@@ -3,9 +3,9 @@
 import { and, count, eq } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/d1";
 
-import { FRESH_STORY_COUNTS, type StoryCounts } from "../../core/achievements/index";
-import { likes, publishedNodes, storyStats } from "../../db/schema";
-import { STORY_COLUMNS } from "./achievements";
+import type { StoryCounts } from "../../core/achievements/index";
+import { likes, publishedNodes } from "../../db/schema";
+import { countsIn, selectStoryCounts } from "./achievements";
 import { totalOf } from "./write-guard";
 
 /** A link's active likes, the reader's own, and its Story's counts. */
@@ -25,12 +25,12 @@ export async function loadMarks(
       .select({ token: likes.token })
       .from(likes)
       .where(and(isActive, eq(likes.writerId, shown.readerId ?? ""))),
-    connection.select(STORY_COLUMNS).from(storyStats).where(eq(storyStats.treeId, shown.treeId)),
+    selectStoryCounts(connection, shown.treeId),
   ]);
   return {
     likeCount: counted[0]?.likeCount ?? 0,
     isLiked: own.length > 0,
-    story: storyRows[0] ?? FRESH_STORY_COUNTS,
+    story: countsIn(storyRows),
   };
 }
 

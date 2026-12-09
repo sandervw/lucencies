@@ -51,6 +51,7 @@ The ubiquitous language of Lucencies, one line per term, grouped by bounded cont
 
 - **Page:** a screen at a fixed address.
 - **Tree's page:** a Tree's editor, at its list's address followed by the Tree's ID.
+- **Focus address:** the part of a Tree's page address that names the Node in focus.
 - **Landing:** the Page a signed-in Writer is sent to, the Stories list.
 - **Local host:** a developer's own machine, `localhost` or `127.0.0.1`.
 

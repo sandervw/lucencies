@@ -30,18 +30,15 @@ const problemFrom = (error: unknown, failure: string, plan: Plan | undefined): P
   return isAllowance && plan !== undefined ? allowanceProblem(plan) : problemFor(describeProblem(error, failure));
 };
 
-// The Writer's Plan and Word total, kept current as this Tree changes.
-type PlanAndWordTotal = Readonly<{ plan: Plan; wordTotal: number }>;
-
 /** What the editor shows: loading, missing, failed, or a Tree to edit. */
 export type EditorState =
   | Readonly<{ status: "loading" }>
   | Readonly<{ status: "missing" }>
   | Readonly<{ status: "failed" }>
-  | Readonly<{ status: "ready"; tree: Tree; sharer: Sharer; loadCount: number; problem: Problem | undefined }>;
+  | Readonly<{ status: "ready"; tree: Tree; writer: PenNameAndPlan; loadCount: number; problem: Problem | undefined }>;
 
-/** What sharing reads of the Writer: their Pen name and Plan. */
-export type Sharer = Pick<MeResponse, "penName" | "plan">;
+/** The Writer's Pen name and Plan, as the editor loaded them. */
+export type PenNameAndPlan = Pick<MeResponse, "penName" | "plan">;
 
 type Ready = Extract<EditorState, { status: "ready" }>;
 
@@ -92,7 +89,9 @@ export const useTreeEditor = (treeId: string): TreeEditor => {
   const [unsavedCount, setUnsavedCount] = useState(0);
   // The newest copy; Edits in one tick build on it.
   const newestTree = useRef<Tree>(undefined);
-  const planAndWordTotal = useRef<PlanAndWordTotal>(undefined);
+  // The Writer's Word total, kept current as this Tree changes.
+  const wordTotalNow = useRef<number>(undefined);
+  const plan = state.status === "ready" ? state.writer.plan : undefined;
   const sending = useRef(Promise.resolve());
   const heldText = useRef<HeldText>(undefined);
   const loadCount = useRef(0);
@@ -111,10 +110,10 @@ export const useTreeEditor = (treeId: string): TreeEditor => {
         const [tree, meResponse] = await Promise.all([getTree(treeId), getMe()]);
         if (!isNewest()) return;
         newestTree.current = tree;
-        planAndWordTotal.current = { plan: meResponse.plan, wordTotal: meResponse.wordTotal };
+        wordTotalNow.current = meResponse.wordTotal;
         loadCount.current += 1;
-        const sharer = { penName: meResponse.penName, plan: meResponse.plan };
-        setState({ status: "ready", tree, sharer, loadCount: loadCount.current, problem });
+        const writer = { penName: meResponse.penName, plan: meResponse.plan };
+        setState({ status: "ready", tree, writer, loadCount: loadCount.current, problem });
       } catch (error) {
         const isMissing = isGone(error);
         if (!isMissing) console.error(`Couldn't load tree ${treeId}`, error);
@@ -135,10 +134,10 @@ export const useTreeEditor = (treeId: string): TreeEditor => {
       setUnsavedCount((count) => count + 1);
       sending.current = sending.current
         .then(request)
-        .catch((error: unknown) => load(problemFrom(error, failure, planAndWordTotal.current?.plan)))
+        .catch((error: unknown) => load(problemFrom(error, failure, plan)))
         .finally(() => setUnsavedCount((count) => count - 1));
     },
-    [load],
+    [load, plan],
   );
 
   // Send the held text with the beat beatOf takes.
@@ -160,22 +159,25 @@ export const useTreeEditor = (treeId: string): TreeEditor => {
   const saveText = useCallback(() => sendHeld(writing.beatAfterPause), [sendHeld, writing.beatAfterPause]);
 
   // Returns why the change did not apply, if it did not.
-  const applyToCopy = useCallback((change: Edit): Problem | undefined => {
-    const before = newestTree.current;
-    const stored = planAndWordTotal.current;
-    if (before === undefined || stored === undefined) return problemFor(RELOADING);
-    const applied = applyEdit(before, change);
-    if (!applied.ok) return problemFor(applied.reason);
-    const wordTotal = stored.wordTotal + wordCountOf(applied.tree) - wordCountOf(before);
-    // The API refuses the same Edits, as a condition of its write.
-    if (!fitsAllowance(stored.plan, { before: stored.wordTotal, after: wordTotal })) {
-      return allowanceProblem(stored.plan);
-    }
-    planAndWordTotal.current = { plan: stored.plan, wordTotal };
-    newestTree.current = applied.tree;
-    setState(whenReady((ready) => ({ ...ready, tree: applied.tree, problem: undefined })));
-    return undefined;
-  }, []);
+  const applyToCopy = useCallback(
+    (change: Edit): Problem | undefined => {
+      const before = newestTree.current;
+      const wordTotalBefore = wordTotalNow.current;
+      if (before === undefined || wordTotalBefore === undefined || plan === undefined) return problemFor(RELOADING);
+      const applied = applyEdit(before, change);
+      if (!applied.ok) return problemFor(applied.reason);
+      const wordTotal = wordTotalBefore + wordCountOf(applied.tree) - wordCountOf(before);
+      // The API refuses the same Edits, as a condition of its write.
+      if (!fitsAllowance(plan, { before: wordTotalBefore, after: wordTotal })) {
+        return allowanceProblem(plan);
+      }
+      wordTotalNow.current = wordTotal;
+      newestTree.current = applied.tree;
+      setState(whenReady((ready) => ({ ...ready, tree: applied.tree, problem: undefined })));
+      return undefined;
+    },
+    [plan],
+  );
 
   const edit = useCallback<ApplyEdit>(
     (change) => {

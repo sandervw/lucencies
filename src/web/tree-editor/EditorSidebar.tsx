@@ -3,7 +3,7 @@ import { fileNameOf, storyFileTextOnly, storyFileWithHeadings, templateFileOf, t
 import { ArchiveArea, Bin, LeftSidebar } from "../frame/index";
 
 import { ShareButton } from "./ShareButton";
-import type { Sharer } from "./use-tree-editor";
+import type { PenNameAndPlan } from "./use-tree-editor";
 
 // Hand the browser a text file to save.
 function download(fileName: string, text: string): void {
@@ -39,7 +39,7 @@ const ExportButtons = ({ tree }: { readonly tree: Tree }) => {
 
 interface EditorSidebarProps {
   readonly tree: Tree;
-  readonly sharer: Sharer;
+  readonly writer: PenNameAndPlan;
   /** True while an Edit is on its way to the server. */
   readonly isSaving: boolean;
   /** Called after a publish, republish, or other Share link change. */
@@ -47,10 +47,10 @@ interface EditorSidebarProps {
 }
 
 /** Left of the Tree: sections, export, sharing, archive area, and bin. */
-export const EditorSidebar = ({ tree, sharer, isSaving, onShareChanged }: EditorSidebarProps) => (
+export const EditorSidebar = ({ tree, writer, isSaving, onShareChanged }: EditorSidebarProps) => (
   <LeftSidebar>
     <ExportButtons tree={tree} />
-    <ShareButton tree={tree} sharer={sharer} isSaving={isSaving} onShareChanged={onShareChanged} />
+    <ShareButton tree={tree} writer={writer} isSaving={isSaving} onShareChanged={onShareChanged} />
     <ArchiveArea />
     <Bin />
   </LeftSidebar>

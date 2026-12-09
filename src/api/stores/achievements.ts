@@ -32,13 +32,19 @@ const ATTEMPTS = 3;
 
 type Held = Readonly<{ stats: WriterStats; version: number }> & Standing;
 
-/** The columns holding a Story's counts. */
-export const STORY_COLUMNS = {
+const STORY_COLUMNS = {
   typedWords: storyStats.typedWords,
   writingMilliseconds: storyStats.writingMilliseconds,
   likesReceived: storyStats.likesReceived,
   publishes: storyStats.publishes,
 } satisfies Record<keyof StoryCounts, SQLiteColumn>;
+
+/** The query for a found Story's counts row, if any. */
+export const selectStoryCounts = (connection: DrizzleD1Database, treeId: string) =>
+  connection.select(STORY_COLUMNS).from(storyStats).where(eq(storyStats.treeId, treeId));
+
+/** The counts that query answered; a Story with no row is fresh. */
+export const countsIn = (rows: readonly StoryCounts[]): StoryCounts => rows[0] ?? FRESH_STORY_COUNTS;
 
 // A stored row must still be a hidden achievement core can read.
 const storedHidden = ({ position: _, ...row }: typeof hiddenAchievements.$inferSelect): HiddenAchievement =>
@@ -69,8 +75,7 @@ async function readHeld(connection: DrizzleD1Database, writerId: string): Promis
 }
 
 async function readStory(connection: DrizzleD1Database, treeId: string): Promise<StoryCounts> {
-  const [story] = await connection.select(STORY_COLUMNS).from(storyStats).where(eq(storyStats.treeId, treeId));
-  return story ?? FRESH_STORY_COUNTS;
+  return countsIn(await selectStoryCounts(connection, treeId));
 }
 
 // Lands only if no other write came since the read.

@@ -56,11 +56,11 @@ export function treePageAt(path: string): TreePage | undefined {
 /** The address part that puts a Node in focus. */
 export const focusAddress = (nodeId: string): string => `#${nodeId}`;
 
-const READ_PAGES = "/read";
-const READ_PAGE = new RegExp(`^${READ_PAGES}/([^/]+)$`);
+const SHARE_LINK_PAGES = "/read";
+const SHARE_LINK_PAGE = new RegExp(`^${SHARE_LINK_PAGES}/([^/]+)$`);
 
 /** The address of a Share link's page. */
-export const readPagePath = (token: string): string => `${READ_PAGES}/${token}`;
+export const shareLinkPagePath = (token: string): string => `${SHARE_LINK_PAGES}/${token}`;
 
 /** The token of the Share link's page a path names, if any. */
-export const readTokenAt = (path: string): string | undefined => READ_PAGE.exec(path)?.[1];
+export const shareLinkTokenAt = (path: string): string | undefined => SHARE_LINK_PAGE.exec(path)?.[1];
