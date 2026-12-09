@@ -9,6 +9,9 @@ export const OPERATOR = "Oddsco";
 /** The address for questions about these pages. */
 export const CONTACT_EMAIL = "privacy@lucencies.com";
 
+/** The youngest age Lucencies is for. */
+export const MINIMUM_AGE = 16;
+
 interface LegalPageProps {
   readonly heading: string;
   readonly children: ReactNode;

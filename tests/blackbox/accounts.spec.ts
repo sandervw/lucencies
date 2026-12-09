@@ -63,8 +63,9 @@ test("Accounts: sign up, navigate, theme, log out, reset, log in, delete", async
   await test.step("UC-07, UC-11 Wrong password, then too many attempts", async () => {
     await submitLogIn(page, address, startingPassword);
     await expect(page.getByRole("alert")).not.toBeEmpty();
-    // The server test proves the limit; here the form shows it.
-    await page.route("**/api/auth/sign-in/email", (route) => route.fulfill({ status: 429, json: {} }));
+    // The server test proves the limit; here the form shows its refusal.
+    const refusal = { error: { code: "rate_limited", message: "Try again later." } };
+    await page.route("**/api/auth/sign-in/email", (route) => route.fulfill({ status: 429, json: refusal }));
     await page.getByRole("button", { name: "Log in" }).click();
     await expect(page.getByRole("alert")).toContainText(/try again later/i);
     await page.unroute("**/api/auth/sign-in/email");

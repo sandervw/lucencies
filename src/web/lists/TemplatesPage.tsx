@@ -10,10 +10,9 @@ const TemplatesList = () => {
     <ListScreen
       title="Templates"
       list={list}
-      kind="template"
       tools={
         <div className="display-flex">
-          <ImportButton kind="template" list={list} />
+          <ImportButton list={list} />
         </div>
       }
       shelf={[]}

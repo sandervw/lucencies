@@ -1,31 +1,27 @@
 // A Writer's Share links in D1; every function takes the Owner first.
 
-import { and, asc, count, eq, sql, type SQL } from "drizzle-orm";
-import type { BatchItem } from "drizzle-orm/batch";
+import { and, asc, count, eq, exists, type SQL } from "drizzle-orm";
 import { drizzle, type DrizzleD1Database } from "drizzle-orm/d1";
 
 import type { Headings, Published, PublishedNode, ShareLink, TreeKind } from "../../core/trees/index";
 import { publishedNodes, shareLinks, trees } from "../../db/schema";
-import { batchWithinCeilings, type Batch, type Ceilings, type PassedCeiling } from "./write-guard";
-
-type Statement = BatchItem<"sqlite">;
-
-// D1 binds at most 100 parameters in one statement.
-const BOUND_PARAMETER_CAP = 99;
-const PUBLISHED_COLUMN_COUNT = 7;
-const ROWS_PER_INSERT = Math.floor(BOUND_PARAMETER_CAP / PUBLISHED_COLUMN_COUNT);
+import {
+  batchWithinCeilings,
+  insertChunks,
+  subqueries,
+  textBytesOf,
+  type Batch,
+  type Ceilings,
+  type PassedCeiling,
+  type Statement,
+} from "./write-guard";
 
 const ownedLink = (ownerId: string, treeId: string) => and(eq(shareLinks.ownerId, ownerId), eq(shareLinks.treeId, treeId));
 
 // True only when the Owner holds the token's link.
 function ownsToken(ownerId: string, token: string): SQL {
-  return sql`exists (select 1 from share_links link where link.token = ${token} and link.owner_id = ${ownerId})`;
-}
-
-function chunked<Item>(items: readonly Item[], size: number): Item[][] {
-  return Array.from({ length: Math.ceil(items.length / size) }, (_, index) =>
-    items.slice(index * size, (index + 1) * size),
-  );
+  const owned = and(eq(shareLinks.token, token), eq(shareLinks.ownerId, ownerId));
+  return exists(subqueries.select({ token: shareLinks.token }).from(shareLinks).where(owned));
 }
 
 function selectLinks(ownerId: string, database: D1Database) {
@@ -105,14 +101,12 @@ export type Publishing = Readonly<{
 
 function insertPublished(connection: DrizzleD1Database, token: string, rows: readonly PublishedNode[]): Statement[] {
   const values = rows.map((row) => ({ token, ...row }));
-  return chunked(values, ROWS_PER_INSERT).map((chunk) => connection.insert(publishedNodes).values(chunk));
+  return insertChunks(values).map((chunk) => connection.insert(publishedNodes).values(chunk));
 }
 
 // Sums the stored rows' text in SQL, after they are written.
-function publishedTextBytes(token: string): SQL<number> {
-  return sql<number>`(select coalesce(sum(length(cast(row.text as blob))), 0) from published_nodes row
-    where row.token = ${token})`;
-}
+const publishedTextBytes = (token: string): SQL<number> =>
+  textBytesOf(publishedNodes, publishedNodes.text, eq(publishedNodes.token, token));
 
 /** Publish or republish a Story; names a ceiling it would pass. */
 export async function publishStory(

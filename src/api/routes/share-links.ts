@@ -5,7 +5,7 @@ import { Hono } from "hono";
 import { PEN_NAME_NEEDED, SHARE_LINK_CAP_REFUSAL, mayAddShareLink, mayShare } from "../../core/accounts/index";
 import { templateShared } from "../../core/achievements/index";
 import { headingsSchema, publishedStoryOf, type Headings, type Tree } from "../../core/trees/index";
-import { NOT_FOUND, apiError, type ApiErrorBody } from "../api-error";
+import { NOT_FOUND, answerInvalid, answerRefusal, apiError, refusalOf, type ApiErrorBody } from "../api-error";
 import type { AppEnvironment } from "../app-environment";
 import { earn, earnFromPublish, earnerOf, type Earner } from "../earning";
 import { storePublished } from "../guards/ceilings";
@@ -62,7 +62,7 @@ async function tokenFor(owner: OwnerScope, treeId: string): Promise<string | Api
 async function publish(owner: OwnerScope, story: Tree, linked: Readonly<{ token: string; headings: Headings }>) {
   const published = publishedStoryOf(story);
   if (!published.ok) {
-    return apiError("refused", published.reason);
+    return refusalOf(published.reason);
   }
   const publishing = { treeId: story.id, published, now: Date.now(), ...linked };
   return storePublished(owner.ownerId, owner.database, publishing);
@@ -103,7 +103,7 @@ export const shareLinkRoutes = new Hono<AppEnvironment>()
     // Only a Story's request has a body: its headings.
     const body = tree.kind === "story" ? await parseBody(context.req.raw, headingsSchema) : undefined;
     if (body?.ok === false) {
-      return context.json(apiError("invalid_request", body.reason), 400);
+      return answerInvalid(context, body.reason);
     }
     const token = await tokenFor(owner, treeId);
     if (typeof token !== "string") {
@@ -115,14 +115,14 @@ export const shareLinkRoutes = new Hono<AppEnvironment>()
         ? await share(earner, treeId, token)
         : await publishAndEarn(earner, tree, { token, headings: body.value });
     if (refusal !== undefined) {
-      return context.json(refusal, 422);
+      return answerRefusal(context, refusal);
     }
     return context.json(await loadShareLink(owner.ownerId, owner.database, treeId));
   })
   .patch("/:treeId", capBodySize(BODY_BYTE_CAP), async (context) => {
     const body = await parseBody(context.req.raw, headingsSchema);
     if (!body.ok) {
-      return context.json(apiError("invalid_request", body.reason), 400);
+      return answerInvalid(context, body.reason);
     }
     const ownerId = context.get("writer").id;
     const treeId = context.req.param("treeId");

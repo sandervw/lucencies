@@ -11,8 +11,8 @@ import {
   type ShareLinkMarks,
 } from "../../core/achievements/index";
 import { apiRequest, ignoreBody } from "./request";
+import { readApiPathOf } from "./sharing";
 
-const marksPathOf = (token: string): string => `/api/read/${encodeURIComponent(token)}`;
 const parseMarks = (raw: unknown): ShareLinkMarks => shareLinkMarksSchema.parse(raw);
 
 /** The signed-in Writer's Achievements page. */
@@ -40,20 +40,20 @@ export async function getStoryBadges(treeId: string): Promise<NamedBadge[]> {
 
 /** A Share link's badges and likes, for whoever reads it. */
 export function getShareLinkMarks(token: string): Promise<ShareLinkMarks> {
-  return apiRequest(`${marksPathOf(token)}/marks`, parseMarks);
+  return apiRequest(`${readApiPathOf(token)}/marks`, parseMarks);
 }
 
 /** Like a Share link; answers its marks after. */
 export function likeShareLink(token: string): Promise<ShareLinkMarks> {
-  return apiRequest(`${marksPathOf(token)}/like`, parseMarks, { method: "PUT" });
+  return apiRequest(`${readApiPathOf(token)}/like`, parseMarks, { method: "PUT" });
 }
 
 /** Take back a like; answers the link's marks after. */
 export function unlikeShareLink(token: string): Promise<ShareLinkMarks> {
-  return apiRequest(`${marksPathOf(token)}/like`, parseMarks, { method: "DELETE" });
+  return apiRequest(`${readApiPathOf(token)}/like`, parseMarks, { method: "DELETE" });
 }
 
 /** Tell the API how far into a published Story the Writer read. */
 export async function sendReadingBeat(token: string, wordsReached: number): Promise<void> {
-  await apiRequest(`${marksPathOf(token)}/reading`, ignoreBody, { method: "POST", body: { wordsReached } });
+  await apiRequest(`${readApiPathOf(token)}/reading`, ignoreBody, { method: "POST", body: { wordsReached } });
 }

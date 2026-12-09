@@ -1,4 +1,4 @@
-import { CONTACT_EMAIL, LegalPage, OPERATOR } from "./LegalPage";
+import { CONTACT_EMAIL, LegalPage, MINIMUM_AGE, OPERATOR } from "./LegalPage";
 
 /** Privacy Policy. */
 export const PrivacyPage = () => (
@@ -109,7 +109,7 @@ export const PrivacyPage = () => (
     </p>
 
     <h2 className="page-title">Children</h2>
-    <p>Lucencies is not for children under 16. If you think a child has given us data, email us and we will delete it.</p>
+    <p>Lucencies is not for children under {MINIMUM_AGE}. If you think a child has given us data, email us and we will delete it.</p>
 
     <h2 className="page-title">Changes</h2>
     <p>

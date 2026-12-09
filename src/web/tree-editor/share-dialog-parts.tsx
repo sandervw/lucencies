@@ -1,7 +1,8 @@
 import { useState } from "react";
 import type { ReactNode } from "react";
 
-import { readPathOf, type ShareLink, type Tree } from "../../core/trees/index";
+import { readPathOf, type ShareLink, type Tree, type TreeKind } from "../../core/trees/index";
+import { describeProblem, endShareLink } from "../api-client/index";
 import { Modal } from "../frame/index";
 import "./share-dialog-parts.css";
 
@@ -77,6 +78,69 @@ export const HeadingsTick = ({
     <span>Show names as headings</span>
   </label>
 );
+
+/** What a live Share link is called, by the kind of Tree. */
+export const SHARED_VERBS: Readonly<Record<TreeKind, string>> = { story: "Published", template: "Shared" };
+
+/** The promise every Publish and Share dialog makes. */
+export const KEEP_RIGHTS = "You keep all rights to your work.";
+
+/** The Pen name a Tree is about to be shared under. */
+export const PenNameLine = ({ tree, penName }: Pick<ShareDialogProps, "tree" | "penName">) => (
+  <p>
+    {SHARED_VERBS[tree.kind]} as <strong>{penName}</strong>, your Pen name.
+  </p>
+);
+
+/** The note under a dialog about to share a Tree. */
+export const UnlistedNote = ({ usedNote }: Pick<ShareDialogProps, "usedNote">) => (
+  <p className="page-meta">Search engines are asked not to list it. {usedNote}</p>
+);
+
+/** The note under a dialog for a live Share link. */
+export const LiveNote = ({ tree, penName, usedNote }: Pick<ShareDialogProps, "tree" | "penName" | "usedNote">) => (
+  <p className="page-meta">
+    {SHARED_VERBS[tree.kind]} as {penName}. {KEEP_RIGHTS} {usedNote}
+  </p>
+);
+
+interface CloseButtonProps {
+  readonly label: "Cancel" | "Close";
+  /** Whether the button takes focus when the dialog opens. */
+  readonly isFocused: boolean;
+  readonly onClose: () => void;
+}
+
+/** The plain button that closes a dialog. */
+export const CloseButton = ({ label, isFocused, onClose }: CloseButtonProps) => (
+  <button className="button-plain" type="button" autoFocus={isFocused} onClick={onClose}>
+    {label}
+  </button>
+);
+
+interface EndLinkButtonProps extends Pick<ShareDialogProps, "tree" | "onChanged" | "onClose"> {
+  readonly label: string;
+  /** The problem line if ending the link fails. */
+  readonly failure: string;
+  readonly onFailed: (problem: string) => void;
+}
+
+/** Ends the Tree's Share link, then closes the dialog. */
+export const EndLinkButton = ({ tree, label, failure, onChanged, onClose, onFailed }: EndLinkButtonProps) => {
+  const end = () =>
+    endShareLink(tree.id).then(
+      () => {
+        onChanged();
+        onClose();
+      },
+      (error: unknown) => onFailed(describeProblem(error, failure)),
+    );
+  return (
+    <button className="button-danger" type="button" onClick={end}>
+      {label}
+    </button>
+  );
+};
 
 /** What went wrong, when something did. */
 export const Problem = ({ text }: { readonly text: string | undefined }) =>

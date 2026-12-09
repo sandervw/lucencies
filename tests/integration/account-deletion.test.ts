@@ -1,8 +1,9 @@
 import { env as environment } from "cloudflare:workers";
 import { beforeEach, describe, expect, it } from "vitest";
 
-import { PASSWORD, freshIp, signIn } from "./auth-requests";
-import { freshId, makePaid, planOf, resetStripe, send, testWriter, type TestWriter } from "./billing-requests";
+import { DELETION_CONFIRMATION_PHRASE } from "../../src/core/accounts/index";
+import { PASSWORD, freshIp, send, signIn } from "./auth-requests";
+import { freshId, makePaid, planOf, resetStripe, testWriter, type TestWriter } from "./billing-requests";
 import { fakeStripe } from "./stripe-stub";
 import { makeTree } from "./tree-requests";
 
@@ -36,7 +37,7 @@ describe("DELETE /api/me", () => {
     const writer = await testWriter("deletefree");
     await makeTree(writer.cookie, { from: "blank", kind: "story", name: "Gone" });
 
-    const response = await deleteAccount(writer, "  delete my account ");
+    const response = await deleteAccount(writer, `  ${DELETION_CONFIRMATION_PHRASE} `);
 
     expect(response.status).toBe(204);
     expect(await ownedRowCount(writer.id)).toBe(0);
@@ -50,7 +51,7 @@ describe("DELETE /api/me", () => {
     const subscriptionId = freshId("sub");
     await makePaid(writer, subscriptionId);
 
-    const response = await deleteAccount(writer, "delete my account");
+    const response = await deleteAccount(writer, DELETION_CONFIRMATION_PHRASE);
 
     expect(response.status).toBe(204);
     expect(fakeStripe.subscriptions.get(subscriptionId)?.status).toBe("canceled");
@@ -64,7 +65,7 @@ describe("DELETE /api/me", () => {
     fakeStripe.failCancel = true;
     const rowsBefore = await ownedRowCount(writer.id);
 
-    const response = await deleteAccount(writer, "delete my account");
+    const response = await deleteAccount(writer, DELETION_CONFIRMATION_PHRASE);
 
     expect(response.status).toBe(502);
     expect(await response.json()).toMatchObject({ error: { code: "cancel_failed" } });

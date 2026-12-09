@@ -50,6 +50,7 @@ export {
   isLeaf,
   isRoot,
   placeOf,
+  rootPlaceOf,
   templateNodeSchema,
   treeSchema,
   treeSummarySchema,

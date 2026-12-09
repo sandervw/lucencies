@@ -1,8 +1,7 @@
 import { useState } from "react";
 
+import { WRITER_HOME_PATH } from "../../core/site/index";
 import { continueWithGoogle, describeProblem, useGoogleSignIn } from "../api-client/index";
-
-const AFTER_SIGN_IN = "/stories";
 
 /** "Continue with Google", shown only where this deploy offers it. */
 export const GoogleButton = () => {
@@ -12,7 +11,7 @@ export const GoogleButton = () => {
     return null;
   }
   const start = () =>
-    continueWithGoogle(AFTER_SIGN_IN).catch((error: unknown) =>
+    continueWithGoogle(WRITER_HOME_PATH).catch((error: unknown) =>
       setProblem(describeProblem(error, "Google sign-in failed. Try again.")),
     );
   return (

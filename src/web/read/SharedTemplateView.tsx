@@ -1,7 +1,7 @@
 import { useState } from "react";
 
-import { copySharedTemplate, describeProblem, editorPath, useSession } from "../api-client/index";
-import type { Session } from "../api-client/index";
+import type { Reader } from "../../core/achievements/index";
+import { copySharedTemplate, describeProblem, editorPath } from "../api-client/index";
 import type { SharedBranch, SharedTemplate } from "../../core/trees/index";
 import { ShownText } from "../frame/index";
 
@@ -18,20 +18,21 @@ type Copying =
 
 interface CopyOfferProps {
   readonly token: string;
-  readonly session: Session;
+  /** Who reads, from the marks; undefined until they load. */
+  readonly reader: Reader | undefined;
 }
 
 // Sign up for a Visitor; for a Writer, copy into their Templates.
-const CopyOffer = ({ token, session }: CopyOfferProps) => {
+const CopyOffer = ({ token, reader }: CopyOfferProps) => {
   const [copying, setCopying] = useState<Copying>({ status: "idle" });
-  if (session.status === "visitor") {
+  if (reader === "visitor") {
     return (
       <a className="button" href="/signup">
         Sign up to copy
       </a>
     );
   }
-  if (session.status !== "signed-in") return null;
+  if (reader === undefined) return null;
   if (copying.status === "copied") {
     return (
       <p role="status">
@@ -88,9 +89,9 @@ interface SharedTemplateViewProps {
 
 /** A shared Template: its notes and Word weights, and a copy offer. */
 export const SharedTemplateView = ({ token, template, marks }: SharedTemplateViewProps) => {
-  const session = useSession();
+  const reader = marks.marks?.reader;
   const logIn =
-    session.status === "visitor" ? (
+    reader === "visitor" ? (
       <a className="button-plain" href="/login">
         Log in
       </a>
@@ -104,7 +105,7 @@ export const SharedTemplateView = ({ token, template, marks }: SharedTemplateVie
           <ShareLinkMarksRow token={token} marks={marks} work="template" />
         </header>
         <ShownText text={template.text} />
-        <CopyOffer token={token} session={session} />
+        <CopyOffer token={token} reader={reader} />
         <p className="page-meta">A copy is yours to keep and change. Each Branch shows its Word weight.</p>
         <BranchList branches={template.branches} label={`Branches of ${template.name}`} />
       </main>

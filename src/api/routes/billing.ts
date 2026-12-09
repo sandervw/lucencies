@@ -2,13 +2,13 @@
 
 import { Hono } from "hono";
 
-import { PRICE_LOOKUP_KEYS, checkoutSchema, mayCheckOut, type BillingInterval } from "../../core/accounts/index";
-import { UNAUTHORIZED, apiError } from "../api-error";
+import { CHECKOUT_RETURN_QUERY, PRICE_LOOKUP_KEYS, checkoutSchema, mayCheckOut, type BillingInterval } from "../../core/accounts/index";
+import { UNAUTHORIZED, answerInvalid, apiError } from "../api-error";
 import type { AppEnvironment } from "../app-environment";
 import { capBodySize, parseBody } from "../guards/request-body";
 import { requireWriter } from "../guards/session";
 import { loadWriterBilling, type WriterBilling } from "../stores/writers";
-import { createStripe } from "../stripe-client";
+import { createStripe, subscriptionMetadataFor } from "../stripe-client";
 
 const BODY_BYTE_CAP = 1024;
 
@@ -36,8 +36,8 @@ async function checkoutUrlFor(environment: CloudflareBindings, request: Checkout
       line_items: [{ price: await priceIdFor(environment, interval), quantity: 1 }],
       client_reference_id: writerId,
       // The origin lets each environment ignore another's Subscriptions.
-      subscription_data: { metadata: { userId: writerId, origin } },
-      success_url: `${origin}/account?checkout=complete`,
+      subscription_data: { metadata: subscriptionMetadataFor(writerId, origin) },
+      success_url: `${origin}/account?${CHECKOUT_RETURN_QUERY}`,
       cancel_url: `${origin}/pricing`,
       ...customer,
     },
@@ -55,7 +55,7 @@ export const billingRoutes = new Hono<AppEnvironment>()
   .post("/checkout", capBodySize(BODY_BYTE_CAP), async (context) => {
     const body = await parseBody(context.req.raw, checkoutSchema);
     if (!body.ok) {
-      return context.json(apiError("invalid_request", body.reason), 400);
+      return answerInvalid(context, body.reason);
     }
     const writerId = context.get("writer").id;
     const account = await loadWriterBilling(writerId, context.env.DATABASE);

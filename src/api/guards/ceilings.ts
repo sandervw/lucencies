@@ -4,13 +4,15 @@ import {
   STORAGE_CEILING_BYTES,
   STORAGE_REFUSAL,
   allowanceRefusalFor,
+  mayAddTree,
+  treeCapRefusalFor,
   wordCeilingFor,
   type Plan,
 } from "../../core/accounts/index";
-import type { Tree } from "../../core/trees/index";
+import { TREE_KIND_NAMES, type Tree, type TreeKind } from "../../core/trees/index";
 import { apiError, type ApiErrorBody } from "../api-error";
 import { publishStory, type Publishing } from "../stores/share-links";
-import { insertTree } from "../stores/trees";
+import { countTrees, insertTree } from "../stores/trees";
 import { planAndWordTotalOf, type PassedCeiling } from "../stores/write-guard";
 
 /** The refusal for a passed ceiling, or undefined when the write stored. */
@@ -29,6 +31,12 @@ export function ceilingRefusal(plan: Plan, passed: PassedCeiling | undefined): A
 export async function ceilingsOf(ownerId: string, database: D1Database) {
   const { plan, wordTotal } = await planAndWordTotalOf(ownerId, database);
   return { plan, ceilings: { wordCeiling: wordCeilingFor(plan, wordTotal), storageCeiling: STORAGE_CEILING_BYTES } };
+}
+
+/** A refusal when the Owner may add no Tree of this kind. */
+export async function treeCapRefusal(ownerId: string, database: D1Database, kind: TreeKind): Promise<ApiErrorBody | undefined> {
+  const isUnderCap = mayAddTree(await countTrees(ownerId, database, kind));
+  return isUnderCap ? undefined : apiError("tree_cap", treeCapRefusalFor(TREE_KIND_NAMES[kind].many));
 }
 
 /** Store a new Tree; a refusal when it would pass a ceiling. */

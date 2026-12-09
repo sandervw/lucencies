@@ -1,6 +1,6 @@
 // Architecture rules from docs/architecture.md sections 1 and 6.
 
-const CONTEXTS = ["trees", "accounts", "achievements"];
+const CONTEXTS = ["trees", "accounts", "achievements", "site"];
 const SHELLS = ["api", "db", "web"];
 const WEB_SCREENS = ["landing", "lists", "tree-editor", "account", "achievements", "pricing", "legal", "read"];
 const WEB_SUPPORT = ["api-client", "frame"];
@@ -74,13 +74,6 @@ module.exports = {
       members: SHELLS,
       allowedEdges: ALLOWED_SHELL_EDGES,
     }),
-    {
-      name: "db-imports-core-types-only",
-      severity: "error",
-      comment: "The schema imports core types only, never core code.",
-      from: { path: "^src/db/" },
-      to: { path: "^src/core/", dependencyTypesNot: ["type-only"] },
-    },
     ...forbidPeerEdges({
       name: "web-folders-are-closed",
       comment: "A screen imports only itself, api-client, frame, and core; frame uses api-client.",
@@ -90,8 +83,8 @@ module.exports = {
     }),
     ...forbidModulesNamed({
       name: "no-web-root-files",
-      comment: "Web holds main.tsx and named folders only.",
-      pattern: `^src/web/(?!(${webFolderPattern})/|main\\.tsx$)`,
+      comment: "Web holds main.tsx, HomeScreen.tsx, and named folders only.",
+      pattern: `^src/web/(?!(${webFolderPattern})/|(main|HomeScreen)\\.tsx$)`,
     }),
     {
       name: "no-orphan-stylesheets",

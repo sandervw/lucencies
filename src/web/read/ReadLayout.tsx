@@ -1,7 +1,7 @@
 import { useEffect, useRef } from "react";
 import type { ReactNode } from "react";
 
-import { Icon, ThemeToggle } from "../frame/index";
+import { BrandLink, ThemeToggle } from "../frame/index";
 import "./ReadLayout.css";
 
 // Tell each card how far the top bar reaches down it.
@@ -38,10 +38,7 @@ export const ReadLayout = ({ links, children }: ReadLayoutProps) => {
   return (
     <div className="app-layout read-layout" ref={layout}>
       <nav className="navbar container" aria-label="Shared page">
-        <a className="navbar-title" href="/">
-          <Icon name="leaf" />
-          Lucencies
-        </a>
+        <BrandLink />
         <div className="navbar-links">
           {links}
           <ThemeToggle />

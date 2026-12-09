@@ -3,7 +3,12 @@
 import { sql } from "drizzle-orm";
 import { check, index, integer, sqliteTable, text } from "drizzle-orm/sqlite-core";
 
+import { BILLING_INTERVALS, PLANS, STARTING_PLAN } from "../core/accounts/index";
+
 const timestamp = (name: string) => integer(name, { mode: "timestamp_ms" });
+
+// A check that a column holds one of the known values.
+const isOneOf = (values: readonly string[]) => sql.raw(values.map((value) => `'${value}'`).join(", "));
 
 /** Better Auth's user, with Plan, Subscription, and Pen name columns. */
 export const user = sqliteTable(
@@ -14,11 +19,11 @@ export const user = sqliteTable(
     email: text("email").notNull().unique(),
     emailVerified: integer("email_verified", { mode: "boolean" }).notNull().default(false),
     image: text("image"),
-    plan: text("plan", { enum: ["free", "paid"] }).notNull().default("free"),
+    plan: text("plan", { enum: PLANS }).notNull().default(STARTING_PLAN),
     stripeCustomerId: text("stripe_customer_id").unique(),
     stripeSubscriptionId: text("stripe_subscription_id").unique(),
     subscriptionStatus: text("subscription_status"),
-    billingInterval: text("billing_interval", { enum: ["monthly", "yearly"] }),
+    billingInterval: text("billing_interval", { enum: BILLING_INTERVALS }),
     currentPeriodEnd: integer("current_period_end"),
     cancelAtPeriodEnd: integer("cancel_at_period_end", { mode: "boolean" }).notNull().default(false),
     penName: text("pen_name"),
@@ -26,8 +31,8 @@ export const user = sqliteTable(
     updatedAt: timestamp("updated_at").notNull(),
   },
   (table) => [
-    check("user_plan_known", sql`${table.plan} in ('free', 'paid')`),
-    check("user_billing_interval_known", sql`${table.billingInterval} in ('monthly', 'yearly')`),
+    check("user_plan_known", sql`${table.plan} in (${isOneOf(PLANS)})`),
+    check("user_billing_interval_known", sql`${table.billingInterval} in (${isOneOf(BILLING_INTERVALS)})`),
   ],
 );
 

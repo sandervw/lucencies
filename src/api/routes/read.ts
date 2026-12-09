@@ -3,7 +3,6 @@
 import { Hono } from "hono";
 import * as validation from "zod";
 
-import { mayAddTree, treeCapRefusalFor } from "../../core/accounts/index";
 import {
   OWN_WORK_REFUSAL,
   isOtherWriter,
@@ -18,29 +17,27 @@ import {
   type ShareLinkMarks,
 } from "../../core/achievements/index";
 import {
-  TREE_KIND_NAMES,
   copySharedTemplate,
   publishedPartOf,
   sharedStoryOf,
   sharedTemplateOf,
   type SharedPage,
 } from "../../core/trees/index";
-import { NOT_FOUND, apiError } from "../api-error";
+import { NOT_FOUND, answerInvalid, answerRefusal, refusalOf } from "../api-error";
 import type { AppEnvironment } from "../app-environment";
 import { earn, earnerOf, type Earner } from "../earning";
-import { storeNewTree } from "../guards/ceilings";
+import { storeNewTree, treeCapRefusal } from "../guards/ceilings";
 import { limitByAddress } from "../guards/client-address";
 import { capBodySize, parseBody } from "../guards/request-body";
 import { requireWriter, writerIdOf } from "../guards/session";
+import { neverCached } from "../security-headers";
 import { raiseStoryCounts } from "../stores/achievements";
 import { creditReadingBeat, like, unlike } from "../stores/likes";
 import { loadMarks, publishedWordCount } from "../stores/share-link-marks";
 import { findLiveLink, listPartSummaries, loadPart, type LiveLink } from "../stores/shared-pages";
-import { countTrees, loadTree } from "../stores/trees";
+import { loadTree, nextId } from "../stores/trees";
 
 const partParameter = validation.coerce.number().int().nonnegative();
-
-const nextId = (): string => crypto.randomUUID();
 
 // A published Story's summary, or the shared Template as it is now.
 async function pageOf(token: string, link: LiveLink, database: D1Database): Promise<SharedPage | undefined> {
@@ -81,10 +78,7 @@ async function earnFromLike(liker: Earner, link: LiveLink): Promise<void> {
 
 /** Routes mounted at /api/read; reading needs no session. */
 export const readRoutes = new Hono<AppEnvironment>()
-  .use(async (context, next) => {
-    await next();
-    context.header("Cache-Control", "no-store");
-  })
+  .use(neverCached)
   .use(limitByAddress)
   .get("/:token", async (context) => {
     const token = context.req.param("token");
@@ -116,16 +110,17 @@ export const readRoutes = new Hono<AppEnvironment>()
       return context.json(NOT_FOUND, 404);
     }
     const ownerId = context.get("writer").id;
-    if (!mayAddTree(await countTrees(ownerId, database, "template"))) {
-      return context.json(apiError("tree_cap", treeCapRefusalFor(TREE_KIND_NAMES.template.many)), 409);
+    const capped = await treeCapRefusal(ownerId, database, "template");
+    if (capped !== undefined) {
+      return context.json(capped, 409);
     }
     const copied = copySharedTemplate(template, nextId);
     if (!copied.ok) {
-      return context.json(apiError("refused", copied.reason), 422);
+      return answerRefusal(context, refusalOf(copied.reason));
     }
     const refusal = await storeNewTree(ownerId, database, copied.tree);
     if (refusal !== undefined) {
-      return context.json(refusal, 422);
+      return answerRefusal(context, refusal);
     }
     await earnFromCopy(earnerOf(context), link.ownerId);
     return context.json(copied.tree, 201);
@@ -147,7 +142,7 @@ export const readRoutes = new Hono<AppEnvironment>()
       return context.json(NOT_FOUND, 404);
     }
     if (!isOtherWriter(readerOf(liker.writerId, link.ownerId))) {
-      return context.json(apiError("refused", OWN_WORK_REFUSAL), 422);
+      return answerRefusal(context, refusalOf(OWN_WORK_REFUSAL));
     }
     if (await like(liker.writerId, liker.database, { token, now: liker.now })) {
       await earnFromLike(liker, link);
@@ -168,7 +163,7 @@ export const readRoutes = new Hono<AppEnvironment>()
   .post("/:token/reading", requireWriter, capBodySize(BEAT_BYTE_CAP), async (context) => {
     const body = await parseBody(context.req.raw, readingBeatSchema);
     if (!body.ok) {
-      return context.json(apiError("invalid_request", body.reason), 400);
+      return answerInvalid(context, body.reason);
     }
     const token = context.req.param("token");
     const reader = earnerOf(context);

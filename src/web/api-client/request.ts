@@ -2,6 +2,7 @@
 
 import * as validation from "zod";
 
+import { BOT_CHECK_HEADER } from "../../core/accounts/index";
 import { WRITING_BEAT_HEADER, type WritingBeat } from "../../core/achievements/index";
 
 const errorDetail = validation.object({ code: validation.string(), message: validation.string() });
@@ -31,7 +32,7 @@ export interface RequestOptions {
 
 const headersFor = (options: RequestOptions): HeadersInit => ({
   ...(options.body === undefined ? {} : { "content-type": "application/json" }),
-  ...(options.turnstileToken === undefined ? {} : { "x-turnstile-token": options.turnstileToken }),
+  ...(options.turnstileToken === undefined ? {} : { [BOT_CHECK_HEADER]: options.turnstileToken }),
   ...(options.writingBeat === undefined ? {} : { [WRITING_BEAT_HEADER]: JSON.stringify(options.writingBeat) }),
 });
 
@@ -57,6 +58,9 @@ export async function apiRequest<Parsed>(
   return parse(body);
 }
 
+/** True for a refusal that means the thing asked for is gone. */
+export const isGone = (error: unknown): boolean => error instanceof ApiError && error.status === 404;
+
 /** For calls whose answer carries nothing to read. */
 export const ignoreBody = (): undefined => undefined;
 
@@ -65,9 +69,6 @@ export function describeProblem(error: unknown, fallback: string): string {
   if (!(error instanceof ApiError)) {
     console.error(error);
     return fallback;
-  }
-  if (error.status === 429) {
-    return "Too many tries. Try again later.";
   }
   return error.code === "http_error" ? fallback : error.message;
 }

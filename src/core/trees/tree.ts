@@ -127,12 +127,15 @@ export const treeSchema: validation.ZodType<Tree> = validation.strictObject({
   root: nodeSchema,
 });
 
-function placeUnder(node: Node, parent: Node | undefined, level: number, nodeId: string): Place | undefined {
-  if (node.id === nodeId) {
-    return { node, parent, level };
+/** Where a Tree's Root sits. */
+export const rootPlaceOf = (tree: Tree): Place => ({ node: tree.root, parent: undefined, level: 1 });
+
+function placeUnder(place: Place, nodeId: string): Place | undefined {
+  if (place.node.id === nodeId) {
+    return place;
   }
-  for (const child of node.children) {
-    const found = placeUnder(child, node, level + 1, nodeId);
+  for (const child of place.node.children) {
+    const found = placeUnder({ node: child, parent: place.node, level: place.level + 1 }, nodeId);
     if (found !== undefined) {
       return found;
     }
@@ -142,7 +145,7 @@ function placeUnder(node: Node, parent: Node | undefined, level: number, nodeId:
 
 /** Where a Node sits in a Tree; undefined when absent. */
 export function placeOf(tree: Tree, nodeId: string): Place | undefined {
-  return placeUnder(tree.root, undefined, 1, nodeId);
+  return placeUnder(rootPlaceOf(tree), nodeId);
 }
 
 /** A made or copied Node: its words counted, never Done. */

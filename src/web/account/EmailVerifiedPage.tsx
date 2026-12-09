@@ -1,3 +1,4 @@
+import { WRITER_HOME_PATH } from "../../core/site/index";
 import { useSession } from "../api-client/index";
 import { Frame } from "../frame/index";
 
@@ -20,7 +21,7 @@ const Outcome = ({ email }: { readonly email: string | undefined }) => {
   return (
     <>
       <p className="page-meta">{email === undefined ? "Your email is verified." : `Your email ${email} is verified.`}</p>
-      <a className="link" href={email === undefined ? "/login" : "/stories"}>
+      <a className="link" href={email === undefined ? "/login" : WRITER_HOME_PATH}>
         {email === undefined ? "Log in" : "Go to Stories"}
       </a>
     </>

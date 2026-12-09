@@ -1,6 +1,5 @@
 // Calls for Share links: a Writer's own, and what a link shows.
 
-import { useCallback, useEffect, useState } from "react";
 import * as validation from "zod";
 
 import {
@@ -15,11 +14,13 @@ import {
   type Tree,
 } from "../../core/trees/index";
 import { apiRequest, ignoreBody } from "./request";
+import { useLoaded, type Loaded } from "./use-loaded";
 
 const listBody = validation.object({ shareLinks: validation.array(shareLinkSchema) });
 
 const linkPathOf = (treeId: string): string => `/api/share-links/${encodeURIComponent(treeId)}`;
-const readPathOf = (token: string): string => `/api/read/${encodeURIComponent(token)}`;
+/** The API path of what a Share link shows. */
+export const readApiPathOf = (token: string): string => `/api/read/${encodeURIComponent(token)}`;
 
 // The Writer's Share links, oldest first.
 async function listShareLinks(): Promise<ShareLink[]> {
@@ -27,26 +28,23 @@ async function listShareLinks(): Promise<ShareLink[]> {
   return body.shareLinks;
 }
 
+type Ready = Readonly<{ status: "ready"; links: readonly ShareLink[] }>;
+type Failed = Readonly<{ status: "failed" }>;
+
 /** A Writer's Share links: loading, failed, or ready. */
-export type ShareLinks =
-  | Readonly<{ status: "loading" }>
-  | Readonly<{ status: "failed" }>
-  | Readonly<{ status: "ready"; links: readonly ShareLink[] }>;
+export type ShareLinks = Loaded<Ready, Failed>;
+
+const loadShareLinks = async (): Promise<Ready> => ({ status: "ready", links: await listShareLinks() });
+
+const shareLinksFailure = (error: unknown): Failed => {
+  console.error("Couldn't load the Share links", error);
+  return { status: "failed" };
+};
 
 /** The Writer's Share links, and reload() to fetch them again. */
 export const useShareLinks = (): Readonly<{ shareLinks: ShareLinks; reload: () => void }> => {
-  const [shareLinks, setShareLinks] = useState<ShareLinks>({ status: "loading" });
-  const reload = useCallback(() => {
-    listShareLinks().then(
-      (links) => setShareLinks({ status: "ready", links }),
-      (error: unknown) => {
-        console.error("Couldn't load the Share links", error);
-        setShareLinks({ status: "failed" });
-      },
-    );
-  }, []);
-  useEffect(reload, [reload]);
-  return { shareLinks, reload };
+  const { loaded, reload } = useLoaded(loadShareLinks, shareLinksFailure);
+  return { shareLinks: loaded, reload };
 };
 
 /** Publish or republish a Story. */
@@ -71,15 +69,15 @@ export async function endShareLink(treeId: string): Promise<void> {
 
 /** What a Share link shows; a dead link throws a 404 ApiError. */
 export function getSharedPage(token: string): Promise<SharedPage> {
-  return apiRequest(readPathOf(token), (raw) => sharedPageSchema.parse(raw));
+  return apiRequest(readApiPathOf(token), (raw) => sharedPageSchema.parse(raw));
 }
 
 /** One Part of a published Story. */
 export function getPublishedPart(token: string, part: number): Promise<PublishedPart> {
-  return apiRequest(`${readPathOf(token)}/parts/${part}`, (raw) => publishedPartSchema.parse(raw));
+  return apiRequest(`${readApiPathOf(token)}/parts/${part}`, (raw) => publishedPartSchema.parse(raw));
 }
 
 /** Copy a shared Template into the Writer's own Templates. */
 export function copySharedTemplate(token: string): Promise<Tree> {
-  return apiRequest(`${readPathOf(token)}/copies`, (raw) => treeSchema.parse(raw), { method: "POST" });
+  return apiRequest(`${readApiPathOf(token)}/copies`, (raw) => treeSchema.parse(raw), { method: "POST" });
 }

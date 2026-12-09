@@ -3,11 +3,10 @@
 import { Hono } from "hono";
 import * as validation from "zod";
 
-import { mayAddTree, treeCapRefusalFor } from "../../core/accounts/index";
 import { templateUsed } from "../../core/achievements/index";
 import {
+  TEXT_BYTE_CAPS,
   TREE_KINDS,
-  TREE_KIND_NAMES,
   addFromTemplate,
   applyEdit,
   editSchema,
@@ -20,30 +19,29 @@ import {
   storyFromTemplate,
   templateAddSchema,
   type Applied,
-  type Edit,
   type NewTree,
   type Refusal,
   type Tree,
 } from "../../core/trees/index";
-import { NOT_FOUND, apiError } from "../api-error";
+import { NOT_FOUND, answerInvalid, answerRefusal, refusalOf } from "../api-error";
 import type { AppEnvironment } from "../app-environment";
-import { beatOf, earn, earnFromNewTree, earnFromStored, earnerOf } from "../earning";
-import { ceilingRefusal, ceilingsOf, storeNewTree } from "../guards/ceilings";
+import { beatOf, earn, earnFromNewTree, earnFromStored, earnerOf, type StoredEdit } from "../earning";
+import { ceilingRefusal, ceilingsOf, storeNewTree, treeCapRefusal } from "../guards/ceilings";
 import { capBodySize, describeIssues, parseBody } from "../guards/request-body";
 import { requireWriter } from "../guards/session";
 import {
-  countTrees,
   deleteTree,
   listTemplateBranches,
   listTrees,
   loadOutline,
   loadTree,
+  nextId,
   saveText,
   saveTree,
 } from "../stores/trees";
 
-// A full Node text, JSON-escaped, fits with room to spare.
-const BODY_BYTE_CAP = 256 * 1024;
+// The largest Node text, doubled by escaping, then a power of two.
+const BODY_BYTE_CAP = 2 ** Math.ceil(Math.log2(2 * Math.max(...Object.values(TEXT_BYTE_CAPS))));
 // An imported Story or Template file, JSON-escaped.
 const NEW_TREE_BYTE_CAP = 2 * 1024 * 1024;
 
@@ -51,8 +49,6 @@ const listQuery = validation.object({
   kind: validation.enum(TREE_KINDS),
   archived: validation.enum(["true", "false"]).default("false"),
 });
-
-const nextId = (): string => crypto.randomUUID();
 
 function wordCountAt(tree: Tree, nodeId: string): number {
   const place = placeOf(tree, nodeId);
@@ -63,7 +59,7 @@ function wordCountAt(tree: Tree, nodeId: string): number {
 }
 
 // Save an applied Edit; a refusal when it would pass a ceiling.
-async function storeEdit(ownerId: string, database: D1Database, change: Readonly<{ before: Tree; after: Tree; edit: Edit }>) {
+async function storeEdit(ownerId: string, database: D1Database, change: StoredEdit) {
   const { before, after, edit } = change;
   const { plan, ceilings } = await ceilingsOf(ownerId, database);
   const now = Date.now();
@@ -101,7 +97,7 @@ export const treeRoutes = new Hono<AppEnvironment>()
   .get("/", async (context) => {
     const query = listQuery.safeParse(context.req.query());
     if (!query.success) {
-      return context.json(apiError("invalid_request", describeIssues(query.error)), 400);
+      return answerInvalid(context, describeIssues(query.error));
     }
     const wanted = { kind: query.data.kind, archived: query.data.archived === "true" };
     const found = await listTrees(context.get("writer").id, context.env.DATABASE, wanted);
@@ -110,24 +106,24 @@ export const treeRoutes = new Hono<AppEnvironment>()
   .post("/", capBodySize(NEW_TREE_BYTE_CAP), async (context) => {
     const body = await parseBody(context.req.raw, newTreeSchema);
     if (!body.ok) {
-      return context.json(apiError("invalid_request", body.reason), 400);
+      return answerInvalid(context, body.reason);
     }
     const ownerId = context.get("writer").id;
     const database = context.env.DATABASE;
-    const kind = kindMadeBy(body.value);
-    if (!mayAddTree(await countTrees(ownerId, database, kind))) {
-      return context.json(apiError("tree_cap", treeCapRefusalFor(TREE_KIND_NAMES[kind].many)), 409);
+    const capped = await treeCapRefusal(ownerId, database, kindMadeBy(body.value));
+    if (capped !== undefined) {
+      return context.json(capped, 409);
     }
     const made = await makeTree(ownerId, database, body.value);
     if (made === undefined) {
       return context.json(NOT_FOUND, 404);
     }
     if (!made.ok) {
-      return context.json(apiError("refused", made.reason), 422);
+      return answerRefusal(context, refusalOf(made.reason));
     }
     const refusal = await storeNewTree(ownerId, database, made.tree);
     if (refusal !== undefined) {
-      return context.json(refusal, 422);
+      return answerRefusal(context, refusal);
     }
     await earnFromNewTree(earnerOf(context), body.value);
     return context.json(made.tree, 201);
@@ -143,11 +139,11 @@ export const treeRoutes = new Hono<AppEnvironment>()
   .patch("/:id", capBodySize(BODY_BYTE_CAP), async (context) => {
     const body = await parseBody(context.req.raw, editSchema);
     if (!body.ok) {
-      return context.json(apiError("invalid_request", body.reason), 400);
+      return answerInvalid(context, body.reason);
     }
     const beat = beatOf(context.req.raw);
     if (!beat.ok) {
-      return context.json(apiError("invalid_request", `beat: ${beat.reason}`), 400);
+      return answerInvalid(context, `beat: ${beat.reason}`);
     }
     const ownerId = context.get("writer").id;
     const database = context.env.DATABASE;
@@ -158,12 +154,12 @@ export const treeRoutes = new Hono<AppEnvironment>()
     const edit = body.value;
     const applied = applyEdit(before, edit);
     if (!applied.ok) {
-      return context.json(apiError("refused", applied.reason), 422);
+      return answerRefusal(context, refusalOf(applied.reason));
     }
     const stored = { before, after: applied.tree, edit };
     const refusal = await storeEdit(ownerId, database, stored);
     if (refusal !== undefined) {
-      return context.json(refusal, 422);
+      return answerRefusal(context, refusal);
     }
     const credited = await earnFromStored(earnerOf(context), stored, beat.value);
     return credited === undefined ? context.body(null, 204) : context.json(credited);
@@ -171,7 +167,7 @@ export const treeRoutes = new Hono<AppEnvironment>()
   .post("/:id/template-copies", capBodySize(BODY_BYTE_CAP), async (context) => {
     const body = await parseBody(context.req.raw, templateAddSchema);
     if (!body.ok) {
-      return context.json(apiError("invalid_request", body.reason), 400);
+      return answerInvalid(context, body.reason);
     }
     const ownerId = context.get("writer").id;
     const database = context.env.DATABASE;
@@ -184,13 +180,13 @@ export const treeRoutes = new Hono<AppEnvironment>()
     }
     const applied = addFromTemplate(before, template, body.value, nextId);
     if (!applied.ok) {
-      return context.json(apiError("refused", applied.reason), 422);
+      return answerRefusal(context, refusalOf(applied.reason));
     }
     const { plan, ceilings } = await ceilingsOf(ownerId, database);
     const passed = await saveTree(ownerId, database, { before, after: applied.tree, ceilings, now: Date.now() });
     const refusal = ceilingRefusal(plan, passed);
     if (refusal !== undefined) {
-      return context.json(refusal, 422);
+      return answerRefusal(context, refusal);
     }
     await earn(earnerOf(context), templateUsed);
     return context.body(null, 204);

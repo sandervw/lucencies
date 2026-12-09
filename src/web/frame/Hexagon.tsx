@@ -6,24 +6,14 @@ import type { ReactNode } from "react";
 import type { Award } from "../../core/achievements/index";
 
 import badgesUrl from "./badges.svg";
+import { freshSeed, randomFrom, type Random } from "./random";
 import "./Hexagon.css";
 
 const HEX_SIZE = 100;
 const HEX_LINE = 5;
 const HEX_ROUNDING = 9;
-const SEED_RANGE = 4294967296;
 
 type Point = readonly [number, number];
-type Random = () => number;
-
-// A repeatable random source, so a frame keeps its shape.
-function randomFrom(seed: number): Random {
-  let state = seed;
-  return () => {
-    state = (state * 1664525 + 1013904223) % SEED_RANGE;
-    return state / SEED_RANGE;
-  };
-}
 
 // Six corners, point up, each a little astray.
 function hexCorners(random: Random, inset: number): Point[] {
@@ -56,7 +46,7 @@ type FramePaths = Readonly<{ line: string; fill: string }>;
 
 // Two unlike outlines leave an ink line of uneven weight.
 function cutFrame(): FramePaths {
-  const random = randomFrom(Math.floor(Math.random() * SEED_RANGE));
+  const random = randomFrom(freshSeed());
   return { line: hexPath(hexCorners(random, 1)), fill: hexPath(hexCorners(random, 1 + HEX_LINE)) };
 }
 

@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import type { ReactNode } from "react";
 
+import type { PagePath } from "../../core/site/index";
 import { describeProblem, logOut, useSession } from "../api-client/index";
 import type { Session } from "../api-client/index";
 
@@ -15,7 +16,7 @@ import "./Frame.css";
 const sectionOf = (path: string): string => `/${path.split("/")[1] ?? ""}`;
 
 interface NavLinkProps {
-  readonly href: string;
+  readonly href: PagePath;
   readonly children: string;
   /** Extra classes, like the mark of an unseen achievement. */
   readonly className?: string;
@@ -97,6 +98,14 @@ const LegalFooter = () => (
   </footer>
 );
 
+/** The top bar's link home: the leaf and the site's name. */
+export const BrandLink = () => (
+  <a className="navbar-title" href="/">
+    <Icon name="leaf" />
+    Lucencies
+  </a>
+);
+
 interface FrameProps {
   readonly session: Session;
   readonly children: ReactNode;
@@ -107,10 +116,7 @@ export const Frame = ({ session, children }: FrameProps) => (
   <WriterTreesProvider isWriter={session.status === "signed-in"}>
     <div className={session.status === "signed-in" ? "app-layout fits-screen" : "app-layout"}>
       <nav className="navbar container" aria-label="Main">
-        <a className="navbar-title" href="/">
-          <Icon name="leaf" />
-          Lucencies
-        </a>
+        <BrandLink />
         {session.status === "signed-in" ? <Searchbar /> : null}
         {session.status === "signed-in" ? <WriterLinks name={session.name} /> : null}
         {session.status === "visitor" ? <VisitorLinks /> : null}

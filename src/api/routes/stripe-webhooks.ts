@@ -21,7 +21,7 @@ import {
   recordEvent,
   type WebhookEventRecord,
 } from "../stores/writers";
-import { createStripe, verifiedStripeEvent } from "../stripe-client";
+import { SUBSCRIPTION_METADATA_KEYS, createStripe, subscriptionTagOf, verifiedStripeEvent } from "../stripe-client";
 
 // The Subscription an event concerns, or undefined when it concerns none.
 function subscriptionIdOf(event: Stripe.Event): string | undefined {
@@ -64,13 +64,14 @@ async function settleSubscription(environment: CloudflareBindings, delivery: Del
   const stripe = createStripe(environment);
   const subscription = await stripe.subscriptions.retrieve(subscriptionId);
   // Environments share one Stripe sandbox; act only on our own.
-  const startedAt = subscription.metadata["origin"];
+  const tag = subscriptionTagOf(subscription);
+  const startedAt = tag.origin;
   if (startedAt !== origin) {
     console.warn(`Ignoring Subscription ${subscriptionId}: started at ${String(startedAt)}, this site is ${origin}`);
     await recordEvent(record, environment.DATABASE);
     return true;
   }
-  const writerId = subscription.metadata["userId"];
+  const { writerId } = tag;
   if (!writerId) {
     return false;
   }
@@ -118,7 +119,7 @@ export const stripeWebhookRoutes = new Hono<AppEnvironment>().post("/", capBodyS
   }
   const origin = new URL(context.req.url).origin;
   if (!(await settleSubscription(context.env, { subscriptionId, origin, record }))) {
-    return context.json(apiError("unknown_writer", `Subscription ${subscriptionId} has no metadata.userId.`), 422);
+    return context.json(apiError("unknown_writer", `Subscription ${subscriptionId} has no metadata.${SUBSCRIPTION_METADATA_KEYS.writerId}.`), 422);
   }
   return context.json({ received: true });
 });

@@ -1,11 +1,10 @@
 // Which host a request reached decides dev conveniences and secrets.
 
-// Local hosts serve `vite dev`; deployed requests never carry them.
-const localHosts = new Set(["localhost", "127.0.0.1"]);
+import { isLocalHostname } from "../core/site/index";
 
 /** True when the request reached a local development host. */
 export function isLocalHost(url: string): boolean {
-  return localHosts.has(new URL(url).hostname);
+  return isLocalHostname(new URL(url).hostname);
 }
 
 /** Production's origin. */

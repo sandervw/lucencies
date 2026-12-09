@@ -2,11 +2,12 @@
 
 import { useEffect, useRef, useState } from "react";
 
+import { isLocalHostname } from "../../core/site/index";
+
 const SCRIPT_URL = "https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit";
 const SITE_KEY = "0x4AAAAAAGXSHURT3-FIczcy";
 // Cloudflare's published always-pass test key, for local hosts only.
 const LOCAL_SITE_KEY = "1x00000000000000000000AA";
-const LOCAL_HOSTS = new Set(["localhost", "127.0.0.1"]);
 
 interface TurnstileApi {
   render: (element: HTMLElement, options: Readonly<Record<string, unknown>>) => string;
@@ -58,7 +59,7 @@ export const Turnstile = ({ onToken }: TurnstileProps) => {
       console.error("The bot check failed", error);
       setFailed(true);
     };
-    const sitekey = LOCAL_HOSTS.has(window.location.hostname) ? LOCAL_SITE_KEY : SITE_KEY;
+    const sitekey = isLocalHostname(window.location.hostname) ? LOCAL_SITE_KEY : SITE_KEY;
     loadTurnstile().then((turnstile) => {
       if (removed || box.current === null) return;
       widgetId = turnstile.render(box.current, {

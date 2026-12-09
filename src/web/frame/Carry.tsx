@@ -18,9 +18,6 @@ export const ARCHIVE_ID = "archive";
 /** The archive area's name for each move. */
 export const ARCHIVE_LABELS: Readonly<Record<ArchiveMove, string>> = { archive: "Archive", restore: "Restore" };
 
-/** The problem line for a Story's failed archive or restore. */
-export const ARCHIVE_FAILURE = "Couldn't move the Story. Try again.";
-
 // The bin measures zero until a card is carried.
 const MEASURING = { droppable: { strategy: MeasuringStrategy.Always } };
 
@@ -82,27 +79,30 @@ export const useCarrying = (land: Land, createdType: CreatedType): Carrying => {
   };
 };
 
-const CarryContext = createContext<Carrying | undefined>(undefined);
+/** What the bin and the archive area take of the carried card. */
+interface Takers {
+  /** Whether the bin takes the carried card. */
+  readonly isBinnable: boolean;
+  /** What the archive area does with the carried card, if anything. */
+  readonly archiveMove: ArchiveMove | undefined;
+}
+
+/** A screen's carrying state, with what its areas take. */
+export type CarryState = Carrying & Takers;
+
+const CarryContext = createContext<CarryState | undefined>(undefined);
 
 /** The carrying state of the area a card is in. */
-export const useCarry = (): Carrying => {
+export const useCarry = (): CarryState => {
   const carrying = useContext(CarryContext);
   if (carrying === undefined) throw new Error("useCarry needs a CarryArea above it");
   return carrying;
 };
 
-/** The class that dims a card while it is carried. */
-export const useCarriedClass = (cardId: string): string => (useCarry().carriedId === cardId ? " carried" : "");
-
-interface TrayProps {
-  readonly name: string;
-  readonly isBinnable: boolean;
-  readonly archiveMove: ArchiveMove | undefined;
-}
-
 // A phone shows what is held, its areas, and Put back.
-const Tray = ({ name, isBinnable, archiveMove }: TrayProps) => {
+const Tray = ({ name }: { readonly name: string }) => {
   const carrying = useCarry();
+  const { isBinnable, archiveMove } = carrying;
   return (
     <div className="tray container" aria-label="Holding">
       {isBinnable ? (
@@ -134,9 +134,7 @@ interface CarryAreaProps {
   readonly carrying: Carrying;
   /** The name of a carried card the screen holds; undefined otherwise. */
   readonly carriedName: string | undefined;
-  /** Whether the bin takes the carried card. */
   readonly isBinnable: boolean;
-  /** What the archive area does with the carried card, if anything. */
   readonly archiveMove?: ArchiveMove | undefined;
   readonly children: ReactNode;
 }
@@ -146,7 +144,7 @@ export const CarryArea = ({ carrying, carriedName, isBinnable, archiveMove, chil
   const sensors = useSensors(useSensor(PointerSensor, { activationConstraint: { distance: 10 } }));
   const name = carrying.carriedId === CREATE_ID ? carrying.createdName : carriedName;
   return (
-    <CarryContext value={carrying}>
+    <CarryContext value={{ ...carrying, isBinnable, archiveMove }}>
       <DndContext
         sensors={sensors}
         collisionDetection={pointerWithin}
@@ -160,7 +158,7 @@ export const CarryArea = ({ carrying, carriedName, isBinnable, archiveMove, chil
         <DragOverlay style={{ pointerEvents: "none" }}>
           {carrying.isDragging && name !== undefined ? <div className="card container">{name}</div> : null}
         </DragOverlay>
-        {name === undefined ? null : <Tray name={name} isBinnable={isBinnable} archiveMove={archiveMove} />}
+        {name === undefined ? null : <Tray name={name} />}
       </DndContext>
     </CarryContext>
   );

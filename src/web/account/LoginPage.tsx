@@ -1,9 +1,9 @@
 import { useState } from "react";
-import type { FormEvent } from "react";
 
+import { WRITER_HOME_PATH } from "../../core/site/index";
 import { ApiError, describeProblem, logIn } from "../api-client/index";
 
-import { FormPage, useBotCheck } from "./FormPage";
+import { BotCheckedSubmit, EmailField, FormPage, useBotCheck } from "./FormPage";
 import { GoogleButton } from "./GoogleButton";
 
 const WRONG = "Wrong email or password.";
@@ -23,31 +23,18 @@ export const LoginPage = () => {
   const [problem, setProblem] = useState<string>();
   const botCheck = useBotCheck();
 
-  const submit = async (event: FormEvent<HTMLFormElement>) => {
-    event.preventDefault();
-    if (botCheck.token === undefined) return;
-    try {
-      await logIn({ email, password, turnstileToken: botCheck.token });
-      window.location.assign("/stories");
-    } catch (error) {
-      setProblem(loginProblem(error));
-      botCheck.renew();
-    }
-  };
+  const submit = botCheck.submitWith(
+    async (turnstileToken) => {
+      await logIn({ email, password, turnstileToken });
+      window.location.assign(WRITER_HOME_PATH);
+    },
+    (error) => setProblem(loginProblem(error)),
+  );
 
   return (
     <FormPage title="Log in">
       <form className="display-flex-column gap-medium" onSubmit={submit}>
-        <input
-          className="input"
-          type="email"
-          aria-label="Email"
-          placeholder="Email"
-          autoComplete="email"
-          required
-          value={email}
-          onChange={(event) => setEmail(event.currentTarget.value)}
-        />
+        <EmailField email={email} onChange={setEmail} />
         <input
           className="input"
           type="password"
@@ -60,9 +47,7 @@ export const LoginPage = () => {
         />
         {botCheck.box}
         {problem === undefined ? null : <p role="alert">{problem}</p>}
-        <button className="button" type="submit" disabled={botCheck.token === undefined}>
-          Log in
-        </button>
+        <BotCheckedSubmit token={botCheck.token} label="Log in" />
         <GoogleButton />
         <a className="link" href="/forgot-password">
           Forgot password?

@@ -42,7 +42,7 @@ curl https://lucencies.com/api/health
 
 ## Pages and search engines
 
-- **Pages:** `src/api/pages.ts` lists every page. The Worker serves each with its own title and description, plus a canonical link for a listed page or `noindex` for the rest. A public file is served as is; any other path gets the Not Found page with a 404. A new screen goes in that list too.
+- **Pages:** `src/core/site/` lists every page, and `src/api/pages.ts` describes each. The Worker serves each with its own title and description, plus a canonical link for a listed page or `noindex` for the rest. A public file is served as is; any other path gets the Not Found page with a 404. A new screen goes in both.
 - **Home:** `npm run build` runs `scripts/prerender.mjs`, which builds the home page's HTML into `dist/client/index.html`. Other pages get an empty root.
 - **Sitemap:** the Worker builds `/sitemap.xml` from the listed pages. `public/robots.txt` allows every crawler, blocks `/api/`, and names the sitemap.
 - **Zone:** Crawler Hints is on. A Single Redirect rule sends `http` and `https` `www.lucencies.com` to `https://lucencies.com` in one 301, keeping path and query. Every zone in the account has the same rule.

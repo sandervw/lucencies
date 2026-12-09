@@ -1,11 +1,12 @@
 import { Hono } from "hono";
 
+import { WRITER_HOME_PATH } from "../core/site/index";
 import { NOT_FOUND, apiError } from "./api-error";
 import type { AppEnvironment } from "./app-environment";
-import { createAuth } from "./auth/create-auth";
 import { googleKeysFor } from "./auth/google";
 import { isProductionHost } from "./hosts";
 import { limitByAddress } from "./guards/client-address";
+import { writerIdOf } from "./guards/session";
 import { servePage, serveSharedPage, sitemap } from "./pages";
 import { achievementRoutes } from "./routes/achievements";
 import { authRoutes } from "./routes/auth";
@@ -16,7 +17,7 @@ import { readRoutes } from "./routes/read";
 import { shareLinkRoutes } from "./routes/share-links";
 import { stripeWebhookRoutes } from "./routes/stripe-webhooks";
 import { treeRoutes } from "./routes/trees";
-import { securityHeaders } from "./security-headers";
+import { neverCached, securityHeaders } from "./security-headers";
 import { findLiveLink } from "./stores/shared-pages";
 
 const app = new Hono<AppEnvironment>();
@@ -50,13 +51,12 @@ app.get("/api/sign-in-options", (context) => context.json({ google: googleKeysFo
 
 // A Writer skips the landing page before it ever paints.
 app.get("/", async (context) => {
-  const auth = createAuth(context.env, context.req.url, (promise) => context.executionCtx.waitUntil(promise));
-  const found = await auth.api.getSession({ headers: context.req.raw.headers });
-  return found ? context.redirect("/stories") : servePage(context.env.ASSETS, context.req.raw);
+  const writerId = await writerIdOf(context);
+  return writerId === undefined ? servePage(context.env.ASSETS, context.req.raw) : context.redirect(WRITER_HOME_PATH);
 });
 
 // A Share link's page; a dead token answers 404 up front.
-app.get("/read/:token", limitByAddress, async (context) => {
+app.get("/read/:token", neverCached, limitByAddress, async (context) => {
   const link = await findLiveLink(context.req.param("token"), context.env.DATABASE);
   return serveSharedPage(context.env.ASSETS, context.req.raw, link === undefined ? "dead" : "live");
 });

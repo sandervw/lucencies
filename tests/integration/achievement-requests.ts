@@ -1,12 +1,13 @@
-// Requests the achievements tests share: beats, pages, links, and marks.
+// Requests the achievements tests share: beats, pages, Stories, and marks.
 
-import { exports } from "cloudflare:workers";
 import { expect } from "vitest";
 
+import { WRITING_BEAT_HEADER } from "../../src/core/achievements/index";
 import type { AchievementsPage, Award, ShareLinkMarks, WritingBeat } from "../../src/core/achievements/index";
 import type { Edit, ShareLink, Tree } from "../../src/core/trees/index";
-import { ORIGIN } from "./auth-requests";
-import { send, testWriter, type TestWriter } from "./billing-requests";
+import { send, sendWith } from "./auth-requests";
+import type { TestWriter } from "./billing-requests";
+import { share } from "./share-requests";
 import { addNode, makeTree, sendEdit } from "./tree-requests";
 
 /** What a credited save answers. */
@@ -24,9 +25,8 @@ export const beatOf = (activeMilliseconds: number, typedWords: number): WritingB
 
 /** A save as the editor sends it, its beat in a header. */
 export function saveWithBeat(writer: TestWriter, treeId: string, sent: Readonly<{ edit: Edit; beat: WritingBeat }>): Promise<Response> {
-  const headers = { cookie: writer.cookie, "content-type": "application/json", "x-writing-beat": JSON.stringify(sent.beat) };
-  const request = new Request(`${ORIGIN}/api/trees/${treeId}`, { method: "PATCH", headers, body: JSON.stringify(sent.edit) });
-  return exports.default.fetch(request);
+  const headers = { [WRITING_BEAT_HEADER]: JSON.stringify(sent.beat) };
+  return sendWith("PATCH", `/api/trees/${treeId}`, writer.cookie, { body: sent.edit, headers });
 }
 
 /** Start a Story with one Leaf. */
@@ -62,20 +62,6 @@ export async function noticesOf(writer: TestWriter): Promise<Award[]> {
   return body.notices;
 }
 
-/** A new Writer with a Pen name. */
-export async function penNamed(label: string): Promise<TestWriter> {
-  const writer = await testWriter(label);
-  expect((await send("PATCH", "/api/me", writer.cookie, { penName: "Quill" })).status).toBe(204);
-  return writer;
-}
-
-/** Publish a Story or share a Template. */
-export async function share(writer: TestWriter, treeId: string, body?: object): Promise<ShareLink> {
-  const response = await send("PUT", `/api/share-links/${treeId}`, writer.cookie, body);
-  expect(response.status).toBe(200);
-  return response.json();
-}
-
 /** A Story and its Share link. */
 export type Published = Readonly<{ story: Tree; link: ShareLink }>;
 
@@ -83,7 +69,7 @@ export type Published = Readonly<{ story: Tree; link: ShareLink }>;
 export async function publishedStory(writer: TestWriter, name: string, text = "first draft words"): Promise<Published> {
   const { story, leafId } = await storyWithLeaf(writer, name);
   await sendEdit(writer.cookie, story.id, { type: "setText", nodeId: leafId, text });
-  return { story, link: await share(writer, story.id, { showHeadings: true }) };
+  return { story, link: await share(writer, story.id) };
 }
 
 /** Ask a Share link's marks route; answers the marks. */

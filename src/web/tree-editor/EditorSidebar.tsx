@@ -1,11 +1,5 @@
-import {
-  fileNameOf,
-  storyFileTextOnly,
-  storyFileWithHeadings,
-  templateFileOf,
-  type ArchiveMove,
-  type Tree,
-} from "../../core/trees/index";
+import type { MeResponse } from "../../core/accounts/index";
+import { fileNameOf, storyFileTextOnly, storyFileWithHeadings, templateFileOf, type Tree } from "../../core/trees/index";
 
 import { ArchiveArea, Bin, LeftSidebar } from "../frame/index";
 
@@ -45,9 +39,8 @@ const ExportButtons = ({ tree }: { readonly tree: Tree }) => {
 
 interface EditorSidebarProps {
   readonly tree: Tree;
-  /** What the archive area does with the carried card, if anything. */
-  readonly archiveMove: ArchiveMove | undefined;
-  readonly isBinShown: boolean;
+  /** The Writer's account, from the editor's load. */
+  readonly meResponse: MeResponse;
   /** True while an Edit is on its way to the server. */
   readonly isSaving: boolean;
   /** Called after a publish, republish, or other Share link change. */
@@ -55,11 +48,11 @@ interface EditorSidebarProps {
 }
 
 /** Left of the Tree: sections, export, sharing, archive area, and bin. */
-export const EditorSidebar = ({ tree, archiveMove, isBinShown, isSaving, onShareChanged }: EditorSidebarProps) => (
+export const EditorSidebar = ({ tree, meResponse, isSaving, onShareChanged }: EditorSidebarProps) => (
   <LeftSidebar>
     <ExportButtons tree={tree} />
-    <ShareButton tree={tree} isSaving={isSaving} onShareChanged={onShareChanged} />
-    <ArchiveArea move={archiveMove} />
-    <Bin isShown={isBinShown} />
+    <ShareButton tree={tree} meResponse={meResponse} isSaving={isSaving} onShareChanged={onShareChanged} />
+    <ArchiveArea />
+    <Bin />
   </LeftSidebar>
 );

@@ -1,10 +1,22 @@
 import { useState } from "react";
 
 import type { TemplateLink } from "../../core/trees/index";
-import { describeProblem, endShareLink, shareTemplate } from "../api-client/index";
+import { describeProblem, shareTemplate } from "../api-client/index";
 import { dateOf } from "../frame/index";
 
-import { Dialog, LinkRow, Problem, type LiveShareDialogProps, type ShareDialogProps } from "./share-dialog-parts";
+import {
+  CloseButton,
+  Dialog,
+  EndLinkButton,
+  KEEP_RIGHTS,
+  LinkRow,
+  LiveNote,
+  PenNameLine,
+  Problem,
+  UnlistedNote,
+  type LiveShareDialogProps,
+  type ShareDialogProps,
+} from "./share-dialog-parts";
 
 /** A Template about to be shared. */
 export const ShareTemplateDialog = ({ tree, penName, usedNote, onChanged, onClose }: ShareDialogProps) => {
@@ -20,21 +32,17 @@ export const ShareTemplateDialog = ({ tree, penName, usedNote, onChanged, onClos
         theirs to keep and change. Nobody but you can change yours.
       </p>
       <p>The link always shows the Template as it is now.</p>
+      <PenNameLine tree={tree} penName={penName} />
       <p>
-        Shared as <strong>{penName}</strong>, your Pen name.
+        <strong>{KEEP_RIGHTS}</strong>
       </p>
-      <p>
-        <strong>You keep all rights to your work.</strong>
-      </p>
-      <p className="page-meta">Search engines are asked not to list it. {usedNote}</p>
+      <UnlistedNote usedNote={usedNote} />
       <Problem text={problem} />
       <div className="display-flex gap-medium">
         <button className="button" type="button" autoFocus onClick={share}>
           Share
         </button>
-        <button className="button-plain" type="button" onClick={onClose}>
-          Cancel
-        </button>
+        <CloseButton label="Cancel" isFocused={false} onClose={onClose} />
       </div>
     </Dialog>
   );
@@ -50,29 +58,22 @@ export const SharedTemplateDialog = ({
   onClose,
 }: LiveShareDialogProps<TemplateLink>) => {
   const [problem, setProblem] = useState<string>();
-  const stopSharing = () =>
-    endShareLink(tree.id).then(
-      () => {
-        onChanged();
-        onClose();
-      },
-      (error: unknown) => setProblem(describeProblem(error, "Couldn't stop sharing. Try again.")),
-    );
   return (
     <Dialog title={`${tree.root.name} is shared`} onClose={onClose}>
       <LinkRow token={link.token} />
       <p>Shared since {dateOf(link.createdAt)}. The link shows the Template as it is now.</p>
-      <p className="page-meta">
-        Shared as {penName}. You keep all rights to your work. {usedNote}
-      </p>
+      <LiveNote tree={tree} penName={penName} usedNote={usedNote} />
       <Problem text={problem} />
       <div className="display-flex gap-medium">
-        <button className="button-danger" type="button" onClick={stopSharing}>
-          Stop sharing
-        </button>
-        <button className="button-plain" type="button" autoFocus onClick={onClose}>
-          Close
-        </button>
+        <EndLinkButton
+          tree={tree}
+          label="Stop sharing"
+          failure="Couldn't stop sharing. Try again."
+          onChanged={onChanged}
+          onClose={onClose}
+          onFailed={setProblem}
+        />
+        <CloseButton label="Close" isFocused onClose={onClose} />
       </div>
     </Dialog>
   );

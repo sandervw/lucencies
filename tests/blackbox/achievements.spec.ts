@@ -1,18 +1,6 @@
 import { expect, test } from "@playwright/test";
-import {
-  achievement,
-  bin,
-  confirmDelete,
-  dragFromList,
-  expectEarned,
-  fieldOf,
-  importAndOpen,
-  listed,
-  openAchievements,
-  openNode,
-  signUpAndVerify,
-  waitForSaved,
-} from "./actions";
+import { achievement, expectEarned, openAchievements } from "./achievement-actions";
+import { bin, confirmDelete, dragFromList, fieldOf, importAndOpen, listed, openNode, signUpAndVerify, waitForSaved } from "./actions";
 
 test("Achievements: the page, typed words, the notice, a deleted Story", async ({ page }) => {
   await signUpAndVerify(page, "achievements");

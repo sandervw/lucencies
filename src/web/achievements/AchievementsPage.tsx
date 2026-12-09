@@ -1,18 +1,22 @@
 // The Achievements page: every category, its awards, and hidden slots.
 
-import { useEffect, useState } from "react";
-
 import { TIER_NAMES, type AchievementsPage as Page, type Award } from "../../core/achievements/index";
-import { describeProblem, getAchievementsPage } from "../api-client/index";
+import { formatWords } from "../../core/trees/index";
+import { describeProblem, getAchievementsPage, useLoaded } from "../api-client/index";
 import { BadgeHexagon, DarkHexagon, LeftSidebar, WriterPage, dateOf } from "../frame/index";
 import "./AchievementsPage.css";
 
 type Category = Page["categories"][number];
 
-type Loaded =
-  | Readonly<{ status: "loading" }>
-  | Readonly<{ status: "failed"; problem: string }>
-  | Readonly<{ status: "ready"; page: Page }>;
+type Ready = Readonly<{ status: "ready"; page: Page }>;
+type Failed = Readonly<{ status: "failed"; problem: string }>;
+
+const loadPage = async (): Promise<Ready> => ({ status: "ready", page: await getAchievementsPage() });
+
+const pageFailure = (error: unknown): Failed => ({
+  status: "failed",
+  problem: describeProblem(error, "Couldn't load your achievements. Reload the page."),
+});
 
 // Rare and Legendary take the accent colour.
 const tierClassOf = (award: Award): string => `tier-${award.tier}`;
@@ -63,17 +67,10 @@ const CategoryCard = ({ category }: { readonly category: Category }) => (
 );
 
 const earnedText = (earnedCount: number): string =>
-  earnedCount === 0 ? "None earned yet." : `${earnedCount.toLocaleString("en-US")} earned.`;
+  earnedCount === 0 ? "None earned yet." : `${formatWords(earnedCount)} earned.`;
 
 const Achievements = () => {
-  const [loaded, setLoaded] = useState<Loaded>({ status: "loading" });
-  useEffect(() => {
-    getAchievementsPage().then(
-      (page) => setLoaded({ status: "ready", page }),
-      (error: unknown) =>
-        setLoaded({ status: "failed", problem: describeProblem(error, "Couldn't load your achievements. Reload the page.") }),
-    );
-  }, []);
+  const { loaded } = useLoaded(loadPage, pageFailure);
   return (
     <main className="page gap-small">
       <section className="card container">

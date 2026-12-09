@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 
 import type { ShareLinkMarks } from "../../core/achievements/index";
-import { ApiError, getShareLinkMarks } from "../api-client/index";
+import { getShareLinkMarks, isGone } from "../api-client/index";
 
 /** A Share link's badges and likes, once loaded, and their replacement. */
 export type Marks = Readonly<{
@@ -17,8 +17,7 @@ export const useShareLinkMarks = (token: string): Marks => {
   useEffect(() => {
     getShareLinkMarks(token).then(replace, (error: unknown) => {
       // The page itself says when a link is dead.
-      const isDeadLink = error instanceof ApiError && error.status === 404;
-      if (!isDeadLink) console.error("Couldn't load the Share link's badges and likes", error);
+      if (!isGone(error)) console.error("Couldn't load the Share link's badges and likes", error);
     });
   }, [token]);
   return { marks, replace };

@@ -212,7 +212,7 @@ function applyToStory(tree: Tree, edit: StoryEdit): Applied | Refusal {
 export type ArchiveMove = Extract<StoryEdit["type"], "archive" | "restore">;
 
 /** The move open to a Tree; a Template has none. */
-export function archiveMoveOf(tree: Tree): ArchiveMove | undefined {
+export function archiveMoveOf(tree: Pick<Tree, "kind" | "archived">): ArchiveMove | undefined {
   if (tree.kind !== "story") return undefined;
   return tree.archived ? "restore" : "archive";
 }

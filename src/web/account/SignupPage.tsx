@@ -1,9 +1,9 @@
 import { useState } from "react";
-import type { FormEvent } from "react";
 
+import { PASSWORD_MINIMUM_LENGTH } from "../../core/accounts/index";
 import { describeProblem, resendVerification, signUp } from "../api-client/index";
 
-import { FormPage, rememberEmail, rememberedEmail, useBotCheck } from "./FormPage";
+import { BotCheckedSubmit, EmailField, FormPage, rememberEmail, rememberedEmail, useBotCheck } from "./FormPage";
 import { GoogleButton } from "./GoogleButton";
 import { ResendButton } from "./ResendButton";
 
@@ -32,19 +32,15 @@ export const SignupPage = () => {
   const [sentTo, setSentTo] = useState<string>();
   const botCheck = useBotCheck();
 
-  const submit = async (event: FormEvent<HTMLFormElement>) => {
-    event.preventDefault();
-    if (botCheck.token === undefined) return;
-    try {
-      await signUp({ email, password, turnstileToken: botCheck.token });
+  const submit = botCheck.submitWith(
+    async (turnstileToken) => {
+      await signUp({ email, password, turnstileToken });
       rememberEmail(email);
       window.history.pushState(null, "", "/check-email");
       setSentTo(email);
-    } catch (error) {
-      setProblem(describeProblem(error, "Couldn't sign up. Try again."));
-      botCheck.renew();
-    }
-  };
+    },
+    (error) => setProblem(describeProblem(error, "Couldn't sign up. Try again.")),
+  );
 
   if (sentTo !== undefined) {
     return (
@@ -57,32 +53,21 @@ export const SignupPage = () => {
   return (
     <FormPage title="Sign up">
       <form className="display-flex-column gap-medium" onSubmit={submit}>
-        <input
-          className="input"
-          type="email"
-          aria-label="Email"
-          placeholder="Email"
-          autoComplete="email"
-          required
-          value={email}
-          onChange={(event) => setEmail(event.currentTarget.value)}
-        />
+        <EmailField email={email} onChange={setEmail} />
         <input
           className="input"
           type="password"
           aria-label="Password"
-          placeholder="Password, 8 characters or more"
+          placeholder={`Password, ${PASSWORD_MINIMUM_LENGTH} characters or more`}
           autoComplete="new-password"
           required
-          minLength={8}
+          minLength={PASSWORD_MINIMUM_LENGTH}
           value={password}
           onChange={(event) => setPassword(event.currentTarget.value)}
         />
         {botCheck.box}
         {problem === undefined ? null : <p role="alert">{problem}</p>}
-        <button className="button" type="submit" disabled={botCheck.token === undefined}>
-          Sign up
-        </button>
+        <BotCheckedSubmit token={botCheck.token} label="Sign up" />
         <GoogleButton />
         <a className="link" href="/login">
           Have an account? Log in

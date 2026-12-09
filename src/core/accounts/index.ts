@@ -42,4 +42,4 @@ export {
   wordCeilingFor,
 } from "./plans";
 export type { Plan } from "./plans";
-export { BOT_CHECK_HEADER, PASSWORD_MINIMUM_LENGTH, WRITER_HOME_PATH, isLocalHostname } from "./sign-in";
+export { BOT_CHECK_HEADER, PASSWORD_MINIMUM_LENGTH } from "./sign-in";

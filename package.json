@@ -12,7 +12,7 @@
     "check:architecture": "depcruise src tests --config .dependency-cruiser.cjs",
     "test": "vitest run",
     "test:blackbox": "playwright test --config tests/blackbox/playwright.config.ts",
-    "typecheck": "wrangler types --check --env-interface CloudflareBindings --strict-vars=false && tsc -b",
+    "typecheck": "npm run types -- --check && tsc -b",
     "types": "wrangler types --env-interface CloudflareBindings --strict-vars=false"
   },
   "dependencies": {

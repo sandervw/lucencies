@@ -2,8 +2,8 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 
-import { ApiError, describeProblem, getMe, getTree, sendEdit, sendTemplateAdd } from "../api-client/index";
-import { allowanceRefusalFor, canUpgradeFrom, fitsAllowance, type Plan } from "../../core/accounts/index";
+import { ApiError, describeProblem, getMe, getTree, isGone, sendEdit, sendTemplateAdd } from "../api-client/index";
+import { allowanceRefusalFor, canUpgradeFrom, fitsAllowance, type MeResponse, type Plan } from "../../core/accounts/index";
 import { LONGEST_HELD_MILLISECONDS, carriesBeat, type WritingBeat } from "../../core/achievements/index";
 import { applyEdit, wordCountOf, type Edit, type Tally, type TemplateAdd, type Tree } from "../../core/trees/index";
 import { useNotices, useWriterTrees } from "../frame/index";
@@ -38,7 +38,7 @@ export type EditorState =
   | Readonly<{ status: "loading" }>
   | Readonly<{ status: "missing" }>
   | Readonly<{ status: "failed" }>
-  | Readonly<{ status: "ready"; tree: Tree; loadCount: number; problem: Problem | undefined }>;
+  | Readonly<{ status: "ready"; tree: Tree; meResponse: MeResponse; loadCount: number; problem: Problem | undefined }>;
 
 type Ready = Extract<EditorState, { status: "ready" }>;
 
@@ -110,9 +110,9 @@ export const useTreeEditor = (treeId: string): TreeEditor => {
         newestTree.current = tree;
         planAndWordTotal.current = { plan: meResponse.plan, wordTotal: meResponse.wordTotal };
         loadCount.current += 1;
-        setState({ status: "ready", tree, loadCount: loadCount.current, problem });
+        setState({ status: "ready", tree, meResponse, loadCount: loadCount.current, problem });
       } catch (error) {
-        const isMissing = error instanceof ApiError && error.status === 404;
+        const isMissing = isGone(error);
         if (!isMissing) console.error(`Couldn't load tree ${treeId}`, error);
         if (!isNewest()) return;
         setState({ status: isMissing ? "missing" : "failed" });

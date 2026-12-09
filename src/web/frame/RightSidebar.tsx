@@ -1,12 +1,11 @@
 // The right sidebar: a card to create from, and Templates to copy.
 
-import { useDraggable } from "@dnd-kit/core";
-
 import { createdNameOf, type TemplateNode } from "../../core/trees/index";
+import { editorPath, focusAddress } from "../api-client/index";
 
-import { CREATE_ID, useCarriedClass, useCarry } from "./Carry";
+import { CREATE_ID, useCarry } from "./Carry";
 import { Clamp } from "./Clamp";
-import { DragHandle } from "./DragHandle";
+import { useCarriedCard } from "./DragHandle";
 import { ShownLines } from "./ShownText";
 import "./RightSidebar.css";
 
@@ -19,15 +18,14 @@ export function shelvedOf(draggedId: string): Pick<TemplateNode, "templateId" | 
 }
 
 const CreateCard = () => {
-  const drag = useDraggable({ id: CREATE_ID });
   const { typedName, typeName, createdType } = useCarry();
-  const carried = useCarriedClass(CREATE_ID);
   // The name the card gives when nothing is typed.
   const label = createdNameOf("", createdType);
+  const card = useCarriedCard(CREATE_ID, label);
   return (
-    <div className={`card container${carried}`} ref={drag.setNodeRef}>
+    <div className={card.className} ref={card.setNodeRef}>
       <div className="card-header">
-        <DragHandle label={`Drag ${label}`} cardId={CREATE_ID} drag={drag} />
+        {card.grip}
         <input
           className="input-stretch"
           aria-label={`${label} name`}
@@ -41,16 +39,14 @@ const CreateCard = () => {
 };
 
 const ShelfCard = ({ templateNode }: { readonly templateNode: TemplateNode }) => {
-  const cardId = shelfId(templateNode);
-  const drag = useDraggable({ id: cardId });
-  const carried = useCarriedClass(cardId);
   const { templateId, nodeId, name } = templateNode;
-  const address = `/templates/${templateId}#${nodeId}`;
+  const card = useCarriedCard(shelfId(templateNode), `Template ${name}`);
+  const address = `${editorPath({ id: templateId, kind: "template" })}${focusAddress(nodeId)}`;
   return (
-    <li aria-label={`Template ${name}`} ref={drag.setNodeRef}>
-      <div className={`card container${carried}`}>
+    <li aria-label={`Template ${name}`} ref={card.setNodeRef}>
+      <div className={card.className}>
         <div className="card-header">
-          <DragHandle label={`Drag Template ${name}`} cardId={cardId} drag={drag} />
+          {card.grip}
           <a className="link" href={address}>
             {name}
           </a>

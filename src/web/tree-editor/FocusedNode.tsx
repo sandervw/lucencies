@@ -1,12 +1,10 @@
-import { useDraggable } from "@dnd-kit/core";
 import type { ReactNode } from "react";
 
-import { listPathOf } from "../api-client/index";
+import { focusAddress, listPathOf } from "../api-client/index";
 import { isLeaf, isRoot, type Place, type Tree } from "../../core/trees/index";
 
-import { DragHandle, Icon, useCarriedClass } from "../frame/index";
+import { Icon, useCarriedCard } from "../frame/index";
 
-import { focusAddress } from "./focus";
 import { NameField, TextField, WordLimitField, WordWeightField } from "./NodeFields";
 import { StoryBadges } from "./StoryBadges";
 import { TallyMarks } from "./TallyMarks";
@@ -53,10 +51,9 @@ const NumberField = ({ place, actions }: Pick<FocusedNodeProps, "place" | "actio
 export const FocusedNode = ({ place, actions, intro, children }: FocusedNodeProps) => {
   const { node, parent } = place;
   const tally = actions.tallies?.get(node.id);
-  const drag = useDraggable({ id: node.id });
-  const carried = useCarriedClass(node.id);
+  const card = useCarriedCard(node.id, node.name);
   return (
-    <section className={`card container${carried}`} aria-label={node.name} ref={drag.setNodeRef}>
+    <section className={card.className} aria-label={node.name} ref={card.setNodeRef}>
       {intro}
       <div className="card-header">
         <a
@@ -66,7 +63,7 @@ export const FocusedNode = ({ place, actions, intro, children }: FocusedNodeProp
         >
           <Icon name="back" />
         </a>
-        <DragHandle label={`Drag ${node.name}`} cardId={node.id} drag={drag} />
+        {card.grip}
         <NameField node={node} edit={actions.edit} writing={actions.writing} />
         <span className="card-description">{typeOf(actions.tree, place)}</span>
         {tally === undefined ? null : <TallyMarks node={node} tally={tally} edit={actions.edit} />}

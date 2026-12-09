@@ -3,13 +3,15 @@
 import json
 import os
 import re
-import shutil
 import subprocess
 from pathlib import Path
 
-from rules import MAX_CODE_LINES, MAX_COMMENT_WORDS, Finding, Severity
+from rules import Finding, Severity, check_comment_words, check_file_length, run_linter
 
-TYPESCRIPT_SUFFIXES = {".ts", ".tsx", ".mts", ".cts", ".js", ".jsx", ".mjs", ".cjs"}
+# The ESLint config reads the same list for its file globs.
+TYPESCRIPT_SUFFIXES_FILE = Path(__file__).resolve().parent.parent / "typescript_suffixes.json"
+TYPESCRIPT_SUFFIXES = frozenset(json.loads(TYPESCRIPT_SUFFIXES_FILE.read_text(encoding="utf-8")))
+DECLARATION_SUFFIX = ".d.ts"
 ESLINT_CONFIG = Path(__file__).resolve().parent.parent / "eslint.config.mjs"
 QUOTES = {"'", '"', "`"}
 EXPORT_PATTERN = re.compile(
@@ -69,15 +71,9 @@ def find_comments(source: str) -> list[tuple[int, str]]:
     return comments
 
 
-def check_comment_length(path: str, source: str) -> list[Finding]:
+def check_comment_length(path: str, comments: list[tuple[int, str]]) -> list[Finding]:
     """Fail any comment or JSDoc block longer than the word limit."""
-    findings = []
-    for line, text in find_comments(source):
-        word_count = len(text.replace("*", " ").split())
-        if word_count > MAX_COMMENT_WORDS:
-            message = f"comment has {word_count} words; limit is {MAX_COMMENT_WORDS}"
-            findings.append(Finding(path, line, "comment-length", message, Severity.FAIL))
-    return findings
+    return check_comment_words(path, [(line, text.replace("*", " ")) for line, text in comments])
 
 
 def is_blank_or_decorator(line: str) -> bool:
@@ -110,16 +106,6 @@ def check_jsdoc_presence(path: str, source: str) -> list[Finding]:
     return findings
 
 
-def find_eslint(path: str) -> tuple[str, Path] | None:
-    """Return the project's eslint executable and folder, searching upward."""
-    for folder in Path(path).resolve().parents:
-        binary_folder = folder / "node_modules" / ".bin"
-        executable = shutil.which("eslint", path=str(binary_folder)) if binary_folder.is_dir() else None
-        if executable:
-            return executable, folder
-    return None
-
-
 def convert_eslint_message(path: str, message: dict) -> Finding:
     """Turn one ESLint message into a finding with a readable text."""
     rule_id = message.get("ruleId") or "eslint"
@@ -132,17 +118,8 @@ def convert_eslint_message(path: str, message: dict) -> Finding:
 
 def run_eslint(paths: list[str]) -> list[Finding]:
     """Run ESLint once per project folder and convert its findings."""
-    projects: dict[tuple[str, Path], list[str]] = {}
-    findings = []
-    for path in (path for path in paths if not path.endswith(".d.ts")):
-        located = find_eslint(path)
-        if located is None:
-            findings.append(Finding(path, 1, "eslint", "eslint is not installed; lint checks skipped", Severity.WARN))
-        else:
-            projects.setdefault(located, []).append(path)
-    for (executable, project_folder), project_paths in projects.items():
-        findings += lint_project(executable, project_folder, project_paths)
-    return findings
+    linted = [path for path in paths if not path.endswith(DECLARATION_SUFFIX)]
+    return run_linter("eslint", linted, lint_project)
 
 
 def lint_project(executable: str, project_folder: Path, paths: list[str]) -> list[Finding]:
@@ -164,11 +141,7 @@ def lint_project(executable: str, project_folder: Path, paths: list[str]) -> lis
 
 def check_typescript(path: str, source: str) -> list[Finding]:
     """Run every TypeScript check except ESLint on one file's source."""
-    if path.endswith(".d.ts"):
+    if path.endswith(DECLARATION_SUFFIX):
         return []
-    findings = check_comment_length(path, source) + check_jsdoc_presence(path, source)
-    line_count = len(source.splitlines())
-    if line_count > MAX_CODE_LINES:
-        message = f"file has {line_count} lines; consider splitting past {MAX_CODE_LINES}"
-        findings.append(Finding(path, 1, "file-length", message, Severity.WARN))
-    return findings
+    findings = check_comment_length(path, find_comments(source)) + check_jsdoc_presence(path, source)
+    return findings + check_file_length(path, source)
