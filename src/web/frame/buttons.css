@@ -5,19 +5,10 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  padding: var(--large);
+  padding: var(--button-padding);
   color: var(--color-ink);
   cursor: pointer;
   transition: var(--transition-fast);
-}
-
-.button,
-.button-plain,
-.button-danger,
-.link {
-  font-family: var(--font-lettering);
-  font-weight: var(--weight-heavy);
-  font-size: var(--text-label);
 }
 
 .button-plain {

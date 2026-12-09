@@ -3,8 +3,6 @@
   display: flex;
   flex-wrap: wrap;
   gap: var(--small) var(--medium);
-  list-style: none;
-  padding: 0;
 }
 
 .story-badges li {

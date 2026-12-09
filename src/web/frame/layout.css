@@ -30,7 +30,9 @@
   gap: var(--medium);
 }
 
-.list {
+/* A list with no bullets: any bare list, and a Story's badges */
+.list,
+.story-badges {
   list-style: none;
   padding: 0;
 }

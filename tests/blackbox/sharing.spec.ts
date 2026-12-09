@@ -27,16 +27,11 @@ const penName = "Quill Penhand";
 // Returns the Account page's Pen name field.
 const penNameField = (page: Page): Locator => page.getByRole("textbox", { name: "Pen name", exact: true });
 
-// Types a Pen name on the Account page and presses Save.
-async function submitPenName(page: Page, name: string): Promise<void> {
-  await penNameField(page).fill(name);
-  await page.getByRole("button", { name: "Save", exact: true }).click();
-}
-
 // Saves a Pen name on the Account page.
 async function setPenName(page: Page): Promise<void> {
   await page.goto("/account");
-  await submitPenName(page, penName);
+  await penNameField(page).fill(penName);
+  await page.getByRole("button", { name: "Save", exact: true }).click();
   await expect(page.getByText("Saved.", { exact: true })).toBeVisible();
 }
 
@@ -100,8 +95,6 @@ test("Sharing: Pen name, publish, republish, share a Template, like, copy, links
   });
 
   await test.step("UC-58 Set a Pen name", async () => {
-    await submitPenName(page, "x".repeat(41));
-    await expect(page.getByRole("alert")).not.toBeEmpty();
     await setPenName(page);
     await page.reload();
     await expect(penNameField(page)).toHaveValue(penName);

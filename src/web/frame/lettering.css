@@ -1,0 +1,30 @@
+/* Lettering: Grandstander, heavy, on every label, title, and heading */
+.lettering,
+.label,
+.button,
+.button-plain,
+.button-danger,
+.link,
+.input-stretch,
+.page-title,
+.navbar-title,
+.navbar span,
+.landing span,
+.seam span,
+.hexagon-dark span {
+  font-family: var(--font-lettering);
+  font-weight: var(--weight-heavy);
+}
+
+/* A label's size */
+.label,
+.button,
+.button-plain,
+.button-danger,
+.link,
+.input-stretch,
+.navbar span,
+.landing span,
+.seam span {
+  font-size: var(--text-label);
+}

@@ -2,9 +2,10 @@
 
 import { freshSeed, randomFrom, type Random } from "./random";
 import "./cutouts.css";
+import cutoutStyles from "./cutouts.css?inline";
 
-// What gets a cut-out; cutouts.css gives each its two colours.
-const CUT = ".container, .button, .button-plain, .button-danger, .modal, .searchbar-results, .landing, .seam";
+// What gets a cut-out: the boxes the first rule of cutouts.css names.
+const CUT = firstSelectorOf(cutoutStyles);
 const LINE = 4;
 const SPACING = 45;
 const RIPPLE = 1.6;
@@ -24,6 +25,13 @@ type Corner = Readonly<{
   bow: number;
   phase: number;
 }>;
+
+// The selector of a stylesheet's first rule, past its comments.
+function firstSelectorOf(styles: string): string {
+  const selector = styles.replace(/\/\*.*?\*\//gs, "").split("{", 1)[0]?.trim();
+  if (selector === undefined || selector === "") throw new Error("cutouts.css names no boxes");
+  return selector;
+}
 
 // Each corner's shape, and the bow of the edge after it.
 function cutCorners(random: Random, shortSide: number): readonly Corner[] {

@@ -163,7 +163,7 @@ wrangler.jsonc  vite.config.ts  vitest.config.ts  drizzle.config.ts
 
 Each `src/api/stores/` function that reads or writes rows takes the Owner's `ownerId` or, for a Writer's own rows, the `writerId` first. The exceptions are `stores/shared-pages.ts` and `stores/share-link-marks.ts`: their functions take a Share link's token first and return only what that link shows. `selectStoryCounts` takes the ID of a Story its caller has already found. A screen imports only itself, `api-client/`, `frame/`, and core, and holds no business rules.
 
-**Stylesheets** are code. A component's stylesheet sits beside it, named after it, and only that component imports it. A class two or more components render is a part: frame's parts (theme, fonts, elements, layout, columns, pages, cards, buttons, fields, modals, navbar, story badges) load once from `main.tsx`; a screen's parts load from its page. No stylesheet imports another, and no two set the same property on one element at equal specificity. `cutouts.css` holds each cut-out's two colours beside `cutouts.ts`.
+**Stylesheets** are code. A component's stylesheet sits beside it, named after it, and only that component imports it. A class two or more components render is a part: frame's parts (theme, fonts, elements, layout, columns, pages, cards, buttons, fields, modals, navbar, lettering, story badges) load once from `main.tsx`; a screen's parts load from its page. No stylesheet imports another, and no two set the same property on one element at equal specificity. `cutouts.css` names what gets a cut-out and holds its two colours; `cutouts.ts` reads both.
 
 ## 7. Security
 

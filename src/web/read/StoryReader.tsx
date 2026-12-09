@@ -10,6 +10,7 @@ import { keepingView, reachedIn, readingLine, saveBookmark, savedBookmark, scrol
 import type { Bookmark } from "./bookmark";
 import { ShareLinkMarksRow } from "./Marks";
 import { ReadLayout } from "./ReadLayout";
+import { ReadTitle } from "./ReadTitle";
 import { useReadingBeats } from "./reading-beats";
 import type { Marks } from "./use-share-link-marks";
 import "./StoryReader.css";
@@ -180,7 +181,7 @@ export const StoryReader = ({ token, story, marks }: StoryReaderProps) => {
     <ReadLayout links={links}>
       <main className="container read-story">
         <header>
-          <h1 className="read-title">{story.name}</h1>
+          <ReadTitle>{story.name}</ReadTitle>
           <p className="page-meta">by {story.penName}</p>
           <ShareLinkMarksRow token={token} marks={marks} work="story" />
         </header>

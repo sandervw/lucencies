@@ -12,7 +12,7 @@ export const STARTING_PLAN: Plan = "free";
 const WORD_ALLOWANCES: Readonly<Record<Plan, number>> = { free: 25_000, paid: 2_000_000 };
 
 /** The most Trees of one kind a Writer may hold. */
-const TREE_CAP = 200;
+export const TREE_CAP = 200;
 
 /** Whether a Writer holding this many Trees may add one. */
 export function mayAddTree(treeCount: number): boolean {

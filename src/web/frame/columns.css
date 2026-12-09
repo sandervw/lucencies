@@ -5,19 +5,27 @@
   min-height: var(--height-screen);
   margin-left: auto;
   margin-right: auto;
-  padding: var(--medium);
+  padding: var(--edge);
   display: flex;
   flex-direction: column;
 }
 
-/* The wide sidebar stays in view while the page scrolls */
+/* Each sidebar stays in view while the page scrolls */
+.sidebar,
 .sidebar-wide {
   position: sticky;
-  top: var(--medium);
+  top: var(--edge);
   flex: none;
-  max-height: calc(var(--height-screen) - var(--medium) * 2);
+  max-height: calc(var(--height-screen) - var(--edge) * 2);
   display: flex;
   flex-direction: column;
+}
+
+.sidebar {
+  width: var(--width-sidebar);
+}
+
+.sidebar-wide {
   width: 25%;
 }
 
@@ -54,9 +62,6 @@
 
 /* A phone: one column, and the page itself scrolls */
 @media (max-width: 40rem) {
-  .app-layout {
-    padding: var(--small);
-  }
   /* Room below for the tray of what is held */
   .app-layout:has(.tray) {
     padding-bottom: calc(var(--extra-large) * 3);
@@ -67,6 +72,7 @@
   .page-form {
     flex: none;
   }
+  .sidebar,
   .sidebar-wide {
     position: static;
     width: auto;

@@ -1,7 +1,5 @@
 /* A page's title, its notes, and the rhythm of its reading */
 .page-title {
-  font-family: var(--font-lettering);
-  font-weight: var(--weight-heavy);
   font-size: var(--text-title);
 }
 
@@ -16,7 +14,8 @@ main.container {
 }
 
 /* One rhythm: each piece of reading sits a step below the last */
-main.container > * + * {
+main.container > * + *,
+.page-text > * + * {
   margin-top: var(--medium);
 }
 

@@ -27,6 +27,7 @@ import "./frame/buttons.css";
 import "./frame/fields.css";
 import "./frame/modals.css";
 import "./frame/navbar.css";
+import "./frame/lettering.css";
 import "./frame/story-badges.css";
 
 const rootElement = document.getElementById("root");

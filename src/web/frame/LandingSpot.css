@@ -13,12 +13,6 @@
   cursor: pointer;
 }
 
-.landing span,
-.seam span {
-  font-family: var(--font-lettering);
-  font-weight: var(--weight-heavy);
-  font-size: var(--text-label);
-}
 
 .over span {
   color: var(--color-ink);

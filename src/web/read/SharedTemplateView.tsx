@@ -7,6 +7,7 @@ import { ShownText } from "../frame/index";
 
 import { ShareLinkMarksRow } from "./Marks";
 import { ReadLayout } from "./ReadLayout";
+import { ReadTitle } from "./ReadTitle";
 import type { Marks } from "./use-share-link-marks";
 import "./SharedTemplateView.css";
 
@@ -67,11 +68,11 @@ interface BranchListProps {
 
 // The read-only outline: each Branch's name, Word weight, and note.
 const BranchList = ({ branches, label }: BranchListProps) => (
-  <ul className="read-outline" aria-label={label}>
+  <ul className="read-outline list" aria-label={label}>
     {branches.map((branch, index) => (
       <li key={index}>
         <div className="read-branch">
-          <span className="read-branch-name">{branch.name}</span>
+          <span className="label">{branch.name}</span>
           <span className="page-meta">{branch.wordWeight}%</span>
         </div>
         <ShownText text={branch.text} />
@@ -100,7 +101,7 @@ export const SharedTemplateView = ({ token, template, marks }: SharedTemplateVie
     <ReadLayout links={logIn}>
       <main className="container">
         <header>
-          <h1 className="read-title">{template.name}</h1>
+          <ReadTitle>{template.name}</ReadTitle>
           <p className="page-meta">A Template by {template.penName}</p>
           <ShareLinkMarksRow token={token} marks={marks} work="template" />
         </header>

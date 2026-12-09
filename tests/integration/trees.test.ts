@@ -1,6 +1,7 @@
 import { env as environment } from "cloudflare:workers";
 import { describe, expect, it } from "vitest";
 
+import { TREE_CAP, treeCapRefusalFor } from "../../src/core/accounts/index";
 import { TEXT_BYTE_CAPS, applyEdit, type Edit, type Node } from "../../src/core/trees/index";
 import { verifiedWriter } from "./auth-requests";
 import { addNode, loadTree, makeTree, sendEdit, storedNodeCount, treeRequest } from "./tree-requests";
@@ -109,14 +110,14 @@ describe("/api/trees", () => {
       `insert into trees (id, owner_id, kind, name, format_version, created_at, updated_at)
        select ?, id, 'template', 'Filler', 1, 0, 0 from user where email = ?`,
     );
-    await environment.DATABASE.batch(Array.from({ length: 200 }, () => insert.bind(crypto.randomUUID(), email)));
+    await environment.DATABASE.batch(Array.from({ length: TREE_CAP }, () => insert.bind(crypto.randomUUID(), email)));
 
     const template = await treeRequest(cookie, "POST", "", { from: "blank", kind: "template", name: "One too many" });
     const story = await treeRequest(cookie, "POST", "", { from: "blank", kind: "story", name: "Still room" });
 
     expect(template.status).toBe(409);
     expect(await template.json()).toMatchObject({
-      error: { code: "tree_cap", message: "You can keep 200 Templates. Delete one to add another." },
+      error: { code: "tree_cap", message: treeCapRefusalFor("Templates") },
     });
     expect(story.status).toBe(201);
   });

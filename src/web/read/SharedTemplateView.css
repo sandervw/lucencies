@@ -7,8 +7,6 @@
 .read-outline {
   display: grid;
   gap: var(--small);
-  list-style: none;
-  padding: 0;
 }
 
 .read-outline .read-outline {
@@ -21,10 +19,4 @@
   display: flex;
   justify-content: space-between;
   gap: var(--small);
-}
-
-.read-branch-name {
-  font-family: var(--font-lettering);
-  font-weight: var(--weight-heavy);
-  font-size: var(--text-label);
 }

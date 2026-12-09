@@ -3,11 +3,6 @@
   opacity: 50%;
 }
 
-/* The tray's delete icon */
-.icon-danger svg {
-  fill: var(--color-danger);
-}
-
 /* What is held; only a phone shows it */
 .tray {
   display: none;
@@ -16,9 +11,9 @@
 @media (max-width: 40rem) {
   .tray {
     position: fixed;
-    left: var(--small);
-    right: var(--small);
-    bottom: var(--small);
+    left: var(--edge);
+    right: var(--edge);
+    bottom: var(--edge);
     z-index: var(--layer-navbar);
     display: flex;
     align-items: center;

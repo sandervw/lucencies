@@ -9,10 +9,6 @@
   cursor: pointer;
 }
 
-.trash-zone svg {
-  fill: var(--color-danger);
-}
-
 /* A phone holds the bin in the tray instead */
 @media (max-width: 40rem) {
   .trash-zone,

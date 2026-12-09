@@ -1,8 +1,8 @@
 /* Notices stack in the corner once the Writer pauses */
 .notices {
   position: fixed;
-  right: var(--medium);
-  bottom: var(--medium);
+  right: var(--edge);
+  bottom: var(--edge);
   z-index: var(--layer-navbar);
   display: flex;
   flex-direction: column;
@@ -15,11 +15,4 @@
   align-items: center;
   gap: var(--small);
   padding: var(--large);
-}
-
-@media (max-width: 40rem) {
-  .notices {
-    right: var(--small);
-    bottom: var(--small);
-  }
 }
