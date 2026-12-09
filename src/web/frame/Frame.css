@@ -69,8 +69,8 @@
   padding: var(--large);
 }
 
-/* How far a scrolling column's edges fade, set by its scroll */
-@property --fade-top {
+/* How far a column has scrolled, and how far its bottom fades */
+@property --scrolled {
   syntax: "<length>";
   inherits: false;
   initial-value: 0px;
@@ -82,9 +82,9 @@
   initial-value: 0px;
 }
 
-@keyframes fade-top {
+@keyframes scrolled {
   to {
-    --fade-top: var(--fade);
+    --scrolled: var(--beyond);
   }
 }
 
@@ -110,14 +110,16 @@
   .fits-screen .sidebar-wide .list {
     overflow-y: hidden;
     scrollbar-gutter: stable;
+    /* Past any scroll: an animation that ends keeps its last value */
+    --beyond: 1000000px;
     /* Each edge fades while content hides past it; the scrollbar stays */
     @supports (animation-timeline: scroll()) {
-      animation: fade-top linear both, fade-bottom linear both;
+      animation: scrolled linear both, fade-bottom linear both;
       animation-timeline: scroll(self), scroll(self);
-      animation-range: 0 var(--fade), calc(100% - var(--fade)) 100%;
+      animation-range: 0 var(--beyond), calc(100% - var(--fade)) 100%;
     }
     mask-image:
-      linear-gradient(to bottom, transparent, black var(--fade-top), black calc(100% - var(--fade-bottom)), transparent),
+      linear-gradient(to bottom, transparent, black min(var(--scrolled), var(--fade)), black calc(100% - var(--fade-bottom)), transparent),
       linear-gradient(black, black);
     mask-size: 100% 100%, var(--medium) 100%;
     mask-position: left top, right top;
