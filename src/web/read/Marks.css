@@ -5,7 +5,7 @@
   align-items: center;
   gap: var(--small);
   --heart: 26px;
-  min-height: calc(var(--large) * 2 + var(--heart));
+  min-height: calc(var(--button-padding) * 2 + var(--heart));
   margin-top: var(--small);
 }
 

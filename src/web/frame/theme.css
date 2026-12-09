@@ -10,6 +10,10 @@
   --fade: 5rem;
   /* The gap between the screen's edge and what it shows */
   --edge: var(--medium);
+  /* Padding: inside a field, and round a button's label */
+  --field-padding-vertical: var(--small);
+  --field-padding-horizontal: var(--medium);
+  --button-padding: var(--large);
   /* Text sizes */
   --text-small: 0.85rem;
   --text-medium: 0.95rem;

@@ -1,9 +1,7 @@
 /* Clamped text: so many lines, a faded last line, then "…" */
 .clamp {
   --row: calc(var(--line-height-normal) * var(--text-medium));
-  /* Its text box's padding, and the paint behind its last line */
-  --padding-vertical: var(--small);
-  --padding-horizontal: var(--medium);
+  /* The paint behind its text box's last line */
   --behind: var(--color-field-on-cel);
   position: relative;
 }
@@ -13,18 +11,18 @@
 }
 
 .clamp:not(.open) .text-box {
-  max-height: calc(var(--rows) * var(--row) + var(--padding-vertical) * 2);
+  max-height: calc(var(--rows) * var(--row) + var(--field-padding-vertical) * 2);
 }
 
 .clamp.cut .text-box {
   padding-bottom: 0;
-  max-height: calc(var(--rows) * var(--row) + var(--padding-vertical));
+  max-height: calc(var(--rows) * var(--row) + var(--field-padding-vertical));
   mask-image: linear-gradient(to bottom, black calc(100% - var(--row)), rgb(0 0 0 / 0.2));
 }
 
 .clamp-more {
   position: absolute;
-  right: var(--padding-horizontal);
+  right: var(--field-padding-horizontal);
   bottom: 0.2rem;
   padding: 0 0 0 var(--extra-large);
   border: none;

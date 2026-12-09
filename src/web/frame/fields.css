@@ -3,14 +3,18 @@
 .input-stretch,
 .text-box {
   min-width: 0;
-  padding: var(--small) var(--medium);
+  padding: var(--field-padding-vertical) var(--field-padding-horizontal);
   border: none;
   border-radius: var(--small);
   background-color: var(--color-field);
-  font-size: var(--text-medium);
   line-height: var(--line-height-normal);
   transition: var(--transition-fast);
   outline: none;
+}
+
+.input,
+.text-box {
+  font-size: var(--text-medium);
 }
 
 /* A name: written straight onto its card */
@@ -25,9 +29,8 @@
   outline: var(--border-width) solid var(--color-accent);
 }
 
-/* A Node's text: its clamp sets its padding and its height */
+/* A Node's text: as tall as its lines, up to its clamp */
 .text-box {
-  padding: var(--padding-vertical) var(--padding-horizontal);
   overflow: hidden;
   overflow-wrap: break-word;
   white-space: pre-wrap;

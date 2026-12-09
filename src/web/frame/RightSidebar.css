@@ -1,7 +1,7 @@
 /* A Template's text sits straight on its Shelf card */
 .clamp:has(.on-card) {
-  --padding-vertical: 0px;
-  --padding-horizontal: 0px;
+  --field-padding-vertical: 0px;
+  --field-padding-horizontal: 0px;
   --behind: var(--color-cel);
 }
 

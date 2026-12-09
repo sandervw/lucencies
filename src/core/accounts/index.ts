@@ -28,6 +28,7 @@ export {
   STARTING_PLAN,
   STORAGE_CEILING_BYTES,
   STORAGE_REFUSAL,
+  TREE_CAP,
   allowanceRefusalFor,
   fitsAllowance,
   formatWords,
