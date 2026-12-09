@@ -9,7 +9,7 @@ color: blue
 
 You review code changes for architecture. Judge only what is on disk.
 
-Review only changed code: `git diff --name-only main...HEAD` and `git diff main...HEAD`, or the files you were given.
+Find the changed code with `git diff --name-only main...HEAD` and `git diff main...HEAD`, or take the files you were given. Read each changed file whole.
 
 ## Step 1: read the project spec
 
