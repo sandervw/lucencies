@@ -4,10 +4,10 @@ import { describeProblem, getSharedPage, isGone, useLoaded } from "../api-client
 import type { SharedPage } from "../../core/trees/index";
 
 import { ReadLayout } from "./ReadLayout";
+import { ReadTitle } from "./ReadTitle";
 import { SharedTemplateView } from "./SharedTemplateView";
 import { StoryReader } from "./StoryReader";
 import { useShareLinkMarks } from "./use-share-link-marks";
-import "./ReadPage.css";
 
 type Shown = Readonly<{ status: "shown"; page: SharedPage }>;
 type Failure = Readonly<{ status: "gone" }> | Readonly<{ status: "failed"; problem: string }>;
@@ -20,7 +20,7 @@ const loadFailure = (error: unknown): Failure =>
 
 const DeadLink = () => (
   <main className="container">
-    <h1 className="read-title lettering">This link is no longer shared</h1>
+    <ReadTitle>This link is no longer shared</ReadTitle>
     <p>Its Writer unpublished it or stopped sharing it, or it never existed.</p>
     <a className="button" href="/">
       See what Lucencies is

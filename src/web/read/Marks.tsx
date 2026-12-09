@@ -51,7 +51,7 @@ const LikeControl = ({ token, marks, replace }: LikeProps) => {
 
 // Pictures only: no badge's name, tier, or rule.
 const BadgeList = ({ badges }: { readonly badges: readonly string[] }) => (
-  <ul className="story-badges list flex-child-grow" aria-label="Badges">
+  <ul className="story-badges flex-child-grow" aria-label="Badges">
     {badges.map((badge) => (
       <li key={badge}>
         <BadgeHexagon picture={{ kind: "open", symbol: badge }} size="small" />

@@ -20,12 +20,15 @@ const pageFailure = (error: unknown): Failed => ({
 // Rare and Legendary take the accent colour.
 const tierClassOf = (award: Award): string => `tier-${award.tier}`;
 
+// An award's name, shown or hidden.
+const AwardName = ({ name }: { readonly name: string }) => <h3 className="label">{name}</h3>;
+
 // One achievement: badge, name, what earns it, tier, and date.
 const AwardItem = ({ award }: { readonly award: Award }) => (
   <li className={award.earnedAt === null ? "award" : "award award-won"}>
     <BadgeHexagon picture={award.picture} size="normal" />
     <div>
-      <h3 className="label">{award.name}</h3>
+      <AwardName name={award.name} />
       <p>{award.earnedBy}</p>
       <p className="page-meta">
         <span className={tierClassOf(award)}>{TIER_NAMES[award.tier]}</span>
@@ -40,7 +43,7 @@ const DarkSlot = () => (
   <li className="award">
     <DarkHexagon />
     <div>
-      <h3 className="label">???</h3>
+      <AwardName name="???" />
       <p>Hidden achievement</p>
     </div>
   </li>

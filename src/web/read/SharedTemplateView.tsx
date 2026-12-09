@@ -7,6 +7,7 @@ import { ShownText } from "../frame/index";
 
 import { ShareLinkMarksRow } from "./Marks";
 import { ReadLayout } from "./ReadLayout";
+import { ReadTitle } from "./ReadTitle";
 import type { Marks } from "./use-share-link-marks";
 import "./SharedTemplateView.css";
 
@@ -100,7 +101,7 @@ export const SharedTemplateView = ({ token, template, marks }: SharedTemplateVie
     <ReadLayout links={logIn}>
       <main className="container">
         <header>
-          <h1 className="read-title lettering">{template.name}</h1>
+          <ReadTitle>{template.name}</ReadTitle>
           <p className="page-meta">A Template by {template.penName}</p>
           <ShareLinkMarksRow token={token} marks={marks} work="template" />
         </header>
