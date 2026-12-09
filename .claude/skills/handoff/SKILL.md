@@ -46,7 +46,7 @@ Nothing is queued; the CEO names the next work.
 - A Writer's stats are one JSON row with a `version`; every change is a read, a core change, and a write that lands only if the version held.
 - `npm run db:seed:local` gives the local database one hidden achievement, "Test secret", for UC-72; the real ones live only in the `hidden_achievements` table.
 - A walk-through earns Typed words only at a person's pace: keys a tenth of a second apart, and different words.
-- A new page path needs its title in `src/api/pages.ts`.
+- A new page path goes in `src/core/site/pages.ts`; the type check then asks for its title and its screen.
 - `notices/seen` takes at most 90 ids.
 - `compatibility_date` cannot pass what the pinned `@cloudflare/vitest-plugin` runtime supports, or `npm test` fails to start.
 - After a change to `wrangler.jsonc` or a wrangler upgrade, run `npm run types` and commit `worker-configuration.d.ts`; `npm run typecheck` fails on a stale one.

@@ -4,7 +4,9 @@ import { betterAuth } from "better-auth";
 import { drizzleAdapter } from "better-auth/adapters/drizzle";
 import { drizzle } from "drizzle-orm/d1";
 
+import { PASSWORD_MINIMUM_LENGTH, STARTING_PLAN } from "../../core/accounts/index";
 import * as schema from "../../db/schema";
+import { CLIENT_ADDRESS_HEADER } from "../guards/client-address";
 import { isLocalHost } from "../hosts";
 import { googleKeysFor, guardGoogleLink } from "./google";
 import { sendMail } from "./mail";
@@ -45,6 +47,7 @@ export function createAuth(
     }),
     emailAndPassword: {
       enabled: true,
+      minPasswordLength: PASSWORD_MINIMUM_LENGTH,
       // Only a verified Writer gets a session.
       requireEmailVerification: true,
       // No session at sign-up keeps duplicate sign-ups indistinguishable.
@@ -70,7 +73,7 @@ export function createAuth(
     },
     user: {
       additionalFields: {
-        plan: { type: "string", input: false, required: false, defaultValue: "free" },
+        plan: { type: "string", input: false, required: false, defaultValue: STARTING_PLAN },
         stripeCustomerId: { type: "string", input: false, required: false },
         stripeSubscriptionId: { type: "string", input: false, required: false },
         subscriptionStatus: { type: "string", input: false, required: false },
@@ -85,7 +88,7 @@ export function createAuth(
     advanced: {
       useSecureCookies: true,
       defaultCookieAttributes: { httpOnly: true, secure: true, sameSite: "lax" },
-      ipAddress: { ipAddressHeaders: ["cf-connecting-ip"] },
+      ipAddress: { ipAddressHeaders: [CLIENT_ADDRESS_HEADER] },
       backgroundTasks: { handler: waitUntil },
     },
   });

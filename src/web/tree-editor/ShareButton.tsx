@@ -5,14 +5,14 @@ import {
   mayAddShareLink,
   mayShare,
   shareLinksUsedFor,
-  type MeResponse,
 } from "../../core/accounts/index";
 import { TREE_KIND_NAMES, hasChangedSincePublished, type ShareLink, type Tree } from "../../core/trees/index";
-import { useAccount, useShareLinks, type Account, type ShareLinks } from "../api-client/index";
+import { useShareLinks, type ShareLinks } from "../api-client/index";
 import { useNotices } from "../frame/index";
 
-import { Dialog, type ShareDialogProps } from "./share-dialog-parts";
+import { CloseButton, Dialog, SHARED_VERBS, type ShareDialogProps } from "./share-dialog-parts";
 import { PublishDialog, PublishedDialog } from "./StoryShareDialogs";
+import type { PenNameAndPlan } from "./use-tree-editor";
 import { ShareTemplateDialog, SharedTemplateDialog } from "./TemplateShareDialogs";
 
 // The sidebar button names what its dialog will do or show.
@@ -20,10 +20,8 @@ function labelFor(tree: Tree, link: ShareLink | undefined): string {
   if (link === undefined) {
     return tree.kind === "story" ? "Publish" : "Share";
   }
-  if (link.kind === "template") {
-    return "Shared";
-  }
-  return hasChangedSincePublished(link) ? "Published, changed" : "Published";
+  const verb = SHARED_VERBS[link.kind];
+  return link.kind === "story" && hasChangedSincePublished(link) ? `${verb}, changed` : verb;
 }
 
 const AccountLink = () => (
@@ -32,19 +30,13 @@ const AccountLink = () => (
   </a>
 );
 
-const CancelButton = ({ onClose }: { readonly onClose: () => void }) => (
-  <button className="button-plain" type="button" autoFocus onClick={onClose}>
-    Cancel
-  </button>
-);
-
 // Shown before a Writer has chosen a Pen name.
 const PenNameDialog = ({ onClose }: { readonly onClose: () => void }) => (
   <Dialog title="Choose a Pen name first" onClose={onClose}>
     <p>Anyone with the link sees your Pen name under the title. They never see your email.</p>
     <div className="display-flex gap-medium">
       <AccountLink />
-      <CancelButton onClose={onClose} />
+      <CloseButton label="Cancel" isFocused onClose={onClose} />
     </div>
   </Dialog>
 );
@@ -70,7 +62,7 @@ const CapDialog = ({ links, onClose }: CapDialogProps) => (
       <a className="button" href="/pricing">
         Upgrade
       </a>
-      <CancelButton onClose={onClose} />
+      <CloseButton label="Cancel" isFocused onClose={onClose} />
     </div>
   </Dialog>
 );
@@ -79,15 +71,13 @@ const CapDialog = ({ links, onClose }: CapDialogProps) => (
 type Facts =
   | Readonly<{ status: "loading" }>
   | Readonly<{ status: "failed" }>
-  | Readonly<{ status: "ready"; meResponse: MeResponse; links: readonly ShareLink[] }>;
+  | Readonly<{ status: "ready"; writer: PenNameAndPlan; links: readonly ShareLink[] }>;
 
-function factsFrom(account: Account, shareLinks: ShareLinks): Facts {
-  const hasFailed = account.status === "failed" || shareLinks.status === "failed";
-  if (hasFailed) {
+function factsFrom(writer: PenNameAndPlan, shareLinks: ShareLinks): Facts {
+  if (shareLinks.status === "failed") {
     return { status: "failed" };
   }
-  const isReady = account.status === "ready" && shareLinks.status === "ready";
-  return isReady ? { status: "ready", meResponse: account.meResponse, links: shareLinks.links } : { status: "loading" };
+  return shareLinks.status === "ready" ? { status: "ready", writer, links: shareLinks.links } : { status: "loading" };
 }
 
 interface OpenDialogProps {
@@ -106,12 +96,12 @@ const OpenDialog = ({ tree, facts, onChanged, onClose }: OpenDialogProps) => {
     return (
       <Dialog title="Couldn't load sharing" onClose={onClose}>
         <p role="alert">Reload the page and try again.</p>
-        <CancelButton onClose={onClose} />
+        <CloseButton label="Cancel" isFocused onClose={onClose} />
       </Dialog>
     );
   }
   const { links } = facts;
-  const { penName, plan } = facts.meResponse;
+  const { penName, plan } = facts.writer;
   const link = links.find((candidate) => candidate.treeId === tree.id);
   if (!mayShare(penName)) {
     return <PenNameDialog onClose={onClose} />;
@@ -133,6 +123,7 @@ const OpenDialog = ({ tree, facts, onChanged, onClose }: OpenDialogProps) => {
 
 interface ShareButtonProps {
   readonly tree: Tree;
+  readonly writer: PenNameAndPlan;
   /** True while an Edit is on its way to the server. */
   readonly isSaving: boolean;
   /** Called after the Share link changes. */
@@ -140,8 +131,7 @@ interface ShareButtonProps {
 }
 
 /** Publish for a Story, Share for a Template, and their dialogs. */
-export const ShareButton = ({ tree, isSaving, onShareChanged }: ShareButtonProps) => {
-  const { account } = useAccount();
+export const ShareButton = ({ tree, writer, isSaving, onShareChanged }: ShareButtonProps) => {
   const { shareLinks, reload } = useShareLinks();
   const { refresh } = useNotices();
   // Publishing and sharing may earn achievements and badges.
@@ -160,7 +150,7 @@ export const ShareButton = ({ tree, isSaving, onShareChanged }: ShareButtonProps
     wasSaving.current = isSaving;
   }, [isSaving, reload]);
 
-  const facts = factsFrom(account, shareLinks);
+  const facts = factsFrom(writer, shareLinks);
   const link = facts.status === "ready" ? facts.links.find((candidate) => candidate.treeId === tree.id) : undefined;
 
   return (

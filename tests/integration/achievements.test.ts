@@ -1,6 +1,7 @@
 import { env as environment } from "cloudflare:workers";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
+import { DELETION_CONFIRMATION_PHRASE } from "../../src/core/accounts/index";
 import type { AchievementsPage } from "../../src/core/achievements/index";
 import type { Edit } from "../../src/core/trees/index";
 import {
@@ -10,15 +11,15 @@ import {
   marksOf,
   noticesOf,
   pageOf,
-  penNamed,
   publishedStory,
   saveWithBeat,
-  share,
   storyWithLeaf,
   type Credited,
   type Written,
 } from "./achievement-requests";
-import { send, testWriter, type TestWriter } from "./billing-requests";
+import { send } from "./auth-requests";
+import { testWriter, type TestWriter } from "./billing-requests";
+import { penNamed, share } from "./share-requests";
 import { makeTree, sendEdit } from "./tree-requests";
 
 const SECOND = 1000;
@@ -247,7 +248,7 @@ describe("Achievements", () => {
     };
     expect(await recordCount()).toBeGreaterThanOrEqual(4);
 
-    expect((await send("DELETE", "/api/me", leaver.cookie, { confirmation: "delete my account" })).status).toBe(204);
+    expect((await send("DELETE", "/api/me", leaver.cookie, { confirmation: DELETION_CONFIRMATION_PHRASE })).status).toBe(204);
 
     expect(await recordCount()).toBe(0);
     expect((await marksOf("GET", link.token, "")).likeCount).toBe(0);

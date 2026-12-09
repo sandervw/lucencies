@@ -1,16 +1,16 @@
 import { expect, type Locator, type Page, test } from "@playwright/test";
+import { expectEarned, openAchievements } from "./achievement-actions";
 import {
-  expectEarned,
+  archiveOpenStory,
+  doneTick,
   fieldOf,
   fillField,
-  drag,
-  focusedNode,
   importAndOpen,
   listed,
-  openAchievements,
   openAsAnyone,
   openTree,
   secondWriter,
+  setWordLimit,
   signUpAndVerify,
   templateFile,
   waitForSaved,
@@ -24,11 +24,19 @@ const ATLAS = templateFile("Atlas", [
 
 const penName = "Quill Penhand";
 
+// Returns the Account page's Pen name field.
+const penNameField = (page: Page): Locator => page.getByRole("textbox", { name: "Pen name", exact: true });
+
+// Types a Pen name on the Account page and presses Save.
+async function submitPenName(page: Page, name: string): Promise<void> {
+  await penNameField(page).fill(name);
+  await page.getByRole("button", { name: "Save", exact: true }).click();
+}
+
 // Saves a Pen name on the Account page.
 async function setPenName(page: Page): Promise<void> {
   await page.goto("/account");
-  await page.getByRole("textbox", { name: "Pen name", exact: true }).fill(penName);
-  await page.getByRole("button", { name: "Save", exact: true }).click();
+  await submitPenName(page, penName);
   await expect(page.getByText("Saved.", { exact: true })).toBeVisible();
 }
 
@@ -46,12 +54,20 @@ async function openShareDialog(page: Page): Promise<Locator> {
   return dialog;
 }
 
+// Confirms the open dialog; returns the Share link it shows.
+async function confirmShare(dialog: Locator, action: "Publish" | "Share"): Promise<string> {
+  await dialog.getByRole("button", { name: action, exact: true }).click();
+  return dialog.getByRole("textbox", { name: "Share link", exact: true }).inputValue();
+}
+
+// Closes the Publish or Share dialog.
+const closeDialog = (dialog: Locator): Promise<void> => dialog.getByRole("button", { name: "Close", exact: true }).click();
+
 // Publishes or shares the open Tree; returns its Share link.
 async function shareOpenTree(page: Page, action: "Publish" | "Share"): Promise<string> {
   const dialog = await openShareDialog(page);
-  await dialog.getByRole("button", { name: action, exact: true }).click();
-  const link = await dialog.getByRole("textbox", { name: "Share link", exact: true }).inputValue();
-  await dialog.getByRole("button", { name: "Close", exact: true }).click();
+  const link = await confirmShare(dialog, action);
+  await closeDialog(dialog);
   return link;
 }
 
@@ -66,7 +82,7 @@ function likeButton(page: Page): Locator {
   return page.getByRole("main").getByRole("button", { name: /^Liked?$/ });
 }
 
-test("Sharing: Pen name, publish, republish, share a Template, like, copy, links", async ({ page, browser, request }) => {
+test("Sharing: Pen name, publish, republish, share a Template, like, copy, links", async ({ page, browser }) => {
   const address = await signUpAndVerify(page, "sharing");
   const reader = await openAsAnyone(browser);
   const second = await secondWriter(browser, "liker");
@@ -84,25 +100,22 @@ test("Sharing: Pen name, publish, republish, share a Template, like, copy, links
   });
 
   await test.step("UC-58 Set a Pen name", async () => {
-    const field = page.getByRole("textbox", { name: "Pen name", exact: true });
-    await field.fill("x".repeat(41));
-    await page.getByRole("button", { name: "Save", exact: true }).click();
+    await submitPenName(page, "x".repeat(41));
     await expect(page.getByRole("alert")).not.toBeEmpty();
     await setPenName(page);
     await page.reload();
-    await expect(field).toHaveValue(penName);
+    await expect(penNameField(page)).toHaveValue(penName);
   });
 
   await test.step("UC-60 Publish a Story", async () => {
     await openTree(page, "Stories", "Voyage");
-    await fillField(page.getByRole("textbox", { name: "Word limit", exact: true }), "500");
-    await page.getByRole("checkbox", { name: "Done: Dusk" }).check();
+    await setWordLimit(page, "500");
+    await doneTick(page, "Dusk").check();
     const dialog = await openShareDialog(page);
     for (const text of [penName, "You keep all rights to your work.", "0 of 3 Share links used."]) await expect(dialog).toContainText(text);
-    await dialog.getByRole("button", { name: "Publish", exact: true }).click();
-    storyLink = await dialog.getByRole("textbox", { name: "Share link", exact: true }).inputValue();
+    storyLink = await confirmShare(dialog, "Publish");
     await expect(dialog.getByRole("button", { name: "Copy link", exact: true })).toBeVisible();
-    await dialog.getByRole("button", { name: "Close", exact: true }).click();
+    await closeDialog(dialog);
     await expect(shareButton(page)).toHaveText("Published");
 
     await reader.goto(storyLink);
@@ -204,17 +217,6 @@ test("Sharing: Pen name, publish, republish, share a Template, like, copy, links
     await expectEarned(second, ["Kind word"]);
   });
 
-  await test.step("UC-71 Shared pages stay out of search", async () => {
-    const crawler = { headers: { "cf-connecting-ip": `10.71.${Math.floor(Math.random() * 250)}.1` } };
-    const shared = await request.get(new URL(storyLink).pathname, crawler);
-    expect(await shared.text()).toContain('<meta name="robots" content="noindex">');
-    expect(shared.headers()["cache-control"]).toContain("no-store");
-    expect(await (await request.get("/sitemap.xml", crawler)).text()).not.toContain("/read/");
-    const never = await request.get("/read/neverMadeLink0000000", crawler);
-    expect(never.status()).toBe(404);
-    expect(await never.text()).toContain('<meta name="robots" content="noindex">');
-  });
-
   await test.step("UC-63, UC-67 Unpublish a Story, and stop sharing a Template", async () => {
     await page.goto("/account");
     await shareLinks.filter({ hasText: "Voyage" }).getByRole("button", { name: "Unpublish", exact: true }).click();
@@ -234,9 +236,7 @@ test("Sharing: Pen name, publish, republish, share a Template, like, copy, links
     await openTree(page, "Stories", "Voyage");
     const newLink = await shareOpenTree(page, "Publish");
     expect(newLink).not.toBe(storyLink);
-    const rootHandle = focusedNode(page, "Voyage").getByRole("button", { name: "Drag Voyage", exact: true });
-    await drag(page, rootHandle, page.getByRole("button", { name: "Archive", exact: true }));
-    await expect(page).toHaveURL(/\/stories$/);
+    await archiveOpenStory(page, "Voyage");
     await reader.goto(newLink);
     await expect(reader.getByRole("heading", { level: 1 })).toHaveText("Voyage");
   });

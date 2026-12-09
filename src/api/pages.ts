@@ -1,5 +1,7 @@
 // The web app's pages, and what search engines learn about each.
 
+import { pagePathAt, treePageAt, withoutTrailingSlash, type PagePath, type TreeListPath } from "../core/site/index";
+
 const SITE = "Lucencies";
 const SITE_DESCRIPTION = "Write fiction inside a structure, each leaf under a hard word limit.";
 
@@ -9,7 +11,7 @@ const listedPage = (title: string, description: string): Page => ({ title, descr
 const unlistedPage = (title: string): Page => ({ title: `${title} · ${SITE}`, description: SITE_DESCRIPTION, listed: false });
 
 // Listed pages go in the sitemap; others ask not to be indexed.
-const PAGES: Readonly<Record<string, Page>> = {
+const PAGES: Readonly<Record<PagePath, Page>> = {
   "/": listedPage(SITE, SITE_DESCRIPTION),
   "/pricing": listedPage(`Pricing · ${SITE}`, "Write for free. Pay only when you store more words."),
   "/terms": listedPage(`Terms · ${SITE}`, "The terms for using Lucencies."),
@@ -27,18 +29,20 @@ const PAGES: Readonly<Record<string, Page>> = {
   "/templates": unlistedPage("Templates"),
 };
 
-const STORY_PAGE = unlistedPage("Story");
-const TEMPLATE_PAGE = unlistedPage("Template");
+const TREE_PAGES: Readonly<Record<TreeListPath, Page>> = {
+  "/stories": unlistedPage("Story"),
+  "/templates": unlistedPage("Template"),
+};
 const NOT_FOUND_PAGE = unlistedPage("Page not found");
 const SHARED_PAGE = unlistedPage("Shared page");
 const ENDED_SHARED_PAGE = unlistedPage("This link is no longer shared");
 
 // The page at a path, which has no trailing slash.
 function pageAt(path: string): Page | undefined {
-  const tree = /^\/(stories|templates)\/[^/]+$/.exec(path)?.[1];
-  if (tree === "stories") return STORY_PAGE;
-  if (tree === "templates") return TEMPLATE_PAGE;
-  return Object.hasOwn(PAGES, path) ? PAGES[path] : undefined;
+  const tree = treePageAt(path);
+  if (tree !== undefined) return TREE_PAGES[tree.list];
+  const fixed = pagePathAt(path);
+  return fixed === undefined ? undefined : PAGES[fixed];
 }
 
 // Head tags naming the page's address, or asking not to be indexed.
@@ -74,7 +78,7 @@ function describe(shell: Response, page: Page, address: URL, status: number): Re
 export async function servePage(assets: Fetcher, request: Request): Promise<Response> {
   const url = new URL(request.url);
   // Joined, never resolved: a path like "//other.host" stays a path.
-  const address = new URL(`${url.origin}${url.pathname.replace(/(.)\/$/, "$1")}`);
+  const address = new URL(`${url.origin}${withoutTrailingSlash(url.pathname)}`);
   const page = pageAt(address.pathname);
   const shell = () => assets.fetch(new URL("/", url));
   if (page !== undefined) return describe(await shell(), page, address, 200);
@@ -83,15 +87,13 @@ export async function servePage(assets: Fetcher, request: Request): Promise<Resp
   return describe(await shell(), NOT_FOUND_PAGE, address, 404);
 }
 
-/** A Share link's page, or 404 for a dead link; never cached. */
+/** A Share link's page, or 404 for a dead link. */
 export async function serveSharedPage(assets: Fetcher, request: Request, link: "live" | "dead"): Promise<Response> {
   const url = new URL(request.url);
   const shell = await assets.fetch(new URL("/", url));
   const isLive = link === "live";
   const page = isLive ? SHARED_PAGE : ENDED_SHARED_PAGE;
-  const response = describe(shell, page, new URL(`${url.origin}${url.pathname}`), isLive ? 200 : 404);
-  response.headers.set("Cache-Control", "no-store");
-  return response;
+  return describe(shell, page, new URL(`${url.origin}${url.pathname}`), isLive ? 200 : 404);
 }
 
 /** The sitemap: every listed page's address. */

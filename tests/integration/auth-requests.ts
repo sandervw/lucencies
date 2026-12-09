@@ -1,6 +1,8 @@
-// Requests a browser would send to the auth routes, for integration tests.
+// Requests a browser would send, signed in or out, for integration tests.
 
 import { exports } from "cloudflare:workers";
+
+import { BOT_CHECK_HEADER } from "../../src/core/accounts/index";
 
 /** The origin every test request names. */
 export const ORIGIN = "http://localhost";
@@ -29,7 +31,7 @@ export function postAuth(path: string, body: object, clientIp: string): Promise<
         "content-type": "application/json",
         origin: ORIGIN,
         "cf-connecting-ip": clientIp,
-        "x-turnstile-token": TURNSTILE_TEST_TOKEN,
+        [BOT_CHECK_HEADER]: TURNSTILE_TEST_TOKEN,
       },
       body: JSON.stringify(body),
     }),
@@ -81,9 +83,24 @@ export async function verifiedWriter(label: string): Promise<Readonly<{ email: s
   return { email, cookie: sessionCookieFrom(response) };
 }
 
+/** What a signed-in request carries besides its cookie. */
+export type Sent = Readonly<{ body?: object; headers?: Readonly<Record<string, string>> }>;
+
+/** Call the API as the cookie's Writer, with extra headers. */
+export function sendWith(method: string, path: string, cookie: string, sent: Sent): Promise<Response> {
+  const headers = { "content-type": "application/json", origin: ORIGIN, cookie, ...sent.headers };
+  const body = sent.body === undefined ? undefined : JSON.stringify(sent.body);
+  return exports.default.fetch(new Request(`${ORIGIN}${path}`, { method, headers, body }));
+}
+
+/** Call the API as the cookie's Writer. */
+export function send(method: string, path: string, cookie: string, body?: object): Promise<Response> {
+  return sendWith(method, path, cookie, { body });
+}
+
 /** The signed-in email a cookie proves, or undefined. */
 export async function sessionEmail(cookie: string): Promise<string | undefined> {
-  const response = await exports.default.fetch(new Request(`${ORIGIN}/api/auth/get-session`, { headers: { cookie } }));
+  const response = await send("GET", "/api/auth/get-session", cookie);
   const body = (await response.json()) as { user: { email: string } } | null;
   return body?.user.email;
 }

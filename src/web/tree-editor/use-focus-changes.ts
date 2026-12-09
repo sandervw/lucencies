@@ -2,9 +2,9 @@
 
 import { useState } from "react";
 
-import { deleteTree, describeProblem, listPathOf, sendEdit } from "../api-client/index";
+import { listPathOf } from "../api-client/index";
 import { archiveMoveOf, type ArchiveMove, type Place, type Tree } from "../../core/trees/index";
-import { ARCHIVE_FAILURE, ARCHIVE_ID, BIN_ID, CREATE_ID, deleteFailureOf, shelvedOf, type Land } from "../frame/index";
+import { ARCHIVE_ID, BIN_ID, CREATE_ID, nextId, requestArchiveMove, requestDelete, shelvedOf, type Land } from "../frame/index";
 
 import { showNode } from "./focus";
 import { moveForDrop, positionForDrop } from "./moves";
@@ -36,30 +36,27 @@ export const useFocusChanges = ({ tree, focus, editor }: Wanted): FocusChanges =
   const { edit } = editor;
 
   // The Writer leaves for the list once the request has answered.
-  const leaveAfter = async (request: () => Promise<void>, failure: string) => {
+  const leaveAfter = async (request: () => Promise<string | undefined>) => {
     await editor.settle();
-    try {
-      await request();
+    const failure = await request();
+    if (failure === undefined) {
       window.location.assign(listPathOf(tree.kind));
-    } catch (error) {
-      setProblem(describeProblem(error, failure));
+      return;
     }
+    setProblem(failure);
   };
 
   const moveBetweenLists = (cardId: string) => {
     const move = archiveMoveFor(tree, cardId);
     if (move === undefined) return;
-    const send = async () => {
-      await sendEdit(tree.id, { type: move });
-    };
-    void leaveAfter(send, ARCHIVE_FAILURE);
+    void leaveAfter(() => requestArchiveMove(tree.id, move));
   };
 
   const deleteFocus = () => {
     setAskingDelete(false);
     const { parent } = focus;
     if (parent === undefined) {
-      void leaveAfter(() => deleteTree(tree.id), deleteFailureOf(tree.kind));
+      void leaveAfter(() => requestDelete(tree));
       return;
     }
     showNode(parent.id);
@@ -68,7 +65,7 @@ export const useFocusChanges = ({ tree, focus, editor }: Wanted): FocusChanges =
 
   // The create card's Node: added, then named.
   const addCreated = (position: number, createdName: string) => {
-    const nodeId = crypto.randomUUID();
+    const nodeId = nextId();
     if (!edit({ type: "add", parentId: focus.node.id, nodeId, position })) return;
     edit({ type: "rename", nodeId, name: createdName });
   };

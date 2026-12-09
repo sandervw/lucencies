@@ -3,17 +3,15 @@
 import { useRef } from "react";
 import type { ChangeEvent } from "react";
 
-import { TREE_KIND_NAMES, readStoryFile, readTemplateFile, type TreeKind } from "../../core/trees/index";
+import { TREE_KIND_NAMES, readStoryFile, readTemplateFile } from "../../core/trees/index";
+
+import { nextId } from "../frame/index";
 
 import type { TreeList } from "./use-tree-list";
 
-interface ToolProps {
-  readonly kind: TreeKind;
-  readonly list: TreeList;
-}
-
 /** Pick a Story file or Template file and import it. */
-export const ImportButton = ({ kind, list }: ToolProps) => {
+export const ImportButton = ({ list }: { readonly list: TreeList }) => {
+  const { kind } = list.contents;
   const picker = useRef<HTMLInputElement>(null);
   const importFile = async (event: ChangeEvent<HTMLInputElement>) => {
     const input = event.currentTarget;
@@ -22,7 +20,6 @@ export const ImportButton = ({ kind, list }: ToolProps) => {
     const text = await file.text();
     // The same file may be picked again after a refusal.
     input.value = "";
-    const nextId = () => crypto.randomUUID();
     // Core reads the file here first, to refuse a bad one early.
     const read = kind === "story" ? readStoryFile({ fileName: file.name, text }, nextId) : readTemplateFile(text, nextId);
     if (!read.ok) {

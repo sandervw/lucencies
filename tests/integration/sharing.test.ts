@@ -1,30 +1,18 @@
 import { env as environment, exports } from "cloudflare:workers";
 import { describe, expect, it } from "vitest";
 
-import { SHARE_LINK_CAP_REFUSAL, STORAGE_CEILING_BYTES } from "../../src/core/accounts/index";
-import type { ShareLink, Headings, Tree } from "../../src/core/trees/index";
-import { ORIGIN, freshIp } from "./auth-requests";
-import { freshId, makePaid, send, testWriter, type TestWriter } from "./billing-requests";
+import { DELETION_CONFIRMATION_PHRASE, SHARE_LINK_CAP_REFUSAL, STORAGE_CEILING_BYTES } from "../../src/core/accounts/index";
+import type { Tree } from "../../src/core/trees/index";
+import { ORIGIN, freshIp, send } from "./auth-requests";
+import { freshId, makePaid, testWriter, type TestWriter } from "./billing-requests";
+import { penNamed, requestShare, share } from "./share-requests";
 import { addNode, makeTree, sendEdit } from "./tree-requests";
 
 type Written = Readonly<{ story: Tree; leafId: string; branchId: string }>;
 
-const HEADINGS_ON: Headings = { showHeadings: true };
-
-const share = (writer: TestWriter, treeId: string, headings: Headings = HEADINGS_ON) =>
-  send("PUT", `/api/share-links/${treeId}`, writer.cookie, headings);
-
-const choosePenName = (writer: TestWriter) => send("PATCH", "/api/me", writer.cookie, { penName: " Quill " });
-
 // Each read comes from a new address, under the read limit.
 const read = (path: string) =>
   exports.default.fetch(new Request(`${ORIGIN}${path}`, { headers: { "cf-connecting-ip": freshIp() } }));
-
-async function sharer(label: string): Promise<TestWriter> {
-  const writer = await testWriter(label);
-  expect((await choosePenName(writer)).status).toBe(204);
-  return writer;
-}
 
 // A Story with one Part: a noted Branch over one Leaf.
 async function writtenStory(writer: TestWriter): Promise<Written> {
@@ -35,12 +23,6 @@ async function writtenStory(writer: TestWriter): Promise<Written> {
   await sendEdit(writer.cookie, story.id, { type: "setText", nodeId: leafId, text: "first draft words" });
   await sendEdit(writer.cookie, story.id, { type: "setDone", nodeId: leafId, done: true });
   return { story, leafId, branchId };
-}
-
-async function published(writer: TestWriter, treeId: string, headings: Headings = HEADINGS_ON): Promise<ShareLink> {
-  const response = await share(writer, treeId, headings);
-  expect(response.status).toBe(200);
-  return response.json();
 }
 
 const APP_SHELL = "<html><head><title></title></head><body><div id=\"root\"></div></body></html>";
@@ -58,19 +40,19 @@ describe("Share links", () => {
     const writer = await testWriter("no-pen-name");
     const { story } = await writtenStory(writer);
 
-    const response = await share(writer, story.id);
+    const response = await requestShare(writer, story.id);
 
     expect(response.status).toBe(409);
     expect(await response.json()).toMatchObject({ error: { code: "pen_name_needed" } });
   });
 
   it("keeps another Writer from publishing, changing, ending, or listing a link", async () => {
-    const owner = await sharer("link-owner");
-    const stranger = await sharer("link-stranger");
+    const owner = await penNamed("link-owner");
+    const stranger = await penNamed("link-stranger");
     const { story } = await writtenStory(owner);
-    await published(owner, story.id);
+    await share(owner, story.id);
 
-    expect((await share(stranger, story.id)).status).toBe(404);
+    expect((await requestShare(stranger, story.id)).status).toBe(404);
     expect((await send("PATCH", `/api/share-links/${story.id}`, stranger.cookie, { showHeadings: false })).status).toBe(404);
     expect((await send("DELETE", `/api/share-links/${story.id}`, stranger.cookie)).status).toBe(404);
     expect(await (await send("GET", "/api/share-links", stranger.cookie)).json()).toEqual({ shareLinks: [] });
@@ -79,13 +61,13 @@ describe("Share links", () => {
   });
 
   it("shows the Story as published until it is republished under the same token", async () => {
-    const writer = await sharer("republish");
+    const writer = await penNamed("republish");
     const { story, leafId } = await writtenStory(writer);
-    const link = await published(writer, story.id);
+    const link = await share(writer, story.id);
 
     await sendEdit(writer.cookie, story.id, { type: "setText", nodeId: leafId, text: "second draft words" });
     const before = await (await read(`/api/read/${link.token}/parts/0`)).json();
-    const again = await published(writer, story.id);
+    const again = await share(writer, story.id);
     const after = await (await read(`/api/read/${link.token}/parts/0`)).json();
 
     expect(JSON.stringify(before)).toContain("first draft words");
@@ -94,10 +76,10 @@ describe("Share links", () => {
   });
 
   it("leaves Node names, notes, limits, Done, IDs, and email out of read answers", async () => {
-    const writer = await sharer("hidden");
+    const writer = await penNamed("hidden");
     const { story, leafId, branchId } = await writtenStory(writer);
     await sendEdit(writer.cookie, story.id, { type: "setWordLimit", wordLimit: 500 });
-    const link = await published(writer, story.id, { showHeadings: false });
+    const link = await share(writer, story.id, { showHeadings: false });
 
     const pageResponse = await read(`/api/read/${link.token}`);
     const answers = [await pageResponse.text(), await (await read(`/api/read/${link.token}/parts/0`)).text()];
@@ -112,13 +94,14 @@ describe("Share links", () => {
     }
   });
 
-  it("answers 404 for a made-up or ended token, on the API and the page (UC-63)", async () => {
+  it("keeps a link's page out of search, and answers 404 for a made-up or ended token (UC-63, UC-71)", async () => {
     stubAssets();
-    const writer = await sharer("ended");
+    const writer = await penNamed("ended");
     const { story } = await writtenStory(writer);
-    const link = await published(writer, story.id);
+    const link = await share(writer, story.id);
     const live = await read(`/read/${link.token}`);
     expect(live.status).toBe(200);
+    expect(live.headers.get("Cache-Control")).toBe("no-store");
     expect(await live.text()).toMatch(/Shared page.*noindex/s);
     await send("DELETE", `/api/share-links/${story.id}`, writer.cookie);
 
@@ -127,13 +110,13 @@ describe("Share links", () => {
       const page = await read(`/read/${token}`);
       expect([api.status, page.status]).toEqual([404, 404]);
       expect([api.headers.get("Cache-Control"), page.headers.get("Cache-Control")]).toEqual(["no-store", "no-store"]);
-      expect(await page.text()).toContain("This link is no longer shared");
+      expect(await page.text()).toMatch(/This link is no longer shared.*noindex/s);
     }
   });
 
   it("refuses the free Plan's fourth link but not a republish or a paid Writer's (UC-68)", async () => {
-    const free = await sharer("cap-free");
-    const paid = await sharer("cap-paid");
+    const free = await penNamed("cap-free");
+    const paid = await penNamed("cap-paid");
     await makePaid(paid, freshId("sub"));
     const freeTemplates = [];
     const paidTemplates = [];
@@ -143,18 +126,18 @@ describe("Share links", () => {
     }
 
     const freeAnswers = [];
-    for (const tree of freeTemplates) freeAnswers.push(await share(free, tree.id));
-    for (const tree of paidTemplates) expect((await share(paid, tree.id)).status).toBe(200);
+    for (const tree of freeTemplates) freeAnswers.push(await requestShare(free, tree.id));
+    for (const tree of paidTemplates) expect((await requestShare(paid, tree.id)).status).toBe(200);
 
     expect(freeAnswers.map((response) => response.status)).toEqual([200, 200, 200, 409]);
     expect(await freeAnswers[3]?.json()).toEqual({ error: { code: "share_link_cap", message: SHARE_LINK_CAP_REFUSAL } });
-    expect((await share(free, freeTemplates[0]?.id ?? "")).status).toBe(200);
+    expect((await requestShare(free, freeTemplates[0]?.id ?? "")).status).toBe(200);
   });
 
   it("counts a published Story's bytes toward the Storage ceiling", async () => {
-    const writer = await sharer("published-bytes");
+    const writer = await penNamed("published-bytes");
     const { story, leafId } = await writtenStory(writer);
-    await published(writer, story.id);
+    await share(writer, story.id);
     const filler = await template(writer, "Filler");
     const stored = await environment.DATABASE.prepare(
       `select (select text_bytes from share_links where tree_id = ?1) as link,
@@ -173,15 +156,15 @@ describe("Share links", () => {
   });
 
   it("ends the link when the Tree or the account is deleted (UC-70)", async () => {
-    const writer = await sharer("deleted");
+    const writer = await penNamed("deleted");
     const { story } = await writtenStory(writer);
     const kept = await template(writer, "Kept");
-    const storyLink = await published(writer, story.id);
-    const templateLink = await published(writer, kept.id);
+    const storyLink = await share(writer, story.id);
+    const templateLink = await share(writer, kept.id);
 
     await send("DELETE", `/api/trees/${story.id}`, writer.cookie);
     const afterTree = await read(`/api/read/${storyLink.token}`);
-    await send("DELETE", "/api/me", writer.cookie, { confirmation: "delete my account" });
+    await send("DELETE", "/api/me", writer.cookie, { confirmation: DELETION_CONFIRMATION_PHRASE });
     const afterAccount = await read(`/api/read/${templateLink.token}`);
 
     expect([afterTree.status, afterAccount.status]).toEqual([404, 404]);
@@ -194,13 +177,13 @@ describe("Share links", () => {
   });
 
   it("copies a shared Template into the caller's Templates with new IDs (UC-66)", async () => {
-    const owner = await sharer("copy-owner");
+    const owner = await penNamed("copy-owner");
     const reader = await testWriter("copy-reader");
     const shared = await template(owner, "Heist");
     const beat = await addNode(owner.cookie, shared.id, shared.root.id, "Crew");
-    const link = await published(owner, shared.id);
+    const link = await share(owner, shared.id);
     const { story } = await writtenStory(owner);
-    const storyLink = await published(owner, story.id);
+    const storyLink = await share(owner, story.id);
 
     const response = await send("POST", `/api/read/${link.token}/copies`, reader.cookie);
     const copy = (await response.json()) as Tree;

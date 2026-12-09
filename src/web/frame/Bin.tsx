@@ -1,19 +1,17 @@
 import { useDroppable } from "@dnd-kit/core";
 
-import type { ArchiveMove } from "../../core/trees/index";
-
 import { ARCHIVE_ID, ARCHIVE_LABELS, BIN_ID, useCarry } from "./Carry";
 import { Icon } from "./icons";
 import "./Bin.css";
 
 /** The bin; it shows only while something deletable is carried. */
-export const Bin = ({ isShown }: { readonly isShown: boolean }) => {
+export const Bin = () => {
   const drop = useDroppable({ id: BIN_ID });
   const carrying = useCarry();
   return (
     <button
       ref={drop.setNodeRef}
-      className={isShown ? "trash-zone container" : "display-none"}
+      className={carrying.isBinnable ? "trash-zone container" : "display-none"}
       type="button"
       aria-label="Bin"
       onClick={() => carrying.place(BIN_ID)}
@@ -24,9 +22,10 @@ export const Bin = ({ isShown }: { readonly isShown: boolean }) => {
 };
 
 /** The archive area; it shows only while a Story is carried. */
-export const ArchiveArea = ({ move }: { readonly move: ArchiveMove | undefined }) => {
+export const ArchiveArea = () => {
   const drop = useDroppable({ id: ARCHIVE_ID });
   const carrying = useCarry();
+  const move = carrying.archiveMove;
   return (
     <button
       ref={drop.setNodeRef}

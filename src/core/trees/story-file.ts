@@ -18,11 +18,12 @@ import {
   NODE_CAP,
   TEXT_BYTE_CAPS,
   UNTITLED,
+  isChildless,
+  madeNode,
   treeAround,
   type Node,
   type Tree,
 } from "./tree";
-import { countWords } from "./words";
 
 const LINE_BREAK = /\r?\n/;
 const HEADING = /^(#{1,6})(?:[ \t]+(.*))?$/;
@@ -44,7 +45,7 @@ export function storyFileWithHeadings(story: Tree): string {
 /** A Story file as text only: every Leaf's text, in order. */
 export function storyFileTextOnly(story: Tree): string {
   const textsUnder = (node: Node): string[] =>
-    node.children.length === 0 ? [node.text.trim()] : node.children.flatMap(textsUnder);
+    isChildless(node) ? [node.text.trim()] : node.children.flatMap(textsUnder);
   const texts = story.root.children.flatMap(textsUnder).filter((text) => text !== "");
   return `${texts.join("\n\n")}\n`;
 }
@@ -141,15 +142,14 @@ export function readStoryFile(file: Readonly<{ fileName: string; text: string }>
   if (refusal !== undefined) {
     return refuse(refusal);
   }
-  const nodeFrom = (section: Section, index: number): Node => ({
-    id: nextId(),
-    name: section.name,
-    text: textOf(section),
-    wordWeight: DEFAULT_WORD_WEIGHT,
-    wordCount: countWords(textOf(section)),
-    done: false,
-    children: sections.flatMap((child, childIndex) => (parents[childIndex] === index ? [nodeFrom(child, childIndex)] : [])),
-  });
+  const nodeFrom = (section: Section, index: number): Node =>
+    madeNode({
+      id: nextId(),
+      name: section.name,
+      text: textOf(section),
+      wordWeight: DEFAULT_WORD_WEIGHT,
+      children: sections.flatMap((child, childIndex) => (parents[childIndex] === index ? [nodeFrom(child, childIndex)] : [])),
+    });
   const roots = sections.flatMap((section, index) => (parents[index] === -1 ? [nodeFrom(section, index)] : []));
   const [root] = roots;
   if (root === undefined || roots.length > 1) {

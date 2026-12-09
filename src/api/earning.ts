@@ -3,6 +3,7 @@
 import type { Context } from "hono";
 
 import {
+  MINUTE,
   WRITING_BEAT_HEADER,
   binChange,
   carriesBeat,
@@ -24,7 +25,6 @@ import type { AppEnvironment } from "./app-environment";
 import { parseText, type Parsed } from "./guards/request-body";
 import { changeStats, creditBeat, markLeafFilled, raiseStoryCounts, storyCountsOf } from "./stores/achievements";
 
-const MINUTE = 60_000;
 const DAY = 24 * 60 * MINUTE;
 const MONTHS_IN_A_YEAR = 12;
 

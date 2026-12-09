@@ -1,10 +1,10 @@
-import { useDraggable, useDroppable } from "@dnd-kit/core";
+import { useDroppable } from "@dnd-kit/core";
 
+import { focusAddress } from "../../core/site/index";
 import { isLeaf, type Node, type Place } from "../../core/trees/index";
 
-import { DragHandle, LandingSpot, useCarriedClass, useCarry } from "../frame/index";
+import { LandingSpot, useCarriedCard, useCarry } from "../frame/index";
 
-import { focusAddress } from "./focus";
 import { END_ID, LIST_ID, beforeId } from "./moves";
 import { TextField } from "./NodeFields";
 import { TallyMarks } from "./TallyMarks";
@@ -24,12 +24,11 @@ interface ChildCardProps {
 /** One child of the Node in focus; its name opens it. */
 export const ChildCard = ({ node, actions }: ChildCardProps) => {
   const tally = actions.tallies?.get(node.id);
-  const drag = useDraggable({ id: node.id });
-  const carried = useCarriedClass(node.id);
+  const card = useCarriedCard(node.id, node.name);
   return (
-    <div className={`card container${carried}`} ref={drag.setNodeRef}>
+    <div className={card.className} ref={card.setNodeRef}>
       <div className="card-header">
-        <DragHandle label={`Drag ${node.name}`} cardId={node.id} drag={drag} />
+        {card.grip}
         <a className="link flex-child-grow" href={focusAddress(node.id)}>
           {node.name}
         </a>

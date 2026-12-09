@@ -1,7 +1,8 @@
 import { useState } from "react";
 
-import { shareLinksUsedFor, type Plan } from "../../core/accounts/index";
-import { readPathOf, type ShareLink } from "../../core/trees/index";
+import { PAID_SHARE_LINKS, shareLinksUsedFor, type Plan } from "../../core/accounts/index";
+import { shareLinkPagePath } from "../../core/site/index";
+import type { ShareLink } from "../../core/trees/index";
 import { describeProblem, endShareLink, useShareLinks } from "../api-client/index";
 import { dateOf } from "../frame/index";
 import "./ShareLinkList.css";
@@ -9,7 +10,7 @@ import "./ShareLinkList.css";
 // A Plan with no cap counts its Share links without one.
 function uncappedText(linkCount: number): string {
   const counted = linkCount === 1 ? "1 Share link" : `${linkCount} Share links`;
-  return `${counted}. On the paid plan every Story and Template can have one.`;
+  return `${counted}. ${PAID_SHARE_LINKS}`;
 }
 
 // A Story's link dates from its publishing; a Template's from its making.
@@ -25,7 +26,7 @@ interface ShareLinkRowProps {
 
 const ShareLinkRow = ({ link, onEnd }: ShareLinkRowProps) => (
   <li className="display-flex gap-medium">
-    <a className="link flex-child-grow share-link-centred" href={readPathOf(link.token)}>
+    <a className="link flex-child-grow share-link-centred" href={shareLinkPagePath(link.token)}>
       {link.name}
     </a>
     <span className="page-meta share-link-centred">{kindAndDate(link)}</span>

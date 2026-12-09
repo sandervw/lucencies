@@ -1,5 +1,5 @@
 import { useState } from "react";
-import type { ReactNode } from "react";
+import type { FormEvent, ReactNode } from "react";
 
 import { useSession } from "../api-client/index";
 import { Frame, Turnstile } from "../frame/index";
@@ -19,7 +19,7 @@ export const FormPage = ({ title, children }: FormPageProps) => (
   </Frame>
 );
 
-/** A bot-check box, its token, and a renew action. */
+/** A bot-check box, its token, a renew action, and a form submit. */
 export const useBotCheck = () => {
   const [token, setToken] = useState<string>();
   const [round, setRound] = useState(0);
@@ -27,8 +27,52 @@ export const useBotCheck = () => {
     setToken(undefined);
     setRound((current) => current + 1);
   };
-  return { token, renew, box: <Turnstile key={round} onToken={setToken} /> };
+  // Sends with the token; a failure is reported and the check renewed.
+  const submitWith =
+    (send: (turnstileToken: string) => Promise<void>, onFailure: (error: unknown) => void) =>
+    async (event: FormEvent<HTMLFormElement>) => {
+      event.preventDefault();
+      if (token === undefined) return;
+      try {
+        await send(token);
+      } catch (error) {
+        onFailure(error);
+        renew();
+      }
+    };
+  return { token, renew, submitWith, box: <Turnstile key={round} onToken={setToken} /> };
 };
+
+interface BotCheckedSubmitProps {
+  readonly token: string | undefined;
+  readonly label: string;
+}
+
+/** A form's submit button, held until the bot check passes. */
+export const BotCheckedSubmit = ({ token, label }: BotCheckedSubmitProps) => (
+  <button className="button" type="submit" disabled={token === undefined}>
+    {label}
+  </button>
+);
+
+interface EmailFieldProps {
+  readonly email: string;
+  readonly onChange: (email: string) => void;
+}
+
+/** The email input every account form asks for. */
+export const EmailField = ({ email, onChange }: EmailFieldProps) => (
+  <input
+    className="input"
+    type="email"
+    aria-label="Email"
+    placeholder="Email"
+    autoComplete="email"
+    required
+    value={email}
+    onChange={(event) => onChange(event.currentTarget.value)}
+  />
+);
 
 const EMAIL_KEY = "lucencies-pending-email";
 

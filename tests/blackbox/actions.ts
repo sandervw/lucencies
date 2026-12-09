@@ -104,15 +104,39 @@ export async function drag(page: Page, source: Locator, target: Locator, vertica
   await finishDrag(page, target, verticalFraction);
 }
 
+/** What a create card makes: a Tree, a leaf, or a branch. */
+export type CreatedType = "root" | "leaf" | "branch";
+
+/** Returns the create card's name field. */
+export function newNameField(page: Page, type: CreatedType): Locator {
+  return page.getByRole("textbox", { name: `New ${type} name`, exact: true });
+}
+
+/** Returns the create card's grip. */
+export function newCardGrip(page: Page, type: CreatedType): Locator {
+  return page.getByRole("button", { name: `Drag New ${type}`, exact: true });
+}
+
+/** Returns the landing spots that show while a card is carried. */
+export function landingSpots(within: Page | Locator): Locator {
+  return within.getByRole("button", { name: "Place here", exact: true });
+}
+
 /** Creates a named item by dragging the create card into a list. */
-export async function createByDrag(page: Page, type: "root" | "leaf" | "branch", name: string, listName: string): Promise<void> {
+export async function createByDrag(page: Page, type: CreatedType, name: string, listName: string): Promise<void> {
   const list = page.getByRole("list", { name: listName, exact: true });
   // A drag pressed while the list loads may not start.
   await expect(async () => {
-    await page.getByRole("textbox", { name: `New ${type} name`, exact: true }).fill(name);
-    await drag(page, page.getByRole("button", { name: `Drag New ${type}`, exact: true }), list);
+    await newNameField(page, type).fill(name);
+    await drag(page, newCardGrip(page, type), list);
     await expect(list.getByRole("listitem", { name, exact: true }).first()).toBeVisible({ timeout: 5000 });
   }).toPass({ timeout: 30_000 });
+}
+
+/** Drags a Template's card from the right sidebar into a list. */
+export async function dragTemplateInto(page: Page, name: string, listName: string): Promise<void> {
+  const card = page.getByRole("button", { name: `Drag Template ${name}`, exact: true });
+  await drag(page, card, page.getByRole("list", { name: listName, exact: true }));
 }
 
 /** Returns the links of the Stories, Templates, or Archive list. */
@@ -187,6 +211,16 @@ export function cardHandle(page: Page, name: string): Locator {
   return childList(page).getByRole("button", { name: `Drag ${name}`, exact: true });
 }
 
+/** Returns the drag handle of the node in focus. */
+export function focusHandle(page: Page, name: string): Locator {
+  return focusedNode(page, name).getByRole("button", { name: `Drag ${name}`, exact: true });
+}
+
+/** Returns the Done tick of the named leaf. */
+export function doneTick(page: Page, name: string): Locator {
+  return page.getByRole("checkbox", { name: `Done: ${name}` });
+}
+
 /** Returns the bin, which shows while a card is carried. */
 export function bin(page: Page): Locator {
   return page.getByLabel("Bin", { exact: true });
@@ -224,6 +258,17 @@ export async function fillField(field: Locator, value: string): Promise<void> {
   await field.blur();
 }
 
+/** Sets the word limit of the Story in focus. */
+export async function setWordLimit(page: Page, wordLimit: string): Promise<void> {
+  await fillField(page.getByRole("textbox", { name: "Word limit", exact: true }), wordLimit);
+}
+
+/** Drags the Story in focus onto the archive area. */
+export async function archiveOpenStory(page: Page, name: string): Promise<void> {
+  await drag(page, focusHandle(page, name), page.getByRole("button", { name: "Archive", exact: true }));
+  await expect(page).toHaveURL(/\/stories$/);
+}
+
 /** Types into the end of a node's text, key by key. */
 export async function typeInto(page: Page, name: string, text: string): Promise<void> {
   const box = fieldOf(page, "Text", name);
@@ -249,21 +294,4 @@ export async function confirmDelete(page: Page, name: string): Promise<void> {
   await expect(confirmation).toContainText(name);
   // A drag swallows clicks briefly after release; press like a hand.
   await confirmation.getByRole("button", { name: "Delete" }).click({ delay: 150 });
-}
-
-/** Opens Achievements from the left sidebar. */
-export async function openAchievements(page: Page): Promise<void> {
-  await page.getByRole("navigation", { name: "Sections" }).getByRole("link", { name: "Achievements", exact: true }).click();
-  await expect(page.getByRole("region", { name: "Social" })).toBeVisible();
-}
-
-/** Returns the listed achievement with the name. */
-export function achievement(page: Page, name: string): Locator {
-  const heading = page.getByRole("heading", { name, exact: true, level: 3 });
-  return page.getByRole("main").getByRole("listitem").filter({ has: heading });
-}
-
-/** Expects each named achievement to show as earned. */
-export async function expectEarned(page: Page, names: readonly string[]): Promise<void> {
-  for (const name of names) await expect(achievement(page, name)).toContainText(/Earned [A-Z][a-z]+ \d{1,2}, \d{4}/);
 }

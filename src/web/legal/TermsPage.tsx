@@ -1,6 +1,6 @@
 import { PAID_PRICE_DOLLARS, formatWords, shareLinkCapFor, wordAllowanceFor } from "../../core/accounts/index";
 
-import { CONTACT_EMAIL, LegalPage, OPERATOR } from "./LegalPage";
+import { CONTACT_EMAIL, LegalPage, MINIMUM_AGE, OPERATOR } from "./LegalPage";
 
 const FREE_WORDS = formatWords(wordAllowanceFor("free"));
 const PAID_WORDS = formatWords(wordAllowanceFor("paid"));
@@ -23,7 +23,7 @@ export const TermsPage = () => (
     <h2 className="page-title">Accounts</h2>
     <ul>
       <li>You can try the sample Story on the home page without an account. Saving needs one.</li>
-      <li>You must be at least 16 years old to create an account.</li>
+      <li>You must be at least {MINIMUM_AGE} years old to create an account.</li>
       <li>Sign up with an email and password, or with Google. Give us a working email address.</li>
       <li>Keep your password safe. You are responsible for what happens under your account.</li>
     </ul>

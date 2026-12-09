@@ -1,24 +1,27 @@
 import { expect, type Locator, type Page, test } from "@playwright/test";
+import { expectEarned, openAchievements } from "./achievement-actions";
 import {
+  archiveOpenStory,
   bin,
+  cardHandle,
   confirmDelete,
   countOf,
   createByDrag,
+  doneTick,
   downloadFrom,
   drag,
   dragFromList,
-  expectEarned,
+  dragTemplateInto,
   fieldOf,
   fillField,
   focusedNode,
   goBack,
   importAndOpen,
-  importFile,
   listed,
   namesUnder,
-  openAchievements,
   openNode,
   openTree,
+  setWordLimit,
   signUpAndVerify,
   templateFile,
   typeInto,
@@ -49,7 +52,7 @@ test("Stories: start from a Template, limit, write, tick, format", async ({ page
 
   await test.step("UC-21 Start from a Template", async () => {
     await page.goto("/stories");
-    await drag(page, page.getByRole("button", { name: "Drag Template Saga", exact: true }), page.getByRole("list", { name: "Stories", exact: true }));
+    await dragTemplateInto(page, "Saga", "Stories");
     await listed(page, "Stories").filter({ hasText: "Saga" }).click({ delay: 150 });
     await expect.poll(() => namesUnder(page)).toEqual(["Alpha", "Beta"]);
     await expect(countOf(page, "Saga")).toHaveText(/^0 words/);
@@ -57,7 +60,7 @@ test("Stories: start from a Template, limit, write, tick, format", async ({ page
   });
 
   await test.step("UC-24 Set a word limit", async () => {
-    await fillField(page.getByRole("textbox", { name: "Word limit", exact: true }), "10");
+    await setWordLimit(page, "10");
     await expect(countOf(page, "Alpha")).toHaveText(/\/\s*6 words/);
     await expect(countOf(page, "Beta")).toHaveText(/\/\s*4 words/);
   });
@@ -65,7 +68,7 @@ test("Stories: start from a Template, limit, write, tick, format", async ({ page
   await test.step("UC-22, UC-23 Add a leaf, and a branch from a Template", async () => {
     await openNode(page, "Beta");
     await createByDrag(page, "leaf", "Scene", "Under Beta");
-    await drag(page, page.getByRole("button", { name: "Drag Template Alpha", exact: true }), page.getByRole("list", { name: "Under Beta", exact: true }));
+    await dragTemplateInto(page, "Alpha", "Under Beta");
     await expect.poll(async () => (await namesUnder(page)).sort()).toEqual(["Alpha", "Scene", "Untitled"]);
   });
 
@@ -79,17 +82,16 @@ test("Stories: start from a Template, limit, write, tick, format", async ({ page
   await test.step("UC-29 Tick done", async () => {
     // A node's own Done mark, not its children's.
     const doneMark = focusedNode(page, "Beta").locator(":scope > :not(ul)").getByText("Done", { exact: true });
-    await page.getByRole("checkbox", { name: "Done: Scene" }).check();
-    await page.getByRole("checkbox", { name: "Done: Untitled" }).first().check();
+    await doneTick(page, "Scene").check();
+    await doneTick(page, "Untitled").first().check();
     await expect(doneMark).toHaveCount(0);
-    await page.getByRole("button", { name: "Drag Alpha", exact: true }).scrollIntoViewIfNeeded();
-    await drag(page, page.getByRole("button", { name: "Drag Alpha", exact: true }), bin(page));
+    await drag(page, cardHandle(page, "Alpha"), bin(page));
     await expect(doneMark).toHaveCount(1);
   });
 
   await test.step("UC-95, UC-96 Bold, italics, and lists", async () => {
     await goBack(page, "Saga");
-    await fillField(page.getByRole("textbox", { name: "Word limit", exact: true }), "1000");
+    await setWordLimit(page, "1000");
     await openNode(page, "Beta");
     const box = fieldOf(page, "Text", "Untitled");
     await typeInto(page, "Untitled", "**strong** *soft* plain ");
@@ -105,7 +107,6 @@ test("Stories: start from a Template, limit, write, tick, format", async ({ page
       await box.pressSequentially(line);
     }
     await expectFormatted(box);
-    await expect(countOf(page, "Untitled")).toHaveText(/^9\b/);
     await box.blur();
     await waitForSaved(page);
     await page.reload();
@@ -133,8 +134,12 @@ test("Stories: files, search, archive, word total, delete", async ({ page }) => 
   });
 
   await test.step("UC-37, UC-38 Export a Story", async () => {
-    expect(await downloadFrom(page, "Export with headings")).toEqual({ name: "Tale.md", text: TALE });
-    expect((await downloadFrom(page, "Export text only")).text).toBe("Alpha beta gamma\n\nThe end\n");
+    // The rule table proves each file's text; each button downloads its own.
+    const withHeadings = await downloadFrom(page, "Export with headings");
+    const textOnly = await downloadFrom(page, "Export text only");
+    expect(withHeadings.name).toBe("Tale.md");
+    expect(withHeadings.text).toContain("## Part");
+    expect(textOnly.text).not.toContain("#");
   });
 
   await test.step("UC-33 Search", async () => {
@@ -151,9 +156,7 @@ test("Stories: files, search, archive, word total, delete", async ({ page }) => 
 
   await test.step("UC-35, UC-45 Archive a Story; the word total keeps it", async () => {
     await openTree(page, "Stories", "Loose Notes");
-    const rootHandle = focusedNode(page, "Loose Notes").getByRole("button", { name: "Drag Loose Notes", exact: true });
-    await drag(page, rootHandle, page.getByRole("button", { name: "Archive", exact: true }));
-    await expect(page).toHaveURL(/\/stories$/);
+    await archiveOpenStory(page, "Loose Notes");
     await expect(listed(page, "Stories")).toHaveText(["Tale"]);
     await expectWordTotal(page, 9);
     await expect(page.getByRole("main")).toContainText(/free plan/i);

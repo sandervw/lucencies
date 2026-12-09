@@ -3,14 +3,13 @@
 import json
 import os
 import re
-import shutil
 import subprocess
 from dataclasses import dataclass
 from functools import cache
 from pathlib import Path
 
-from rules import MAX_CODE_LINES, MAX_COMMENT_WORDS, Finding, Severity, name_problem
-from typescript_rules import line_at, skip_string
+from rules import Finding, Severity, check_file_length, name_problem, run_linter
+from typescript_rules import check_comment_length, line_at, skip_string
 
 CSS_SUFFIXES = {".css"}
 STYLELINT_CONFIG = Path(__file__).resolve().parent.parent / "stylelint.config.mjs"
@@ -50,17 +49,6 @@ def split_comments(source: str) -> tuple[str, list[tuple[int, str]]]:
         code.append(blank(source[position:end]))
         position = end
     return "".join(code), comments
-
-
-def check_comment_length(path: str, comments: list[tuple[int, str]]) -> list[Finding]:
-    """Fail any comment longer than the word limit."""
-    findings = []
-    for line, text in comments:
-        word_count = len(text.replace("*", " ").split())
-        if word_count > MAX_COMMENT_WORDS:
-            message = f"comment has {word_count} words; limit is {MAX_COMMENT_WORDS}"
-            findings.append(Finding(path, line, "comment-length", message, Severity.FAIL))
-    return findings
 
 
 def defined_classes(code: str) -> dict[str, int]:
@@ -144,37 +132,12 @@ def check_css(path: str, source: str) -> list[Finding]:
     findings = check_comment_length(path, comments)
     findings += check_names(path, classes | defined_names(code))
     findings += check_unused_classes(path, classes)
-    line_count = len(source.splitlines())
-    if line_count > MAX_CODE_LINES:
-        message = f"file has {line_count} lines; consider splitting past {MAX_CODE_LINES}"
-        findings.append(Finding(path, 1, "file-length", message, Severity.WARN))
-    return findings
-
-
-def find_stylelint(path: str) -> tuple[str, Path] | None:
-    """Return the project's stylelint executable and folder, searching upward."""
-    for folder in Path(path).resolve().parents:
-        binary_folder = folder / "node_modules" / ".bin"
-        executable = shutil.which("stylelint", path=str(binary_folder)) if binary_folder.is_dir() else None
-        if executable:
-            return executable, folder
-    return None
+    return findings + check_file_length(path, source)
 
 
 def run_stylelint(paths: list[str]) -> list[Finding]:
     """Run stylelint once per project folder and convert its findings."""
-    projects: dict[tuple[str, Path], list[str]] = {}
-    findings = []
-    for path in paths:
-        located = find_stylelint(path)
-        if located is None:
-            message = "stylelint is not installed; lint checks skipped"
-            findings.append(Finding(path, 1, "stylelint", message, Severity.WARN))
-        else:
-            projects.setdefault(located, []).append(path)
-    for (executable, project_folder), project_paths in projects.items():
-        findings += lint_project(executable, project_folder, project_paths)
-    return findings
+    return run_linter("stylelint", paths, lint_project)
 
 
 def convert_report(path: str, report: dict) -> list[Finding]:

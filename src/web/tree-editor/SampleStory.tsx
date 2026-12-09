@@ -7,7 +7,7 @@ import { SAMPLE_STORY, addedTypeOf, applyEdit, placeOf, talliesOf, type Edit } f
 import { CarryArea, useCarrying } from "../frame/index";
 
 import { ChildList } from "./ChildCard";
-import { useFocusedId } from "./focus";
+import { useFocusedPlace } from "./focus";
 import { FocusedNode } from "./FocusedNode";
 import { moveForDrop } from "./moves";
 import type { ApplyEdit, NodeActions, WriteText } from "./use-tree-editor";
@@ -26,7 +26,7 @@ export const SampleStory = ({ intro, outro }: SampleStoryProps) => {
   const newestTree = useRef(SAMPLE_STORY);
   const [problem, setProblem] = useState<string>();
   const tallies = useMemo(() => talliesOf(tree), [tree]);
-  const focus = placeOf(tree, useFocusedId()) ?? { node: tree.root, parent: undefined, level: 1 };
+  const focus = useFocusedPlace(tree);
 
   const apply = (change: Edit): string | undefined => {
     const applied = applyEdit(newestTree.current, change);

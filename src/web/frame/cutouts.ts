@@ -1,5 +1,6 @@
 // Hand-cut boxes: each panel and button gets its own inked outline.
 
+import { freshSeed, randomFrom, type Random } from "./random";
 import "./cutouts.css";
 
 // What gets a cut-out; cutouts.css gives each its two colours.
@@ -12,9 +13,7 @@ const DOTTED = 'fill="none" stroke-width="3.5" stroke-linecap="round" stroke-das
 const SEE_THROUGH = 0.6;
 // Room round a cut-out, so a bowed edge is never clipped.
 const MARGIN = 7;
-const SEED_RANGE = 4294967296;
 
-type Random = () => number;
 type Point = readonly [number, number];
 type Size = Readonly<{ width: number; height: number }>;
 type Corner = Readonly<{
@@ -25,15 +24,6 @@ type Corner = Readonly<{
   bow: number;
   phase: number;
 }>;
-
-// A repeatable random source, so a resized box keeps its shape.
-function randomFrom(seed: number): Random {
-  let state = seed;
-  return () => {
-    state = (state * 1664525 + 1013904223) % SEED_RANGE;
-    return state / SEED_RANGE;
-  };
-}
 
 // Each corner's shape, and the bow of the edge after it.
 function cutCorners(random: Random, shortSide: number): readonly Corner[] {
@@ -140,7 +130,7 @@ export function drawCutouts(): void {
   const seeds = new WeakMap<Element, number>();
   const draw = (box: Element): void => {
     if (!(box instanceof HTMLElement)) return;
-    const seed = seeds.get(box) ?? Math.floor(Math.random() * SEED_RANGE);
+    const seed = seeds.get(box) ?? freshSeed();
     seeds.set(box, seed);
     drawCutout(box, seed);
   };

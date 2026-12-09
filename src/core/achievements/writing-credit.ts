@@ -2,9 +2,8 @@
 
 import * as validation from "zod";
 
-import { atLeast, hourCountName, raised, type Counts } from "./counts";
+import { MINUTE, atLeast, hourCountName, raised, type Counts } from "./counts";
 
-const MINUTE = 60_000;
 // The most one beat may credit, however long it claims.
 const BEAT_CAP_MILLISECONDS = 30_000;
 const WORDS_A_MINUTE_CAP = 200;

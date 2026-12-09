@@ -3,8 +3,7 @@
 import * as validation from "zod";
 
 import { NODE_CAP_REFUSAL, refuse, type Applied, type NextId, type Refusal } from "../refusals";
-import { CURRENT_FORMAT_VERSION, NODE_CAP, countNodes, treeAround, type Node, type Tree } from "../tree";
-import { countWords } from "../words";
+import { CURRENT_FORMAT_VERSION, NODE_CAP, countNodes, madeNode, treeAround, type Node, type Tree } from "../tree";
 import { templateFileVersion1, type FileNode } from "./version-1";
 
 const versionSchema = validation.looseObject({ formatVersion: validation.number() });
@@ -60,15 +59,8 @@ export function readTemplateFile(text: string, nextId: NextId): Applied | Refusa
   if (!file.ok) {
     return file;
   }
-  const nodeFrom = (fileNode: FileNode): Node => ({
-    id: nextId(),
-    name: fileNode.name,
-    text: fileNode.text,
-    wordWeight: fileNode.wordWeight,
-    wordCount: countWords(fileNode.text),
-    done: false,
-    children: fileNode.children.map(nodeFrom),
-  });
+  const nodeFrom = (fileNode: FileNode): Node =>
+    madeNode({ ...fileNode, id: nextId(), children: fileNode.children.map(nodeFrom) });
   const root = nodeFrom(file.root);
   if (countNodes(root) > NODE_CAP) {
     return refuse(NODE_CAP_REFUSAL);

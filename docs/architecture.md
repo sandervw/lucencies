@@ -9,7 +9,8 @@ A functional core with adapter shells. One Cloudflare Worker serves the web app 
 | Context (`src/core/`) | Owns |
 |---|---|
 | `trees/` (core domain) | Tree and Node shapes, edits, Levels, Word counts, limits, weights and Room, Done, Start and Add from Template, Story files, Template files, Format versions, the Sample, the published Story and its Parts, the shared Template and its copy |
-| `accounts/` | Plans, Word allowances, Tree caps, the Storage ceiling, Pen names, the Share link cap, Prices, who may check out, subscription-to-plan and Billing period mapping |
+| `accounts/` | Plans, Word allowances, Tree caps, the Storage ceiling, Pen names, the Share link cap, Prices, who may check out, subscription-to-plan and Billing period mapping, the password minimum, the bot-check header |
+| `site/` | The Pages and their addresses, a Tree's page, a Node's focus address, a Share link's page, the Landing, local hosts |
 | `achievements/` | Counts, the open achievements and Story badges, Tiers, what earns each, credit for Writing time, Typed words and Reading time, keyboard mash, the Achievements page, notices, a Share link's marks |
 
 No context imports another. A shell calls contexts in turn and passes plain values; it makes no rule of its own. A new arrow or a new context changes this section.
@@ -18,7 +19,7 @@ No context imports another. A shell calls contexts in turn and passes plain valu
 |---|---|---|---|
 | `src/web/` | browser; home is also rendered at build | React, TipTap, dnd-kit, core | Screens, the API client, Turnstile, file download and upload, the Sample, the Share link's page, timing keystrokes |
 | `src/api/` | Worker | Hono, Better Auth, Drizzle, Stripe SDK, Resend, core, `src/db/` | Routes, sessions, ownership, stores, Share link tokens, webhooks, page titles, the sitemap, the clock for credit, the Writer's local time |
-| `src/db/` | Worker | Drizzle, core types | Schema and migrations only |
+| `src/db/` | Worker | Drizzle, core | Schema and migrations only |
 
 **Rules.** `.dependency-cruiser.cjs` holds the import rules; `npm run check:architecture` fails CI on a breach. Core imports only `zod`. It never touches `fetch`, `Date`, `Math.random`, `crypto`, the DOM, or `console`; the architecture review checks that. Wire shapes are exported from core. No `utils`, `helpers`, `manager`, `common`, `shared`, `misc`, or `data` modules.
 
@@ -138,8 +139,10 @@ src/
       formats/          one reader per Format version
     accounts/index.ts   public: Plan, allowances, Pen name, prices, subscription mapping, Billing period, deletion, MeResponse
     achievements/index.ts  public: counts, the open list, Story badges, credit, typing, reading, the page, notices, marks
+    site/index.ts       public: Page addresses, a Tree's page, a Share link's page, the Landing, local hosts
   web/                  React SPA (Vite)
     main.tsx            picks a screen from the path
+    HomeScreen.tsx      home, which the build also renders
     landing/ lists/ tree-editor/ account/ achievements/ pricing/ legal/ read/
     api-client/         the only fetch calls
     frame/              top bar, search, the Writer's Trees, theme toggle, carrying, landing spots, archive area, bin, both sidebars, modals, Turnstile, icons, cut-outs, badges, notices
@@ -158,7 +161,7 @@ public/
 wrangler.jsonc  vite.config.ts  vitest.config.ts  drizzle.config.ts
 ```
 
-Each `src/api/stores/` function takes the Owner's `ownerId` or, for a Writer's own rows, the `writerId` first. The exceptions are `stores/shared-pages.ts` and `stores/share-link-marks.ts`: their functions take a Share link's token first and return only what that link shows. A screen imports only itself, `api-client/`, `frame/`, and core, and holds no business rules.
+Each `src/api/stores/` function that reads or writes rows takes the Owner's `ownerId` or, for a Writer's own rows, the `writerId` first. The exceptions are `stores/shared-pages.ts` and `stores/share-link-marks.ts`: their functions take a Share link's token first and return only what that link shows. `selectStoryCounts` takes the ID of a Story its caller has already found. A screen imports only itself, `api-client/`, `frame/`, and core, and holds no business rules.
 
 **Stylesheets** are code. A component's stylesheet sits beside it, named after it, and only that component imports it. A class two or more components render is a part: frame's parts (theme, fonts, elements, layout, columns, pages, cards, buttons, fields, modals, navbar, story badges) load once from `main.tsx`; a screen's parts load from its page. No stylesheet imports another, and no two set the same property on one element at equal specificity. `cutouts.css` holds each cut-out's two colours beside `cutouts.ts`.
 

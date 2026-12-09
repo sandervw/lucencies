@@ -8,6 +8,15 @@ import type { Plan } from "./plans";
 /** The body of a checkout request: the chosen Interval. */
 export const checkoutSchema = validation.object({ interval: validation.enum(BILLING_INTERVALS) });
 
+const CHECKOUT_RETURN = { name: "checkout", value: "complete" };
+
+/** The query a finished checkout returns to the Account page with. */
+export const CHECKOUT_RETURN_QUERY = `${CHECKOUT_RETURN.name}=${CHECKOUT_RETURN.value}`;
+
+/** True when an address's query marks a return from checkout. */
+export const isCheckoutReturn = (search: string): boolean =>
+  new URLSearchParams(search).get(CHECKOUT_RETURN.name) === CHECKOUT_RETURN.value;
+
 /** Stripe price lookup keys, one per Interval. */
 export const PRICE_LOOKUP_KEYS: Readonly<Record<BillingInterval, string>> = {
   monthly: "paid_monthly",

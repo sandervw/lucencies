@@ -11,11 +11,10 @@ import {
   penNameUpdateSchema,
   type MeResponse,
 } from "../../core/accounts/index";
-import { UNAUTHORIZED, apiError } from "../api-error";
+import { UNAUTHORIZED, answerInvalid, apiError } from "../api-error";
 import type { AppEnvironment } from "../app-environment";
-import { createAuth } from "../auth/create-auth";
 import { capBodySize, parseBody } from "../guards/request-body";
-import { requireWriter } from "../guards/session";
+import { authOf, requireWriter } from "../guards/session";
 import { wordTotalOf } from "../stores/write-guard";
 import { deleteWriter, loadWriterBilling, penNameOf, savePenName } from "../stores/writers";
 import { createStripe } from "../stripe-client";
@@ -57,7 +56,7 @@ export const meRoutes = new Hono<AppEnvironment>()
   .patch("/", capBodySize(BODY_BYTE_CAP), async (context) => {
     const body = await parseBody(context.req.raw, penNameUpdateSchema);
     if (!body.ok) {
-      return context.json(apiError("invalid_request", body.reason), 400);
+      return answerInvalid(context, body.reason);
     }
     await savePenName(context.get("writer").id, context.env.DATABASE, body.value);
     return context.body(null, 204);
@@ -65,7 +64,7 @@ export const meRoutes = new Hono<AppEnvironment>()
   .delete("/", capBodySize(BODY_BYTE_CAP), async (context) => {
     const body = await parseBody(context.req.raw, deletionSchema);
     if (!body.ok) {
-      return context.json(apiError("invalid_request", body.reason), 400);
+      return answerInvalid(context, body.reason);
     }
     if (!confirmsDeletion(body.value.confirmation)) {
       const message = `confirmation: type "${DELETION_CONFIRMATION_PHRASE}" to delete.`;
@@ -77,8 +76,7 @@ export const meRoutes = new Hono<AppEnvironment>()
     }
     await deleteWriter(writerId, context.env.DATABASE);
     // Clears the session cookies; the session row went with the Writer.
-    const auth = createAuth(context.env, context.req.url, (promise) => context.executionCtx.waitUntil(promise));
-    const signedOut = await auth.api.signOut({ headers: context.req.raw.headers, asResponse: true });
+    const signedOut = await authOf(context).api.signOut({ headers: context.req.raw.headers, asResponse: true });
     for (const cookie of signedOut.headers.getSetCookie()) {
       context.header("set-cookie", cookie, { append: true });
     }

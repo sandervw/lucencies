@@ -1,6 +1,14 @@
 import { useEffect, useState } from "react";
 
-import { canUpgradeFrom, formatWords, isPaid, type BillingPeriod, type MeResponse } from "../../core/accounts/index";
+import {
+  canUpgradeFrom,
+  formatWords,
+  isCheckoutReturn,
+  isPaid,
+  mayShare,
+  type BillingPeriod,
+  type MeResponse,
+} from "../../core/accounts/index";
 import { describeProblem, openBillingPortal, useAccount } from "../api-client/index";
 import { LeftSidebar, WriterPage, dateOf } from "../frame/index";
 
@@ -11,8 +19,6 @@ import { ShareLinkList } from "./ShareLinkList";
 const CHECK_PAUSE_MILLISECONDS = 2000;
 const CHECK_CAP = 15;
 const SUBSCRIPTION_NOTE = "Your subscription will be cancelled.";
-
-const cameFromCheckout = (): boolean => new URLSearchParams(window.location.search).get("checkout") === "complete";
 
 const periodText = ({ interval, periodEnd, cancelAtPeriodEnd }: BillingPeriod): string => {
   const end = dateOf(periodEnd);
@@ -62,7 +68,7 @@ const AccountFacts = ({ meResponse, onSaved }: AccountFactsProps) => {
         Archive.
       </p>
       <PenNameField penName={meResponse.penName} onSaved={onSaved} />
-      {meResponse.penName === null ? null : <ShareLinkList plan={meResponse.plan} />}
+      {mayShare(meResponse.penName) ? <ShareLinkList plan={meResponse.plan} /> : null}
       {problem === undefined ? null : <p role="alert">{problem}</p>}
       <div className="display-flex gap-medium">
         <PlanAction meResponse={meResponse} onProblem={setProblem} />
@@ -85,7 +91,10 @@ const AccountBody = () => {
   const [checkCount, setCheckCount] = useState(0);
   // The webhook can land after the Writer returns from checkout.
   const isAwaitingUpgrade =
-    cameFromCheckout() && account.status === "ready" && !isPaid(account.meResponse.plan) && checkCount < CHECK_CAP;
+    isCheckoutReturn(window.location.search) &&
+    account.status === "ready" &&
+    !isPaid(account.meResponse.plan) &&
+    checkCount < CHECK_CAP;
 
   useEffect(() => {
     if (!isAwaitingUpgrade) return undefined;

@@ -2,6 +2,8 @@
 
 import * as validation from "zod";
 
+import { countWords } from "./node-text";
+
 /** The two kinds of Tree. */
 export const TREE_KINDS = ["template", "story"] as const;
 
@@ -56,8 +58,11 @@ export const TEXT_BYTE_CAPS: Readonly<Record<TreeKind, number>> = { template: 4 
 /** The highest Word limit a Writer may set on a Story. */
 export const WORD_LIMIT_CAP = 10_000_000;
 
+/** The highest Word weight: a parent's whole Word limit. */
+export const WORD_WEIGHT_CAP = 100;
+
 /** A new Node's Word weight. */
-export const DEFAULT_WORD_WEIGHT = 100;
+export const DEFAULT_WORD_WEIGHT = WORD_WEIGHT_CAP;
 
 /** The name a new Node starts with. */
 export const UNTITLED = "Untitled";
@@ -122,12 +127,15 @@ export const treeSchema: validation.ZodType<Tree> = validation.strictObject({
   root: nodeSchema,
 });
 
-function placeUnder(node: Node, parent: Node | undefined, level: number, nodeId: string): Place | undefined {
-  if (node.id === nodeId) {
-    return { node, parent, level };
+/** Where a Tree's Root sits. */
+export const rootPlaceOf = (tree: Tree): Place => ({ node: tree.root, parent: undefined, level: 1 });
+
+function placeUnder(place: Place, nodeId: string): Place | undefined {
+  if (place.node.id === nodeId) {
+    return place;
   }
-  for (const child of node.children) {
-    const found = placeUnder(child, node, level + 1, nodeId);
+  for (const child of place.node.children) {
+    const found = placeUnder({ node: child, parent: place.node, level: place.level + 1 }, nodeId);
     if (found !== undefined) {
       return found;
     }
@@ -137,12 +145,18 @@ function placeUnder(node: Node, parent: Node | undefined, level: number, nodeId:
 
 /** Where a Node sits in a Tree; undefined when absent. */
 export function placeOf(tree: Tree, nodeId: string): Place | undefined {
-  return placeUnder(tree.root, undefined, 1, nodeId);
+  return placeUnder(rootPlaceOf(tree), nodeId);
+}
+
+/** A made or copied Node: its words counted, never Done. */
+export function madeNode(parts: Omit<Node, "wordCount" | "done">): Node {
+  const { id, name, text, wordWeight, children } = parts;
+  return { id, name, text, wordWeight, wordCount: countWords(text), done: false, children };
 }
 
 /** A new Node with no text, at the default Word weight. */
 export function blankNode(id: string, name: string): Node {
-  return { id, name, text: "", wordWeight: DEFAULT_WORD_WEIGHT, wordCount: 0, done: false, children: [] };
+  return madeNode({ id, name, text: "", wordWeight: DEFAULT_WORD_WEIGHT, children: [] });
 }
 
 /** A Tree of the current Format version around a Root. */
@@ -155,9 +169,12 @@ export function isRoot(place: Place): boolean {
   return place.parent === undefined;
 }
 
+/** True for a Node with no children. */
+export const isChildless = (node: Node): boolean => node.children.length === 0;
+
 /** True for a Story's Node under the Root with no children. */
 export function isLeaf(kind: TreeKind, place: Place): boolean {
-  return kind === "story" && !isRoot(place) && place.node.children.length === 0;
+  return kind === "story" && !isRoot(place) && isChildless(place.node);
 }
 
 /** The Node rebuilt with one descendant changed. */
@@ -178,7 +195,18 @@ export function countNodes(node: Node): number {
   return node.children.reduce((count, child) => count + countNodes(child), 1);
 }
 
-/** How many Levels this Node and its descendants span. */
-export function levelsSpanned(node: Node): number {
+function levelsSpanned(node: Node): number {
   return node.children.reduce((deepest, child) => Math.max(deepest, 1 + levelsSpanned(child)), 1);
 }
+
+/** True when a Node, with its descendants, stays within the deepest Level. */
+export function fitsUnder(kind: TreeKind, parent: Place, node: Node): boolean {
+  return parent.level + levelsSpanned(node) <= DEEPEST_LEVEL[kind];
+}
+
+/** The parent with a child put in; gaining one clears Done. */
+export const withChild = (parent: Node, child: Node, position: number): Node => ({
+  ...parent,
+  done: false,
+  children: parent.children.toSpliced(position, 0, child),
+});

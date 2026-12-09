@@ -2,7 +2,7 @@
 
 import { Hono } from "hono";
 
-import { apiError } from "../api-error";
+import { answerInvalid } from "../api-error";
 import type { AppEnvironment } from "../app-environment";
 import { capturedMailFor } from "../auth/local-outbox";
 import { isLocalHost } from "../hosts";
@@ -15,7 +15,7 @@ export const localMailRoutes = new Hono<AppEnvironment>().get("/", async (contex
   }
   const address = context.req.query("to");
   if (!address) {
-    return context.json(apiError("invalid_request", "to: expected an email address"), 400);
+    return answerInvalid(context, "to: expected an email address");
   }
   return context.json({ mail: await capturedMailFor(address) });
 });

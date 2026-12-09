@@ -10,11 +10,14 @@ import {
   dragFromList,
   fieldOf,
   fillField,
+  focusHandle,
   focusedNode,
   goBack,
   importFile,
+  landingSpots,
   listed,
   namesUnder,
+  newNameField,
   openNode,
   openTree,
   signUpAndVerify,
@@ -28,7 +31,7 @@ test("Templates: create, branch, edit, move, delete, export, import", async ({ p
   await test.step("UC-14 Create a Template", async () => {
     await page.goto("/templates");
     await createByDrag(page, "root", "Plot", "Templates");
-    await expect(page.getByRole("textbox", { name: "New root name", exact: true })).toHaveValue("");
+    await expect(newNameField(page, "root")).toHaveValue("");
     await openTree(page, "Templates", "Plot");
     expect(await namesUnder(page)).toEqual([]);
   });
@@ -61,7 +64,7 @@ test("Templates: create, branch, edit, move, delete, export, import", async ({ p
   await test.step("UC-17 Move a node", async () => {
     await drag(page, cardHandle(page, "Beta"), childList(page).getByRole("listitem", { name: "Opening", exact: true }), 0.02);
     await expect.poll(() => namesUnder(page)).toEqual(["Beta", "Opening", "Gamma"]);
-    await drag(page, cardHandle(page, "Beta"), childList(page).getByRole("button", { name: "Place here", exact: true }).last());
+    await drag(page, cardHandle(page, "Beta"), landingSpots(childList(page)).last());
     await expect.poll(() => namesUnder(page)).toEqual(["Opening", "Gamma", "Beta"]);
     await waitForSaved(page);
     await page.reload();
@@ -73,7 +76,7 @@ test("Templates: create, branch, edit, move, delete, export, import", async ({ p
     await expect(page.getByRole("alertdialog")).toHaveCount(0);
     await expect.poll(() => namesUnder(page)).toEqual(["Gamma", "Beta"]);
     await openNode(page, "Gamma");
-    await drag(page, focusedNode(page, "Gamma").getByRole("button", { name: "Drag Gamma", exact: true }), bin(page));
+    await drag(page, focusHandle(page, "Gamma"), bin(page));
     await confirmDelete(page, "Gamma");
     await expect(focusedNode(page, "Plot")).toBeVisible();
     await expect.poll(() => namesUnder(page)).toEqual(["Beta"]);

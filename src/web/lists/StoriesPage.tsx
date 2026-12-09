@@ -17,21 +17,17 @@ const StoriesList = () => {
     <ListScreen
       title="Stories"
       list={list}
-      kind="story"
       tools={
         <div className="display-flex">
-          <ImportButton kind="story" list={list} />
+          <ImportButton list={list} />
         </div>
       }
-      archiveMove="archive"
       shelf={useTemplateShelf()}
     />
   );
 };
 
-const ArchiveList = () => (
-  <ListScreen title="Archive" list={useTreeList("archive")} kind="story" archiveMove="restore" shelf={[]} />
-);
+const ArchiveList = () => <ListScreen title="Archive" list={useTreeList("archive")} shelf={[]} />;
 
 /** The Stories list: create, start from a Template, import, archive, delete. */
 export const StoriesPage = () => (

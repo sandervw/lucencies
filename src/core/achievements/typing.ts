@@ -70,13 +70,18 @@ function clocked(typing: Typing, keyTime: number): Typing {
   return { ...typing, lastKeyAt: keyTime, activeMilliseconds: typing.activeMilliseconds + (isRunning ? gap : 0) };
 }
 
-// A typed space ends the word; it counts once.
+// The words once the run is counted; a run counts once.
+function wordsWithRun(typing: Typing): number {
+  const counts = !typing.isRunCounted && isCountedWord(typing.run, typing.previousWord);
+  return typing.words + (counts ? 1 : 0);
+}
+
+// A typed space ends the word.
 function withWordEnded(typing: Typing): Typing {
   if (typing.run === "") {
     return typing;
   }
-  const counts = !typing.isRunCounted && isCountedWord(typing.run, typing.previousWord);
-  return { ...typing, words: typing.words + (counts ? 1 : 0), previousWord: typing.run, run: "", isRunCounted: false };
+  return { ...typing, words: wordsWithRun(typing), previousWord: typing.run, run: "", isRunCounted: false };
 }
 
 /** After a pause: a word typed to its end counts now. */
@@ -85,8 +90,7 @@ export function pausedTyping(typing: Typing): Typing {
   if (!isWholeWord) {
     return typing;
   }
-  const counts = isCountedWord(typing.run, typing.previousWord);
-  return { ...typing, words: typing.words + (counts ? 1 : 0), isRunCounted: true };
+  return { ...typing, words: wordsWithRun(typing), isRunCounted: true };
 }
 
 // The caret moved: a whole word counts, a part is dropped.

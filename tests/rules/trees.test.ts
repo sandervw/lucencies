@@ -69,6 +69,8 @@ const shownAs = (text: string): string[] =>
     return `${block.kind}: ${lines.join(" / ")}`;
   });
 
+const FIVE_LEVELS = "A Template goes down to five levels.";
+
 const TALE = "# Tale\n\nOpening notes\n\n## Part\n\nPart notes\n\n### Scene\n\nAlpha beta gamma\n\n## Ending\n\nThe end\n";
 
 describe("Tree rules", () => {
@@ -77,9 +79,20 @@ describe("Tree rules", () => {
     const story = nestedStory(6);
 
     expect(addUnder(template, "L4").ok).toBe(true);
-    expect(addUnder(template, "L5")).toEqual({ ok: false, reason: "A Template goes down to five levels." });
+    expect(addUnder(template, "L5")).toEqual({ ok: false, reason: FIVE_LEVELS });
     expect(addUnder(story, "L5").ok).toBe(true);
     expect(addUnder(story, "L6")).toEqual({ ok: false, reason: "A Story goes down to six levels." });
+  });
+
+  it.each([
+    ["prose", "Just some prose.", "This file is not JSON, so it is not a Template file."],
+    [
+      "six levels",
+      JSON.stringify({ formatVersion: 1, root: nestedFileNode(1, 6) }),
+      `${FIVE_LEVELS} (at root${".children.0".repeat(4)}.children)`,
+    ],
+  ])("UC-43 refuses a Template file of %s", (_, text, reason) => {
+    expect(readTemplateFile(text, nextId)).toEqual({ ok: false, reason });
   });
 
   it.each([0, 101, 2.5, Number.NaN])("UC-16 refuses a word weight of %s", (wordWeight) => {

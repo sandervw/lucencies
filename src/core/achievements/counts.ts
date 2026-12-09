@@ -27,6 +27,9 @@ const NAMED_COUNTS = [
   "bestDoneStoryWords",
 ] as const;
 
+/** One minute, in the milliseconds a time count holds. */
+export const MINUTE = 60_000;
+
 const HOURS_IN_A_DAY = 24;
 
 type HourCountName = `writingHour${number}`;

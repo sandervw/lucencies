@@ -2,10 +2,9 @@
 
 import * as validation from "zod";
 
-import { COUNT_NAMES, countOf, type CountName, type Counts } from "./counts";
+import { COUNT_NAMES, MINUTE, countOf, type CountName, type Counts } from "./counts";
 import type { StoryCounts } from "./writing-credit";
 
-const MINUTE = 60_000;
 const HOUR = 60 * MINUTE;
 
 /** The categories, in the order the Achievements page shows them. */
@@ -28,16 +27,18 @@ export const TIER_NAMES: Readonly<Record<Tier, string>> = {
   legendary: "Legendary",
 };
 
+const achievementSchema = validation.strictObject({
+  id: validation.string().min(1),
+  category: validation.enum(CATEGORIES),
+  name: validation.string().min(1),
+  earnedBy: validation.string().min(1),
+  tier: validation.enum(TIERS),
+  counts: validation.array(validation.string().refine((name) => COUNT_NAMES.includes(name), "names no count")).min(1),
+  threshold: validation.number().positive(),
+});
+
 /** An achievement: earned once its counts, summed, reach its threshold. */
-export type Achievement = Readonly<{
-  id: string;
-  category: Category;
-  name: string;
-  earnedBy: string;
-  tier: Tier;
-  counts: readonly string[];
-  threshold: number;
-}>;
+export type Achievement = Readonly<validation.infer<typeof achievementSchema>>;
 
 type Listing = readonly [id: string, name: string, earnedBy: string, tier: Tier, count: CountName, threshold: number];
 
@@ -110,14 +111,7 @@ export const OPEN_ACHIEVEMENTS: readonly Achievement[] = [
 ];
 
 /** A hidden achievement as the database holds it, picture included. */
-export const hiddenAchievementSchema = validation.strictObject({
-  id: validation.string().min(1),
-  category: validation.enum(CATEGORIES),
-  name: validation.string().min(1),
-  earnedBy: validation.string().min(1),
-  tier: validation.enum(TIERS),
-  counts: validation.array(validation.string().refine((name) => COUNT_NAMES.includes(name), "names no count")).min(1),
-  threshold: validation.number().positive(),
+export const hiddenAchievementSchema = achievementSchema.extend({
   shapePath: validation.string().min(1),
   inkPath: validation.string().min(1),
 });

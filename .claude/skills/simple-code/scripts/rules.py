@@ -7,6 +7,7 @@ import re
 import shutil
 import subprocess
 import tokenize
+from collections.abc import Callable
 from dataclasses import dataclass
 from enum import Enum
 from pathlib import Path
@@ -33,10 +34,9 @@ SKIPPED_FOLDERS = {
     "build", "target", "coverage", "playwright-report", "test-results",
     "vendor", "worktrees", "mockups",
 }
-OTHER_CODE_SUFFIXES = {
-    ".c", ".h", ".cc", ".cpp", ".hpp", ".rs", ".go", ".java", ".kt",
-    ".cs", ".swift", ".rb", ".lua", ".sh", ".sql", ".zig", ".dart",
-}
+# The merge gate's list names every code file.
+PROJECT_CONFIG = Path(__file__).resolve().parents[3] / "project.json"
+CODE_SUFFIXES = frozenset(json.loads(PROJECT_CONFIG.read_text(encoding="utf-8"))["reviews"]["codeSuffixes"])
 RUFF_CONFIG = Path(__file__).resolve().parent.parent / "ruff.toml"
 BANNED_WORDS_FILE = Path(__file__).resolve().parent.parent / "banned_words.json"
 BANNED_WORDS = frozenset(json.loads(BANNED_WORDS_FILE.read_text(encoding="utf-8")))
@@ -66,17 +66,60 @@ class Finding:
         return f"{self.severity.value} {location} [{self.rule}] {self.message}"
 
 
-def check_comment_length(path: str, source: str) -> list[Finding]:
-    """Fail any hash comment longer than the word limit."""
+# Lints one project's files: executable, project folder, paths.
+LintProject = Callable[[str, Path, list[str]], list[Finding]]
+
+
+def check_comment_words(path: str, comments: list[tuple[int, str]]) -> list[Finding]:
+    """Fail any (line, text) comment longer than the word limit."""
     findings = []
-    tokens = tokenize.generate_tokens(io.StringIO(source).readline)
-    for token in tokens:
-        if token.type != tokenize.COMMENT:
-            continue
-        word_count = len(token.string.lstrip("#").split())
+    for line, text in comments:
+        word_count = len(text.split())
         if word_count > MAX_COMMENT_WORDS:
             message = f"comment has {word_count} words; limit is {MAX_COMMENT_WORDS}"
-            findings.append(Finding(path, token.start[0], "comment-length", message, Severity.FAIL))
+            findings.append(Finding(path, line, "comment-length", message, Severity.FAIL))
+    return findings
+
+
+def check_comment_length(path: str, source: str) -> list[Finding]:
+    """Fail any hash comment longer than the word limit."""
+    tokens = tokenize.generate_tokens(io.StringIO(source).readline)
+    comments = [(token.start[0], token.string.lstrip("#")) for token in tokens if token.type == tokenize.COMMENT]
+    return check_comment_words(path, comments)
+
+
+def check_file_length(path: str, source: str) -> list[Finding]:
+    """Warn when a code file runs past the line limit."""
+    line_count = len(source.splitlines())
+    if line_count <= MAX_CODE_LINES:
+        return []
+    message = f"file has {line_count} lines; consider splitting past {MAX_CODE_LINES}"
+    return [Finding(path, 1, "file-length", message, Severity.WARN)]
+
+
+def find_linter(linter: str, path: str) -> tuple[str, Path] | None:
+    """Return the project's linter executable and folder, searching upward."""
+    for folder in Path(path).resolve().parents:
+        binary_folder = folder / "node_modules" / ".bin"
+        executable = shutil.which(linter, path=str(binary_folder)) if binary_folder.is_dir() else None
+        if executable:
+            return executable, folder
+    return None
+
+
+def run_linter(linter: str, paths: list[str], lint_project: LintProject) -> list[Finding]:
+    """Run a linter once per project folder and collect its findings."""
+    projects: dict[tuple[str, Path], list[str]] = {}
+    findings = []
+    for path in paths:
+        located = find_linter(linter, path)
+        if located is None:
+            message = f"{linter} is not installed; lint checks skipped"
+            findings.append(Finding(path, 1, linter, message, Severity.WARN))
+        else:
+            projects.setdefault(located, []).append(path)
+    for (executable, project_folder), project_paths in projects.items():
+        findings += lint_project(executable, project_folder, project_paths)
     return findings
 
 

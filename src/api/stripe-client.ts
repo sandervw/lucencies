@@ -34,3 +34,19 @@ export async function verifiedStripeEvent(
     throw error;
   }
 }
+
+/** The Subscription metadata keys naming its Writer and its site. */
+export const SUBSCRIPTION_METADATA_KEYS = { writerId: "userId", origin: "origin" } as const;
+
+/** Metadata tying a new Subscription to its Writer and site. */
+export function subscriptionMetadataFor(writerId: string, origin: string): Stripe.MetadataParam {
+  return { [SUBSCRIPTION_METADATA_KEYS.writerId]: writerId, [SUBSCRIPTION_METADATA_KEYS.origin]: origin };
+}
+
+/** The Writer and site a Subscription's metadata names, if any. */
+export function subscriptionTagOf(
+  subscription: Stripe.Subscription,
+): Readonly<{ writerId: string | undefined; origin: string | undefined }> {
+  const { metadata } = subscription;
+  return { writerId: metadata[SUBSCRIPTION_METADATA_KEYS.writerId], origin: metadata[SUBSCRIPTION_METADATA_KEYS.origin] };
+}

@@ -1,7 +1,7 @@
 import { env as environment } from "cloudflare:workers";
 import { beforeEach, describe, expect, it } from "vitest";
 
-import { STORAGE_CEILING_BYTES, STORAGE_REFUSAL } from "../../src/core/accounts/index";
+import { STORAGE_CEILING_BYTES, STORAGE_REFUSAL, allowanceRefusalFor, wordAllowanceFor } from "../../src/core/accounts/index";
 import { storyFileWithHeadings, type Tree } from "../../src/core/trees/index";
 import { freshId, makePaid, meOf, planOf, resetStripe, testWriter, type TestWriter } from "./billing-requests";
 import { deliverEvent, fakeStripe, subscriptionEvent } from "./stripe-stub";
@@ -9,9 +9,8 @@ import { addNode, loadTree, makeTree, sendEdit, treeRequest, wordsOf } from "./t
 
 beforeEach(resetStripe);
 
-const FREE_REFUSAL = {
-  error: { code: "word_allowance", message: "The free plan stores 25,000 words. Delete some words to add more." },
-};
+const FREE_ALLOWANCE = wordAllowanceFor("free");
+const FREE_REFUSAL = { error: { code: "word_allowance", message: allowanceRefusalFor("free") } };
 
 // A Story whose stored Word count stands in for many words.
 async function fillerStory(writer: TestWriter, wordCount: number): Promise<Tree> {
@@ -33,7 +32,7 @@ describe("the Word allowance", () => {
     const story = await makeTree(writer.cookie, { from: "blank", kind: "story", name: "Race" });
     const first = await addNode(writer.cookie, story.id, story.root.id, "First");
     const second = await addNode(writer.cookie, story.id, story.root.id, "Second");
-    await fillerStory(writer, 24_990);
+    await fillerStory(writer, FREE_ALLOWANCE - 10);
 
     const responses = await Promise.all(
       [first, second].map((nodeId) => sendEdit(writer.cookie, story.id, { type: "setText", nodeId, text: wordsOf(10) })),
@@ -42,7 +41,7 @@ describe("the Word allowance", () => {
     expect(responses.map((response) => response.status).sort()).toEqual([204, 422]);
     const refused = responses.find((response) => response.status === 422);
     expect(await refused?.json()).toEqual(FREE_REFUSAL);
-    expect(await meOf(writer)).toMatchObject({ wordTotal: 25_000, wordAllowance: 25_000 });
+    expect(await meOf(writer)).toMatchObject({ wordTotal: FREE_ALLOWANCE, wordAllowance: FREE_ALLOWANCE });
   });
 
   it("refuses an import past the allowance and creates no Story (UC-47)", async () => {
@@ -51,7 +50,7 @@ describe("the Word allowance", () => {
     const leaf = await addNode(writer.cookie, source.id, source.root.id, "Scene");
     await sendEdit(writer.cookie, source.id, { type: "setText", nodeId: leaf, text: wordsOf(100) });
     const file = storyFileWithHeadings(await loadTree(writer.cookie, source.id));
-    await fillerStory(writer, 24_950);
+    await fillerStory(writer, FREE_ALLOWANCE - 50);
     const storiesBefore = await storyCount(writer.id);
 
     const response = await treeRequest(writer.cookie, "POST", "", { from: "file", kind: "story", fileName: "Source.md", text: file });
@@ -67,7 +66,7 @@ describe("the Word allowance", () => {
     const branch = await addNode(writer.cookie, story.id, story.root.id, "Part");
     const child = await addNode(writer.cookie, story.id, branch, "Scene");
     expect((await sendEdit(writer.cookie, story.id, { type: "setText", nodeId: branch, text: wordsOf(20) })).status).toBe(204);
-    await fillerStory(writer, 24_990);
+    await fillerStory(writer, FREE_ALLOWANCE - 10);
     const before = await loadTree(writer.cookie, story.id);
 
     const response = await sendEdit(writer.cookie, story.id, { type: "remove", nodeId: child });
@@ -75,7 +74,7 @@ describe("the Word allowance", () => {
     expect(response.status).toBe(422);
     expect(await response.json()).toEqual(FREE_REFUSAL);
     expect(await loadTree(writer.cookie, story.id)).toEqual(before);
-    expect(await meOf(writer)).toMatchObject({ wordTotal: 24_990 });
+    expect(await meOf(writer)).toMatchObject({ wordTotal: FREE_ALLOWANCE - 10 });
   });
 
   it("keeps the allowance when a Branch gets text as its only child goes", async () => {
@@ -83,7 +82,7 @@ describe("the Word allowance", () => {
     const story = await makeTree(writer.cookie, { from: "blank", kind: "story", name: "Race" });
     const branch = await addNode(writer.cookie, story.id, story.root.id, "Part");
     const child = await addNode(writer.cookie, story.id, branch, "Scene");
-    await fillerStory(writer, 25_000);
+    await fillerStory(writer, FREE_ALLOWANCE);
 
     const responses = await Promise.all([
       sendEdit(writer.cookie, story.id, { type: "setText", nodeId: branch, text: wordsOf(20) }),
@@ -91,7 +90,7 @@ describe("the Word allowance", () => {
     ]);
 
     expect(responses.map((response) => response.status)).toContain(422);
-    expect(await meOf(writer)).toMatchObject({ wordTotal: 25_000 });
+    expect(await meOf(writer)).toMatchObject({ wordTotal: FREE_ALLOWANCE });
   });
 
   it("lets a Lapsed writer over the allowance edit down, read, and delete", async () => {
@@ -101,7 +100,7 @@ describe("the Word allowance", () => {
     const story = await makeTree(writer.cookie, { from: "blank", kind: "story", name: "Lapsed" });
     const leaf = await addNode(writer.cookie, story.id, story.root.id, "Scene");
     await sendEdit(writer.cookie, story.id, { type: "setText", nodeId: leaf, text: wordsOf(20) });
-    const filler = await fillerStory(writer, 30_000);
+    const filler = await fillerStory(writer, FREE_ALLOWANCE + 5000);
     const ended = fakeStripe.subscriptions.get(subscriptionId);
     if (ended === undefined) {
       throw new Error(`The stub lost ${subscriptionId}`);

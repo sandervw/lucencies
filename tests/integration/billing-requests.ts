@@ -1,8 +1,8 @@
 // Signed-in requests and Stripe fakes for the billing and account tests.
 
-import { env as environment, exports } from "cloudflare:workers";
+import { env as environment } from "cloudflare:workers";
 
-import { ORIGIN, verifiedWriter } from "./auth-requests";
+import { ORIGIN, send, verifiedWriter } from "./auth-requests";
 import { fakeStripe, installStripeStub, type FakeSubscription } from "./stripe-stub";
 
 /** A signed-in Writer's id, email, and session cookie. */
@@ -66,13 +66,6 @@ export async function planOf(writerId: string): Promise<unknown> {
   return environment.DATABASE.prepare("select plan, subscription_status from user where id = ?")
     .bind(writerId)
     .first();
-}
-
-/** Call the API as the cookie's Writer. */
-export function send(method: string, path: string, cookie: string, body?: object): Promise<Response> {
-  const headers = { "content-type": "application/json", origin: ORIGIN, cookie };
-  const options = { method, headers, body: body === undefined ? undefined : JSON.stringify(body) };
-  return exports.default.fetch(new Request(`${ORIGIN}${path}`, options));
 }
 
 /** GET /api/me as the Writer. */

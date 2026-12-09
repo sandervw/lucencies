@@ -24,7 +24,8 @@ export {
   useSession,
 } from "./auth";
 export type { Session } from "./auth";
-export { ApiError, describeProblem } from "./request";
+export { ApiError, describeProblem, isGone } from "./request";
+export { useLoaded } from "./use-loaded";
 export {
   copySharedTemplate,
   endShareLink,
@@ -37,6 +38,7 @@ export {
 } from "./sharing";
 export type { ShareLinks } from "./sharing";
 export {
+  LIST_CONTENTS,
   createTree,
   deleteTree,
   editorPath,

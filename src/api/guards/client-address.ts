@@ -7,24 +7,26 @@ import { RATE_LIMITED } from "../api-error";
 import type { AppEnvironment } from "../app-environment";
 import { isLocalHost } from "../hosts";
 
+/** The header Cloudflare names the client's IP address in. */
+export const CLIENT_ADDRESS_HEADER = "cf-connecting-ip";
+
 /** Cloudflare names the client on every deployed request. */
 export function clientAddress(context: Context<AppEnvironment>): string {
-  const address = context.req.header("cf-connecting-ip");
+  const address = context.req.header(CLIENT_ADDRESS_HEADER);
   if (address) {
     return address;
   }
   if (isLocalHost(context.req.url)) {
     return "local";
   }
-  throw new Error(`${context.req.path} arrived without cf-connecting-ip`);
+  throw new Error(`${context.req.path} arrived without ${CLIENT_ADDRESS_HEADER}`);
 }
 
 /** Refuse 429 once one address passes the read limit. */
 export const limitByAddress = createMiddleware<AppEnvironment>(async (context, next) => {
   const outcome = await context.env.READ_RATE_LIMITER.limit({ key: clientAddress(context) });
   if (!outcome.success) {
-    // A refusal under /read/ is never cached either.
-    return context.json(RATE_LIMITED, 429, { "Cache-Control": "no-store" });
+    return context.json(RATE_LIMITED, 429);
   }
   await next();
 });

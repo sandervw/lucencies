@@ -1,10 +1,15 @@
 // A fake Stripe API behind fetch, plus signed webhook deliveries.
 
-import { exports } from "cloudflare:workers";
+import { env as environment, exports } from "cloudflare:workers";
 import { Stripe } from "stripe";
 import { vi } from "vitest";
 
-const WEBHOOK_SECRET = "whsec_stubbed";
+import { ORIGIN } from "./auth-requests";
+
+/** Where the fake Checkout Session sends the Writer. */
+export const CHECKOUT_URL = "https://checkout.stripe.com/c/pay/cs_test_stub";
+/** Where the fake billing portal session sends the Writer. */
+export const PORTAL_URL = "https://billing.stripe.com/p/session/stub";
 // Captured before any spy, so repeated installs never chain.
 const realFetch = globalThis.fetch;
 
@@ -60,10 +65,10 @@ async function answerStripe(request: Request): Promise<Response> {
   if (route === "POST /v1/checkout/sessions") {
     fakeStripe.checkoutForms.push(new URLSearchParams(await request.text()));
     fakeStripe.checkoutIdempotencyKeys.push(request.headers.get("idempotency-key"));
-    return stripeResponse({ id: "cs_test_stub", object: "checkout.session", url: "https://checkout.stripe.com/c/pay/cs_test_stub" });
+    return stripeResponse({ id: "cs_test_stub", object: "checkout.session", url: CHECKOUT_URL });
   }
   if (route === "POST /v1/billing_portal/sessions") {
-    return stripeResponse({ id: "bps_test_stub", object: "billing_portal.session", url: "https://billing.stripe.com/p/session/stub" });
+    return stripeResponse({ id: "bps_test_stub", object: "billing_portal.session", url: PORTAL_URL });
   }
   const subscriptionId = url.pathname.match(/^\/v1\/subscriptions\/([^/]+)$/)?.[1];
   if (subscriptionId) {
@@ -82,15 +87,15 @@ export function installStripeStub(): void {
 }
 
 /** Deliver a signed Stripe event to the webhook route. */
-export async function deliverEvent(event: object, secret = WEBHOOK_SECRET): Promise<Response> {
+export async function deliverEvent(event: object, secret = environment.STRIPE_WEBHOOK_SECRET): Promise<Response> {
   const payload = JSON.stringify(event);
-  const signature = await new Stripe("sk_test_stubbed").webhooks.generateTestHeaderStringAsync({
+  const signature = await new Stripe(environment.STRIPE_SECRET_KEY).webhooks.generateTestHeaderStringAsync({
     payload,
     secret,
     cryptoProvider: Stripe.createSubtleCryptoProvider(),
   });
   return exports.default.fetch(
-    new Request("http://localhost/api/webhooks/stripe", {
+    new Request(`${ORIGIN}/api/webhooks/stripe`, {
       method: "POST",
       headers: { "content-type": "application/json", "stripe-signature": signature },
       body: payload,

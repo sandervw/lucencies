@@ -1,9 +1,9 @@
 // Trees and their Nodes in D1; every function takes the Owner first.
 // The write guard checks every write's batch in SQL.
 
-import { and, asc, count, desc, eq, inArray, isNotNull, isNull, sql, type SQL } from "drizzle-orm";
-import type { BatchItem } from "drizzle-orm/batch";
+import { and, asc, count, desc, eq, inArray, isNotNull, isNull, notExists, sql, type SQL } from "drizzle-orm";
 import { drizzle, type DrizzleD1Database } from "drizzle-orm/d1";
+import { alias } from "drizzle-orm/sqlite-core";
 
 import {
   readStoredTree,
@@ -16,40 +16,36 @@ import {
   type TreeSummary,
 } from "../../core/trees/index";
 import { nodes, trees } from "../../db/schema";
-import { batchWithinCeilings, type Batch, type Ceilings, type PassedCeiling } from "./write-guard";
+import {
+  batchWithinCeilings,
+  insertChunks,
+  parameterChunks,
+  subqueries,
+  textBytesOf,
+  totalOf,
+  type Batch,
+  type Ceilings,
+  type PassedCeiling,
+  type Statement,
+} from "./write-guard";
 
-type Statement = BatchItem<"sqlite">;
 type NodeText = typeof nodes.text | SQL.Aliased<string>;
 type Owned = Readonly<{ ownerId: string; treeId: string }>;
 type NodeChanges = Partial<Omit<StoredNode, "id">>;
-
-// D1 binds at most 100 parameters in one statement.
-const BOUND_PARAMETER_CAP = 99;
 
 const ownedTree = (ownerId: string, treeId: string) => and(eq(trees.ownerId, ownerId), eq(trees.id, treeId));
 const ownedNodes = (ownerId: string, treeId: string) => and(eq(nodes.ownerId, ownerId), eq(nodes.treeId, treeId));
 const ownedNode = (owned: Owned, nodeId: string) => and(ownedNodes(owned.ownerId, owned.treeId), eq(nodes.id, nodeId));
 
-function chunked<Item>(items: readonly Item[], size: number): Item[][] {
-  return Array.from({ length: Math.ceil(items.length / size) }, (_, index) =>
-    items.slice(index * size, (index + 1) * size),
-  );
-}
-
 // Parents come before children, so each chunk's parents already exist.
 function insertNodes(connection: DrizzleD1Database, owned: Owned, rows: readonly StoredNode[]): Statement[] {
   const values = rows.map((row) => ({ ...row, ...owned }));
-  const [first] = values;
-  if (first === undefined) {
-    return [];
-  }
-  const rowsPerStatement = Math.floor(BOUND_PARAMETER_CAP / Object.keys(first).length);
-  return chunked(values, rowsPerStatement).map((chunk) => connection.insert(nodes).values(chunk));
+  return insertChunks(values).map((chunk) => connection.insert(nodes).values(chunk));
 }
 
 // Two parameters name the Owner and Tree; the rest name Nodes.
 function deleteNodes(connection: DrizzleD1Database, owned: Owned, nodeIds: readonly string[]): Statement[] {
-  return chunked(nodeIds, BOUND_PARAMETER_CAP - 2).map((chunk) =>
+  return parameterChunks(nodeIds, 2).map((chunk) =>
     connection.delete(nodes).where(and(ownedNodes(owned.ownerId, owned.treeId), inArray(nodes.id, chunk))),
   );
 }
@@ -66,20 +62,27 @@ function changedColumns(before: StoredNode, after: StoredNode): NodeChanges {
   };
 }
 
+const leaf = alias(nodes, "leaf");
+const child = alias(nodes, "child");
+
 // Sums Leaf rows in SQL, so concurrent saves cannot leave it stale.
 function leafWordSum(owned: Owned): SQL<number> {
-  return sql<number>`case when ${trees.kind} = 'story' then (
-    select coalesce(sum(leaf.word_count), 0) from nodes leaf
-    where leaf.tree_id = ${owned.treeId} and leaf.owner_id = ${owned.ownerId} and leaf.parent_id is not null
-      and not exists (select 1 from nodes child where child.tree_id = leaf.tree_id and child.parent_id = leaf.id)
-  ) else 0 end`;
+  const hasChild = subqueries
+    .select({ id: child.id })
+    .from(child)
+    .where(and(eq(child.treeId, leaf.treeId), eq(child.parentId, leaf.id)));
+  const isLeaf = and(
+    eq(leaf.treeId, owned.treeId),
+    eq(leaf.ownerId, owned.ownerId),
+    isNotNull(leaf.parentId),
+    notExists(hasChild),
+  );
+  const leafWords = subqueries.select({ total: totalOf(leaf.wordCount) }).from(leaf).where(isLeaf);
+  return sql<number>`case when ${eq(trees.kind, "story")} then ${leafWords} else 0 end`;
 }
 
 // Sums the Tree's text in SQL, after every Node row is written.
-function textByteSum(owned: Owned): SQL<number> {
-  return sql<number>`(select coalesce(sum(length(cast(node.text as blob))), 0) from nodes node
-    where node.tree_id = ${owned.treeId} and node.owner_id = ${owned.ownerId})`;
-}
+const textByteSum = (owned: Owned): SQL<number> => textBytesOf(nodes, nodes.text, ownedNodes(owned.ownerId, owned.treeId));
 
 /** The Owner's Trees of one kind, newest first; Roots only. */
 export async function listTrees(

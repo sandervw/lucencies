@@ -4,7 +4,7 @@ import { sql } from "drizzle-orm";
 import { check, index, integer, primaryKey, sqliteTable, text, type AnySQLiteColumn } from "drizzle-orm/sqlite-core";
 
 import type { Category, Tier, WriterStats } from "../core/achievements/index";
-import type { TreeKind } from "../core/trees/index";
+import { DEFAULT_WORD_WEIGHT, type TreeKind } from "../core/trees/index";
 import { user } from "./auth-schema";
 
 export * from "./auth-schema";
@@ -48,7 +48,7 @@ export const nodes = sqliteTable(
     position: integer("position").notNull(),
     name: text("name").notNull(),
     text: text("text").notNull().default(""),
-    wordWeight: integer("word_weight").notNull().default(100),
+    wordWeight: integer("word_weight").notNull().default(DEFAULT_WORD_WEIGHT),
     wordCount: integer("word_count").notNull().default(0),
     done: integer("done", { mode: "boolean" }).notNull().default(false),
   },

@@ -1,6 +1,6 @@
 // The Achievements context: counts, rules, credit for time and words, likes.
 
-export { COUNT_NAMES, countOf } from "./counts";
+export { COUNT_NAMES, MINUTE, countOf } from "./counts";
 export type { CountName, Counts } from "./counts";
 export {
   binChange,
@@ -41,6 +41,7 @@ export {
   achievementsPageOf,
   achievementsPageSchema,
   awardOf,
+  formatCount,
   noticesSchema,
   seenNoticesSchema,
   shareLinkMarksSchema,

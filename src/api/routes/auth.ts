@@ -3,12 +3,12 @@
 import { Hono, type Context } from "hono";
 import * as validation from "zod";
 
-import { BOT_CHECK_FAILED, apiError } from "../api-error";
+import { BOT_CHECK_FAILED, RATE_LIMITED, answerInvalid } from "../api-error";
 import type { AppEnvironment } from "../app-environment";
-import { createAuth } from "../auth/create-auth";
 import { passesTurnstile } from "../auth/turnstile";
 import { clientAddress } from "../guards/client-address";
 import { parseBody } from "../guards/request-body";
+import { authOf } from "../guards/session";
 
 const SIGN_UP_PATH = "/api/auth/sign-up/email";
 // Rate limited per IP; its button carries no bot-check token.
@@ -53,7 +53,7 @@ async function refusal(context: AuthContext, path: string): Promise<Response | u
     return undefined;
   }
   if (await isRateLimited(context, path)) {
-    return context.json(apiError("rate_limited", "Too many attempts. Try again later."), 429);
+    return context.json(RATE_LIMITED, 429);
   }
   if (isBotChecked && !(await passesTurnstile(context.env, context.req.raw))) {
     return context.json(BOT_CHECK_FAILED, 403);
@@ -70,10 +70,9 @@ async function handleAuth(context: AuthContext) {
   }
   const request = isPost && path === SIGN_UP_PATH ? await parsedSignUp(context.req.raw) : context.req.raw;
   if (typeof request === "string") {
-    return context.json(apiError("invalid_request", request), 400);
+    return answerInvalid(context, request);
   }
-  const auth = createAuth(context.env, context.req.url, (promise) => context.executionCtx.waitUntil(promise));
-  return auth.handler(request);
+  return authOf(context).handler(request);
 }
 
 /** Routes mounted at /api/auth. */

@@ -1,5 +1,5 @@
 import { expect, type Page, test } from "@playwright/test";
-import { countOf, fieldOf, typeInto } from "./actions";
+import { countOf, doneTick, fieldOf, typeInto } from "./actions";
 
 const fifteenWords = Array.from({ length: 15 }, (_unused, index) => `word${index + 1}`).join(" ");
 
@@ -34,11 +34,11 @@ test("Visitor: landing, sample, pricing, legal pages, search engines", async ({ 
 
     const card = page.getByRole("listitem", { name: "Ending", exact: true });
     const beforeTick = await card.screenshot();
-    await page.getByRole("checkbox", { name: "Done: Ending" }).check();
+    await doneTick(page, "Ending").check();
     expect((await card.screenshot()).equals(beforeTick)).toBe(false);
     await page.reload();
     await expect(countOf(page, "Ending")).toHaveText(/^0\s*\/\s*15 words$/);
-    await expect(page.getByRole("checkbox", { name: "Done: Ending" })).not.toBeChecked();
+    await expect(doneTick(page, "Ending")).not.toBeChecked();
   });
 
   await test.step("UC-44 Pricing page", async () => {

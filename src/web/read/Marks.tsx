@@ -2,14 +2,14 @@
 
 import { useState } from "react";
 
-import type { ShareLinkMarks } from "../../core/achievements/index";
+import { formatCount, type ShareLinkMarks } from "../../core/achievements/index";
 import { describeProblem, likeShareLink, unlikeShareLink } from "../api-client/index";
 import { BadgeHexagon, Icon } from "../frame/index";
 
 import type { Marks } from "./use-share-link-marks";
 import "./Marks.css";
 
-const likesText = (count: number): string => `${count.toLocaleString("en-US")} ${count === 1 ? "like" : "likes"}`;
+const likesText = (count: number): string => `${formatCount(count)} ${count === 1 ? "like" : "likes"}`;
 
 interface LikeProps {
   readonly token: string;

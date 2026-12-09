@@ -1,19 +1,17 @@
 // Requests a browser would send to /api/trees, for integration tests.
 
-import { env as environment, exports } from "cloudflare:workers";
+import { env as environment } from "cloudflare:workers";
 import { expect } from "vitest";
 
 import type { Edit, NewTree, Node, Tree } from "../../src/core/trees/index";
-import { ORIGIN } from "./auth-requests";
+import { send } from "./auth-requests";
 
 /** A Node's name, text, weight, and children, without IDs or counts. */
 export type Shape = Readonly<{ name: string; text: string; wordWeight: number; children: readonly Shape[] }>;
 
 /** Send one request to /api/trees with the Writer's cookie. */
 export function treeRequest(cookie: string, method: string, path: string, body?: object): Promise<Response> {
-  const headers = { cookie, "content-type": "application/json" };
-  const sent = body === undefined ? undefined : JSON.stringify(body);
-  return exports.default.fetch(new Request(`${ORIGIN}/api/trees${path}`, { method, headers, body: sent }));
+  return send(method, `/api/trees${path}`, cookie, body);
 }
 
 /** Make a Tree and expect 201. */

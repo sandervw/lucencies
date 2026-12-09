@@ -2,12 +2,13 @@
 
 import * as validation from "zod";
 
+import { BOT_CHECK_HEADER } from "../../core/accounts/index";
+import { CLIENT_ADDRESS_HEADER } from "../guards/client-address";
 import { isLocalHost } from "../hosts";
 
 const SITEVERIFY_URL = "https://challenges.cloudflare.com/turnstile/v0/siteverify";
 // Cloudflare's published always-pass test secret, used on local hosts only.
 const TEST_SECRET_KEY = "1x0000000000000000000000000000000AA";
-const TOKEN_HEADER = "x-turnstile-token";
 
 const siteverifyResult = validation.object({ success: validation.boolean() });
 
@@ -23,14 +24,14 @@ function secretFor(environment: CloudflareBindings, url: string): string {
 
 /** True when the request's Turnstile token passes siteverify. */
 export async function passesTurnstile(environment: CloudflareBindings, request: Request): Promise<boolean> {
-  const token = request.headers.get(TOKEN_HEADER);
+  const token = request.headers.get(BOT_CHECK_HEADER);
   if (!token) {
     return false;
   }
   const form = new FormData();
   form.append("secret", secretFor(environment, request.url));
   form.append("response", token);
-  const remoteIp = request.headers.get("cf-connecting-ip");
+  const remoteIp = request.headers.get(CLIENT_ADDRESS_HEADER);
   if (remoteIp) {
     form.append("remoteip", remoteIp);
   }

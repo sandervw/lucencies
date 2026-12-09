@@ -1,9 +1,10 @@
 import { useState } from "react";
 import type { FormEvent } from "react";
 
+import { PASSWORD_MINIMUM_LENGTH } from "../../core/accounts/index";
 import { ApiError, describeProblem, requestPasswordReset, resetPassword } from "../api-client/index";
 
-import { FormPage, useBotCheck } from "./FormPage";
+import { BotCheckedSubmit, EmailField, FormPage, useBotCheck } from "./FormPage";
 import { ResendButton } from "./ResendButton";
 
 /** Ask for a reset link, then "Check your email". */
@@ -13,17 +14,13 @@ export const ForgotPasswordPage = () => {
   const [sentTo, setSentTo] = useState<string>();
   const botCheck = useBotCheck();
 
-  const submit = async (event: FormEvent<HTMLFormElement>) => {
-    event.preventDefault();
-    if (botCheck.token === undefined) return;
-    try {
-      await requestPasswordReset(email, botCheck.token);
+  const submit = botCheck.submitWith(
+    async (turnstileToken) => {
+      await requestPasswordReset(email, turnstileToken);
       setSentTo(email);
-    } catch (error) {
-      setProblem(describeProblem(error, "Couldn't send. Try again."));
-      botCheck.renew();
-    }
-  };
+    },
+    (error) => setProblem(describeProblem(error, "Couldn't send. Try again.")),
+  );
 
   if (sentTo !== undefined) {
     return (
@@ -43,21 +40,10 @@ export const ForgotPasswordPage = () => {
     <FormPage title="Forgot password">
       <form className="display-flex-column gap-medium" onSubmit={submit}>
         <p>We&apos;ll email you a reset link.</p>
-        <input
-          className="input"
-          type="email"
-          aria-label="Email"
-          placeholder="Email"
-          autoComplete="email"
-          required
-          value={email}
-          onChange={(event) => setEmail(event.currentTarget.value)}
-        />
+        <EmailField email={email} onChange={setEmail} />
         {botCheck.box}
         {problem === undefined ? null : <p role="alert">{problem}</p>}
-        <button className="button" type="submit" disabled={botCheck.token === undefined}>
-          Send link
-        </button>
+        <BotCheckedSubmit token={botCheck.token} label="Send link" />
         <a className="link" href="/login">
           Back to log in
         </a>
@@ -123,10 +109,10 @@ export const ResetPasswordPage = () => {
           className="input"
           type="password"
           aria-label="New password"
-          placeholder="New password, 8 characters or more"
+          placeholder={`New password, ${PASSWORD_MINIMUM_LENGTH} characters or more`}
           autoComplete="new-password"
           required
-          minLength={8}
+          minLength={PASSWORD_MINIMUM_LENGTH}
           value={password}
           onChange={(event) => setPassword(event.currentTarget.value)}
         />

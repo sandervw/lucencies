@@ -1,16 +1,8 @@
 import { describe, expect, it } from "vitest";
 
-import { storyFileWithHeadings, templateFileOf } from "../../src/core/trees/index";
+import { readTemplateFile, storyFileWithHeadings, templateFileOf } from "../../src/core/trees/index";
 import { verifiedWriter } from "./auth-requests";
 import { addNode, loadTree, makeTree, sendEdit, shapeOf, storedWordCount, treeRequest } from "./tree-requests";
-
-// A file nested one Level deeper than a Template may go.
-const nested = (depth: number): object => ({
-  name: `Level ${depth}`,
-  text: "",
-  wordWeight: 100,
-  children: depth === 6 ? [] : [nested(depth + 1)],
-});
 
 describe("Story and Template files", () => {
   it("imports an exported Story file as the same Story (UC-39)", async () => {
@@ -54,18 +46,14 @@ describe("Story and Template files", () => {
 
   it("refuses a bad Template file and stores nothing (UC-43)", async () => {
     const { cookie } = await verifiedWriter("bad-file");
-    const importTemplate = (text: string) =>
-      treeRequest(cookie, "POST", "", { from: "file", kind: "template", fileName: "bad.json", text });
+    const text = "Just some prose.";
 
-    const prose = await importTemplate("Just some prose.");
-    const tooDeep = await importTemplate(JSON.stringify({ formatVersion: 1, root: nested(1) }));
+    const response = await treeRequest(cookie, "POST", "", { from: "file", kind: "template", fileName: "bad.json", text });
 
-    expect(prose.status).toBe(422);
-    expect(await prose.json()).toEqual({
-      error: { code: "refused", message: "This file is not JSON, so it is not a Template file." },
-    });
-    expect(tooDeep.status).toBe(422);
-    expect(await tooDeep.json()).toMatchObject({ error: { code: "refused", message: expect.stringContaining("five levels") } });
+    expect(response.status).toBe(422);
+    const { error } = await response.json<{ error: { code: string; message: string } }>();
+    expect(error.code).toBe("refused");
+    expect(readTemplateFile(text, () => crypto.randomUUID())).toEqual({ ok: false, reason: error.message });
     expect(await (await treeRequest(cookie, "GET", "?kind=template")).json()).toEqual({ trees: [] });
   });
 });

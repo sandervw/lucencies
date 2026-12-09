@@ -1,35 +1,34 @@
 // The screen the Templates, Stories, and Archive lists share.
 
-import { useDraggable, useDroppable } from "@dnd-kit/core";
+import { useDroppable } from "@dnd-kit/core";
 import { useState } from "react";
 import type { ReactNode } from "react";
 
-import { deleteTree, describeProblem, editorPath, sendEdit } from "../api-client/index";
+import { describeProblem, editorPath, sendEdit } from "../api-client/index";
 import {
   TREE_KIND_NAMES,
+  archiveMoveOf,
   type ArchiveMove,
   type NewTree,
   type TemplateNode,
-  type TreeKind,
   type TreeSummary,
 } from "../../core/trees/index";
 import {
-  ARCHIVE_FAILURE,
   ARCHIVE_ID,
   ArchiveArea,
   BIN_ID,
   Bin,
   CarryArea,
   ConfirmModal,
-  DragHandle,
   LandingSpot,
   LeftSidebar,
   RightSidebar,
   SavedText,
-  deleteFailureOf,
   deleteQuestionOf,
+  requestArchiveMove,
+  requestDelete,
   shelvedOf,
-  useCarriedClass,
+  useCarriedCard,
   useCarrying,
 } from "../frame/index";
 
@@ -44,18 +43,17 @@ interface TreeCardProps {
 
 // One Tree: its name opens it; its Root's text is edited here.
 const TreeCard = ({ tree, list }: TreeCardProps) => {
-  const drag = useDraggable({ id: tree.id });
-  const carried = useCarriedClass(tree.id);
+  const card = useCarriedCard(tree.id, tree.name);
   const save = (text: string) => {
     sendEdit(tree.id, { type: "setText", nodeId: tree.rootId, text }).catch((error: unknown) =>
       list.showProblem(describeProblem(error, "Couldn't save the text. Try again.")),
     );
   };
   return (
-    <li aria-label={tree.name} ref={drag.setNodeRef}>
-      <div className={`card container${carried}`}>
+    <li aria-label={tree.name} ref={card.setNodeRef}>
+      <div className={card.className}>
         <div className="card-header">
-          <DragHandle label={`Drag ${tree.name}`} cardId={tree.id} drag={drag} />
+          {card.grip}
           <a className="link" href={editorPath(tree)}>
             {tree.name}
           </a>
@@ -103,39 +101,29 @@ interface ListScreenProps {
   /** The plural the list goes by: Templates, Stories, or Archive. */
   readonly title: string;
   readonly list: TreeList;
-  /** The kind of Tree the create card makes here. */
-  readonly kind: TreeKind;
   readonly tools?: ReactNode;
-  /** What the archive area does with this list's Stories. */
-  readonly archiveMove?: ArchiveMove;
   /** The Templates a drop on the list starts a Story from. */
   readonly shelf: readonly TemplateNode[];
 }
 
 /** A titled box of Tree cards between its two sidebars. */
-export const ListScreen = ({ title, list, kind, tools, archiveMove, shelf }: ListScreenProps) => {
+export const ListScreen = ({ title, list, tools, shelf }: ListScreenProps) => {
   const [doomed, setDoomed] = useState<TreeSummary>();
   const trees = list.trees ?? [];
+  const { kind } = list.contents;
+  // Archive on Stories, restore on the Archive.
+  const archiveMove = archiveMoveOf(list.contents);
   const createFailure = `Couldn't create the ${TREE_KIND_NAMES[kind].one}. Try again.`;
 
   const remove = async (tree: TreeSummary) => {
     setDoomed(undefined);
-    try {
-      await deleteTree(tree.id);
-    } catch (error) {
-      list.showProblem(describeProblem(error, deleteFailureOf(tree.kind)));
-    }
+    const problem = await requestDelete(tree);
+    if (problem !== undefined) list.showProblem(problem);
     list.reload();
   };
 
-  // Archive on Stories, restore on the Archive.
   const moveBetweenLists = async (tree: TreeSummary, move: ArchiveMove) => {
-    try {
-      await sendEdit(tree.id, { type: move });
-      list.showProblem(undefined);
-    } catch (error) {
-      list.showProblem(describeProblem(error, ARCHIVE_FAILURE));
-    }
+    list.showProblem(await requestArchiveMove(tree.id, move));
     list.reload();
   };
 
@@ -166,8 +154,8 @@ export const ListScreen = ({ title, list, kind, tools, archiveMove, shelf }: Lis
   return (
     <CarryArea carrying={carrying} carriedName={carriedName} isBinnable={isTreeCarried} archiveMove={carriedMove}>
       <LeftSidebar>
-        <ArchiveArea move={carriedMove} />
-        <Bin isShown={isTreeCarried} />
+        <ArchiveArea />
+        <Bin />
       </LeftSidebar>
       <main className="page">
         <div className="card container">

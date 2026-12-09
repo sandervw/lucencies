@@ -1,17 +1,16 @@
 import { beforeEach, describe, expect, it } from "vitest";
 
+import { CHECKOUT_RETURN_QUERY, PRICE_LOOKUP_KEYS, wordAllowanceFor } from "../../src/core/accounts/index";
+import { ORIGIN, send } from "./auth-requests";
+import { PERIOD_END_SECONDS, fakeSubscription, freshId, makePaid, meOf, planOf, resetStripe, testWriter } from "./billing-requests";
 import {
-  PERIOD_END_SECONDS,
-  fakeSubscription,
-  freshId,
-  makePaid,
-  meOf,
-  planOf,
-  resetStripe,
-  send,
-  testWriter,
-} from "./billing-requests";
-import { deliverEvent, fakeStripe, subscriptionEvent, type FakeSubscription } from "./stripe-stub";
+  CHECKOUT_URL,
+  PORTAL_URL,
+  deliverEvent,
+  fakeStripe,
+  subscriptionEvent,
+  type FakeSubscription,
+} from "./stripe-stub";
 
 beforeEach(resetStripe);
 
@@ -63,7 +62,7 @@ describe("POST /api/webhooks/stripe", () => {
       plan: "paid",
       billingPeriod: { interval: "monthly", periodEnd: PERIOD_END_SECONDS * 1000, cancelAtPeriodEnd: false },
       wordTotal: 0,
-      wordAllowance: 2_000_000,
+      wordAllowance: wordAllowanceFor("paid"),
       penName: null,
     });
   });
@@ -98,14 +97,14 @@ describe("POST /api/billing/checkout", () => {
 
     const response = await send("POST", "/api/billing/checkout", writer.cookie, { interval: "yearly" });
 
-    expect(await response.json()).toEqual({ url: "https://checkout.stripe.com/c/pay/cs_test_stub" });
+    expect(await response.json()).toEqual({ url: CHECKOUT_URL });
     const form = fakeStripe.checkoutForms[0];
     expect(form?.get("managed_payments[enabled]")).toBe("true");
-    expect(form?.get("line_items[0][price]")).toBe("price_paid_yearly");
+    expect(form?.get("line_items[0][price]")).toBe(`price_${PRICE_LOOKUP_KEYS.yearly}`);
     expect(form?.get("subscription_data[metadata][userId]")).toBe(writer.id);
-    expect(form?.get("subscription_data[metadata][origin]")).toBe("http://localhost");
-    expect(form?.get("success_url")).toBe("http://localhost/account?checkout=complete");
-    expect(form?.get("cancel_url")).toBe("http://localhost/pricing");
+    expect(form?.get("subscription_data[metadata][origin]")).toBe(ORIGIN);
+    expect(form?.get("success_url")).toBe(`${ORIGIN}/account?${CHECKOUT_RETURN_QUERY}`);
+    expect(form?.get("cancel_url")).toBe(`${ORIGIN}/pricing`);
   });
 
   it("refuses a paid Writer", async () => {
@@ -128,7 +127,7 @@ describe("POST /api/billing/portal", () => {
     const opened = await send("POST", "/api/billing/portal", paid.cookie);
     const refused = await send("POST", "/api/billing/portal", free.cookie);
 
-    expect(await opened.json()).toEqual({ url: "https://billing.stripe.com/p/session/stub" });
+    expect(await opened.json()).toEqual({ url: PORTAL_URL });
     expect(refused.status).toBe(409);
   });
 });

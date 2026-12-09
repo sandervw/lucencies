@@ -1,7 +1,7 @@
 import { env as environment } from "cloudflare:workers";
 import { describe, expect, it } from "vitest";
 
-import type { Edit, Node } from "../../src/core/trees/index";
+import { TEXT_BYTE_CAPS, applyEdit, type Edit, type Node } from "../../src/core/trees/index";
 import { verifiedWriter } from "./auth-requests";
 import { addNode, loadTree, makeTree, sendEdit, storedNodeCount, treeRequest } from "./tree-requests";
 
@@ -57,13 +57,18 @@ describe("/api/trees", () => {
       deepest = await addNode(cookie, tree.id, deepest, name);
     }
 
-    const tooDeep = await sendEdit(cookie, tree.id, { type: "add", parentId: deepest, nodeId: crypto.randomUUID() });
+    const oneTooDeep: Edit = { type: "add", parentId: deepest, nodeId: crypto.randomUUID() };
+    const coreAnswer = applyEdit(await loadTree(cookie, tree.id), oneTooDeep);
+
+    const tooDeep = await sendEdit(cookie, tree.id, oneTooDeep);
     const badWeight = await sendEdit(cookie, tree.id, { type: "setWordWeight", nodeId: deepest, wordWeight: 0 });
-    const longNote = await sendEdit(cookie, tree.id, { type: "setText", nodeId: deepest, text: "x".repeat(4097) });
+    const longNote = await sendEdit(cookie, tree.id, { type: "setText", nodeId: deepest, text: "x".repeat(TEXT_BYTE_CAPS.template + 1) });
     const unknownField = await treeRequest(cookie, "PATCH", `/${tree.id}`, { type: "remove", nodeId: deepest, all: true });
 
     expect(tooDeep.status).toBe(422);
-    expect(await tooDeep.json()).toEqual({ error: { code: "refused", message: "A Template goes down to five levels." } });
+    const { error } = await tooDeep.json<{ error: { code: string; message: string } }>();
+    expect(error.code).toBe("refused");
+    expect(coreAnswer).toEqual({ ok: false, reason: error.message });
     expect(badWeight.status).toBe(422);
     expect(longNote.status).toBe(422);
     expect(unknownField.status).toBe(400);

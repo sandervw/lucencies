@@ -7,7 +7,7 @@ export type { StoredNode, StoredTree } from "./formats/index";
 export type { Applied, NextId, Refusal } from "./refusals";
 export { addFromTemplate, kindMadeBy, newTreeSchema, startTree, storyFromTemplate, templateAddSchema } from "./starts";
 export type { NewTree, TemplateAdd } from "./starts";
-export { blocksOf, plainTextOf, textOf } from "./node-text";
+export { blocksOf, countBlockWords, countWords, plainTextOf, textOf } from "./node-text";
 export type { Block, BlockKind, Line, Span } from "./node-text";
 export { SAMPLE_STORY } from "./sample";
 export {
@@ -17,7 +17,6 @@ export {
   publishedPartOf,
   publishedPartSchema,
   publishedStoryOf,
-  readPathOf,
   shareLinkSchema,
   sharedPageSchema,
   sharedStoryOf,
@@ -40,7 +39,9 @@ export type {
 } from "./sharing";
 export { fileNameOf, readStoryFile, storyFileTextOnly, storyFileWithHeadings } from "./story-file";
 export {
+  DEFAULT_WORD_WEIGHT,
   NAME_LENGTH_CAP,
+  TEXT_BYTE_CAPS,
   TREE_KINDS,
   TREE_KIND_NAMES,
   addedTypeOf,
@@ -48,10 +49,11 @@ export {
   isLeaf,
   isRoot,
   placeOf,
+  rootPlaceOf,
   templateNodeSchema,
   treeSchema,
   treeSummarySchema,
 } from "./tree";
 export type { CreatedType, Node, Place, TemplateNode, Tree, TreeKind, TreeSummary } from "./tree";
-export { countBlockWords, countWords, formatWords, talliesOf, wordCountOf } from "./words";
+export { formatWords, talliesOf, wordCountOf } from "./words";
 export type { Fill, Tally } from "./words";

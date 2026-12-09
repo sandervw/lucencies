@@ -1,6 +1,7 @@
 // Headers that stop other sites framing, sniffing, or injecting into pages.
 
 import type { MiddlewareHandler } from "hono";
+import { createMiddleware } from "hono/factory";
 import { NONCE, secureHeaders } from "hono/secure-headers";
 
 import type { AppEnvironment } from "./app-environment";
@@ -45,3 +46,9 @@ export const securityHeaders: MiddlewareHandler<AppEnvironment> = async (context
     context.res = new Response(context.res.body, context.res);
   });
 };
+
+/** Marks every answer, refusals included, as never cached. */
+export const neverCached = createMiddleware<AppEnvironment>(async (context, next) => {
+  await next();
+  context.header("Cache-Control", "no-store");
+});

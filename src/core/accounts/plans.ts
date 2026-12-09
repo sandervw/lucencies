@@ -6,6 +6,9 @@ export const PLANS = ["free", "paid"] as const;
 /** A Writer's Plan; the only thing allowance checks read. */
 export type Plan = (typeof PLANS)[number];
 
+/** The Plan a new Writer starts on. */
+export const STARTING_PLAN: Plan = "free";
+
 const WORD_ALLOWANCES: Readonly<Record<Plan, number>> = { free: 25_000, paid: 2_000_000 };
 
 /** The most Trees of one kind a Writer may hold. */
@@ -43,8 +46,11 @@ export function shareLinksUsedFor(plan: Plan, shareLinkCount: number): string | 
   return cap === undefined ? undefined : `${shareLinkCount} of ${cap} Share links used.`;
 }
 
+/** What the paid Plan gives in place of a Share link cap. */
+export const PAID_SHARE_LINKS = "On the paid plan every Story and Template can have one.";
+
 /** What a Writer reads at the Share link cap. */
-export const SHARE_LINK_CAP_REFUSAL = `The free plan keeps ${FREE_SHARE_LINK_CAP} Share links. Unpublish a Story or stop sharing a Template to make room. On the paid plan every Story and Template can have one.`;
+export const SHARE_LINK_CAP_REFUSAL = `The free plan keeps ${FREE_SHARE_LINK_CAP} Share links. Unpublish a Story or stop sharing a Template to make room. ${PAID_SHARE_LINKS}`;
 
 /** The most words a Plan stores across all Stories. */
 export function wordAllowanceFor(plan: Plan): number {

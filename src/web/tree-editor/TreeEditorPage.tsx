@@ -1,15 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 
 import { listTemplateBranches } from "../api-client/index";
-import {
-  addedTypeOf,
-  isRoot,
-  placeOf,
-  talliesOf,
-  type Place,
-  type TemplateNode,
-  type Tree,
-} from "../../core/trees/index";
+import { addedTypeOf, isRoot, placeOf, talliesOf, type Place, type TemplateNode, type Tree } from "../../core/trees/index";
 import {
   CarryArea,
   ConfirmModal,
@@ -23,7 +15,7 @@ import {
 
 import { ChildList } from "./ChildCard";
 import { EditorSidebar } from "./EditorSidebar";
-import { useFocusedId } from "./focus";
+import { useFocusedPlace } from "./focus";
 import { FocusedNode } from "./FocusedNode";
 import { ProblemLine } from "./ProblemLine";
 import { archiveMoveFor, useFocusChanges } from "./use-focus-changes";
@@ -85,8 +77,7 @@ const Editor = ({ ready, editor }: EditorProps) => {
   const isStory = tree.kind === "story";
   const shelf = useShelf(isStory);
   const tallies = useMemo(() => (isStory ? talliesOf(tree) : undefined), [isStory, tree]);
-  // An address naming no Node shows the Root.
-  const focus = placeOf(tree, useFocusedId()) ?? { node: tree.root, parent: undefined, level: 1 };
+  const focus = useFocusedPlace(tree);
   const changes = useFocusChanges({ tree, focus, editor });
   const carrying = useCarrying(changes.drop, addedTypeOf(tree.kind));
   const carriedId = carrying.carriedId ?? "";
@@ -121,8 +112,7 @@ const Editor = ({ ready, editor }: EditorProps) => {
     >
       <EditorSidebar
         tree={tree}
-        archiveMove={archiveMove}
-        isBinShown={isNodeCarried}
+        writer={ready.writer}
         isSaving={editor.isSaving}
         onShareChanged={isStory ? reloadBadges : () => undefined}
       />

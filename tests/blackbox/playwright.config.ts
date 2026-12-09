@@ -2,7 +2,8 @@ import { defineConfig, devices } from "@playwright/test";
 
 // Set BASE_URL to run against a pull request Preview instead.
 const previewUrl = process.env.BASE_URL;
-const baseURL = previewUrl ?? "http://localhost:4173";
+const LOCAL_PORT = 4173;
+const baseURL = previewUrl ?? `http://localhost:${LOCAL_PORT}`;
 const isContinuousIntegration = process.env.CI !== undefined;
 
 /** Browser walk-throughs, one per area, against the built app. */
@@ -21,6 +22,6 @@ export default defineConfig({
   ],
   webServer:
     previewUrl === undefined
-      ? { command: "npm run build && npx vite preview --port 4173 --strictPort", cwd: "../..", url: baseURL, timeout: 120_000 }
+      ? { command: `npm run build && npx vite preview --port ${LOCAL_PORT} --strictPort`, cwd: "../..", url: baseURL, timeout: 120_000 }
       : undefined,
 });

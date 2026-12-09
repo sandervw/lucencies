@@ -2,12 +2,14 @@
 
 import { useState } from "react";
 
-import { createTree, describeProblem, type ListName } from "../api-client/index";
-import type { NewTree, TreeSummary } from "../../core/trees/index";
+import { LIST_CONTENTS, createTree, describeProblem, type ListName } from "../api-client/index";
+import type { NewTree, Tree, TreeSummary } from "../../core/trees/index";
 import { useNotices, useWriterTrees } from "../frame/index";
 
 /** One list of Trees, its problem line, and its changes. */
 export interface TreeList {
+  /** What the list holds: a kind of Tree, archived or current. */
+  readonly contents: Pick<Tree, "kind" | "archived">;
   readonly trees: readonly TreeSummary[] | undefined;
   readonly problem: string | undefined;
   readonly showProblem: (problem: string | undefined) => void;
@@ -32,5 +34,5 @@ export const useTreeList = (list: ListName): TreeList => {
     }
     reload();
   };
-  return { trees: lists?.[list], problem: problem ?? loadProblem, showProblem, reload, create };
+  return { contents: LIST_CONTENTS[list], trees: lists?.[list], problem: problem ?? loadProblem, showProblem, reload, create };
 };

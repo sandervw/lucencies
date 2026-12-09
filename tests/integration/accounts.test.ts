@@ -9,6 +9,7 @@ import {
   freshEmail,
   freshIp,
   postAuth,
+  send,
   sessionCookieFrom,
   sessionEmail,
   signIn,
@@ -93,9 +94,8 @@ describe("sessions", () => {
 
   it("end at sign-out", async () => {
     const writer = await verifiedWriter("sign-out");
-    const headers = { "content-type": "application/json", origin: ORIGIN, cookie: writer.cookie };
 
-    await exports.default.fetch(new Request(`${ORIGIN}/api/auth/sign-out`, { method: "POST", headers, body: "{}" }));
+    await send("POST", "/api/auth/sign-out", writer.cookie, {});
 
     expect(await sessionEmail(writer.cookie)).toBeUndefined();
   });

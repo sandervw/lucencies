@@ -13,22 +13,22 @@ import {
 } from "./refusals";
 import { checkedName } from "./node-checks";
 import {
-  DEEPEST_LEVEL,
   NODE_CAP,
   TREE_KINDS,
   UNTITLED,
   blankNode,
   countNodes,
-  levelsSpanned,
+  fitsUnder,
+  madeNode,
   placeOf,
   positionSchema,
   replaceNode,
   treeAround,
+  withChild,
   type Node,
   type Tree,
   type TreeKind,
 } from "./tree";
-import { countWords } from "./words";
 
 /** What a Writer sends to start a Tree. */
 export const newTreeSchema = validation.discriminatedUnion("from", [
@@ -78,15 +78,7 @@ export function startTree(start: Readonly<{ kind: TreeKind; name: string }>, nex
 // A Template saved before Stories holds no counts, so count again.
 function copyWithBlankLeaves(node: Node, nextId: NextId): Node {
   const copies = node.children.map((child) => copyWithBlankLeaves(child, nextId));
-  return {
-    id: nextId(),
-    name: node.name,
-    text: node.text,
-    wordWeight: node.wordWeight,
-    wordCount: countWords(node.text),
-    done: false,
-    children: copies.length === 0 ? [blankNode(nextId(), UNTITLED)] : copies,
-  };
+  return madeNode({ ...node, id: nextId(), children: copies.length === 0 ? [blankNode(nextId(), UNTITLED)] : copies });
 }
 
 /** Start from Template: a new Story copying the whole Template. */
@@ -115,14 +107,9 @@ export function addFromTemplate(story: Tree, template: Tree, add: TemplateAdd, n
   if (countNodes(story.root) + countNodes(copy) > NODE_CAP) {
     return refuse(NODE_CAP_REFUSAL);
   }
-  if (parent.level + levelsSpanned(copy) > DEEPEST_LEVEL.story) {
+  if (!fitsUnder("story", parent, copy)) {
     return refuse(LEVEL_REFUSALS.story);
   }
-  // The Node copied under becomes a Branch and loses its tick.
-  const root = replaceNode(story.root, add.parentId, (found) => ({
-    ...found,
-    done: false,
-    children: found.children.toSpliced(add.position ?? found.children.length, 0, copy),
-  }));
+  const root = replaceNode(story.root, add.parentId, (found) => withChild(found, copy, add.position ?? found.children.length));
   return { ok: true, tree: { ...story, root } };
 }

@@ -3,6 +3,7 @@
 import * as validation from "zod";
 
 import { writingCreditedSchema, type WritingBeat } from "../../core/achievements/index";
+import { TREE_LIST_PATHS, treePagePath, type TreeListPath } from "../../core/site/index";
 import {
   templateNodeSchema,
   treeSchema,
@@ -17,20 +18,26 @@ import {
 } from "../../core/trees/index";
 import { apiRequest, ignoreBody } from "./request";
 
+// The address of one Tree's calls.
+const treePath = (treeId: string): string => `/api/trees/${encodeURIComponent(treeId)}`;
+
 const listBody = validation.object({ trees: validation.array(treeSummarySchema) });
 
 /** Which list to fetch: Templates, Stories, or the Archive. */
 export type ListName = "templates" | "stories" | "archive";
 
-const LIST_QUERIES: Readonly<Record<ListName, string>> = {
-  templates: "kind=template",
-  stories: "kind=story",
-  archive: "kind=story&archived=true",
+/** What each list holds: a kind of Tree, archived or current. */
+export const LIST_CONTENTS: Readonly<Record<ListName, Pick<Tree, "kind" | "archived">>> = {
+  templates: { kind: "template", archived: false },
+  stories: { kind: "story", archived: false },
+  archive: { kind: "story", archived: true },
 };
 
 /** The Writer's Trees in one list, newest first. */
 export async function listTrees(list: ListName): Promise<TreeSummary[]> {
-  const body = await apiRequest(`/api/trees?${LIST_QUERIES[list]}`, (raw) => listBody.parse(raw));
+  const { kind, archived } = LIST_CONTENTS[list];
+  const query = `kind=${kind}${archived ? "&archived=true" : ""}`;
+  const body = await apiRequest(`/api/trees?${query}`, (raw) => listBody.parse(raw));
   return body.trees;
 }
 
@@ -49,7 +56,7 @@ export function createTree(newTree: NewTree): Promise<Tree> {
 
 /** One whole Tree; a missing or foreign one throws a 404 ApiError. */
 export function getTree(treeId: string): Promise<Tree> {
-  return apiRequest(`/api/trees/${encodeURIComponent(treeId)}`, (raw) => treeSchema.parse(raw));
+  return apiRequest(treePath(treeId), (raw) => treeSchema.parse(raw));
 }
 
 /** What a save with a beat earned, and the Story's badges. */
@@ -62,26 +69,24 @@ const creditedOrNothing = (raw: unknown): WritingCredited | undefined =>
 /** Send one Edit; a Story's save may carry a beat. */
 export function sendEdit(treeId: string, edit: Edit, writingBeat?: WritingBeat): Promise<WritingCredited | undefined> {
   const options = { method: "PATCH", body: edit, writingBeat } as const;
-  return apiRequest(`/api/trees/${encodeURIComponent(treeId)}`, creditedOrNothing, options);
+  return apiRequest(treePath(treeId), creditedOrNothing, options);
 }
 
 /** Add from Template: copy a Template Node under a Story's Node. */
 export async function sendTemplateAdd(storyId: string, add: TemplateAdd): Promise<void> {
-  const path = `/api/trees/${encodeURIComponent(storyId)}/template-copies`;
+  const path = `${treePath(storyId)}/template-copies`;
   await apiRequest(path, ignoreBody, { method: "POST", body: add });
 }
 
 /** Delete a Tree and its Nodes. */
 export async function deleteTree(treeId: string): Promise<void> {
-  await apiRequest(`/api/trees/${encodeURIComponent(treeId)}`, ignoreBody, { method: "DELETE" });
+  await apiRequest(treePath(treeId), ignoreBody, { method: "DELETE" });
 }
 
 /** The address of the list holding Trees of this kind. */
-export function listPathOf(kind: TreeKind): string {
-  return kind === "story" ? "/stories" : "/templates";
-}
+export const listPathOf = (kind: TreeKind): TreeListPath => TREE_LIST_PATHS[kind];
 
 /** The address of a Tree's editor. */
 export function editorPath(tree: Readonly<{ id: string; kind: TreeKind }>): string {
-  return `${listPathOf(tree.kind)}/${tree.id}`;
+  return treePagePath({ list: listPathOf(tree.kind), treeId: tree.id });
 }

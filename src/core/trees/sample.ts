@@ -1,17 +1,9 @@
 // The Sample: a small Story a Visitor edits on the landing page.
 
-import { CURRENT_FORMAT_VERSION, DEFAULT_WORD_WEIGHT, type Node, type Tree } from "./tree";
-import { countWords } from "./words";
+import { CURRENT_FORMAT_VERSION, DEFAULT_WORD_WEIGHT, madeNode, type Node, type Tree } from "./tree";
 
-const sampleNode = (id: string, name: string, text: string, wordWeight: number): Node => ({
-  id,
-  name,
-  text,
-  wordWeight,
-  wordCount: countWords(text),
-  done: false,
-  children: [],
-});
+const sampleNode = (id: string, name: string, text: string, wordWeight: number): Node =>
+  madeNode({ id, name, text, wordWeight, children: [] });
 
 // Opening fills its share exactly, so it shows Full and Done.
 const opening: Node = {
