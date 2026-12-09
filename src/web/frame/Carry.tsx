@@ -4,7 +4,7 @@ import { DndContext, DragOverlay, MeasuringStrategy, PointerSensor, pointerWithi
 import { createContext, useContext, useState } from "react";
 import type { ReactNode } from "react";
 
-import type { ArchiveMove } from "../../core/trees/index";
+import { createdNameOf, type ArchiveMove, type CreatedType } from "../../core/trees/index";
 
 import { Icon } from "./icons";
 import "./Carry.css";
@@ -24,8 +24,8 @@ const MEASURING = { droppable: { strategy: MeasuringStrategy.Always } };
 /** The drag ID of the create card. */
 export const CREATE_ID = "create";
 
-/** Lands a carried card on a target, with the typed name. */
-export type Land = (cardId: string, targetId: string, typedName: string) => void;
+/** Lands a carried card on a target, with the create card's name. */
+export type Land = (cardId: string, targetId: string, createdName: string) => void;
 
 /** What the Writer carries, and how to pick up and put down. */
 export interface Carrying {
@@ -35,6 +35,10 @@ export interface Carrying {
   /** The name typed into the create card; landing it empties it. */
   readonly typedName: string;
   readonly typeName: (name: string) => void;
+  /** What the create card makes here. */
+  readonly createdType: CreatedType;
+  /** The name the create card gives: the typed one, or its default. */
+  readonly createdName: string;
   /** A tap on a grip: hold its card, or put it back. */
   readonly toggle: (cardId: string) => void;
   /** A tap on a drop target: land the held card there. */
@@ -48,15 +52,16 @@ export interface Carrying {
 type Carried = Readonly<{ cardId: string; by: "drag" | "tap" }>;
 
 /** The carrying state of one screen; `land` makes each drop's change. */
-export const useCarrying = (land: Land): Carrying => {
+export const useCarrying = (land: Land, createdType: CreatedType): Carrying => {
   const [carried, setCarried] = useState<Carried>();
   const [typedName, typeName] = useState("");
+  const createdName = createdNameOf(typedName, createdType);
   const putBack = () => setCarried(undefined);
   // Every drop lands here; a landed create card starts empty again.
   const landOn = (cardId: string | undefined, targetId: string | undefined) => {
     putBack();
     if (cardId === undefined || targetId === undefined) return;
-    land(cardId, targetId, typedName);
+    land(cardId, targetId, createdName);
     if (cardId === CREATE_ID) typeName("");
   };
   return {
@@ -64,6 +69,8 @@ export const useCarrying = (land: Land): Carrying => {
     isDragging: carried?.by === "drag",
     typedName,
     typeName,
+    createdType,
+    createdName,
     toggle: (cardId) => setCarried(carried?.cardId === cardId ? undefined : { cardId, by: "tap" }),
     place: (targetId) => landOn(carried?.cardId, targetId),
     putBack,
@@ -122,7 +129,7 @@ const Tray = ({ name, isBinnable, archiveMove }: TrayProps) => {
 
 interface CarryAreaProps {
   readonly carrying: Carrying;
-  /** The carried card's name; undefined while nothing is carried. */
+  /** The name of a carried card the screen holds; undefined otherwise. */
   readonly carriedName: string | undefined;
   /** Whether the bin takes the carried card. */
   readonly isBinnable: boolean;
@@ -134,6 +141,7 @@ interface CarryAreaProps {
 /** A screen whose cards are carried by a drag or a tap. */
 export const CarryArea = ({ carrying, carriedName, isBinnable, archiveMove, children }: CarryAreaProps) => {
   const sensors = useSensors(useSensor(PointerSensor, { activationConstraint: { distance: 10 } }));
+  const name = carrying.carriedId === CREATE_ID ? carrying.createdName : carriedName;
   return (
     <CarryContext value={carrying}>
       <DndContext
@@ -147,9 +155,9 @@ export const CarryArea = ({ carrying, carriedName, isBinnable, archiveMove, chil
         {children}
         {/* The overlay flies back after a drop; it must not catch clicks. */}
         <DragOverlay style={{ pointerEvents: "none" }}>
-          {carrying.isDragging && carriedName !== undefined ? <div className="card container">{carriedName}</div> : null}
+          {carrying.isDragging && name !== undefined ? <div className="card container">{name}</div> : null}
         </DragOverlay>
-        {carriedName === undefined ? null : <Tray name={carriedName} isBinnable={isBinnable} archiveMove={archiveMove} />}
+        {name === undefined ? null : <Tray name={name} isBinnable={isBinnable} archiveMove={archiveMove} />}
       </DndContext>
     </CarryContext>
   );

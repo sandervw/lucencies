@@ -3,9 +3,7 @@
 import { useRef } from "react";
 import type { ChangeEvent } from "react";
 
-import { createTree, describeProblem } from "../api-client/index";
 import { TREE_KIND_NAMES, readStoryFile, readTemplateFile, type TreeKind } from "../../core/trees/index";
-import { useNotices } from "../frame/index";
 
 import type { TreeList } from "./use-tree-list";
 
@@ -17,7 +15,6 @@ interface ToolProps {
 /** Pick a Story file or Template file and import it. */
 export const ImportButton = ({ kind, list }: ToolProps) => {
   const picker = useRef<HTMLInputElement>(null);
-  const { refresh } = useNotices();
   const importFile = async (event: ChangeEvent<HTMLInputElement>) => {
     const input = event.currentTarget;
     const file = input.files?.[0];
@@ -32,14 +29,7 @@ export const ImportButton = ({ kind, list }: ToolProps) => {
       list.showProblem(read.reason);
       return;
     }
-    try {
-      await createTree({ from: "file", kind, fileName: file.name, text });
-      refresh();
-      list.showProblem(undefined);
-      list.reload();
-    } catch (error) {
-      list.showProblem(describeProblem(error, "Couldn't import the file. Try again."));
-    }
+    await list.create({ from: "file", kind, fileName: file.name, text }, "Couldn't import the file. Try again.");
   };
   return (
     <>

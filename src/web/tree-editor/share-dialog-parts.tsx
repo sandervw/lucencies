@@ -1,8 +1,8 @@
 import { useState } from "react";
 import type { ReactNode } from "react";
-import { createPortal } from "react-dom";
 
 import { readPathOf, type ShareLink, type Tree } from "../../core/trees/index";
+import { Modal } from "../frame/index";
 import "./share-dialog-parts.css";
 
 /** What every Publish and Share dialog is told. */
@@ -28,28 +28,12 @@ interface DialogProps {
 }
 
 /** A titled card over the screen; Escape or the backdrop closes it. */
-export const Dialog = ({ title, onClose, children }: DialogProps) =>
-  // The sticky sidebar would stack it under the editor's cards.
-  createPortal(
-    <>
-      <div
-        className="modal modal-wide"
-        role="dialog"
-        aria-modal="true"
-        aria-label={title}
-        onKeyDown={(event) => {
-          if (event.key === "Escape") onClose();
-        }}
-      >
-        <div className="display-flex-column gap-medium">
-          <h2 className="page-title">{title}</h2>
-          {children}
-        </div>
-      </div>
-      <div className="modal-backdrop" onClick={onClose} />
-    </>,
-    document.body,
-  );
+export const Dialog = ({ title, onClose, children }: DialogProps) => (
+  <Modal label={title} role="dialog" className=" modal-wide" onClose={onClose}>
+    <h2 className="page-title">{title}</h2>
+    {children}
+  </Modal>
+);
 
 /** The Share link's address, with a button that copies it. */
 export const LinkRow = ({ token }: { readonly token: string }) => {

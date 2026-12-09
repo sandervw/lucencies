@@ -6,7 +6,7 @@ import { ApiError, describeProblem, getMe, getTree, sendEdit, sendTemplateAdd } 
 import { allowanceRefusalFor, canUpgradeFrom, fitsAllowance, type Plan } from "../../core/accounts/index";
 import { LONGEST_HELD_MILLISECONDS, carriesBeat, type WritingBeat } from "../../core/achievements/index";
 import { applyEdit, wordCountOf, type Edit, type Tally, type TemplateAdd, type Tree } from "../../core/trees/index";
-import { useNotices } from "../frame/index";
+import { useNotices, useWriterTrees } from "../frame/index";
 
 import { useWritingCredit, type StoryWriting, type WritingCredit } from "./use-writing-credit";
 
@@ -96,6 +96,7 @@ export const useTreeEditor = (treeId: string): TreeEditor => {
   const startedLoads = useRef(0);
   const writing = useWritingCredit(treeId);
   const { refresh } = useNotices();
+  const { reload: reloadTrees } = useWriterTrees();
 
   const load = useCallback(
     async (problem: Problem | undefined) => {
@@ -184,10 +185,15 @@ export const useTreeEditor = (treeId: string): TreeEditor => {
       const treeKind = newestTree.current?.kind;
       const isBeatCarried = treeKind !== undefined && carriesBeat({ treeKind, editType: change.type });
       const beat = isBeatCarried ? writing.beatAfterPause() : undefined;
-      queue(() => sendEdit(treeId, change, beat).then(writing.credit), SAVE_FAILURE);
+      const send = async () => {
+        writing.credit(await sendEdit(treeId, change, beat));
+        // A stored rename may be the Root's, the name search finds.
+        if (change.type === "rename") reloadTrees();
+      };
+      queue(send, SAVE_FAILURE);
       return true;
     },
-    [treeId, queue, saveText, applyToCopy, writing],
+    [treeId, queue, saveText, applyToCopy, writing, reloadTrees],
   );
 
   const writeText = useCallback<WriteText>(

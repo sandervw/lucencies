@@ -1,4 +1,4 @@
--- A local host's hidden achievement, for UC-93; never loaded anywhere else.
+-- A local host's hidden achievement, for UC-72; never loaded anywhere else.
 INSERT OR REPLACE INTO hidden_achievements (id, category, position, name, earned_by, tier, counts, threshold, shape_path, ink_path)
 VALUES (
   'local-test-secret', 'stories', 0, 'Test secret', 'Start 3 Stories', 'rare', '["storiesStarted"]', 3,
