@@ -3,8 +3,8 @@
 import { useState } from "react";
 
 import { deleteTree, describeProblem, listPathOf, sendEdit } from "../api-client/index";
-import { addedTypeOf, archiveMoveOf, createdNameOf, type ArchiveMove, type Place, type Tree } from "../../core/trees/index";
-import { ARCHIVE_ID, BIN_ID, CREATE_ID, shelvedOf, type Land } from "../frame/index";
+import { archiveMoveOf, type ArchiveMove, type Place, type Tree } from "../../core/trees/index";
+import { ARCHIVE_FAILURE, ARCHIVE_ID, BIN_ID, CREATE_ID, deleteFailureOf, shelvedOf, type Land } from "../frame/index";
 
 import { showNode } from "./focus";
 import { moveForDrop, positionForDrop } from "./moves";
@@ -52,14 +52,14 @@ export const useFocusChanges = ({ tree, focus, editor }: Wanted): FocusChanges =
     const send = async () => {
       await sendEdit(tree.id, { type: move });
     };
-    void leaveAfter(send, "Couldn't move the Story. Try again.");
+    void leaveAfter(send, ARCHIVE_FAILURE);
   };
 
   const deleteFocus = () => {
     setAskingDelete(false);
     const { parent } = focus;
     if (parent === undefined) {
-      void leaveAfter(() => deleteTree(tree.id), "Couldn't delete it. Try again.");
+      void leaveAfter(() => deleteTree(tree.id), deleteFailureOf(tree.kind));
       return;
     }
     showNode(parent.id);
@@ -67,10 +67,10 @@ export const useFocusChanges = ({ tree, focus, editor }: Wanted): FocusChanges =
   };
 
   // The create card's Node: added, then named.
-  const addCreated = (position: number, typedName: string) => {
+  const addCreated = (position: number, createdName: string) => {
     const nodeId = crypto.randomUUID();
     if (!edit({ type: "add", parentId: focus.node.id, nodeId, position })) return;
-    edit({ type: "rename", nodeId, name: createdNameOf(typedName, addedTypeOf(tree.kind)) });
+    edit({ type: "rename", nodeId, name: createdName });
   };
 
   // The Node in focus asks first; a child goes at once.
@@ -82,7 +82,7 @@ export const useFocusChanges = ({ tree, focus, editor }: Wanted): FocusChanges =
     }
   };
 
-  const drop: Land = (cardId, targetId, typedName) => {
+  const drop: Land = (cardId, targetId, createdName) => {
     if (targetId === BIN_ID) {
       bin(cardId);
       return;
@@ -94,7 +94,7 @@ export const useFocusChanges = ({ tree, focus, editor }: Wanted): FocusChanges =
     // A new card lands where it is placed.
     const position = positionForDrop(focus.node.children, targetId);
     if (cardId === CREATE_ID) {
-      addCreated(position, typedName);
+      addCreated(position, createdName);
       return;
     }
     const shelved = shelvedOf(cardId);

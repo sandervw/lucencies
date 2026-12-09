@@ -1,7 +1,7 @@
 {
   "reviews": {
     "codeSuffixes": [
-      ".py", ".ts", ".tsx", ".js", ".jsx", ".mjs", ".cjs", ".css",
+      ".py", ".ts", ".tsx", ".mts", ".cts", ".js", ".jsx", ".mjs", ".cjs", ".css",
       ".c", ".h", ".cc", ".cpp", ".hpp", ".rs", ".go", ".java", ".kt",
       ".cs", ".swift", ".rb", ".lua", ".sh", ".sql", ".zig", ".dart"
     ],

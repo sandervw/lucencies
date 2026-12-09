@@ -29,7 +29,8 @@ No context imports another. A shell calls contexts in turn and passes plain valu
 - **Write:** each keystroke applies a set-text Edit to the web's copy, and the text is sent after a pause in typing. Core counts the words and checks Room. Before every Tree write the API reads the Writer's Plan and Story word total in one query. `accounts` turns them into the Word ceiling (`wordCeilingFor`) and gives the Storage ceiling. Each write sums its Tree's text bytes into `trees.text_bytes`. The batch's last statement fails when the final word total or text bytes are above their ceiling, and D1 rolls the whole batch back.
 - **Start from Template:** the API loads the Template, core builds the Story with its Blank leaves, and the store inserts it. It adds no counted words.
 - **Add from Template:** the API loads the Story's outline and the Template, core copies the chosen Template Node under the Story's Node, and the web reloads the Story.
-- **Create:** the create card's typed name is part of the screen's carrying state, which empties it when the card lands. A dropped create card sends an add Edit, then a rename; on a list it creates the Tree.
+- **Lists:** the frame loads the Writer's Trees once a page. Search, the lists, and the Stories shelf read that one copy; a created, deleted, moved, or renamed Tree reloads it.
+- **Create:** the screen's carrying state holds the create card's typed name and the name it gives, and empties the typed name when the card lands. A dropped create card sends an add Edit, then a rename; on a list it creates the Tree.
 - **Export:** no server call; core turns the loaded Tree into a Story file or Template file and the browser downloads it.
 - **Import:** core parses the file in the browser to show errors early; the API parses the same input again before storing it. An imported Story is inserted under the same guard statement, so a refused import stores nothing.
 - **Sample:** core runs in the browser on a bundled Story; nothing is sent.
@@ -141,7 +142,7 @@ src/
     main.tsx            picks a screen from the path
     landing/ lists/ tree-editor/ account/ achievements/ pricing/ legal/ read/
     api-client/         the only fetch calls
-    frame/              top bar, search, theme toggle, carrying, landing spots, archive area, bin, both sidebars, Turnstile, icons, cut-outs, badges, notices
+    frame/              top bar, search, the Writer's Trees, theme toggle, carrying, landing spots, archive area, bin, both sidebars, modals, Turnstile, icons, cut-outs, badges, notices
     backgrounds/        the painting behind every screen, one per theme, and its middle for tall screens
     fonts/              Poppins and Grandstander, served from this site
   api/                  Hono entry, routes/, guards/, stores/, auth/

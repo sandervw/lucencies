@@ -4,10 +4,9 @@ import { useDraggable, useDroppable } from "@dnd-kit/core";
 import { useState } from "react";
 import type { ReactNode } from "react";
 
-import { createTree, deleteTree, describeProblem, editorPath, sendEdit } from "../api-client/index";
+import { deleteTree, describeProblem, editorPath, sendEdit } from "../api-client/index";
 import {
   TREE_KIND_NAMES,
-  createdNameOf,
   type ArchiveMove,
   type NewTree,
   type TemplateNode,
@@ -15,11 +14,11 @@ import {
   type TreeSummary,
 } from "../../core/trees/index";
 import {
+  ARCHIVE_FAILURE,
   ARCHIVE_ID,
   ArchiveArea,
   BIN_ID,
   Bin,
-  CREATE_ID,
   CarryArea,
   ConfirmModal,
   DragHandle,
@@ -27,10 +26,11 @@ import {
   LeftSidebar,
   RightSidebar,
   SavedText,
+  deleteFailureOf,
+  deleteQuestionOf,
   shelvedOf,
   useCarriedClass,
   useCarrying,
-  useNotices,
 } from "../frame/index";
 
 import type { TreeList } from "./use-tree-list";
@@ -115,27 +115,15 @@ interface ListScreenProps {
 /** A titled box of Tree cards between its two sidebars. */
 export const ListScreen = ({ title, list, kind, tools, archiveMove, shelf }: ListScreenProps) => {
   const [doomed, setDoomed] = useState<TreeSummary>();
-  const { refresh } = useNotices();
   const trees = list.trees ?? [];
-
-  const create = async (start: NewTree) => {
-    try {
-      await createTree(start);
-      list.showProblem(undefined);
-      // A new Tree may earn an achievement.
-      refresh();
-    } catch (error) {
-      list.showProblem(describeProblem(error, `Couldn't create the ${TREE_KIND_NAMES[kind].one}. Try again.`));
-    }
-    list.reload();
-  };
+  const createFailure = `Couldn't create the ${TREE_KIND_NAMES[kind].one}. Try again.`;
 
   const remove = async (tree: TreeSummary) => {
     setDoomed(undefined);
     try {
       await deleteTree(tree.id);
     } catch (error) {
-      list.showProblem(describeProblem(error, `Couldn't delete the ${TREE_KIND_NAMES[tree.kind].one}. Try again.`));
+      list.showProblem(describeProblem(error, deleteFailureOf(tree.kind)));
     }
     list.reload();
   };
@@ -146,7 +134,7 @@ export const ListScreen = ({ title, list, kind, tools, archiveMove, shelf }: Lis
       await sendEdit(tree.id, { type: move });
       list.showProblem(undefined);
     } catch (error) {
-      list.showProblem(describeProblem(error, "Couldn't move the Story. Try again."));
+      list.showProblem(describeProblem(error, ARCHIVE_FAILURE));
     }
     list.reload();
   };
@@ -156,7 +144,7 @@ export const ListScreen = ({ title, list, kind, tools, archiveMove, shelf }: Lis
     if (targetId === ARCHIVE_ID && archiveMove !== undefined) void moveBetweenLists(tree, archiveMove);
   };
 
-  const land = (cardId: string, targetId: string, typedName: string) => {
+  const land = (cardId: string, targetId: string, createdName: string) => {
     const tree = trees.find((other) => other.id === cardId);
     if (tree !== undefined) {
       landTree(tree, targetId);
@@ -164,19 +152,16 @@ export const ListScreen = ({ title, list, kind, tools, archiveMove, shelf }: Lis
     }
     if (targetId !== LIST_ID) return;
     const shelved = shelvedOf(cardId);
-    if (shelved === undefined) {
-      void create({ from: "blank", kind, name: createdNameOf(typedName, "root") });
-    } else {
-      void create({ from: "template", templateId: shelved.templateId });
-    }
+    const blank: NewTree = { from: "blank", kind, name: createdName };
+    const start: NewTree = shelved === undefined ? blank : { from: "template", templateId: shelved.templateId };
+    void list.create(start, createFailure);
   };
 
-  const carrying = useCarrying(land);
+  const carrying = useCarrying(land, "root");
   const { carriedId } = carrying;
   const isTreeCarried = trees.some((tree) => tree.id === carriedId);
   const carriedMove = isTreeCarried ? archiveMove : undefined;
-  const createdName = carriedId === CREATE_ID ? createdNameOf(carrying.typedName, "root") : undefined;
-  const carriedName = createdName ?? carriedNameOf(carriedId, trees, shelf);
+  const carriedName = carriedNameOf(carriedId, trees, shelf);
 
   return (
     <CarryArea carrying={carrying} carriedName={carriedName} isBinnable={isTreeCarried} archiveMove={carriedMove}>
@@ -196,10 +181,10 @@ export const ListScreen = ({ title, list, kind, tools, archiveMove, shelf }: Lis
           </DropList>
         </div>
       </main>
-      <RightSidebar type="root" shelf={shelf} />
+      <RightSidebar shelf={shelf} />
       {doomed === undefined ? null : (
         <ConfirmModal
-          question={`Delete the ${TREE_KIND_NAMES[doomed.kind].one} "${doomed.name}"? This cannot be undone.`}
+          question={deleteQuestionOf(doomed.kind, doomed.name)}
           confirmLabel="Delete"
           onConfirm={() => void remove(doomed)}
           onCancel={() => setDoomed(undefined)}

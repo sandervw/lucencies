@@ -2,6 +2,7 @@ import { useState } from "react";
 
 import { DELETION_CONFIRMATION_PHRASE, confirmsDeletion } from "../../core/accounts/index";
 import { ApiError, deleteAccount, describeProblem } from "../api-client/index";
+import { Modal } from "../frame/index";
 
 const CANCEL_FAILED = "Couldn't cancel your subscription. Nothing was deleted. Try again.";
 
@@ -28,33 +29,28 @@ export const DeleteAccount = ({ subscriptionNote, onCancel }: DeleteAccountProps
     );
 
   return (
-    <>
-      <div className="modal" role="alertdialog" aria-modal="true" aria-label="Delete your account">
-        <div className="display-flex-column gap-medium">
-          <p>Delete your account? Your Templates, Stories, and Archive are deleted for good.</p>
-          {subscriptionNote === undefined ? null : <p>{subscriptionNote}</p>}
-          <input
-            className="input"
-            type="text"
-            autoComplete="off"
-            autoFocus
-            aria-label={`Type ${DELETION_CONFIRMATION_PHRASE} to confirm`}
-            placeholder={`Type ${DELETION_CONFIRMATION_PHRASE}`}
-            value={phrase}
-            onChange={(event) => setPhrase(event.currentTarget.value)}
-          />
-          {problem === undefined ? null : <p role="alert">{problem}</p>}
-          <div className="display-flex-center">
-            <button className="button-danger" type="button" disabled={!confirmsDeletion(phrase)} onClick={remove}>
-              Delete account
-            </button>
-            <button className="button" type="button" onClick={onCancel}>
-              Cancel
-            </button>
-          </div>
-        </div>
+    <Modal label="Delete your account" role="alertdialog" onClose={onCancel}>
+      <p>Delete your account? Your Templates, Stories, and Archive are deleted for good.</p>
+      {subscriptionNote === undefined ? null : <p>{subscriptionNote}</p>}
+      <input
+        className="input"
+        type="text"
+        autoComplete="off"
+        autoFocus
+        aria-label={`Type ${DELETION_CONFIRMATION_PHRASE} to confirm`}
+        placeholder={`Type ${DELETION_CONFIRMATION_PHRASE}`}
+        value={phrase}
+        onChange={(event) => setPhrase(event.currentTarget.value)}
+      />
+      {problem === undefined ? null : <p role="alert">{problem}</p>}
+      <div className="display-flex-center">
+        <button className="button-danger" type="button" disabled={!confirmsDeletion(phrase)} onClick={remove}>
+          Delete account
+        </button>
+        <button className="button" type="button" onClick={onCancel}>
+          Cancel
+        </button>
       </div>
-      <div className="modal-backdrop" onClick={onCancel} />
-    </>
+    </Modal>
   );
 };

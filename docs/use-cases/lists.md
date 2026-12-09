@@ -2,8 +2,8 @@
 
 Actors and terms are in [README.md](README.md).
 
-**UC-33 Search.** Pre: a Template named "Hero's Journey", a Story named "Hero Notes", and a Template named "Three Acts". Steps: Type "hero" in the top bar's search box, then pick "Hero's Journey".
-Expected: The results list "Hero's Journey" and "Hero Notes" and leave out "Three Acts". The pick opens that Template. Text inside nodes is not searched.
+**UC-33 Search.** Pre: a Template named "Hero's Journey", a Story named "Hero Notes", and a Template named "Three Acts". Steps: Type "hero" in the top bar's search box, then pick "Hero's Journey". Rename it "Long Road", then type "road".
+Expected: The results list "Hero's Journey" and "Hero Notes" and leave out "Three Acts". The pick opens that Template. The second search finds "Long Road" without a reload. Text inside nodes is not searched.
 
 **UC-34 Search the Archive.** Pre: an archived Story. Steps: Type part of its name in the search box and pick it.
 Expected: The archived Story shows in the results and opens.

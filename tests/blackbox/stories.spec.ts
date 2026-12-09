@@ -143,6 +143,10 @@ test("Stories: files, search, archive, word total, delete", async ({ page }) => 
     await results.filter({ hasText: "Tale Plan" }).click();
     await expect(page).toHaveURL(/\/templates\/.+/);
     await expect(focusedNode(page, "Tale Plan")).toBeVisible();
+    await fillField(fieldOf(page, "Name", "Tale Plan"), "Tale Map");
+    await search.fill("map");
+    await expect(results).toHaveText(["Tale Map"]);
+    await search.fill("");
   });
 
   await test.step("UC-35, UC-45 Archive a Story; the word total keeps it", async () => {

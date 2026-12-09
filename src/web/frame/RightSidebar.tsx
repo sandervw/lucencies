@@ -2,7 +2,7 @@
 
 import { useDraggable } from "@dnd-kit/core";
 
-import type { CreatedType, TemplateNode } from "../../core/trees/index";
+import { createdNameOf, type TemplateNode } from "../../core/trees/index";
 
 import { CREATE_ID, useCarriedClass, useCarry } from "./Carry";
 import { Clamp } from "./Clamp";
@@ -18,15 +18,12 @@ export function shelvedOf(draggedId: string): Pick<TemplateNode, "templateId" | 
   return source === "template" ? { templateId, nodeId } : undefined;
 }
 
-interface CreateCardProps {
-  readonly type: CreatedType;
-}
-
-const CreateCard = ({ type }: CreateCardProps) => {
+const CreateCard = () => {
   const drag = useDraggable({ id: CREATE_ID });
-  const { typedName, typeName } = useCarry();
+  const { typedName, typeName, createdType } = useCarry();
   const carried = useCarriedClass(CREATE_ID);
-  const label = `New ${type}`;
+  // The name the card gives when nothing is typed.
+  const label = createdNameOf("", createdType);
   return (
     <div className={`card container${carried}`} ref={drag.setNodeRef}>
       <div className="card-header">
@@ -69,16 +66,16 @@ const ShelfCard = ({ templateNode }: { readonly templateNode: TemplateNode }) =>
   );
 };
 
-interface RightSidebarProps extends CreateCardProps {
+interface RightSidebarProps {
   /** The Template Nodes a Story may copy; empty elsewhere. */
   readonly shelf: readonly TemplateNode[];
 }
 
 /** The create card, then the Templates to drag into a Story. */
-export const RightSidebar = ({ shelf, ...create }: RightSidebarProps) => {
+export const RightSidebar = ({ shelf }: RightSidebarProps) => {
   return (
     <aside className="sidebar-wide">
-      <CreateCard {...create} />
+      <CreateCard />
       <ul className="list" aria-label="Shelf">
         {shelf.map((templateNode) => (
           <ShelfCard key={templateNode.nodeId} templateNode={templateNode} />

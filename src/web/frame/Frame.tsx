@@ -8,6 +8,7 @@ import { Icon } from "./icons";
 import { NoticesProvider, useNoticeMark } from "./Notices";
 import { Searchbar } from "./Searchbar";
 import { ThemeToggle } from "./ThemeToggle";
+import { WriterTreesProvider } from "./WriterTrees";
 import "./Frame.css";
 
 // The link an address sits under; a Tree sits under its list.
@@ -103,19 +104,21 @@ interface FrameProps {
 
 /** The top bar over a screen, in its signed-in or signed-out state. */
 export const Frame = ({ session, children }: FrameProps) => (
-  <div className={session.status === "signed-in" ? "app-layout fits-screen" : "app-layout"}>
-    <nav className="navbar container" aria-label="Main">
-      <a className="navbar-title" href="/">
-        <Icon name="leaf" />
-        Lucencies
-      </a>
-      {session.status === "signed-in" ? <Searchbar /> : null}
-      {session.status === "signed-in" ? <WriterLinks name={session.name} /> : null}
-      {session.status === "visitor" ? <VisitorLinks /> : null}
-    </nav>
-    <div className="app-content">{children}</div>
-    {session.status === "visitor" ? <LegalFooter /> : null}
-  </div>
+  <WriterTreesProvider isWriter={session.status === "signed-in"}>
+    <div className={session.status === "signed-in" ? "app-layout fits-screen" : "app-layout"}>
+      <nav className="navbar container" aria-label="Main">
+        <a className="navbar-title" href="/">
+          <Icon name="leaf" />
+          Lucencies
+        </a>
+        {session.status === "signed-in" ? <Searchbar /> : null}
+        {session.status === "signed-in" ? <WriterLinks name={session.name} /> : null}
+        {session.status === "visitor" ? <VisitorLinks /> : null}
+      </nav>
+      <div className="app-content">{children}</div>
+      {session.status === "visitor" ? <LegalFooter /> : null}
+    </div>
+  </WriterTreesProvider>
 );
 
 /** The message for an address where nothing lives. */

@@ -3,7 +3,7 @@
 import { useMemo, useRef, useState } from "react";
 import type { ReactNode } from "react";
 
-import { SAMPLE_STORY, applyEdit, placeOf, talliesOf, type Edit } from "../../core/trees/index";
+import { SAMPLE_STORY, addedTypeOf, applyEdit, placeOf, talliesOf, type Edit } from "../../core/trees/index";
 import { CarryArea, useCarrying } from "../frame/index";
 
 import { ChildList } from "./ChildCard";
@@ -47,10 +47,11 @@ export const SampleStory = ({ intro, outro }: SampleStoryProps) => {
     return reason === undefined ? undefined : { reason, offersPricing: false };
   };
 
-  const carrying = useCarrying((cardId, targetId) => {
+  const land = (cardId: string, targetId: string) => {
     const move = moveForDrop(focus.node, cardId, targetId);
     if (move !== undefined) edit(move);
-  });
+  };
+  const carrying = useCarrying(land, addedTypeOf(tree.kind));
 
   const actions: NodeActions = { tree, edit, writeText, saveText: () => undefined, tallies };
   const carriedName = placeOf(tree, carrying.carriedId ?? "")?.node.name;

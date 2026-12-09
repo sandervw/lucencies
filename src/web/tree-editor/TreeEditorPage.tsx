@@ -2,9 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 
 import { listTemplateBranches } from "../api-client/index";
 import {
-  TREE_KIND_NAMES,
   addedTypeOf,
-  createdNameOf,
   isRoot,
   placeOf,
   talliesOf,
@@ -13,10 +11,10 @@ import {
   type Tree,
 } from "../../core/trees/index";
 import {
-  CREATE_ID,
   CarryArea,
   ConfirmModal,
   NotFound,
+  deleteQuestionOf,
   RightSidebar,
   WriterPage,
   shelvedOf,
@@ -49,15 +47,13 @@ interface Carried {
   readonly carriedId: string;
   readonly tree: Tree;
   readonly shelf: readonly TemplateNode[];
-  /** The name the create card gives its Node. */
-  readonly createdName: string;
 }
 
-// The carried card's name; undefined while nothing is carried.
-function carriedNameOf({ carriedId, tree, shelf, createdName }: Carried): string | undefined {
+// The name of a carried Node or shelved Template.
+function carriedNameOf({ carriedId, tree, shelf }: Carried): string | undefined {
   const shelvedId = shelvedOf(carriedId)?.nodeId;
   const shelvedName = shelf.find((templateNode) => templateNode.nodeId === shelvedId)?.name;
-  return carriedId === CREATE_ID ? createdName : (placeOf(tree, carriedId)?.node.name ?? shelvedName);
+  return placeOf(tree, carriedId)?.node.name ?? shelvedName;
 }
 
 interface ProblemCardProps {
@@ -77,9 +73,7 @@ const ProblemCard = ({ editorProblem, dropProblem }: ProblemCardProps) => {
 };
 
 const deleteQuestion = (tree: Tree, focus: Place): string =>
-  isRoot(focus)
-    ? `Delete the ${TREE_KIND_NAMES[tree.kind].one} "${focus.node.name}"? This cannot be undone.`
-    : `Delete "${focus.node.name}" and everything under it?`;
+  isRoot(focus) ? deleteQuestionOf(tree.kind, focus.node.name) : `Delete "${focus.node.name}" and everything under it?`;
 
 interface EditorProps {
   readonly ready: Extract<TreeEditor["state"], { status: "ready" }>;
@@ -89,17 +83,15 @@ interface EditorProps {
 const Editor = ({ ready, editor }: EditorProps) => {
   const { tree } = ready;
   const isStory = tree.kind === "story";
-  const createdType = addedTypeOf(tree.kind);
   const shelf = useShelf(isStory);
   const tallies = useMemo(() => (isStory ? talliesOf(tree) : undefined), [isStory, tree]);
   // An address naming no Node shows the Root.
   const focus = placeOf(tree, useFocusedId()) ?? { node: tree.root, parent: undefined, level: 1 };
   const changes = useFocusChanges({ tree, focus, editor });
-  const carrying = useCarrying(changes.drop);
+  const carrying = useCarrying(changes.drop, addedTypeOf(tree.kind));
   const carriedId = carrying.carriedId ?? "";
   const isNodeCarried = placeOf(tree, carriedId) !== undefined;
   const archiveMove = archiveMoveFor(tree, carrying.carriedId);
-  const createdName = createdNameOf(carrying.typedName, createdType);
   const { writing } = editor;
   const { leave, reloadBadges } = writing;
 
@@ -123,7 +115,7 @@ const Editor = ({ ready, editor }: EditorProps) => {
   return (
     <CarryArea
       carrying={carrying}
-      carriedName={carriedNameOf({ carriedId, tree, shelf, createdName })}
+      carriedName={carriedNameOf({ carriedId, tree, shelf })}
       isBinnable={isNodeCarried}
       archiveMove={archiveMove}
     >
@@ -140,7 +132,7 @@ const Editor = ({ ready, editor }: EditorProps) => {
           <ChildList place={focus} actions={actions} />
         </FocusedNode>
       </main>
-      <RightSidebar type={createdType} shelf={shelf} />
+      <RightSidebar shelf={shelf} />
       {changes.isAskingDelete ? (
         <ConfirmModal
           question={deleteQuestion(tree, focus)}
