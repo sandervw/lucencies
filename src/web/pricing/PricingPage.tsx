@@ -9,6 +9,7 @@ import {
   wordAllowanceFor,
   type BillingInterval,
 } from "../../core/accounts/index";
+import { PRICING_PROMISE } from "../../core/site/index";
 import { describeProblem, startCheckout, useAccount, useSession } from "../api-client/index";
 import { Frame, LeftSidebar } from "../frame/index";
 
@@ -82,7 +83,7 @@ export const PricingPage = () => {
       {isWriter ? <LeftSidebar /> : null}
       <main className={isWriter ? "page container" : "page-reading container"}>
         <h1 className="page-title">Pricing</h1>
-        <p className="page-meta">Write for free. Pay only when you store more words.</p>
+        <p className="page-meta">{PRICING_PROMISE}</p>
         <div className="display-flex gap-small">
           <PlanCard
             title="Free"

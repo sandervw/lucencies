@@ -56,6 +56,21 @@ export function treePageAt(path: string): TreePage | undefined {
 /** The address part that puts a Node in focus. */
 export const focusAddress = (nodeId: string): string => `#${nodeId}`;
 
+/** The Node ID a focus address names; empty when it names none. */
+export const focusedNodeAt = (address: string): string => address.slice(focusAddress("").length);
+
+/** The heading where nothing lives. */
+export const NOT_FOUND_TITLE = "Page not found";
+
+/** What a reader learns where nothing lives. */
+export const NOT_FOUND_MESSAGE = "Nothing lives at this address.";
+
+/** The heading of a Share link that has ended. */
+export const ENDED_LINK_TITLE = "This link is no longer shared";
+
+/** What the Pricing page promises. */
+export const PRICING_PROMISE = "Write for free. Pay only when you store more words.";
+
 const SHARE_LINK_PAGES = "/read";
 const SHARE_LINK_PAGE = new RegExp(`^${SHARE_LINK_PAGES}/([^/]+)$`);
 

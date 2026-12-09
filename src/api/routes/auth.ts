@@ -3,7 +3,7 @@
 import { Hono, type Context } from "hono";
 import * as validation from "zod";
 
-import { BOT_CHECK_FAILED, RATE_LIMITED, answerInvalid } from "../api-error";
+import { answerInvalid, answerRateLimited, BOT_CHECK_FAILED } from "../api-error";
 import type { AppEnvironment } from "../app-environment";
 import { passesTurnstile } from "../auth/turnstile";
 import { clientAddress } from "../guards/client-address";
@@ -53,7 +53,7 @@ async function refusal(context: AuthContext, path: string): Promise<Response | u
     return undefined;
   }
   if (await isRateLimited(context, path)) {
-    return context.json(RATE_LIMITED, 429);
+    return answerRateLimited(context);
   }
   if (isBotChecked && !(await passesTurnstile(context.env, context.req.raw))) {
     return context.json(BOT_CHECK_FAILED, 403);

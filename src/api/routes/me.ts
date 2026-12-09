@@ -11,7 +11,7 @@ import {
   penNameUpdateSchema,
   type MeResponse,
 } from "../../core/accounts/index";
-import { UNAUTHORIZED, answerInvalid, apiError } from "../api-error";
+import { answerInvalid, answerUnauthorized, apiError } from "../api-error";
 import type { AppEnvironment } from "../app-environment";
 import { capBodySize, parseBody } from "../guards/request-body";
 import { authOf, requireWriter } from "../guards/session";
@@ -48,7 +48,7 @@ export const meRoutes = new Hono<AppEnvironment>()
       penNameOf(writerId, context.env.DATABASE),
     ]);
     if (!account) {
-      return context.json(UNAUTHORIZED, 401);
+      return answerUnauthorized(context);
     }
     const body: MeResponse = meResponseFor(account, { wordTotal, penName });
     return context.json(body);

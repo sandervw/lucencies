@@ -5,7 +5,7 @@ import { Hono } from "hono";
 import { PEN_NAME_NEEDED, SHARE_LINK_CAP_REFUSAL, mayAddShareLink, mayShare } from "../../core/accounts/index";
 import { templateShared } from "../../core/achievements/index";
 import { headingsSchema, publishedStoryOf, type Headings, type Tree } from "../../core/trees/index";
-import { NOT_FOUND, answerInvalid, answerRefusal, apiError, refusalOf, type ApiErrorBody } from "../api-error";
+import { answerInvalid, answerNotFound, answerRefusal, apiError, refusalOf, type ApiErrorBody } from "../api-error";
 import type { AppEnvironment } from "../app-environment";
 import { earn, earnFromPublish, earnerOf, type Earner } from "../earning";
 import { storePublished } from "../guards/ceilings";
@@ -98,7 +98,7 @@ export const shareLinkRoutes = new Hono<AppEnvironment>()
     const treeId = context.req.param("treeId");
     const tree = await loadTree(owner.ownerId, owner.database, treeId);
     if (tree === undefined) {
-      return context.json(NOT_FOUND, 404);
+      return answerNotFound(context);
     }
     // Only a Story's request has a body: its headings.
     const body = tree.kind === "story" ? await parseBody(context.req.raw, headingsSchema) : undefined;
@@ -129,12 +129,12 @@ export const shareLinkRoutes = new Hono<AppEnvironment>()
     // Only a published Story has headings to show or hide.
     const link = await loadShareLink(ownerId, context.env.DATABASE, treeId);
     if (link?.kind !== "story") {
-      return context.json(NOT_FOUND, 404);
+      return answerNotFound(context);
     }
     await setShowHeadings(ownerId, context.env.DATABASE, { treeId, headings: body.value });
     return context.body(null, 204);
   })
   .delete("/:treeId", async (context) => {
     const wasDeleted = await deleteShareLink(context.get("writer").id, context.env.DATABASE, context.req.param("treeId"));
-    return wasDeleted ? context.body(null, 204) : context.json(NOT_FOUND, 404);
+    return wasDeleted ? context.body(null, 204) : answerNotFound(context);
   });

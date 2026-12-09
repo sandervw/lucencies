@@ -1,7 +1,7 @@
 import { Hono } from "hono";
 
 import { WRITER_LANDING_PATH } from "../core/site/index";
-import { NOT_FOUND, apiError } from "./api-error";
+import { answerNotFound, apiError } from "./api-error";
 import type { AppEnvironment } from "./app-environment";
 import { googleKeysFor } from "./auth/google";
 import { isProductionHost } from "./hosts";
@@ -22,7 +22,7 @@ import { findLiveLink } from "./stores/shared-pages";
 
 const app = new Hono<AppEnvironment>();
 
-app.notFound((context) => context.json(NOT_FOUND, 404));
+app.notFound((context) => answerNotFound(context));
 
 app.onError((error, context) => {
   console.error(`${context.req.method} ${context.req.path} failed`, error);

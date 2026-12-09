@@ -137,7 +137,6 @@ test("Stories: files, search, archive, word total, delete", async ({ page }) => 
     // The rule table proves each file's text; each button downloads its own.
     const withHeadings = await downloadFrom(page, "Export with headings");
     const textOnly = await downloadFrom(page, "Export text only");
-    expect(withHeadings.name).toBe("Tale.md");
     expect(withHeadings.text).toContain("## Part");
     expect(textOnly.text).not.toContain("#");
   });

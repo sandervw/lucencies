@@ -4,16 +4,14 @@ import { Icon } from "./icons";
 
 type Theme = "dark" | "light";
 
-const STORAGE_KEY = "theme";
-
-const storedTheme = (): Theme => (window.localStorage.getItem(STORAGE_KEY) === "light" ? "light" : "dark");
+// index.html remembers the theme each time it changes.
+const shownTheme = (): Theme => (document.documentElement.dataset.theme === "light" ? "light" : "dark");
 
 /** Switches between the dark and light themes, and remembers it. */
 export const ThemeToggle = () => {
-  const [theme, setTheme] = useState<Theme>(storedTheme);
+  const [theme, setTheme] = useState<Theme>(shownTheme);
   useEffect(() => {
-    document.documentElement.setAttribute("data-theme", theme);
-    window.localStorage.setItem(STORAGE_KEY, theme);
+    document.documentElement.dataset.theme = theme;
   }, [theme]);
   const other: Theme = theme === "dark" ? "light" : "dark";
   return (

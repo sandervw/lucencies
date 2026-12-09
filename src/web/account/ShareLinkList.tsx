@@ -2,7 +2,7 @@ import { useState } from "react";
 
 import { PAID_SHARE_LINKS, shareLinksUsedFor, type Plan } from "../../core/accounts/index";
 import { shareLinkPagePath } from "../../core/site/index";
-import type { ShareLink } from "../../core/trees/index";
+import { END_LINK_LABELS, type ShareLink } from "../../core/trees/index";
 import { describeProblem, endShareLink, useShareLinks } from "../api-client/index";
 import { dateOf } from "../frame/index";
 import "./ShareLinkList.css";
@@ -31,7 +31,7 @@ const ShareLinkRow = ({ link, onEnd }: ShareLinkRowProps) => (
     </a>
     <span className="page-meta share-link-centred">{kindAndDate(link)}</span>
     <button className="button-danger" type="button" onClick={onEnd}>
-      {link.kind === "story" ? "Unpublish" : "Stop sharing"}
+      {END_LINK_LABELS[link.kind]}
     </button>
   </li>
 );

@@ -9,6 +9,7 @@ from pathlib import Path
 from rules import (
     CODE_SUFFIXES,
     MAX_MARKDOWN_WORDS,
+    PYTHON_SUFFIXES,
     SKIPPED_FOLDERS,
     Finding,
     Severity,
@@ -23,8 +24,8 @@ from rules import (
 from css_rules import CSS_SUFFIXES, check_css, run_stylelint
 from typescript_rules import TYPESCRIPT_SUFFIXES, check_typescript, run_eslint
 
-# Every code file, each language pack's own files, and Markdown.
-CHECKED_SUFFIXES = CODE_SUFFIXES | {".py", ".md"} | TYPESCRIPT_SUFFIXES | CSS_SUFFIXES
+# Every code file, and Markdown.
+CHECKED_SUFFIXES = CODE_SUFFIXES | {".md"}
 
 
 def check_python(path: str, source: str) -> list[Finding]:
@@ -54,7 +55,7 @@ def check_markdown(path: str, text: str) -> list[Finding]:
 def check_file(path: Path) -> list[Finding]:
     """Dispatch one file to the checks for its type."""
     text = path.read_text(encoding="utf-8")
-    if path.suffix == ".py":
+    if path.suffix in PYTHON_SUFFIXES:
         return check_python(str(path), text)
     if path.suffix == ".md":
         return check_markdown(str(path), text)

@@ -173,7 +173,6 @@ export const ListScreen = ({ title, list, tools, shelf }: ListScreenProps) => {
       {doomed === undefined ? null : (
         <ConfirmModal
           question={deleteQuestionOf(doomed.kind, doomed.name)}
-          confirmLabel="Delete"
           onConfirm={() => void remove(doomed)}
           onCancel={() => setDoomed(undefined)}
         />

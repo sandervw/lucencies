@@ -91,7 +91,7 @@ export const TextField = ({ node, actions, rows = 3 }: TextFieldProps) => {
   );
 };
 
-/** A Node's Word weight, 1 to 100; saved on leaving the field. */
+/** A Node's Word weight, saved on leaving the field. */
 export const WordWeightField = ({ node, edit }: NodeFieldProps) => {
   const [draft, setDraft] = useState(String(node.wordWeight));
   const commit = () => {

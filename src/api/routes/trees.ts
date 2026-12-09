@@ -23,7 +23,7 @@ import {
   type Refusal,
   type Tree,
 } from "../../core/trees/index";
-import { NOT_FOUND, answerInvalid, answerRefusal, refusalOf } from "../api-error";
+import { answerCapped, answerInvalid, answerNotFound, answerRefusal, refusalOf } from "../api-error";
 import type { AppEnvironment } from "../app-environment";
 import { beatOf, earn, earnFromNewTree, earnFromStored, earnerOf, type StoredEdit } from "../earning";
 import { ceilingRefusal, ceilingsOf, storeNewTree, treeCapRefusal } from "../guards/ceilings";
@@ -112,11 +112,11 @@ export const treeRoutes = new Hono<AppEnvironment>()
     const database = context.env.DATABASE;
     const capped = await treeCapRefusal(ownerId, database, kindMadeBy(body.value));
     if (capped !== undefined) {
-      return context.json(capped, 409);
+      return answerCapped(context, capped);
     }
     const made = await makeTree(ownerId, database, body.value);
     if (made === undefined) {
-      return context.json(NOT_FOUND, 404);
+      return answerNotFound(context);
     }
     if (!made.ok) {
       return answerRefusal(context, refusalOf(made.reason));
@@ -134,7 +134,7 @@ export const treeRoutes = new Hono<AppEnvironment>()
   })
   .get("/:id", async (context) => {
     const tree = await loadTree(context.get("writer").id, context.env.DATABASE, context.req.param("id"));
-    return tree === undefined ? context.json(NOT_FOUND, 404) : context.json(tree);
+    return tree === undefined ? answerNotFound(context) : context.json(tree);
   })
   .patch("/:id", capBodySize(BODY_BYTE_CAP), async (context) => {
     const body = await parseBody(context.req.raw, editSchema);
@@ -149,7 +149,7 @@ export const treeRoutes = new Hono<AppEnvironment>()
     const database = context.env.DATABASE;
     const before = await loadOutline(ownerId, database, context.req.param("id"));
     if (before === undefined) {
-      return context.json(NOT_FOUND, 404);
+      return answerNotFound(context);
     }
     const edit = body.value;
     const applied = applyEdit(before, edit);
@@ -176,7 +176,7 @@ export const treeRoutes = new Hono<AppEnvironment>()
       loadTree(ownerId, database, body.value.templateId),
     ]);
     if (before === undefined || template === undefined) {
-      return context.json(NOT_FOUND, 404);
+      return answerNotFound(context);
     }
     const applied = addFromTemplate(before, template, body.value, nextId);
     if (!applied.ok) {
@@ -193,5 +193,5 @@ export const treeRoutes = new Hono<AppEnvironment>()
   })
   .delete("/:id", async (context) => {
     const wasDeleted = await deleteTree(context.get("writer").id, context.env.DATABASE, context.req.param("id"));
-    return wasDeleted ? context.body(null, 204) : context.json(NOT_FOUND, 404);
+    return wasDeleted ? context.body(null, 204) : answerNotFound(context);
   });

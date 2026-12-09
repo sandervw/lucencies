@@ -55,23 +55,23 @@ export const storyCountsFromLike = (linkKind: string): Partial<StoryCounts> | un
   linkKind === "story" ? { likesReceived: 1 } : undefined;
 
 /** A stored Edit, in plain values a shell reads from the Tree. */
-export type StoredEdit = Readonly<{ treeKind: string; editType: string }>;
+export type EditFacts = Readonly<{ treeKind: string; editType: string }>;
 
-const isStoryEdit = (stored: StoredEdit, editType: string): boolean =>
+const isStoryEdit = (stored: EditFacts, editType: string): boolean =>
   stored.treeKind === "story" && stored.editType === editType;
 
 /** True for a save that may carry a beat. */
-export const carriesBeat = (stored: StoredEdit): boolean => isStoryEdit(stored, "setText") || isStoryEdit(stored, "rename");
+export const carriesBeat = (stored: EditFacts): boolean => isStoryEdit(stored, "setText") || isStoryEdit(stored, "rename");
 
 /** A Node's tally after a save, and its beat's credited words. */
-export type TypedInto = StoredEdit & Readonly<{ isLeaf: boolean; wordCount: number; wordLimit: number | undefined; creditedWords: number }>;
+export type TypedInto = EditFacts & Readonly<{ isLeaf: boolean; wordCount: number; wordLimit: number | undefined; creditedWords: number }>;
 
 /** True when credited typing left a Leaf at exactly its Word limit. */
 export const isFilledLeaf = (typed: TypedInto): boolean =>
   isStoryEdit(typed, "setText") && typed.creditedWords > 0 && typed.isLeaf && typed.wordCount === typed.wordLimit;
 
 /** A Node an Edit binned, as it stood before. */
-export type Binned = StoredEdit & Readonly<{ isLeaf: boolean; wordCount: number }>;
+export type Binned = EditFacts & Readonly<{ isLeaf: boolean; wordCount: number }>;
 
 /** What binning earns: only a Story's Leaf that held words counts. */
 export function binChange(binned: Binned): StatsChange | undefined {
@@ -80,7 +80,7 @@ export function binChange(binned: Binned): StatsChange | undefined {
 }
 
 /** A Done tick, and whether every Leaf is now Done. */
-export type Ticked = StoredEdit & Readonly<{ isTicked: boolean; isAllDone: boolean }>;
+export type Ticked = EditFacts & Readonly<{ isTicked: boolean; isAllDone: boolean }>;
 
 /** True when a tick finished a Story. */
 export const finishesStory = (ticked: Ticked): boolean => isStoryEdit(ticked, "setDone") && ticked.isTicked && ticked.isAllDone;

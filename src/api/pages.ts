@@ -1,6 +1,10 @@
 // The web app's pages, and what search engines learn about each.
 
-import { pagePathAt, treePageAt, withoutTrailingSlash, type PagePath, type TreeListPath } from "../core/site/index";
+import {
+  ENDED_LINK_TITLE,
+  NOT_FOUND_TITLE,
+  PRICING_PROMISE,
+  pagePathAt, treePageAt, withoutTrailingSlash, type PagePath, type TreeListPath } from "../core/site/index";
 
 const SITE = "Lucencies";
 const SITE_DESCRIPTION = "Write fiction inside a structure, each leaf under a hard word limit.";
@@ -13,7 +17,7 @@ const unlistedPage = (title: string): Page => ({ title: `${title} · ${SITE}`, d
 // Listed pages go in the sitemap; others ask not to be indexed.
 const PAGES: Readonly<Record<PagePath, Page>> = {
   "/": listedPage(SITE, SITE_DESCRIPTION),
-  "/pricing": listedPage(`Pricing · ${SITE}`, "Write for free. Pay only when you store more words."),
+  "/pricing": listedPage(`Pricing · ${SITE}`, PRICING_PROMISE),
   "/terms": listedPage(`Terms · ${SITE}`, "The terms for using Lucencies."),
   "/privacy": listedPage(`Privacy · ${SITE}`, "What Lucencies stores about you, and why."),
   "/signup": unlistedPage("Sign up"),
@@ -33,9 +37,9 @@ const TREE_PAGES: Readonly<Record<TreeListPath, Page>> = {
   "/stories": unlistedPage("Story"),
   "/templates": unlistedPage("Template"),
 };
-const NOT_FOUND_PAGE = unlistedPage("Page not found");
+const NOT_FOUND_PAGE = unlistedPage(NOT_FOUND_TITLE);
 const SHARED_PAGE = unlistedPage("Shared page");
-const ENDED_SHARED_PAGE = unlistedPage("This link is no longer shared");
+const ENDED_SHARED_PAGE = unlistedPage(ENDED_LINK_TITLE);
 
 // The page at a path, which has no trailing slash.
 function pageAt(path: string): Page | undefined {

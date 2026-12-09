@@ -22,6 +22,7 @@ export type { MeResponse, StoredBilling, StoredWriting } from "./me-response";
 export { PEN_NAME_NEEDED, mayShare, penNameProblem, penNameUpdateSchema } from "./pen-name";
 export type { PenNameUpdate } from "./pen-name";
 export {
+  FREE_SHARE_LINKS,
   PAID_SHARE_LINKS,
   PLANS,
   SHARE_LINK_CAP_REFUSAL,

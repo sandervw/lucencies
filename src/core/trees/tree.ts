@@ -58,6 +58,9 @@ export const TEXT_BYTE_CAPS: Readonly<Record<TreeKind, number>> = { template: 4 
 /** The highest Word limit a Writer may set on a Story. */
 export const WORD_LIMIT_CAP = 10_000_000;
 
+/** The lowest Word weight. */
+export const WORD_WEIGHT_MINIMUM = 1;
+
 /** The highest Word weight: a parent's whole Word limit. */
 export const WORD_WEIGHT_CAP = 100;
 

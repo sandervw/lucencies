@@ -11,6 +11,7 @@ export { blocksOf, countBlockWords, countWords, plainTextOf, textOf } from "./no
 export type { Block, BlockKind, Line, Span } from "./node-text";
 export { SAMPLE_STORY } from "./sample";
 export {
+  END_LINK_LABELS,
   copySharedTemplate,
   hasChangedSincePublished,
   headingsSchema,
@@ -39,6 +40,7 @@ export type {
 } from "./sharing";
 export { fileNameOf, readStoryFile, storyFileTextOnly, storyFileWithHeadings } from "./story-file";
 export {
+  CURRENT_FORMAT_VERSION,
   DEFAULT_WORD_WEIGHT,
   NAME_LENGTH_CAP,
   TEXT_BYTE_CAPS,

@@ -23,7 +23,7 @@ import {
   sharedTemplateOf,
   type SharedPage,
 } from "../../core/trees/index";
-import { NOT_FOUND, answerInvalid, answerRefusal, refusalOf } from "../api-error";
+import { answerCapped, answerInvalid, answerNotFound, answerRefusal, refusalOf } from "../api-error";
 import type { AppEnvironment } from "../app-environment";
 import { earn, earnerOf, type Earner } from "../earning";
 import { storeNewTree, treeCapRefusal } from "../guards/ceilings";
@@ -85,21 +85,21 @@ export const readRoutes = new Hono<AppEnvironment>()
     const token = context.req.param("token");
     const link = await findLiveLink(token, context.env.DATABASE);
     const page = link === undefined ? undefined : await pageOf(token, link, context.env.DATABASE);
-    return page === undefined ? context.json(NOT_FOUND, 404) : context.json(page);
+    return page === undefined ? answerNotFound(context) : context.json(page);
   })
   .get("/:token/parts/:part", async (context) => {
     const token = context.req.param("token");
     const part = partParameter.safeParse(context.req.param("part"));
     if (!part.success) {
-      return context.json(NOT_FOUND, 404);
+      return answerNotFound(context);
     }
     const link = await findLiveLink(token, context.env.DATABASE);
     if (link?.kind !== "story") {
-      return context.json(NOT_FOUND, 404);
+      return answerNotFound(context);
     }
     const nodes = await loadPart(token, context.env.DATABASE, part.data);
     if (nodes.length === 0) {
-      return context.json(NOT_FOUND, 404);
+      return answerNotFound(context);
     }
     return context.json(publishedPartOf(nodes, { showHeadings: link.showHeadings }));
   })
@@ -108,12 +108,12 @@ export const readRoutes = new Hono<AppEnvironment>()
     const link = await findLiveLink(context.req.param("token"), database);
     const template = link?.kind === "template" ? await loadTree(link.ownerId, database, link.treeId) : undefined;
     if (link === undefined || template === undefined) {
-      return context.json(NOT_FOUND, 404);
+      return answerNotFound(context);
     }
     const ownerId = context.get("writer").id;
     const capped = await treeCapRefusal(ownerId, database, "template");
     if (capped !== undefined) {
-      return context.json(capped, 409);
+      return answerCapped(context, capped);
     }
     const copied = copySharedTemplate(template, nextId);
     if (!copied.ok) {
@@ -131,7 +131,7 @@ export const readRoutes = new Hono<AppEnvironment>()
     const database = context.env.DATABASE;
     const link = await findLiveLink(token, database);
     if (link === undefined) {
-      return context.json(NOT_FOUND, 404);
+      return answerNotFound(context);
     }
     return context.json(await marksOf(token, link, { id: await writerIdOf(context), database }));
   })
@@ -140,7 +140,7 @@ export const readRoutes = new Hono<AppEnvironment>()
     const liker = earnerOf(context);
     const link = await findLiveLink(token, liker.database);
     if (link === undefined) {
-      return context.json(NOT_FOUND, 404);
+      return answerNotFound(context);
     }
     if (!isOtherWriter(readerOf(liker.writerId, link.ownerId))) {
       return answerRefusal(context, refusalOf(OWN_WORK_REFUSAL));
@@ -156,7 +156,7 @@ export const readRoutes = new Hono<AppEnvironment>()
     const writerId = context.get("writer").id;
     const link = await findLiveLink(token, database);
     if (link === undefined) {
-      return context.json(NOT_FOUND, 404);
+      return answerNotFound(context);
     }
     await unlike(writerId, database, token);
     return context.json(await marksOf(token, link, { id: writerId, database }));
@@ -170,7 +170,7 @@ export const readRoutes = new Hono<AppEnvironment>()
     const reader = earnerOf(context);
     const link = await findLiveLink(token, reader.database);
     if (link?.kind !== "story") {
-      return context.json(NOT_FOUND, 404);
+      return answerNotFound(context);
     }
     if (!isOtherWriter(readerOf(reader.writerId, link.ownerId))) {
       return context.body(null, 204);

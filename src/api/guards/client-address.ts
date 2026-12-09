@@ -3,7 +3,7 @@
 import type { Context } from "hono";
 import { createMiddleware } from "hono/factory";
 
-import { RATE_LIMITED } from "../api-error";
+import { answerRateLimited } from "../api-error";
 import type { AppEnvironment } from "../app-environment";
 import { isLocalHost } from "../hosts";
 
@@ -26,7 +26,7 @@ export function clientAddress(context: Context<AppEnvironment>): string {
 export const limitByAddress = createMiddleware<AppEnvironment>(async (context, next) => {
   const outcome = await context.env.READ_RATE_LIMITER.limit({ key: clientAddress(context) });
   if (!outcome.success) {
-    return context.json(RATE_LIMITED, 429);
+    return answerRateLimited(context);
   }
   await next();
 });

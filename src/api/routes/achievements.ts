@@ -3,7 +3,7 @@
 import { Hono } from "hono";
 
 import { achievementsPageOf, seenNoticesSchema, storyBadgesOf } from "../../core/achievements/index";
-import { NOT_FOUND, answerInvalid } from "../api-error";
+import { answerInvalid, answerNotFound } from "../api-error";
 import type { AppEnvironment } from "../app-environment";
 import { capBodySize, parseBody } from "../guards/request-body";
 import { requireWriter } from "../guards/session";
@@ -34,7 +34,7 @@ export const achievementRoutes = new Hono<AppEnvironment>()
   .get("/stories/:treeId", async (context) => {
     const story = await storyCountsOf(context.get("writer").id, context.env.DATABASE, context.req.param("treeId"));
     if (story === undefined) {
-      return context.json(NOT_FOUND, 404);
+      return answerNotFound(context);
     }
     return context.json({ badges: storyBadgesOf(story).map(({ id, name }) => ({ id, name })) });
   });

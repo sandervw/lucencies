@@ -1,6 +1,6 @@
 import { useState } from "react";
 
-import { hasChangedSincePublished, type StoryLink } from "../../core/trees/index";
+import { END_LINK_LABELS, hasChangedSincePublished, type StoryLink } from "../../core/trees/index";
 import { describeProblem, publishStory, setHeadings } from "../api-client/index";
 import { dateOf } from "../frame/index";
 
@@ -95,7 +95,7 @@ export const PublishedDialog = ({
         ) : null}
         <EndLinkButton
           tree={tree}
-          label="Unpublish"
+          label={END_LINK_LABELS.story}
           failure="Couldn't unpublish. Try again."
           onChanged={onChanged}
           onClose={onClose}

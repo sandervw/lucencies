@@ -2,6 +2,8 @@
 
 import type { Context } from "hono";
 
+import { NOT_FOUND_MESSAGE } from "../core/site/index";
+
 /** The body of every API error response. */
 export type ApiErrorBody = Readonly<{ error: Readonly<{ code: string; message: string }> }>;
 
@@ -14,7 +16,7 @@ export function apiError(code: string, message: string): ApiErrorBody {
 export const UNAUTHORIZED = apiError("unauthorized", "Log in to continue.");
 
 /** The 404 body for a missing or foreign object. */
-export const NOT_FOUND = apiError("not_found", "Nothing lives at this address.");
+export const NOT_FOUND = apiError("not_found", NOT_FOUND_MESSAGE);
 
 /** The 403 body for a failed Turnstile check. */
 export const BOT_CHECK_FAILED = apiError("bot_check_failed", "The bot check did not pass. Try again.");
@@ -31,3 +33,15 @@ export const answerInvalid = (context: Context, reason: string): Response =>
 
 /** Answer 422 with a refusal body. */
 export const answerRefusal = (context: Context, refusal: ApiErrorBody): Response => context.json(refusal, 422);
+
+/** Answer 409 at the Tree cap. */
+export const answerCapped = (context: Context, capped: ApiErrorBody): Response => context.json(capped, 409);
+
+/** Answer 404 for a missing or foreign object. */
+export const answerNotFound = (context: Context): Response => context.json(NOT_FOUND, 404);
+
+/** Answer 401 for a request without a session. */
+export const answerUnauthorized = (context: Context): Response => context.json(UNAUTHORIZED, 401);
+
+/** Answer 429 past a rate limit. */
+export const answerRateLimited = (context: Context): Response => context.json(RATE_LIMITED, 429);

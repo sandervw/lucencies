@@ -19,7 +19,7 @@ export {
   templateShared,
   templateUsed,
 } from "./events";
-export type { Binned, Read, Started, StatsChange, StoredEdit, Ticked, TypedInto } from "./events";
+export type { Binned, Read, Started, StatsChange, EditFacts, Ticked, TypedInto } from "./events";
 export {
   CATEGORIES,
   OPEN_ACHIEVEMENTS,
