@@ -18,6 +18,7 @@ Simple means easy to understand, test, debug, and modify. Follow the house rules
 - Every comment, docstring, and doc comment is 12 words or fewer. No exceptions.
 - Each public function, class, and exported object has exactly one short doc comment in the language's own form (docstring, `/** */`, `///`, and so on).
 - Names use full words. Only `id`, `url`, `api` may be short; `self` and `_` are allowed. No `i`, `e`, `cls`, `df`, `cfg`, `args`, or similar. Framework conventions are not exempt. Import libraries under full names.
+- One owner per fact: each piece of state, each rule, and each value lives in one place, inside one context. Look-alike code that changes for different reasons may stay.
 - Code files stay under 300 lines where possible; past that, consider splitting (warning).
 - User-facing Markdown stays under 700 words where possible; past that, consider splitting (warning).
 
@@ -25,7 +26,7 @@ Simple means easy to understand, test, debug, and modify. Follow the house rules
 
 **1. Push side effects to the edges.** Gather inputs, decide in pure functions, then act on the result. Pass the clock, randomness, and data in as arguments. Pure logic lives in a `core/` folder, where I/O, network, logging, clock reads, and randomness are a hard FAIL. *Not when:* data is too large to load first; stream it instead.
 
-**2. Avoid hasty abstractions.** Tolerate small duplication until the shared pattern is clear. Never add a flag or branch to a shared function for one caller; split it instead. *Not when:* the duplicated code is a rule that must change everywhere at once.
+**2. Avoid hasty abstractions.** Tolerate look-alike code until the shared pattern is clear. Never add a flag or branch to a shared function for one caller; split it instead. *Not when:* the repeat is one fact; give it one owner.
 
 **3. Build deep modules.** Each module hides a lot behind a small interface. Callers should never need to call steps in a set order. Delete pass-through functions. Prefer behaviour that handles edge cases over raising for them. *Not when:* splitting would force two modules to change together.
 
