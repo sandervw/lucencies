@@ -4,20 +4,11 @@ import { useDraggable } from "@dnd-kit/core";
 
 import type { CreatedType, TemplateNode } from "../../core/trees/index";
 
-import { useCarriedClass } from "./Carry";
+import { CREATE_ID, useCarriedClass, useCarry } from "./Carry";
 import { Clamp } from "./Clamp";
 import { DragHandle } from "./DragHandle";
 import { ShownLines } from "./ShownText";
 import "./RightSidebar.css";
-
-/** The drag ID of the create card. */
-export const CREATE_ID = "create";
-
-/** The name and text typed into the create card. */
-export type Draft = Readonly<{ name: string; text: string }>;
-
-/** A create card nobody has typed into. */
-export const EMPTY_DRAFT: Draft = { name: "", text: "" };
 
 const shelfId = (templateNode: TemplateNode): string => `template:${templateNode.templateId}:${templateNode.nodeId}`;
 
@@ -29,12 +20,11 @@ export function shelvedOf(draggedId: string): Pick<TemplateNode, "templateId" | 
 
 interface CreateCardProps {
   readonly type: CreatedType;
-  readonly draft: Draft;
-  readonly onChange: (draft: Draft) => void;
 }
 
-const CreateCard = ({ type, draft, onChange }: CreateCardProps) => {
+const CreateCard = ({ type }: CreateCardProps) => {
   const drag = useDraggable({ id: CREATE_ID });
+  const { typedName, typeName } = useCarry();
   const carried = useCarriedClass(CREATE_ID);
   const label = `New ${type}`;
   return (
@@ -45,18 +35,10 @@ const CreateCard = ({ type, draft, onChange }: CreateCardProps) => {
           className="input-stretch"
           aria-label={`${label} name`}
           placeholder={label}
-          value={draft.name}
-          onChange={(event) => onChange({ ...draft, name: event.currentTarget.value })}
+          value={typedName}
+          onChange={(event) => typeName(event.currentTarget.value)}
         />
       </div>
-      <textarea
-        className="input"
-        aria-label={`${label} text`}
-        placeholder="Write something here..."
-        rows={3}
-        value={draft.text}
-        onChange={(event) => onChange({ ...draft, text: event.currentTarget.value })}
-      />
     </div>
   );
 };

@@ -23,7 +23,6 @@ import {
   CarryArea,
   ConfirmModal,
   DragHandle,
-  EMPTY_DRAFT,
   LandingSpot,
   LeftSidebar,
   RightSidebar,
@@ -115,15 +114,13 @@ interface ListScreenProps {
 
 /** A titled box of Tree cards between its two sidebars. */
 export const ListScreen = ({ title, list, kind, tools, archiveMove, shelf }: ListScreenProps) => {
-  const [draft, setDraft] = useState(EMPTY_DRAFT);
   const [doomed, setDoomed] = useState<TreeSummary>();
   const { refresh } = useNotices();
   const trees = list.trees ?? [];
 
-  const create = async (start: NewTree, text: string) => {
+  const create = async (start: NewTree) => {
     try {
-      const tree = await createTree(start);
-      if (text !== "") await sendEdit(tree.id, { type: "setText", nodeId: tree.root.id, text });
+      await createTree(start);
       list.showProblem(undefined);
       // A new Tree may earn an achievement.
       refresh();
@@ -159,7 +156,7 @@ export const ListScreen = ({ title, list, kind, tools, archiveMove, shelf }: Lis
     if (targetId === ARCHIVE_ID && archiveMove !== undefined) void moveBetweenLists(tree, archiveMove);
   };
 
-  const land = (cardId: string, targetId: string) => {
+  const land = (cardId: string, targetId: string, typedName: string) => {
     const tree = trees.find((other) => other.id === cardId);
     if (tree !== undefined) {
       landTree(tree, targetId);
@@ -168,9 +165,9 @@ export const ListScreen = ({ title, list, kind, tools, archiveMove, shelf }: Lis
     if (targetId !== LIST_ID) return;
     const shelved = shelvedOf(cardId);
     if (shelved === undefined) {
-      void create({ from: "blank", kind, name: createdNameOf(draft.name, "root") }, draft.text);
+      void create({ from: "blank", kind, name: createdNameOf(typedName, "root") });
     } else {
-      void create({ from: "template", templateId: shelved.templateId }, "");
+      void create({ from: "template", templateId: shelved.templateId });
     }
   };
 
@@ -178,7 +175,7 @@ export const ListScreen = ({ title, list, kind, tools, archiveMove, shelf }: Lis
   const { carriedId } = carrying;
   const isTreeCarried = trees.some((tree) => tree.id === carriedId);
   const carriedMove = isTreeCarried ? archiveMove : undefined;
-  const createdName = carriedId === CREATE_ID ? createdNameOf(draft.name, "root") : undefined;
+  const createdName = carriedId === CREATE_ID ? createdNameOf(carrying.typedName, "root") : undefined;
   const carriedName = createdName ?? carriedNameOf(carriedId, trees, shelf);
 
   return (
@@ -199,7 +196,7 @@ export const ListScreen = ({ title, list, kind, tools, archiveMove, shelf }: Lis
           </DropList>
         </div>
       </main>
-      <RightSidebar type="root" draft={draft} onChange={setDraft} shelf={shelf} />
+      <RightSidebar type="root" shelf={shelf} />
       {doomed === undefined ? null : (
         <ConfirmModal
           question={`Delete the ${TREE_KIND_NAMES[doomed.kind].one} "${doomed.name}"? This cannot be undone.`}

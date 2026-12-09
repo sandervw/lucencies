@@ -21,14 +21,20 @@ export const ARCHIVE_LABELS: Readonly<Record<ArchiveMove, string>> = { archive: 
 // The bin measures zero until a card is carried.
 const MEASURING = { droppable: { strategy: MeasuringStrategy.Always } };
 
-/** Lands a carried card on a drop target. */
-export type Land = (cardId: string, targetId: string) => void;
+/** The drag ID of the create card. */
+export const CREATE_ID = "create";
+
+/** Lands a carried card on a target, with the typed name. */
+export type Land = (cardId: string, targetId: string, typedName: string) => void;
 
 /** What the Writer carries, and how to pick up and put down. */
 export interface Carrying {
   /** The card a drag or a tap holds. */
   readonly carriedId: string | undefined;
   readonly isDragging: boolean;
+  /** The name typed into the create card; landing it empties it. */
+  readonly typedName: string;
+  readonly typeName: (name: string) => void;
   /** A tap on a grip: hold its card, or put it back. */
   readonly toggle: (cardId: string) => void;
   /** A tap on a drop target: land the held card there. */
@@ -44,21 +50,25 @@ type Carried = Readonly<{ cardId: string; by: "drag" | "tap" }>;
 /** The carrying state of one screen; `land` makes each drop's change. */
 export const useCarrying = (land: Land): Carrying => {
   const [carried, setCarried] = useState<Carried>();
+  const [typedName, typeName] = useState("");
   const putBack = () => setCarried(undefined);
+  // Every drop lands here; a landed create card starts empty again.
+  const landOn = (cardId: string | undefined, targetId: string | undefined) => {
+    putBack();
+    if (cardId === undefined || targetId === undefined) return;
+    land(cardId, targetId, typedName);
+    if (cardId === CREATE_ID) typeName("");
+  };
   return {
     carriedId: carried?.cardId,
     isDragging: carried?.by === "drag",
+    typedName,
+    typeName,
     toggle: (cardId) => setCarried(carried?.cardId === cardId ? undefined : { cardId, by: "tap" }),
-    place: (targetId) => {
-      putBack();
-      if (carried !== undefined) land(carried.cardId, targetId);
-    },
+    place: (targetId) => landOn(carried?.cardId, targetId),
     putBack,
     startDrag: (cardId) => setCarried({ cardId, by: "drag" }),
-    endDrag: (cardId, targetId) => {
-      putBack();
-      if (targetId !== undefined) land(cardId, targetId);
-    },
+    endDrag: landOn,
   };
 };
 

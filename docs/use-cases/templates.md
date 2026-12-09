@@ -2,8 +2,8 @@
 
 Actors and terms are in [README.md](README.md).
 
-**UC-14 Create a Template.** Steps: On Templates, type a name and a text in the create card and drag it into the list.
-Expected: It shows in the Templates list with its text and opens as a root with no children.
+**UC-14 Create a Template.** Steps: On Templates, type a name in the create card and drag it into the list.
+Expected: It shows in the Templates list and opens as a root with no children. The create card's name is empty again.
 
 **UC-15 Add branches.** Steps: Name the create card and drag it into the root's list, twice. Open the first branch and drag a named create card into its list.
 Expected: The root lists its two branches in the order added, and the first branch lists its own. None shows a word count or a done tick.
