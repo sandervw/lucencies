@@ -3,8 +3,7 @@
 import * as validation from "zod";
 
 import { refuse, type Applied, type NextId, type Refusal } from "./refusals";
-import { treeAround, type Node, type Tree } from "./tree";
-import { countWords } from "./words";
+import { isChildless, madeNode, treeAround, type Node, type Tree } from "./tree";
 
 /*============================================
   THE SHARE LINK: as its Owner sees it
@@ -81,7 +80,7 @@ type PartNode = Omit<PublishedNode, "part" | "position">;
 
 // A Branch's note is the Writer's own, so it is left out.
 function partNodesUnder(node: Node, level: number): PartNode[] {
-  const isLeaf = node.children.length === 0;
+  const isLeaf = isChildless(node);
   const own = { level, name: node.name, text: isLeaf ? node.text : "", wordCount: isLeaf ? node.wordCount : 0 };
   return [own, ...node.children.flatMap((child) => partNodesUnder(child, level + 1))];
 }
@@ -193,14 +192,6 @@ export function copySharedTemplate(template: Tree, nextId: NextId): Applied | Re
   if (template.kind !== "template") {
     return refuse("Only a Template can be copied.");
   }
-  const copyOf = (node: Node): Node => ({
-    id: nextId(),
-    name: node.name,
-    text: node.text,
-    wordWeight: node.wordWeight,
-    wordCount: countWords(node.text),
-    done: false,
-    children: node.children.map(copyOf),
-  });
+  const copyOf = (node: Node): Node => madeNode({ ...node, id: nextId(), children: node.children.map(copyOf) });
   return { ok: true, tree: treeAround(nextId(), "template", copyOf(template.root)) };
 }

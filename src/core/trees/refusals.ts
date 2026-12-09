@@ -1,6 +1,14 @@
 // Core's two answers to a change, and the Refusals rules share.
 
-import { NAME_LENGTH_CAP, NODE_CAP, type Tree, type TreeKind } from "./tree";
+import {
+  DEEPEST_LEVEL,
+  NAME_LENGTH_CAP,
+  NODE_CAP,
+  TREE_KIND_NAMES,
+  WORD_WEIGHT_CAP,
+  type Tree,
+  type TreeKind,
+} from "./tree";
 
 /** Core's answer to a change that breaks a rule. */
 export type Refusal = Readonly<{ ok: false; reason: string }>;
@@ -26,13 +34,25 @@ export const NAME_REFUSAL = `A name has 1 to ${NAME_LENGTH_CAP} characters.`;
 /** The Refusal for words past a Leaf's Room. */
 export const NO_ROOM_REFUSAL = "This leaf has no room for those words. Delete some first.";
 
-/** The Refusal for a Word weight outside 1 to 100. */
-export const WORD_WEIGHT_REFUSAL = "A word weight is a whole number from 1 to 100.";
+/** The Refusal for a Word weight outside its range. */
+export const WORD_WEIGHT_REFUSAL = `A word weight is a whole number from 1 to ${WORD_WEIGHT_CAP}.`;
+
+// A Level's number as a Refusal spells it, from one.
+const LEVEL_WORDS = ["one", "two", "three", "four", "five", "six"];
+
+function levelRefusalFor(kind: TreeKind): string {
+  const deepest = DEEPEST_LEVEL[kind];
+  const word = LEVEL_WORDS[deepest - 1];
+  if (word === undefined) {
+    throw new Error(`Level ${deepest} has no word to spell it`);
+  }
+  return `A ${TREE_KIND_NAMES[kind].one} goes down to ${word} levels.`;
+}
 
 /** The Refusal for a Node below the deepest Level, by kind. */
 export const LEVEL_REFUSALS: Readonly<Record<TreeKind, string>> = {
-  template: "A Template goes down to five levels.",
-  story: "A Story goes down to six levels.",
+  template: levelRefusalFor("template"),
+  story: levelRefusalFor("story"),
 };
 
 /** The Refusal for a text past the byte cap. */

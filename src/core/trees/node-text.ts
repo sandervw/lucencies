@@ -1,4 +1,4 @@
-// A Node's text as Markdown lines: lists, bold, and italics only.
+// A Node's text as Markdown lines: lists, bold, italics, and its words.
 
 /** A run of text and its emphases. */
 export type Span = Readonly<{ text: string; isBold: boolean; isItalic: boolean }>;
@@ -16,12 +16,16 @@ type Emphasis = "bold" | "italic";
 
 type LineMatch = Readonly<{ kind: BlockKind; number: number; content: string }>;
 
-const BULLET = /^[-*+] (.*)$/;
-const NUMBERED = /^(\d{1,9})\. (.*)$/;
+// How a list item starts; the reader and the writer share these.
+const BULLET_START = /^[-*+] /;
+const ITEM_NUMBER = String.raw`(\d{1,9})`;
+const NUMBER_START = new RegExp(String.raw`^${ITEM_NUMBER}\. `);
+const BULLET = new RegExp(`${BULLET_START.source}(.*)$`);
+const NUMBERED = new RegExp(`${NUMBER_START.source}(.*)$`);
 // A scene break like "* * *" stays text, never a list.
 const RULE = /^ {0,3}([-*_])(?: *\1){2,} *$/;
 const ESCAPED_BULLET = /^\\([-+] )/;
-const ESCAPED_NUMBER = /^(\d{1,9})\\\. /;
+const ESCAPED_NUMBER = new RegExp(String.raw`^${ITEM_NUMBER}\\\. `);
 const SPACE = /\s/;
 const LETTER_OR_DIGIT = /[\p{L}\p{N}]/u;
 const PUNCTUATION = /[!-/:-@[-`{-~]/;
@@ -227,8 +231,8 @@ function paragraphLineText(line: Line): string {
   const isPlain = line.every((span) => !span.isBold && !span.isItalic);
   if (isPlain && RULE.test(plain)) return plain;
   const text = lineText(line);
-  if (/^[-+*] /.test(text)) return `\\${text}`;
-  return text.replace(/^(\d{1,9})\. /, "$1\\. ");
+  if (BULLET_START.test(text)) return `\\${text}`;
+  return text.replace(NUMBER_START, "$1\\. ");
 }
 
 // An item that would read as a scene break takes a star.
@@ -250,3 +254,13 @@ export function textOf(blocks: readonly Block[]): string {
 
 /** A line's text without its emphases. */
 export const plainTextOf = (line: Line): string => line.map((span) => span.text).join("");
+
+/** The words in a Block: runs of non-space characters, Markdown aside. */
+export function countBlockWords(block: Block): number {
+  return block.lines.reduce((sum, line) => sum + (plainTextOf(line).match(/\S+/g)?.length ?? 0), 0);
+}
+
+/** The words in a Node text. */
+export function countWords(text: string): number {
+  return blocksOf(text).reduce((sum, block) => sum + countBlockWords(block), 0);
+}

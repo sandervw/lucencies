@@ -1,10 +1,12 @@
-// The Accounts context: Plans, allowances, Pen names, Prices, billing, deletion.
+// The Accounts context: Plans, allowances, Pen names, Prices, billing, deletion, sign-in.
 
 export {
+  CHECKOUT_RETURN_QUERY,
   PAID_PRICE_DOLLARS,
   PRICE_LOOKUP_KEYS,
   canUpgradeFrom,
   checkoutSchema,
+  isCheckoutReturn,
   mayCheckOut,
   needsCancellation,
   parseSubscriptionStatus,
@@ -20,8 +22,10 @@ export type { MeResponse, StoredBilling, StoredWriting } from "./me-response";
 export { PEN_NAME_NEEDED, mayShare, penNameProblem, penNameUpdateSchema } from "./pen-name";
 export type { PenNameUpdate } from "./pen-name";
 export {
+  PAID_SHARE_LINKS,
   PLANS,
   SHARE_LINK_CAP_REFUSAL,
+  STARTING_PLAN,
   STORAGE_CEILING_BYTES,
   STORAGE_REFUSAL,
   allowanceRefusalFor,
@@ -38,3 +42,4 @@ export {
   wordCeilingFor,
 } from "./plans";
 export type { Plan } from "./plans";
+export { BOT_CHECK_HEADER, PASSWORD_MINIMUM_LENGTH, WRITER_HOME_PATH, isLocalHostname } from "./sign-in";

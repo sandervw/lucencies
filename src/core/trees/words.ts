@@ -1,7 +1,6 @@
 // Word counts, Word limits, Room, and Done, read from a Story.
 
-import { blocksOf, plainTextOf, type Block } from "./node-text";
-import type { Node, Tree } from "./tree";
+import { WORD_WEIGHT_CAP, isChildless, type Node, type Tree } from "./tree";
 
 /** Whether a Node has Room, is Full, or is Over. */
 export type Fill = "room" | "full" | "over";
@@ -21,19 +20,9 @@ export function formatWords(words: number): string {
   return words.toLocaleString("en-US");
 }
 
-/** The words in a Block: runs of non-space characters, Markdown aside. */
-export function countBlockWords(block: Block): number {
-  return block.lines.reduce((sum, line) => sum + (plainTextOf(line).match(/\S+/g)?.length ?? 0), 0);
-}
-
-/** The words in a Node text. */
-export function countWords(text: string): number {
-  return blocksOf(text).reduce((sum, block) => sum + countBlockWords(block), 0);
-}
-
 // A Leaf counts its own text; a Branch counts its Leaves.
 function countedWords(node: Node): number {
-  return node.children.length === 0 ? node.wordCount : wordsIn(node.children);
+  return isChildless(node) ? node.wordCount : wordsIn(node.children);
 }
 
 function wordsIn(children: readonly Node[]): number {
@@ -41,7 +30,7 @@ function wordsIn(children: readonly Node[]): number {
 }
 
 function isDone(node: Node): boolean {
-  return node.children.length === 0 ? node.done : node.children.every(isDone);
+  return isChildless(node) ? node.done : node.children.every(isDone);
 }
 
 // Over is past the Node's own limit; Full has no Room left.
@@ -52,20 +41,22 @@ function fillOf(wordCount: number, wordLimit: number | undefined, room: number):
   return room <= 0 ? "full" : "room";
 }
 
-function addTallies(tallies: Map<string, Tally>, node: Node, parent: Tally): void {
-  const wordCount = countedWords(node);
-  // A Node's share of its parent's limit, rounded down.
-  const wordLimit = parent.wordLimit === undefined ? undefined : Math.floor((parent.wordLimit * node.wordWeight) / 100);
+type Counted = Pick<Tally, "isLeaf" | "wordCount" | "isDone">;
+
+// Room is the lesser of a Node's own and its parent's.
+function tallyOf(counted: Counted, wordLimit: number | undefined, parentRoom: number): Tally {
+  const { isLeaf, wordCount } = counted;
   const ownRoom = wordLimit === undefined ? Infinity : wordLimit - wordCount;
-  const room = Math.min(ownRoom, parent.room);
-  const tally: Tally = {
-    isLeaf: node.children.length === 0,
-    wordCount,
-    wordLimit,
-    room,
-    fill: fillOf(wordCount, wordLimit, room),
-    isDone: isDone(node),
-  };
+  const room = Math.min(ownRoom, parentRoom);
+  return { isLeaf, wordCount, wordLimit, room, fill: fillOf(wordCount, wordLimit, room), isDone: counted.isDone };
+}
+
+function addTallies(tallies: Map<string, Tally>, node: Node, parent: Tally): void {
+  const counted = { isLeaf: isChildless(node), wordCount: countedWords(node), isDone: isDone(node) };
+  // A Node's share of its parent's limit, rounded down.
+  const wordLimit =
+    parent.wordLimit === undefined ? undefined : Math.floor((parent.wordLimit * node.wordWeight) / WORD_WEIGHT_CAP);
+  const tally = tallyOf(counted, wordLimit, parent.room);
   tallies.set(node.id, tally);
   for (const child of node.children) {
     addTallies(tallies, child, tally);
@@ -75,18 +66,10 @@ function addTallies(tallies: Map<string, Tally>, node: Node, parent: Tally): voi
 /** Every Node's Tally in a Story, by Node ID. */
 export function talliesOf(story: Tree): ReadonlyMap<string, Tally> {
   const { root } = story;
-  const wordCount = wordsIn(root.children);
-  const wordLimit = story.wordLimit ?? undefined;
   // The Root is never a Leaf; an empty Story is not Done.
-  const room = wordLimit === undefined ? Infinity : wordLimit - wordCount;
-  const rootTally: Tally = {
-    isLeaf: false,
-    wordCount,
-    wordLimit,
-    room,
-    fill: fillOf(wordCount, wordLimit, room),
-    isDone: root.children.length > 0 && root.children.every(isDone),
-  };
+  const isStoryDone = !isChildless(root) && root.children.every(isDone);
+  const counted = { isLeaf: false, wordCount: wordsIn(root.children), isDone: isStoryDone };
+  const rootTally = tallyOf(counted, story.wordLimit ?? undefined, Infinity);
   const tallies = new Map([[root.id, rootTally]]);
   for (const child of root.children) {
     addTallies(tallies, child, rootTally);

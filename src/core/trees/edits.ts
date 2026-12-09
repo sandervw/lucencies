@@ -14,25 +14,26 @@ import {
   type Refusal,
 } from "./refusals";
 import {
-  DEEPEST_LEVEL,
   NODE_CAP,
   TEXT_BYTE_CAPS,
   UNTITLED,
   WORD_LIMIT_CAP,
   blankNode,
   countNodes,
+  fitsUnder,
   holdsNode,
   isLeaf,
   isRoot,
-  levelsSpanned,
   placeOf,
   positionSchema,
   replaceNode,
+  withChild,
   type Node,
   type Tree,
 } from "./tree";
 import { checkedName, passesByteCap, wordWeightSchema } from "./node-checks";
-import { countWords, formatWords, mayHoldWords } from "./words";
+import { countWords } from "./node-text";
+import { formatWords, mayHoldWords } from "./words";
 
 const nodeId = validation.uuid();
 
@@ -68,13 +69,6 @@ function withoutNode(node: Node, removedId: string): Node {
   return { ...node, children: kept.map((child) => withoutNode(child, removedId)) };
 }
 
-// A Node that gains a child loses its Done tick.
-const withChild = (parent: Node, child: Node, position: number): Node => ({
-  ...parent,
-  done: false,
-  children: parent.children.toSpliced(position, 0, child),
-});
-
 function add(tree: Tree, edit: Extract<Edit, { type: "add" }>): Applied | Refusal {
   const parent = placeOf(tree, edit.parentId);
   if (parent === undefined) {
@@ -86,10 +80,10 @@ function add(tree: Tree, edit: Extract<Edit, { type: "add" }>): Applied | Refusa
   if (countNodes(tree.root) >= NODE_CAP) {
     return refuse(NODE_CAP_REFUSAL);
   }
-  if (parent.level >= DEEPEST_LEVEL[tree.kind]) {
+  const added = blankNode(edit.nodeId, UNTITLED);
+  if (!fitsUnder(tree.kind, parent, added)) {
     return refuse(LEVEL_REFUSALS[tree.kind]);
   }
-  const added = blankNode(edit.nodeId, UNTITLED);
   return withRoot(
     tree,
     replaceNode(tree.root, edit.parentId, (found) => withChild(found, added, edit.position ?? found.children.length)),
@@ -119,7 +113,7 @@ function move(tree: Tree, edit: Extract<Edit, { type: "move" }>): Applied | Refu
   if (target === undefined) {
     return refuse(GONE);
   }
-  if (target.level + levelsSpanned(moved.node) > DEEPEST_LEVEL[tree.kind]) {
+  if (!fitsUnder(tree.kind, target, moved.node)) {
     return refuse(LEVEL_REFUSALS[tree.kind]);
   }
   // A position past the end lands the Node last.
