@@ -43,8 +43,8 @@ const STORY_COLUMNS = {
 export const selectStoryCounts = (connection: DrizzleD1Database, treeId: string) =>
   connection.select(STORY_COLUMNS).from(storyStats).where(eq(storyStats.treeId, treeId));
 
-/** The counts that query answered; a Story with no row is fresh. */
-export const countsIn = (rows: readonly StoryCounts[]): StoryCounts => rows[0] ?? FRESH_STORY_COUNTS;
+/** A Story's counts from its row; fresh when it has none. */
+export const countsIn = (row: StoryCounts | null | undefined): StoryCounts => row ?? FRESH_STORY_COUNTS;
 
 // A stored row must still be a hidden achievement core can read.
 const storedHidden = ({ position: _, ...row }: typeof hiddenAchievements.$inferSelect): HiddenAchievement =>
@@ -75,7 +75,8 @@ async function readHeld(connection: DrizzleD1Database, writerId: string): Promis
 }
 
 async function readStory(connection: DrizzleD1Database, treeId: string): Promise<StoryCounts> {
-  return countsIn(await selectStoryCounts(connection, treeId));
+  const [row] = await selectStoryCounts(connection, treeId);
+  return countsIn(row);
 }
 
 // Lands only if no other write came since the read.
@@ -211,7 +212,7 @@ export async function storyCountsOf(ownerId: string, database: D1Database, treeI
     .from(trees)
     .leftJoin(storyStats, eq(storyStats.treeId, trees.id))
     .where(and(eq(trees.id, treeId), eq(trees.ownerId, ownerId), eq(trees.kind, "story")));
-  return row === undefined ? undefined : (row.story ?? FRESH_STORY_COUNTS);
+  return row === undefined ? undefined : countsIn(row.story);
 }
 
 /** Earned achievements no notice has shown yet, oldest first. */

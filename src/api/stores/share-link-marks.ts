@@ -30,7 +30,7 @@ export async function loadMarks(
   return {
     likeCount: counted[0]?.likeCount ?? 0,
     isLiked: own.length > 0,
-    story: countsIn(storyRows),
+    story: countsIn(storyRows[0]),
   };
 }
 
