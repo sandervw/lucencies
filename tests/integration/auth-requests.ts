@@ -2,6 +2,7 @@
 
 import { exports } from "cloudflare:workers";
 
+import { CLIENT_ADDRESS_HEADER } from "../../src/api/guards/client-address";
 import { BOT_CHECK_HEADER } from "../../src/core/accounts/index";
 
 /** The origin every test request names. */
@@ -30,7 +31,7 @@ export function postAuth(path: string, body: object, clientIp: string): Promise<
       headers: {
         "content-type": "application/json",
         origin: ORIGIN,
-        "cf-connecting-ip": clientIp,
+        [CLIENT_ADDRESS_HEADER]: clientIp,
         [BOT_CHECK_HEADER]: TURNSTILE_TEST_TOKEN,
       },
       body: JSON.stringify(body),

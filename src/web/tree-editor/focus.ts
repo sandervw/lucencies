@@ -2,11 +2,12 @@
 
 import { useSyncExternalStore } from "react";
 
+import { focusAddress, focusedNodeAt } from "../../core/site/index";
 import { placeOf, rootPlaceOf, type Place, type Tree } from "../../core/trees/index";
 
 /** Put a Node in focus. */
 export function showNode(nodeId: string): void {
-  window.location.hash = nodeId;
+  window.location.hash = focusAddress(nodeId);
 }
 
 function watchHash(notify: () => void): () => void {
@@ -18,7 +19,7 @@ function watchHash(notify: () => void): () => void {
 const useFocusedId = (): string =>
   useSyncExternalStore(
     watchHash,
-    () => window.location.hash.slice(1),
+    () => focusedNodeAt(window.location.hash),
     // A built page names no Node; the browser then reads the hash.
     () => "",
   );

@@ -2,6 +2,8 @@ import { env as environment, exports } from "cloudflare:workers";
 import { describe, expect, it } from "vitest";
 
 import app from "../../src/api/index";
+import { CLIENT_ADDRESS_HEADER } from "../../src/api/guards/client-address";
+import { MINUTE } from "../../src/core/achievements/index";
 import {
   ORIGIN,
   PASSWORD,
@@ -18,7 +20,7 @@ import {
   verifyEmail,
 } from "./auth-requests";
 
-const clockMinute = (): number => Math.floor(Date.now() / 60_000);
+const clockMinute = (): number => Math.floor(Date.now() / MINUTE);
 
 // The limiter counts by clock minute; a run crossing one starts over.
 const elevenWrongSignIns = async (): Promise<number[]> => {
@@ -68,7 +70,7 @@ describe("sign-up", () => {
   it("refuses without a bot check token", async () => {
     const request = new Request(`${ORIGIN}/api/auth/sign-up/email`, {
       method: "POST",
-      headers: { "content-type": "application/json", origin: ORIGIN, "cf-connecting-ip": freshIp() },
+      headers: { "content-type": "application/json", origin: ORIGIN, [CLIENT_ADDRESS_HEADER]: freshIp() },
       body: JSON.stringify({ email: freshEmail("bot"), password: PASSWORD, name: "Bot" }),
     });
 

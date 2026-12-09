@@ -3,7 +3,7 @@
 import { Hono } from "hono";
 
 import { CHECKOUT_RETURN_QUERY, PRICE_LOOKUP_KEYS, checkoutSchema, mayCheckOut, type BillingInterval } from "../../core/accounts/index";
-import { UNAUTHORIZED, answerInvalid, apiError } from "../api-error";
+import { answerInvalid, answerUnauthorized, apiError } from "../api-error";
 import type { AppEnvironment } from "../app-environment";
 import { capBodySize, parseBody } from "../guards/request-body";
 import { requireWriter } from "../guards/session";
@@ -60,7 +60,7 @@ export const billingRoutes = new Hono<AppEnvironment>()
     const writerId = context.get("writer").id;
     const account = await loadWriterBilling(writerId, context.env.DATABASE);
     if (!account) {
-      return context.json(UNAUTHORIZED, 401);
+      return answerUnauthorized(context);
     }
     if (!mayCheckOut(account)) {
       return context.json(apiError("checkout_refused", "Checkout is for a verified Writer on the free plan."), 409);

@@ -17,6 +17,7 @@ import {
   type Refusal,
   type Tree,
 } from "../../src/core/trees/index";
+import { fileNode, templateFileText, type FileNode } from "../template-files";
 
 type NodeChange = Edit extends infer One ? (One extends { nodeId: string } ? Omit<One, "nodeId"> : never) : never;
 
@@ -34,12 +35,8 @@ const storyOf = (text: string, fileName = "Tale.md"): Tree => treeOf(readStoryFi
 const nestedStory = (levels: number): Tree =>
   storyOf(Array.from({ length: levels }, (_, index) => `${"#".repeat(index + 1)} L${index + 1}`).join("\n"));
 
-const nestedFileNode = (level: number, deepest: number): object => ({
-  name: `L${level}`,
-  text: "",
-  wordWeight: 100,
-  children: level === deepest ? [] : [nestedFileNode(level + 1, deepest)],
-});
+const nestedFileNode = (level: number, deepest: number): FileNode =>
+  fileNode(`L${level}`, level === deepest ? [] : [nestedFileNode(level + 1, deepest)]);
 
 const nodesNamed = (node: Node, name: string): Node[] => [
   ...(node.name === name ? [node] : []),
@@ -75,7 +72,7 @@ const TALE = "# Tale\n\nOpening notes\n\n## Part\n\nPart notes\n\n### Scene\n\nA
 
 describe("Tree rules", () => {
   it("UC-20 stops a Template at five levels and a Story at six", () => {
-    const template = treeOf(readTemplateFile(JSON.stringify({ formatVersion: 1, root: nestedFileNode(1, 5) }), nextId));
+    const template = treeOf(readTemplateFile(templateFileText(nestedFileNode(1, 5)), nextId));
     const story = nestedStory(6);
 
     expect(addUnder(template, "L4").ok).toBe(true);
@@ -88,7 +85,7 @@ describe("Tree rules", () => {
     ["prose", "Just some prose.", "This file is not JSON, so it is not a Template file."],
     [
       "six levels",
-      JSON.stringify({ formatVersion: 1, root: nestedFileNode(1, 6) }),
+      templateFileText(nestedFileNode(1, 6)),
       `${FIVE_LEVELS} (at root${".children.0".repeat(4)}.children)`,
     ],
   ])("UC-43 refuses a Template file of %s", (_, text, reason) => {
@@ -146,7 +143,7 @@ describe("Tree rules", () => {
   });
 
   it("UC-41 names a Template file after the Template", () => {
-    const template = treeOf(readTemplateFile(JSON.stringify({ formatVersion: 1, root: nestedFileNode(1, 2) }), nextId));
+    const template = treeOf(readTemplateFile(templateFileText(nestedFileNode(1, 2)), nextId));
 
     expect(fileNameOf(template)).toBe("L1.json");
   });

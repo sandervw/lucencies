@@ -8,10 +8,19 @@ from dataclasses import dataclass
 from functools import cache
 from pathlib import Path
 
-from rules import Finding, Severity, check_file_length, name_problem, run_linter
+from rules import (
+    SUFFIXES_BY_LANGUAGE,
+    Finding,
+    Severity,
+    check_file_length,
+    could_not_run,
+    name_problem,
+    resolved_paths,
+    run_linter,
+)
 from typescript_rules import check_comment_length, line_at, skip_string
 
-CSS_SUFFIXES = {".css"}
+CSS_SUFFIXES = frozenset(SUFFIXES_BY_LANGUAGE["css"])
 STYLELINT_CONFIG = Path(__file__).resolve().parent.parent / "stylelint.config.mjs"
 # Classes that libraries add to the page themselves.
 LIBRARY_CLASSES = frozenset({"ProseMirror", "is-editor-empty"})
@@ -154,12 +163,11 @@ def convert_report(path: str, report: dict) -> list[Finding]:
 
 def lint_project(executable: str, project_folder: Path, paths: list[str]) -> list[Finding]:
     """Run stylelint once from one project folder over its files."""
-    linted = {str(Path(path).resolve()): path for path in paths}
+    linted = resolved_paths(paths)
     command = [executable, "--config", str(STYLELINT_CONFIG), "--formatter", "json", *linted]
     result = subprocess.run(command, capture_output=True, text=True, check=False, cwd=project_folder)
     if result.returncode not in (0, 2):
-        message = f"stylelint could not run: {result.stderr.strip()[:200]}"
-        return [Finding(paths[0], 1, "stylelint", message, Severity.FAIL)]
+        return could_not_run("stylelint", paths[0], result.stderr)
     try:
         reports = json.loads(result.stderr or "[]")
     except json.JSONDecodeError:

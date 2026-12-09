@@ -1,6 +1,7 @@
 import { env as environment, exports } from "cloudflare:workers";
 import { describe, expect, it } from "vitest";
 
+import { CLIENT_ADDRESS_HEADER } from "../../src/api/guards/client-address";
 import { DELETION_CONFIRMATION_PHRASE, SHARE_LINK_CAP_REFUSAL, STORAGE_CEILING_BYTES } from "../../src/core/accounts/index";
 import type { Tree } from "../../src/core/trees/index";
 import { ORIGIN, freshIp, send } from "./auth-requests";
@@ -12,7 +13,7 @@ type Written = Readonly<{ story: Tree; leafId: string; branchId: string }>;
 
 // Each read comes from a new address, under the read limit.
 const read = (path: string) =>
-  exports.default.fetch(new Request(`${ORIGIN}${path}`, { headers: { "cf-connecting-ip": freshIp() } }));
+  exports.default.fetch(new Request(`${ORIGIN}${path}`, { headers: { [CLIENT_ADDRESS_HEADER]: freshIp() } }));
 
 // A Story with one Part: a noted Branch over one Leaf.
 async function writtenStory(writer: TestWriter): Promise<Written> {

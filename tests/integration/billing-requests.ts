@@ -2,6 +2,7 @@
 
 import { env as environment } from "cloudflare:workers";
 
+import { SUBSCRIPTION_METADATA_KEYS } from "../../src/api/stripe-client";
 import { ORIGIN, send, verifiedWriter } from "./auth-requests";
 import { fakeStripe, installStripeStub, type FakeSubscription } from "./stripe-stub";
 
@@ -39,7 +40,7 @@ export function fakeSubscription(subscriptionId: string, writerId: string, statu
     object: "subscription",
     status,
     customer: `cus_${subscriptionId}`,
-    metadata: { userId: writerId, origin: ORIGIN },
+    metadata: { [SUBSCRIPTION_METADATA_KEYS.writerId]: writerId, [SUBSCRIPTION_METADATA_KEYS.origin]: ORIGIN },
     cancel_at: null,
     cancel_at_period_end: false,
     items: { object: "list", data: [item] },

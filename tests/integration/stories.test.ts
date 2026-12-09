@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import type { Tree, TreeSummary } from "../../src/core/trees/index";
+import { fileNode, templateFileText, type FileNode } from "../template-files";
 import { verifiedWriter } from "./auth-requests";
 import {
   addNode,
@@ -13,26 +14,16 @@ import {
   wordsOf,
 } from "./tree-requests";
 
-type FileNode = Readonly<{ name: string; text: string; wordWeight: number; children: readonly FileNode[] }>;
-
-const fileNode = (name: string, children: readonly FileNode[] = [], text = ""): FileNode => ({
-  name,
-  text,
-  wordWeight: 100,
-  children,
-});
-
 const beats = (act: string): FileNode[] => ["Open", "Turn", "Close"].map((beat) => fileNode(`${act} ${beat}`));
 
 // Thirteen Nodes, so a copy needs more than one insert statement.
-const THREE_ACTS_FILE = JSON.stringify({
-  formatVersion: 1,
-  root: fileNode("Three Acts", [
+const THREE_ACTS_FILE = templateFileText(
+  fileNode("Three Acts", [
     { ...fileNode("Act One", beats("One"), "Set the stage."), wordWeight: 40 },
     fileNode("Act Two", beats("Two")),
     fileNode("Act Three", beats("Three")),
   ]),
-});
+);
 
 const startStory = (cookie: string, name: string) => makeTree(cookie, { from: "blank", kind: "story", name });
 

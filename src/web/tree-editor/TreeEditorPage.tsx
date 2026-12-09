@@ -126,7 +126,6 @@ const Editor = ({ ready, editor }: EditorProps) => {
       {changes.isAskingDelete ? (
         <ConfirmModal
           question={deleteQuestion(tree, focus)}
-          confirmLabel="Delete"
           onConfirm={changes.deleteFocus}
           onCancel={changes.cancelDelete}
         />

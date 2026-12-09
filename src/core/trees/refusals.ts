@@ -6,6 +6,7 @@ import {
   NODE_CAP,
   TREE_KIND_NAMES,
   WORD_WEIGHT_CAP,
+  WORD_WEIGHT_MINIMUM,
   type Tree,
   type TreeKind,
 } from "./tree";
@@ -35,7 +36,7 @@ export const NAME_REFUSAL = `A name has 1 to ${NAME_LENGTH_CAP} characters.`;
 export const NO_ROOM_REFUSAL = "This leaf has no room for those words. Delete some first.";
 
 /** The Refusal for a Word weight outside its range. */
-export const WORD_WEIGHT_REFUSAL = `A word weight is a whole number from 1 to ${WORD_WEIGHT_CAP}.`;
+export const WORD_WEIGHT_REFUSAL = `A word weight is a whole number from ${WORD_WEIGHT_MINIMUM} to ${WORD_WEIGHT_CAP}.`;
 
 // A Level's number as a Refusal spells it, from one.
 const LEVEL_WORDS = ["one", "two", "three", "four", "five", "six"];

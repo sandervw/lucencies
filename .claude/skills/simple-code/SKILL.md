@@ -48,4 +48,4 @@ The checker fully covers Python (with `ruff.toml`), TypeScript or JavaScript (wi
 
 1. A linter config in this folder mapping practices 2, 4, 5, 6, and 7 to that language's linter, as `ruff.toml` does.
 2. A `scripts/<language>_rules.py` with comment-length, doc-comment, naming, and core-purity checks, shaped like `typescript_rules.py`, dispatched from `check_file` in `check_code.py`.
-3. The language's suffixes in `reviews.codeSuffixes` in `.claude/project.json`, which lists every code file.
+3. The language's suffixes, under its name in `reviews.codeSuffixes` in `.claude/project.json`, which lists every code file.

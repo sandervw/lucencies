@@ -1,6 +1,7 @@
 import { useCallback } from "react";
 
 import { describeProblem, getSharedPage, isGone, useLoaded } from "../api-client/index";
+import { ENDED_LINK_TITLE } from "../../core/site/index";
 import type { SharedPage } from "../../core/trees/index";
 
 import { ReadLayout } from "./ReadLayout";
@@ -20,7 +21,7 @@ const loadFailure = (error: unknown): Failure =>
 
 const DeadLink = () => (
   <main className="container">
-    <ReadTitle>This link is no longer shared</ReadTitle>
+    <ReadTitle>{ENDED_LINK_TITLE}</ReadTitle>
     <p>Its Writer unpublished it or stopped sharing it, or it never existed.</p>
     <a className="button" href="/">
       See what Lucencies is

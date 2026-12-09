@@ -3,7 +3,7 @@
 import type { Context } from "hono";
 import { createMiddleware } from "hono/factory";
 
-import { RATE_LIMITED, UNAUTHORIZED } from "../api-error";
+import { answerRateLimited, answerUnauthorized } from "../api-error";
 import type { AppEnvironment } from "../app-environment";
 import { createAuth } from "../auth/create-auth";
 
@@ -24,11 +24,11 @@ export async function writerIdOf(context: Context<AppEnvironment>): Promise<stri
 export const requireWriter = createMiddleware<AppEnvironment>(async (context, next) => {
   const found = await sessionOf(context);
   if (!found) {
-    return context.json(UNAUTHORIZED, 401);
+    return answerUnauthorized(context);
   }
   const outcome = await context.env.WRITER_RATE_LIMITER.limit({ key: found.user.id });
   if (!outcome.success) {
-    return context.json(RATE_LIMITED, 429);
+    return answerRateLimited(context);
   }
   context.set("writer", { id: found.user.id, email: found.user.email });
   await next();

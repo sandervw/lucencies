@@ -25,12 +25,8 @@
   mask-image: linear-gradient(to bottom, transparent var(--under, 0px), #000 calc(var(--under, 0px) + var(--large)));
 }
 
-/* A phone keeps one row; the wordmark shows only its leaf */
+/* A phone shows only the wordmark's leaf */
 @media (max-width: 40rem) {
-  .read-layout > .navbar {
-    flex-wrap: nowrap;
-    padding: var(--medium);
-  }
   .read-layout .navbar-title {
     font-size: 0;
   }

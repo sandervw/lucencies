@@ -3,7 +3,10 @@
 import * as validation from "zod";
 
 import { refuse, type Applied, type NextId, type Refusal } from "./refusals";
-import { isChildless, madeNode, treeAround, type Node, type Tree } from "./tree";
+import { isChildless, madeNode, treeAround, type Node, type Tree, type TreeKind } from "./tree";
+
+/** The button that ends each kind's Share link. */
+export const END_LINK_LABELS = { story: "Unpublish", template: "Stop sharing" } as const satisfies Record<TreeKind, string>;
 
 /*============================================
   THE SHARE LINK: as its Owner sees it

@@ -1,10 +1,11 @@
 {
   "reviews": {
-    "codeSuffixes": [
-      ".py", ".ts", ".tsx", ".mts", ".cts", ".js", ".jsx", ".mjs", ".cjs", ".css",
-      ".c", ".h", ".cc", ".cpp", ".hpp", ".rs", ".go", ".java", ".kt",
-      ".cs", ".swift", ".rb", ".lua", ".sh", ".sql", ".zig", ".dart"
-    ],
+    "codeSuffixes": {
+      "python": [".py"],
+      "typescript": [".ts", ".tsx", ".mts", ".cts", ".js", ".jsx", ".mjs", ".cjs"],
+      "css": [".css"],
+      "other": [".c", ".h", ".cc", ".cpp", ".hpp", ".rs", ".go", ".java", ".kt", ".cs", ".swift", ".rb", ".lua", ".sh", ".sql", ".zig", ".dart"]
+    },
     "securityPaths": [
       ".github/",
       ".claude/hooks/",

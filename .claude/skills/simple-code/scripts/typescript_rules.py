@@ -6,11 +6,18 @@ import re
 import subprocess
 from pathlib import Path
 
-from rules import Finding, Severity, check_comment_words, check_file_length, run_linter
+from rules import (
+    SUFFIXES_BY_LANGUAGE,
+    Finding,
+    Severity,
+    check_comment_words,
+    check_file_length,
+    could_not_run,
+    resolved_paths,
+    run_linter,
+)
 
-# The ESLint config reads the same list for its file globs.
-TYPESCRIPT_SUFFIXES_FILE = Path(__file__).resolve().parent.parent / "typescript_suffixes.json"
-TYPESCRIPT_SUFFIXES = frozenset(json.loads(TYPESCRIPT_SUFFIXES_FILE.read_text(encoding="utf-8")))
+TYPESCRIPT_SUFFIXES = frozenset(SUFFIXES_BY_LANGUAGE["typescript"])
 DECLARATION_SUFFIX = ".d.ts"
 ESLINT_CONFIG = Path(__file__).resolve().parent.parent / "eslint.config.mjs"
 QUOTES = {"'", '"', "`"}
@@ -124,14 +131,12 @@ def run_eslint(paths: list[str]) -> list[Finding]:
 
 def lint_project(executable: str, project_folder: Path, paths: list[str]) -> list[Finding]:
     """Run ESLint once from one project folder over its files."""
-    linted = {str(Path(path).resolve()): path for path in paths}
-    first_path = paths[0]
+    linted = resolved_paths(paths)
     relative = [os.path.relpath(path, project_folder) for path in linted]
     command = [executable, "--config", str(ESLINT_CONFIG), "--format", "json", "--no-warn-ignored", *relative]
     result = subprocess.run(command, capture_output=True, text=True, check=False, cwd=project_folder)
     if result.returncode not in (0, 1):
-        message = f"eslint could not run: {result.stderr.strip()[:200]}"
-        return [Finding(first_path, 1, "eslint", message, Severity.FAIL)]
+        return could_not_run("eslint", paths[0], result.stderr)
     findings = []
     for report in json.loads(result.stdout or "[]"):
         path = linted.get(report["filePath"], report["filePath"])

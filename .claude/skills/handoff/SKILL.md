@@ -96,5 +96,5 @@ Nothing is queued; the CEO names the next work.
 - `docs/mockups/scrollbars/` holds the signed-off clamp look; its pages open only under `npm run dev`.
 - A cut-out's shape sits a few pixels inside its box.
 - Generate a new background painting with the `image` skill, then save it as AVIF at quality 55, with a 3:4 middle crop for tall screens and a 32 px inline sketch in `frame/theme.css`.
-- `index.html` sets the remembered theme before the first paint; `ThemeToggle` keeps the same `theme` key.
+- `index.html` sets the remembered theme before the first paint and stores each change; its script's hash is in `src/api/security-headers.ts`.
 - Fonts are self-hosted in `src/web/fonts/`; `index.html` preloads the two that every screen uses.

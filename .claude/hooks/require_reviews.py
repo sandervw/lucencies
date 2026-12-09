@@ -32,7 +32,8 @@ def review_settings() -> ReviewSettings:
     root = Path(os.environ.get("CLAUDE_PROJECT_DIR", "."))
     config = json.loads((root / ".claude" / "project.json").read_text(encoding="utf-8"))
     reviews = config["reviews"]
-    return ReviewSettings(tuple(reviews["codeSuffixes"]), tuple(reviews["securityPaths"]))
+    suffixes = tuple(suffix for language in reviews["codeSuffixes"].values() for suffix in language)
+    return ReviewSettings(suffixes, tuple(reviews["securityPaths"]))
 
 
 def required_reviews(paths: list[str], settings: ReviewSettings) -> list[str]:

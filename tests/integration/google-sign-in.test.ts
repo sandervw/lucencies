@@ -3,6 +3,7 @@ import { env as environment, exports } from "cloudflare:workers";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import app from "../../src/api/index";
+import { WRITER_LANDING_PATH } from "../../src/core/site/index";
 import {
   ORIGIN,
   PASSWORD,
@@ -57,7 +58,7 @@ function cookiePairs(response: Response): string {
 }
 
 function socialRequest(): Request {
-  const body = JSON.stringify({ provider: "google", callbackURL: "/stories", errorCallbackURL: "/login" });
+  const body = JSON.stringify({ provider: "google", callbackURL: WRITER_LANDING_PATH, errorCallbackURL: "/login" });
   const headers = { "content-type": "application/json", origin: ORIGIN };
   return new Request(`${ORIGIN}/api/auth/sign-in/social`, { method: "POST", headers, body });
 }

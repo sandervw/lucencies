@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import type { ReactNode } from "react";
 
-import type { PagePath } from "../../core/site/index";
+import { NOT_FOUND_MESSAGE, NOT_FOUND_TITLE, type PagePath } from "../../core/site/index";
 import { describeProblem, logOut, useSession } from "../api-client/index";
 import type { Session } from "../api-client/index";
 
@@ -130,8 +130,8 @@ export const Frame = ({ session, children }: FrameProps) => (
 /** The message for an address where nothing lives. */
 export const NotFound = () => (
   <main className="page-form container">
-    <h1 className="page-title">Page not found</h1>
-    <p className="page-meta">Nothing lives at this address.</p>
+    <h1 className="page-title">{NOT_FOUND_TITLE}</h1>
+    <p className="page-meta">{NOT_FOUND_MESSAGE}</p>
   </main>
 );
 

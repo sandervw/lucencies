@@ -1,4 +1,4 @@
-import { PAID_PRICE_DOLLARS, formatWords, shareLinkCapFor, wordAllowanceFor } from "../../core/accounts/index";
+import { PAID_PRICE_DOLLARS, PAID_SHARE_LINKS, formatWords, shareLinkCapFor, wordAllowanceFor } from "../../core/accounts/index";
 
 import { CONTACT_EMAIL, LegalPage, MINIMUM_AGE, OPERATOR } from "./LegalPage";
 
@@ -78,7 +78,7 @@ export const TermsPage = () => (
         Publish or share only work you have the right to share. If something at a Share link infringes your copyright,
         email {CONTACT_EMAIL} and we will take it down.
       </li>
-      <li>The Free plan keeps {FREE_SHARE_LINKS} Share links. On the Paid plan every Story and Template can have one.</li>
+      <li>The free plan keeps {FREE_SHARE_LINKS} Share links. {PAID_SHARE_LINKS}</li>
     </ul>
 
     <h2 className="page-title">Fair use</h2>

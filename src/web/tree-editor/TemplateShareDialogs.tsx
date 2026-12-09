@@ -1,6 +1,6 @@
 import { useState } from "react";
 
-import type { TemplateLink } from "../../core/trees/index";
+import { END_LINK_LABELS, type TemplateLink } from "../../core/trees/index";
 import { describeProblem, shareTemplate } from "../api-client/index";
 import { dateOf } from "../frame/index";
 
@@ -67,7 +67,7 @@ export const SharedTemplateDialog = ({
       <div className="display-flex gap-medium">
         <EndLinkButton
           tree={tree}
-          label="Stop sharing"
+          label={END_LINK_LABELS.template}
           failure="Couldn't stop sharing. Try again."
           onChanged={onChanged}
           onClose={onClose}

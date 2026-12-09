@@ -17,7 +17,7 @@ import {
   type LocalTime,
   type NamedBadge,
   type StatsChange,
-  type StoredEdit as EditFacts,
+  type EditFacts,
   type WritingBeat,
 } from "../core/achievements/index";
 import { isLeaf, kindMadeBy, placeOf, talliesOf, type Edit, type NewTree, type Tree } from "../core/trees/index";

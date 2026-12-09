@@ -6,8 +6,8 @@ import typescriptEslint from "typescript-eslint";
 const readList = (name) => JSON.parse(readFileSync(new URL(name, import.meta.url), "utf8"));
 
 const BANNED_WORDS = readList("./banned_words.json");
-// Every file the TypeScript pack lints; the checker reads the same list.
-const SOURCE_FILES = `*{${readList("./typescript_suffixes.json").join(",")}}`;
+// Every file the TypeScript pack lints, as the project config lists them.
+const SOURCE_FILES = `*{${readList("../../project.json").reviews.codeSuffixes.typescript.join(",")}}`;
 
 const lowerWords = BANNED_WORDS.join("|");
 const capitalWords = BANNED_WORDS.map((word) => word[0].toUpperCase() + word.slice(1)).join("|");

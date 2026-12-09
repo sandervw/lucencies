@@ -13,9 +13,14 @@
     <script type="application/ld+json">
       { "@context": "https://schema.org", "@type": "WebSite", "name": "Lucencies", "url": "https://lucencies.com/" }
     </script>
-    <!-- The remembered theme, set before the first paint -->
+    <!-- The theme: remembered, set before the first paint, kept on change -->
     <script>
-      if (localStorage.getItem("theme") === "light") document.documentElement.dataset.theme = "light";
+      {
+        const root = document.documentElement;
+        const key = "theme";
+        if (localStorage.getItem(key) === "light") root.dataset.theme = "light";
+        new MutationObserver(() => localStorage.setItem(key, root.dataset.theme)).observe(root, { attributeFilter: ["data-theme"] });
+      }
     </script>
     <link rel="preload" href="/src/web/fonts/poppins-400-latin.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="preload" href="/src/web/fonts/grandstander-800-latin.woff2" as="font" type="font/woff2" crossorigin />

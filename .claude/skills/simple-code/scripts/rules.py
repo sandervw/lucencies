@@ -34,9 +34,11 @@ SKIPPED_FOLDERS = {
     "build", "target", "coverage", "playwright-report", "test-results",
     "vendor", "worktrees", "mockups",
 }
-# The merge gate's list names every code file.
+# The merge gate's list names every code file, by language.
 PROJECT_CONFIG = Path(__file__).resolve().parents[3] / "project.json"
-CODE_SUFFIXES = frozenset(json.loads(PROJECT_CONFIG.read_text(encoding="utf-8"))["reviews"]["codeSuffixes"])
+SUFFIXES_BY_LANGUAGE = json.loads(PROJECT_CONFIG.read_text(encoding="utf-8"))["reviews"]["codeSuffixes"]
+CODE_SUFFIXES = frozenset(suffix for language in SUFFIXES_BY_LANGUAGE.values() for suffix in language)
+PYTHON_SUFFIXES = frozenset(SUFFIXES_BY_LANGUAGE["python"])
 RUFF_CONFIG = Path(__file__).resolve().parent.parent / "ruff.toml"
 BANNED_WORDS_FILE = Path(__file__).resolve().parent.parent / "banned_words.json"
 BANNED_WORDS = frozenset(json.loads(BANNED_WORDS_FILE.read_text(encoding="utf-8")))
@@ -121,6 +123,16 @@ def run_linter(linter: str, paths: list[str], lint_project: LintProject) -> list
     for (executable, project_folder), project_paths in projects.items():
         findings += lint_project(executable, project_folder, project_paths)
     return findings
+
+
+def resolved_paths(paths: list[str]) -> dict[str, str]:
+    """Each path, keyed by the absolute form linters report."""
+    return {str(Path(path).resolve()): path for path in paths}
+
+
+def could_not_run(linter: str, path: str, stderr: str) -> list[Finding]:
+    """The finding for a linter that failed to run."""
+    return [Finding(path, 1, linter, f"{linter} could not run: {stderr.strip()[:200]}", Severity.FAIL)]
 
 
 def check_docstring_length(path: str, tree: ast.Module) -> list[Finding]:

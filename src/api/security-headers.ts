@@ -9,7 +9,7 @@ import { isLocalHost } from "./hosts";
 
 const TURNSTILE = "https://challenges.cloudflare.com";
 // The theme script inline in index.html; change both together.
-const THEME_SCRIPT = "'sha256-qVijiMzc9Khdyb4ZUFAZO2Ox4TsfHZ60YxvElZr8YQg='";
+const THEME_SCRIPT = "'sha256-8PSpSUIUEyLOMlVbNW5dVicaZmKA9ozcZHxZv1QsD58='";
 
 const contentSecurityPolicy = {
   defaultSrc: ["'self'"],
