@@ -1,6 +1,6 @@
 import { Hono } from "hono";
 
-import { WRITER_HOME_PATH } from "../core/site/index";
+import { WRITER_LANDING_PATH } from "../core/site/index";
 import { NOT_FOUND, apiError } from "./api-error";
 import type { AppEnvironment } from "./app-environment";
 import { googleKeysFor } from "./auth/google";
@@ -52,7 +52,7 @@ app.get("/api/sign-in-options", (context) => context.json({ google: googleKeysFo
 // A Writer skips the landing page before it ever paints.
 app.get("/", async (context) => {
   const writerId = await writerIdOf(context);
-  return writerId === undefined ? servePage(context.env.ASSETS, context.req.raw) : context.redirect(WRITER_HOME_PATH);
+  return writerId === undefined ? servePage(context.env.ASSETS, context.req.raw) : context.redirect(WRITER_LANDING_PATH);
 });
 
 // A Share link's page; a dead token answers 404 up front.

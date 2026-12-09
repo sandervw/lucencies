@@ -1,7 +1,8 @@
 import { useState } from "react";
 
 import { PAID_SHARE_LINKS, shareLinksUsedFor, type Plan } from "../../core/accounts/index";
-import { readPathOf, type ShareLink } from "../../core/trees/index";
+import { readPagePath } from "../../core/site/index";
+import type { ShareLink } from "../../core/trees/index";
 import { describeProblem, endShareLink, useShareLinks } from "../api-client/index";
 import { dateOf } from "../frame/index";
 import "./ShareLinkList.css";
@@ -25,7 +26,7 @@ interface ShareLinkRowProps {
 
 const ShareLinkRow = ({ link, onEnd }: ShareLinkRowProps) => (
   <li className="display-flex gap-medium">
-    <a className="link flex-child-grow share-link-centred" href={readPathOf(link.token)}>
+    <a className="link flex-child-grow share-link-centred" href={readPagePath(link.token)}>
       {link.name}
     </a>
     <span className="page-meta share-link-centred">{kindAndDate(link)}</span>

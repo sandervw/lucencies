@@ -5,7 +5,6 @@ import {
   mayAddShareLink,
   mayShare,
   shareLinksUsedFor,
-  type MeResponse,
 } from "../../core/accounts/index";
 import { TREE_KIND_NAMES, hasChangedSincePublished, type ShareLink, type Tree } from "../../core/trees/index";
 import { useShareLinks, type ShareLinks } from "../api-client/index";
@@ -13,6 +12,7 @@ import { useNotices } from "../frame/index";
 
 import { CloseButton, Dialog, SHARED_VERBS, type ShareDialogProps } from "./share-dialog-parts";
 import { PublishDialog, PublishedDialog } from "./StoryShareDialogs";
+import type { Sharer } from "./use-tree-editor";
 import { ShareTemplateDialog, SharedTemplateDialog } from "./TemplateShareDialogs";
 
 // The sidebar button names what its dialog will do or show.
@@ -71,13 +71,13 @@ const CapDialog = ({ links, onClose }: CapDialogProps) => (
 type Facts =
   | Readonly<{ status: "loading" }>
   | Readonly<{ status: "failed" }>
-  | Readonly<{ status: "ready"; meResponse: MeResponse; links: readonly ShareLink[] }>;
+  | Readonly<{ status: "ready"; sharer: Sharer; links: readonly ShareLink[] }>;
 
-function factsFrom(meResponse: MeResponse, shareLinks: ShareLinks): Facts {
+function factsFrom(sharer: Sharer, shareLinks: ShareLinks): Facts {
   if (shareLinks.status === "failed") {
     return { status: "failed" };
   }
-  return shareLinks.status === "ready" ? { status: "ready", meResponse, links: shareLinks.links } : { status: "loading" };
+  return shareLinks.status === "ready" ? { status: "ready", sharer, links: shareLinks.links } : { status: "loading" };
 }
 
 interface OpenDialogProps {
@@ -101,7 +101,7 @@ const OpenDialog = ({ tree, facts, onChanged, onClose }: OpenDialogProps) => {
     );
   }
   const { links } = facts;
-  const { penName, plan } = facts.meResponse;
+  const { penName, plan } = facts.sharer;
   const link = links.find((candidate) => candidate.treeId === tree.id);
   if (!mayShare(penName)) {
     return <PenNameDialog onClose={onClose} />;
@@ -123,8 +123,7 @@ const OpenDialog = ({ tree, facts, onChanged, onClose }: OpenDialogProps) => {
 
 interface ShareButtonProps {
   readonly tree: Tree;
-  /** The Writer's account, from the editor's load. */
-  readonly meResponse: MeResponse;
+  readonly sharer: Sharer;
   /** True while an Edit is on its way to the server. */
   readonly isSaving: boolean;
   /** Called after the Share link changes. */
@@ -132,7 +131,7 @@ interface ShareButtonProps {
 }
 
 /** Publish for a Story, Share for a Template, and their dialogs. */
-export const ShareButton = ({ tree, meResponse, isSaving, onShareChanged }: ShareButtonProps) => {
+export const ShareButton = ({ tree, sharer, isSaving, onShareChanged }: ShareButtonProps) => {
   const { shareLinks, reload } = useShareLinks();
   const { refresh } = useNotices();
   // Publishing and sharing may earn achievements and badges.
@@ -151,7 +150,7 @@ export const ShareButton = ({ tree, meResponse, isSaving, onShareChanged }: Shar
     wasSaving.current = isSaving;
   }, [isSaving, reload]);
 
-  const facts = factsFrom(meResponse, shareLinks);
+  const facts = factsFrom(sharer, shareLinks);
   const link = facts.status === "ready" ? facts.links.find((candidate) => candidate.treeId === tree.id) : undefined;
 
   return (

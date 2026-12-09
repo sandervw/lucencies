@@ -1,6 +1,6 @@
 import { useState } from "react";
 
-import { WRITER_HOME_PATH } from "../../core/site/index";
+import { WRITER_LANDING_PATH } from "../../core/site/index";
 import { ApiError, describeProblem, logIn } from "../api-client/index";
 
 import { BotCheckedSubmit, EmailField, FormPage, useBotCheck } from "./FormPage";
@@ -26,7 +26,7 @@ export const LoginPage = () => {
   const submit = botCheck.submitWith(
     async (turnstileToken) => {
       await logIn({ email, password, turnstileToken });
-      window.location.assign(WRITER_HOME_PATH);
+      window.location.assign(WRITER_LANDING_PATH);
     },
     (error) => setProblem(loginProblem(error)),
   );

@@ -1,7 +1,8 @@
 import { useState } from "react";
 import type { ReactNode } from "react";
 
-import { readPathOf, type ShareLink, type Tree, type TreeKind } from "../../core/trees/index";
+import { readPagePath } from "../../core/site/index";
+import type { ShareLink, Tree, TreeKind } from "../../core/trees/index";
 import { describeProblem, endShareLink } from "../api-client/index";
 import { Modal } from "../frame/index";
 import "./share-dialog-parts.css";
@@ -39,7 +40,7 @@ export const Dialog = ({ title, onClose, children }: DialogProps) => (
 /** The Share link's address, with a button that copies it. */
 export const LinkRow = ({ token }: { readonly token: string }) => {
   const [copying, setCopying] = useState<"idle" | "copied" | "failed">("idle");
-  const address = `${window.location.origin}${readPathOf(token)}`;
+  const address = `${window.location.origin}${readPagePath(token)}`;
   const copy = () =>
     navigator.clipboard.writeText(address).then(
       () => setCopying("copied"),

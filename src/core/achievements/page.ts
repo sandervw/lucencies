@@ -63,11 +63,12 @@ const SECOND = 1000;
 const SECONDS_IN_A_MINUTE = 60;
 const SECONDS_IN_AN_HOUR = 3600;
 
-const grouped = (amount: number): string => amount.toLocaleString("en-US");
+/** A whole count as shown to a Writer, like 1,204. */
+export const formatCount = (amount: number): string => amount.toLocaleString("en-US");
 
-const some = (amount: number, unit: string): string => `${grouped(amount)} ${unit}${amount === 1 ? "" : "s"}`;
+const some = (amount: number, unit: string): string => `${formatCount(amount)} ${unit}${amount === 1 ? "" : "s"}`;
 
-const orNone = (amount: number): string => (amount === 0 ? "none" : grouped(amount));
+const orNone = (amount: number): string => (amount === 0 ? "none" : formatCount(amount));
 
 // The two largest units, like "3 hours 12 minutes".
 function timeText(milliseconds: number): string {
@@ -83,7 +84,7 @@ function timeText(milliseconds: number): string {
 
 function storiesText(counts: Counts): string {
   const started = countOf(counts, "storiesStarted");
-  return started === 0 ? "None started yet" : `${grouped(started)} started, ${orNone(countOf(counts, "storiesPublished"))} published`;
+  return started === 0 ? "None started yet" : `${formatCount(started)} started, ${orNone(countOf(counts, "storiesPublished"))} published`;
 }
 
 function templatesText(counts: Counts): string {

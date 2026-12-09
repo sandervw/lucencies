@@ -17,6 +17,7 @@ export { LandingSpot } from "./LandingSpot";
 export { Modal } from "./Modal";
 export { useNotices } from "./Notices";
 export type { NoticeActions } from "./Notices";
+export { nextId } from "./random";
 export { RightSidebar, shelvedOf } from "./RightSidebar";
 export { SavedText } from "./SavedText";
 export { BlockView, ShownLines, ShownText, readingBlocksOf } from "./ShownText";

@@ -1,4 +1,7 @@
-// A repeatable random source, so a hand-cut shape keeps its shape.
+// Randomness: new IDs, and a repeatable source for hand-cut shapes.
+
+/** A fresh random ID for a new Tree or Node. */
+export const nextId = (): string => crypto.randomUUID();
 
 const SEED_RANGE = 4294967296;
 

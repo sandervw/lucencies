@@ -46,11 +46,6 @@ export const headingsSchema = validation.strictObject({ showHeadings: validation
 /** Whether a published Story shows Node names as headings. */
 export type Headings = Readonly<validation.infer<typeof headingsSchema>>;
 
-/** The address of a Share link's page. */
-export function readPathOf(token: string): string {
-  return `/read/${token}`;
-}
-
 /** True when a Story changed after it was last published. */
 export function hasChangedSincePublished(link: StoryLink): boolean {
   return link.changedAt > link.publishedAt;

@@ -1,7 +1,6 @@
 // The Achievements page: every category, its awards, and hidden slots.
 
-import { TIER_NAMES, type AchievementsPage as Page, type Award } from "../../core/achievements/index";
-import { formatWords } from "../../core/trees/index";
+import { TIER_NAMES, formatCount, type AchievementsPage as Page, type Award } from "../../core/achievements/index";
 import { describeProblem, getAchievementsPage, useLoaded } from "../api-client/index";
 import { BadgeHexagon, DarkHexagon, LeftSidebar, WriterPage, dateOf } from "../frame/index";
 import "./AchievementsPage.css";
@@ -67,7 +66,7 @@ const CategoryCard = ({ category }: { readonly category: Category }) => (
 );
 
 const earnedText = (earnedCount: number): string =>
-  earnedCount === 0 ? "None earned yet." : `${formatWords(earnedCount)} earned.`;
+  earnedCount === 0 ? "None earned yet." : `${formatCount(earnedCount)} earned.`;
 
 const Achievements = () => {
   const { loaded } = useLoaded(loadPage, pageFailure);

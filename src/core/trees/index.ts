@@ -17,7 +17,6 @@ export {
   publishedPartOf,
   publishedPartSchema,
   publishedStoryOf,
-  readPathOf,
   shareLinkSchema,
   sharedPageSchema,
   sharedStoryOf,

@@ -2,7 +2,7 @@ import { StrictMode } from "react";
 import type { ReactElement } from "react";
 import { createRoot, hydrateRoot } from "react-dom/client";
 
-import { pagePathAt, treePageAt, withoutTrailingSlash, type PagePath } from "../core/site/index";
+import { pagePathAt, readTokenAt, treePageAt, withoutTrailingSlash, type PagePath } from "../core/site/index";
 
 import { AchievementsPage } from "./achievements/AchievementsPage";
 import { AccountPage, CheckEmailPage, EmailVerifiedPage, ForgotPasswordPage, LoginPage, ResetPasswordPage, SignupPage } from "./account/index";
@@ -54,7 +54,7 @@ const SCREENS: Readonly<Record<PagePath, () => ReactElement>> = {
 
 const path = withoutTrailingSlash(window.location.pathname);
 const treeId = treePageAt(path)?.treeId;
-const readToken = /^\/read\/([^/]+)$/.exec(path)?.[1];
+const readToken = readTokenAt(path);
 const fixedPage = pagePathAt(path);
 const listedScreen = fixedPage === undefined ? () => <NotFoundPage /> : SCREENS[fixedPage];
 const treeScreen = treeId === undefined ? listedScreen : () => <TreeEditorPage treeId={treeId} />;

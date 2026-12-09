@@ -3,7 +3,7 @@
 import * as validation from "zod";
 
 import { writingCreditedSchema, type WritingBeat } from "../../core/achievements/index";
-import { treePagePath, type TreeListPath } from "../../core/site/index";
+import { TREE_LIST_PATHS, treePagePath, type TreeListPath } from "../../core/site/index";
 import {
   templateNodeSchema,
   treeSchema,
@@ -84,14 +84,9 @@ export async function deleteTree(treeId: string): Promise<void> {
 }
 
 /** The address of the list holding Trees of this kind. */
-export function listPathOf(kind: TreeKind): TreeListPath {
-  return kind === "story" ? "/stories" : "/templates";
-}
+export const listPathOf = (kind: TreeKind): TreeListPath => TREE_LIST_PATHS[kind];
 
 /** The address of a Tree's editor. */
 export function editorPath(tree: Readonly<{ id: string; kind: TreeKind }>): string {
   return treePagePath({ list: listPathOf(tree.kind), treeId: tree.id });
 }
-
-/** The address part that puts a Node in focus. */
-export const focusAddress = (nodeId: string): string => `#${nodeId}`;

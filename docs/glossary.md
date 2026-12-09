@@ -47,6 +47,13 @@ The ubiquitous language of Lucencies, one line per term, grouped by bounded cont
 - **Part:** one Node under a published Story's Root with everything under it; the Share link's page fetches a Part at a time.
 - **Share:** to show a Template at its Share link as it is now, notes and Word weights included, where a Writer may copy it into their own Templates. To stop sharing ends the link.
 
+## Site
+
+- **Page:** a screen at a fixed address.
+- **Tree's page:** a Tree's editor, at its list's address followed by the Tree's ID.
+- **Landing:** the Page a signed-in Writer is sent to, the Stories list.
+- **Local host:** a developer's own machine, `localhost` or `127.0.0.1`.
+
 ## Achievements
 
 - **Achievement:** a mark a Writer earns once and keeps, for Writing time, Reading time, Typed words, Stories, Templates, or likes.

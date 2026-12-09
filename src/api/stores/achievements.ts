@@ -1,6 +1,6 @@
 // A Writer's stats and earned achievements in D1; the Writer comes first.
 
-import { and, asc, eq, inArray, isNull, sql } from "drizzle-orm";
+import { and, asc, eq, inArray, isNull, sql, type SQL } from "drizzle-orm";
 import { drizzle, type DrizzleD1Database } from "drizzle-orm/d1";
 import type { SQLiteColumn } from "drizzle-orm/sqlite-core";
 
@@ -32,16 +32,13 @@ const ATTEMPTS = 3;
 
 type Held = Readonly<{ stats: WriterStats; version: number }> & Standing;
 
-const STORY_COLUMNS = {
+/** The columns holding a Story's counts. */
+export const STORY_COLUMNS = {
   typedWords: storyStats.typedWords,
   writingMilliseconds: storyStats.writingMilliseconds,
   likesReceived: storyStats.likesReceived,
   publishes: storyStats.publishes,
 } satisfies Record<keyof StoryCounts, SQLiteColumn>;
-
-/** A Story's counts row; none until it earns something. */
-export const selectStoryCounts = (connection: DrizzleD1Database, treeId: string) =>
-  connection.select(STORY_COLUMNS).from(storyStats).where(eq(storyStats.treeId, treeId));
 
 // A stored row must still be a hidden achievement core can read.
 const storedHidden = ({ position: _, ...row }: typeof hiddenAchievements.$inferSelect): HiddenAchievement =>
@@ -72,7 +69,7 @@ async function readHeld(connection: DrizzleD1Database, writerId: string): Promis
 }
 
 async function readStory(connection: DrizzleD1Database, treeId: string): Promise<StoryCounts> {
-  const [story] = await selectStoryCounts(connection, treeId);
+  const [story] = await connection.select(STORY_COLUMNS).from(storyStats).where(eq(storyStats.treeId, treeId));
   return story ?? FRESH_STORY_COUNTS;
 }
 
@@ -150,9 +147,12 @@ export async function changeStats(
 // Adds to a Story's counts, making its row when it has none.
 function raiseStory(connection: DrizzleD1Database, treeId: string, amounts: Partial<StoryCounts>) {
   const raise: StoryCounts = { ...FRESH_STORY_COUNTS, ...amounts };
-  const raised = Object.fromEntries(
-    Object.entries(STORY_COLUMNS).map(([name, column]) => [name, sql`${column} + ${raise[name as keyof StoryCounts]}`]),
-  );
+  const raised = {
+    typedWords: sql`${storyStats.typedWords} + ${raise.typedWords}`,
+    writingMilliseconds: sql`${storyStats.writingMilliseconds} + ${raise.writingMilliseconds}`,
+    likesReceived: sql`${storyStats.likesReceived} + ${raise.likesReceived}`,
+    publishes: sql`${storyStats.publishes} + ${raise.publishes}`,
+  } satisfies Record<keyof StoryCounts, SQL>;
   return connection
     .insert(storyStats)
     .values({ treeId, ...raise })

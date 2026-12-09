@@ -1,7 +1,8 @@
 // The right sidebar: a card to create from, and Templates to copy.
 
 import { createdNameOf, type TemplateNode } from "../../core/trees/index";
-import { editorPath, focusAddress } from "../api-client/index";
+import { focusAddress } from "../../core/site/index";
+import { editorPath } from "../api-client/index";
 
 import { CREATE_ID, useCarry } from "./Carry";
 import { Clamp } from "./Clamp";

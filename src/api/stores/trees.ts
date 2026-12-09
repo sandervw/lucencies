@@ -7,7 +7,6 @@ import { alias } from "drizzle-orm/sqlite-core";
 
 import {
   readStoredTree,
-  type NextId,
   storedNodesOf,
   wordCountOf,
   type StoredNode,
@@ -33,9 +32,6 @@ import {
 type NodeText = typeof nodes.text | SQL.Aliased<string>;
 type Owned = Readonly<{ ownerId: string; treeId: string }>;
 type NodeChanges = Partial<Omit<StoredNode, "id">>;
-
-/** A fresh random ID for a new Tree or Node. */
-export const nextId: NextId = () => crypto.randomUUID();
 
 const ownedTree = (ownerId: string, treeId: string) => and(eq(trees.ownerId, ownerId), eq(trees.id, treeId));
 const ownedNodes = (ownerId: string, treeId: string) => and(eq(nodes.ownerId, ownerId), eq(nodes.treeId, treeId));

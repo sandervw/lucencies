@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 
-import { focusAddress, listPathOf } from "../api-client/index";
+import { focusAddress } from "../../core/site/index";
+import { listPathOf } from "../api-client/index";
 import { isLeaf, isRoot, type Place, type Tree } from "../../core/trees/index";
 
 import { Icon, useCarriedCard } from "../frame/index";

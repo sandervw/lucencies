@@ -28,14 +28,14 @@ export const withoutTrailingSlash = (path: string): string => path.replace(/(.)\
 /** The fixed page at a path; undefined for any other path. */
 export const pagePathAt = (path: string): PagePath | undefined => PAGE_PATHS.find((page) => page === path);
 
-/** The address a signed-in Writer lands on. */
-export const WRITER_HOME_PATH: PagePath = "/stories";
+/** The page a signed-in Writer lands on. */
+export const WRITER_LANDING_PATH: PagePath = "/stories";
 
-/** The lists whose Trees each have a page. */
-export const TREE_LIST_PATHS = ["/stories", "/templates"] as const satisfies readonly PagePath[];
+/** The list each kind of Tree is on, by the kind's name. */
+export const TREE_LIST_PATHS = { story: "/stories", template: "/templates" } as const satisfies Record<string, PagePath>;
 
 /** The address of a list whose Trees each have a page. */
-export type TreeListPath = (typeof TREE_LIST_PATHS)[number];
+export type TreeListPath = (typeof TREE_LIST_PATHS)[keyof typeof TREE_LIST_PATHS];
 
 /** One Tree's page: the list it is under, and its ID. */
 export type TreePage = Readonly<{ list: TreeListPath; treeId: string }>;
@@ -43,11 +43,24 @@ export type TreePage = Readonly<{ list: TreeListPath; treeId: string }>;
 /** The address of one Tree's page. */
 export const treePagePath = ({ list, treeId }: TreePage): string => `${list}/${treeId}`;
 
-const TREE_PAGE = new RegExp(`^(${TREE_LIST_PATHS.join("|")})/([^/]+)$`);
+const TREE_LISTS = Object.values(TREE_LIST_PATHS);
+const TREE_PAGE = new RegExp(`^(${TREE_LISTS.join("|")})/([^/]+)$`);
 
 /** The Tree page a path names; undefined for any other path. */
 export function treePageAt(path: string): TreePage | undefined {
   const [, listPath, treeId] = TREE_PAGE.exec(path) ?? [];
-  const list = TREE_LIST_PATHS.find((known) => known === listPath);
+  const list = TREE_LISTS.find((known) => known === listPath);
   return list === undefined || treeId === undefined ? undefined : { list, treeId };
 }
+
+/** The address part that puts a Node in focus. */
+export const focusAddress = (nodeId: string): string => `#${nodeId}`;
+
+const READ_PAGES = "/read";
+const READ_PAGE = new RegExp(`^${READ_PAGES}/([^/]+)$`);
+
+/** The address of a Share link's page. */
+export const readPagePath = (token: string): string => `${READ_PAGES}/${token}`;
+
+/** The token of the Share link's page a path names, if any. */
+export const readTokenAt = (path: string): string | undefined => READ_PAGE.exec(path)?.[1];

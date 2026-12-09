@@ -42,7 +42,6 @@ export {
   createTree,
   deleteTree,
   editorPath,
-  focusAddress,
   getTree,
   listPathOf,
   listTemplateBranches,

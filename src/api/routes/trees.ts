@@ -29,19 +29,19 @@ import { beatOf, earn, earnFromNewTree, earnFromStored, earnerOf, type StoredEdi
 import { ceilingRefusal, ceilingsOf, storeNewTree, treeCapRefusal } from "../guards/ceilings";
 import { capBodySize, describeIssues, parseBody } from "../guards/request-body";
 import { requireWriter } from "../guards/session";
+import { nextId } from "../next-id";
 import {
   deleteTree,
   listTemplateBranches,
   listTrees,
   loadOutline,
   loadTree,
-  nextId,
   saveText,
   saveTree,
 } from "../stores/trees";
 
-// The largest Node text, doubled by escaping, then a power of two.
-const BODY_BYTE_CAP = 2 ** Math.ceil(Math.log2(2 * Math.max(...Object.values(TEXT_BYTE_CAPS))));
+// A full Node text, doubled by JSON escapes, with room to spare.
+const BODY_BYTE_CAP = 2 * TEXT_BYTE_CAPS.story + 56 * 1024;
 // An imported Story or Template file, JSON-escaped.
 const NEW_TREE_BYTE_CAP = 2 * 1024 * 1024;
 

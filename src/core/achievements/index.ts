@@ -41,6 +41,7 @@ export {
   achievementsPageOf,
   achievementsPageSchema,
   awardOf,
+  formatCount,
   noticesSchema,
   seenNoticesSchema,
   shareLinkMarksSchema,

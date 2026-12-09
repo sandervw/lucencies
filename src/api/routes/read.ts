@@ -35,7 +35,8 @@ import { raiseStoryCounts } from "../stores/achievements";
 import { creditReadingBeat, like, unlike } from "../stores/likes";
 import { loadMarks, publishedWordCount } from "../stores/share-link-marks";
 import { findLiveLink, listPartSummaries, loadPart, type LiveLink } from "../stores/shared-pages";
-import { loadTree, nextId } from "../stores/trees";
+import { nextId } from "../next-id";
+import { loadTree } from "../stores/trees";
 
 const partParameter = validation.coerce.number().int().nonnegative();
 

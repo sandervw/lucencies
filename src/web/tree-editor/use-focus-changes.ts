@@ -4,7 +4,7 @@ import { useState } from "react";
 
 import { listPathOf } from "../api-client/index";
 import { archiveMoveOf, type ArchiveMove, type Place, type Tree } from "../../core/trees/index";
-import { ARCHIVE_ID, BIN_ID, CREATE_ID, requestArchiveMove, requestDelete, shelvedOf, type Land } from "../frame/index";
+import { ARCHIVE_ID, BIN_ID, CREATE_ID, nextId, requestArchiveMove, requestDelete, shelvedOf, type Land } from "../frame/index";
 
 import { showNode } from "./focus";
 import { moveForDrop, positionForDrop } from "./moves";
@@ -65,7 +65,7 @@ export const useFocusChanges = ({ tree, focus, editor }: Wanted): FocusChanges =
 
   // The create card's Node: added, then named.
   const addCreated = (position: number, createdName: string) => {
-    const nodeId = crypto.randomUUID();
+    const nodeId = nextId();
     if (!edit({ type: "add", parentId: focus.node.id, nodeId, position })) return;
     edit({ type: "rename", nodeId, name: createdName });
   };
