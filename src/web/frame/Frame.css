@@ -129,6 +129,9 @@
   }
   .fits-screen .app-content > .page {
     align-self: stretch;
+  }
+  /* A bare column keeps a strip for its scrollbar; cut-outs keep theirs */
+  .fits-screen .app-content > .page:not(.container) {
     padding: 0 var(--small);
   }
   .fits-screen .sidebar-wide {
