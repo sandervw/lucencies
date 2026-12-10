@@ -205,6 +205,15 @@ export function loadStanding(writerId: string, database: D1Database): Promise<St
   return readHeld(drizzle(database), writerId);
 }
 
+/** The counts of every Story the Writer has that earned something. */
+export function listStoryCounts(ownerId: string, database: D1Database): Promise<StoryCounts[]> {
+  return drizzle(database)
+    .select(STORY_COLUMNS)
+    .from(storyStats)
+    .innerJoin(trees, eq(trees.id, storyStats.treeId))
+    .where(and(eq(trees.ownerId, ownerId), eq(trees.kind, "story")));
+}
+
 /** The Owner's Story's counts; undefined when it is not their Story. */
 export async function storyCountsOf(ownerId: string, database: D1Database, treeId: string): Promise<StoryCounts | undefined> {
   const [row] = await drizzle(database)

@@ -21,6 +21,7 @@ test("Achievements: the page, typed words, the notice, a deleted Story", async (
     await expect(page.getByRole("main")).not.toContainText("Earned");
     await expect(achievement(page, "???").first()).toContainText("Hidden achievement");
     await expect(achievement(page, "???").first()).not.toContainText(/Common|Uncommon|Rare|Legendary/);
+    await expect(achievement(page, "Seedling")).toHaveText("Seedling" + "Type 100 words in a Story");
   });
 
   await test.step("UC-74 A paste earns no words", async () => {

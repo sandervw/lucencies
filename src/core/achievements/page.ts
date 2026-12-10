@@ -6,7 +6,9 @@ import { countOf, type Counts } from "./counts";
 import {
   CATEGORIES,
   OPEN_ACHIEVEMENTS,
+  STORY_BADGES,
   TIERS,
+  holdsBadge,
   storyBadgesOf,
   type Achievement,
   type Category,
@@ -127,6 +129,17 @@ const HEADINGS: Readonly<Record<Category, Heading>> = {
   THE ACHIEVEMENTS PAGE
   ============================================*/
 
+const shownStoryBadgeSchema = validation.strictObject({
+  id: validation.string(),
+  name: validation.string(),
+  earnedBy: validation.string(),
+  /** How many of the Writer's Stories hold it. */
+  storiesHolding: validation.number(),
+});
+
+/** A Story badge on the page, with how many Stories hold it. */
+export type ShownStoryBadge = Readonly<validation.infer<typeof shownStoryBadgeSchema>>;
+
 const categoryCardSchema = validation.strictObject({
   category: validation.enum(CATEGORIES),
   name: validation.string(),
@@ -135,6 +148,8 @@ const categoryCardSchema = validation.strictObject({
   awards: validation.array(awardSchema),
   /** How many hidden achievements here the Writer has yet to find. */
   darkSlots: validation.number(),
+  /** The Story badges, shown after the Writer's own achievements. */
+  storyBadges: validation.array(shownStoryBadgeSchema),
 });
 
 /** What GET /api/achievements answers. */
@@ -153,8 +168,16 @@ export type Standing = Readonly<{
   hidden: readonly HiddenAchievement[];
 }>;
 
+const storyBadgesIn = (category: Category, stories: readonly StoryCounts[]): ShownStoryBadge[] =>
+  STORY_BADGES.filter((badge) => badge.category === category).map((badge) => ({
+    id: badge.id,
+    name: badge.name,
+    earnedBy: badge.earnedBy,
+    storiesHolding: stories.filter((story) => holdsBadge(story, badge)).length,
+  }));
+
 /** Build the page; an unfound hidden achievement is only a number. */
-export function achievementsPageOf(standing: Standing): AchievementsPage {
+export function achievementsPageOf(standing: Standing, stories: readonly StoryCounts[]): AchievementsPage {
   const { counts, earnedAt, hidden } = standing;
   const found = hidden.filter((achievement) => earnedAt.has(achievement.id));
   const shown: readonly ShownAchievement[] = [...OPEN_ACHIEVEMENTS, ...found];
@@ -168,6 +191,7 @@ export function achievementsPageOf(standing: Standing): AchievementsPage {
       total: heading.total(counts),
       awards: shown.filter(inCategory).map((achievement) => awardOf(achievement, earnedAt.get(achievement.id) ?? null)),
       darkSlots: hidden.filter(inCategory).length - found.filter(inCategory).length,
+      storyBadges: storyBadgesIn(category, stories),
     };
   });
   return { earnedCount: earnedAt.size, categories };

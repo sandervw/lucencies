@@ -1,6 +1,16 @@
 // The Achievements page: every category, its awards, and hidden slots.
 
-import { TIER_NAMES, formatCount, type AchievementsPage as Page, type Award } from "../../core/achievements/index";
+import { useEffect } from "react";
+
+import {
+  TIER_NAMES,
+  formatCount,
+  type AchievementsPage as Page,
+  type Award,
+  type ShownStoryBadge,
+} from "../../core/achievements/index";
+import { storyBadgeAt } from "../../core/site/index";
+import { TREE_KIND_NAMES } from "../../core/trees/index";
 import { describeProblem, getAchievementsPage, useLoaded } from "../api-client/index";
 import { BadgeHexagon, DarkHexagon, LeftSidebar, WriterPage, dateOf } from "../frame/index";
 import "./AchievementsPage.css";
@@ -20,12 +30,15 @@ const pageFailure = (error: unknown): Failed => ({
 // Rare and Legendary take the accent colour.
 const tierClassOf = (award: Award): string => `tier-${award.tier}`;
 
+// An earned award keeps its colour.
+const awardClassOf = (isWon: boolean): string => (isWon ? "award award-won" : "award");
+
 // An award's name, shown or hidden.
 const AwardName = ({ name }: { readonly name: string }) => <h3 className="label">{name}</h3>;
 
 // One achievement: badge, name, what earns it, tier, and date.
 const AwardItem = ({ award }: { readonly award: Award }) => (
-  <li className={award.earnedAt === null ? "award" : "award award-won"}>
+  <li className={awardClassOf(award.earnedAt !== null)}>
     <BadgeHexagon picture={award.picture} size="normal" />
     <div>
       <AwardName name={award.name} />
@@ -49,6 +62,32 @@ const DarkSlot = () => (
   </li>
 );
 
+const storiesText = (count: number): string => `${formatCount(count)} ${count === 1 ? TREE_KIND_NAMES.story.one : TREE_KIND_NAMES.story.many}`;
+
+// A Story badge: what earns it, and how many Stories hold it.
+const StoryBadgeItem = ({ badge }: { readonly badge: ShownStoryBadge }) => (
+  <li id={badge.id} className={awardClassOf(badge.storiesHolding > 0)}>
+    <BadgeHexagon picture={{ kind: "open", symbol: badge.id }} size="normal" />
+    <div>
+      <AwardName name={badge.name} />
+      <p>{badge.earnedBy}</p>
+      {badge.storiesHolding === 0 ? null : <p className="page-meta">{storiesText(badge.storiesHolding)}</p>}
+    </div>
+  </li>
+);
+
+// An inked line, like a card's edge, before the Story badges.
+const INK_LINE =
+  "M6 5.6C120 3.8 260 4.4 400 4.2S700 3.4 860 4 980 4.4 994 4.6Q1000 6 994 7.6C870 8.4 720 8 560 8.3S240 8.8 120 8.2 20 8 6 8Q0 6.8 6 5.6Z";
+
+const InkLine = () => (
+  <li className="ink-line" aria-hidden="true">
+    <svg viewBox="0 0 1000 12" preserveAspectRatio="none">
+      <path d={INK_LINE} />
+    </svg>
+  </li>
+);
+
 // One category's card: its total, its note, and its awards.
 const CategoryCard = ({ category }: { readonly category: Category }) => (
   <section className="card container" aria-label={category.name}>
@@ -64,6 +103,10 @@ const CategoryCard = ({ category }: { readonly category: Category }) => (
       {Array.from({ length: category.darkSlots }, (_, slot) => (
         <DarkSlot key={slot} />
       ))}
+      {category.storyBadges.length === 0 ? null : <InkLine />}
+      {category.storyBadges.map((badge) => (
+        <StoryBadgeItem key={badge.id} badge={badge} />
+      ))}
     </ul>
   </section>
 );
@@ -73,6 +116,10 @@ const earnedText = (earnedCount: number): string =>
 
 const Achievements = () => {
   const { loaded } = useLoaded(loadPage, pageFailure);
+  // A Story badge on a Root links here, to its own award.
+  useEffect(() => {
+    if (loaded.status === "ready") document.getElementById(storyBadgeAt(window.location.hash))?.scrollIntoView({ block: "center" });
+  }, [loaded.status]);
   return (
     <main className="page gap-small">
       <section className="card container">

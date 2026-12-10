@@ -53,11 +53,22 @@ export function treePageAt(path: string): TreePage | undefined {
   return list === undefined || treeId === undefined ? undefined : { list, treeId };
 }
 
+// The address part after "#", naming what a page scrolls to.
+const anchorOf = (id: string): string => `#${id}`;
+
+const anchoredAt = (address: string): string => address.slice(anchorOf("").length);
+
 /** The address part that puts a Node in focus. */
-export const focusAddress = (nodeId: string): string => `#${nodeId}`;
+export const focusAddress = anchorOf;
 
 /** The Node ID a focus address names; empty when it names none. */
-export const focusedNodeAt = (address: string): string => address.slice(focusAddress("").length);
+export const focusedNodeAt = anchoredAt;
+
+/** The Achievements page, scrolled to one Story badge. */
+export const storyBadgePath = (badgeId: string): string => `/achievements${anchorOf(badgeId)}`;
+
+/** The Story badge an Achievements address names; empty when none. */
+export const storyBadgeAt = anchoredAt;
 
 /** The heading where nothing lives. */
 export const NOT_FOUND_TITLE = "Page not found";

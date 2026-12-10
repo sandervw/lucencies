@@ -49,6 +49,16 @@
   height: 30px;
 }
 
+.hexagon-tiny {
+  width: 46px;
+  height: 46px;
+}
+
+.hexagon-tiny .badge {
+  width: 25px;
+  height: 25px;
+}
+
 /* A hidden achievement: a dark hexagon round a question mark */
 .hexagon-dark .hexagon-fill {
   fill: color-mix(in srgb, var(--color-ink) 82%, var(--color-cel));

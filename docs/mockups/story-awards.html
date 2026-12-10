@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Lucencies mockup: a Story's badges on the Achievements page</title>
+    <link rel="stylesheet" href="mockup.css" />
+    <link rel="stylesheet" href="share.css" />
+    <link rel="stylesheet" href="achievements.css" />
+    <style>
+      [data-state] .award.won * {
+        opacity: 1;
+      }
+      [data-state] .award.won .badge {
+        fill: var(--color-accent);
+      }
+      .story-badges.tiny-row {
+        gap: 4px;
+      }
+    </style>
+  </head>
+  <body data-start="page">
+    <div class="frame">
+      <nav class="panel row" aria-label="Main">
+        <a class="wordmark row" href="#">
+          <svg class="icon leaf" aria-hidden="true"><use href="icons.svg#leaf" /></svg>
+          <span>Lucencies</span>
+        </a>
+        <input class="field grow" type="search" aria-label="Search" placeholder="Search..." />
+        <span>Welcome, Sam</span>
+        <button class="chip" type="button">Log out</button>
+        <button class="icon-button" id="theme" type="button" aria-label="Switch theme">
+          <svg class="icon sun" aria-hidden="true"><use href="icons.svg#sun" /></svg>
+          <svg class="icon moon" aria-hidden="true"><use href="icons.svg#moon" /></svg>
+        </button>
+      </nav>
+
+      <div class="columns two">
+        <aside class="stack">
+          <nav class="panel stack sections" aria-label="Sections">
+            <a href="#">Stories</a>
+            <a href="#">Templates</a>
+            <a href="#">Archive</a>
+            <a href="#">Account</a>
+            <a href="#" aria-current="page">Achievements</a>
+          </nav>
+        </aside>
+
+        <main class="stack">
+          <section class="panel stack" aria-label="Slayer: Official Game Guide" data-show="root">
+            <div class="row wrap">
+              <a class="icon-button" href="#" aria-label="Back">
+                <svg class="icon" aria-hidden="true"><use href="icons.svg#back" /></svg>
+              </a>
+              <input class="name grow" aria-label="Name" value="Slayer: Official Game Guide" />
+              <span class="muted">Root 4,163 / 35,000 words</span>
+            </div>
+            <textarea class="field" aria-label="Text" rows="2">Adapted from played adventures.</textarea>
+            <ul class="row story-badges tiny-row" aria-label="This Story's badges">
+              <li><a href="#" aria-label="Seedling" title="Seedling"><span class="hex tiny"><svg class="badge" aria-hidden="true"><use href="badges.svg#seedling" /></svg></span></a></li>
+              <li><a href="#" aria-label="Sapling" title="Sapling"><span class="hex tiny"><svg class="badge" aria-hidden="true"><use href="badges.svg#sapling" /></svg></span></a></li>
+              <li><a href="#" aria-label="First light" title="First light"><span class="hex tiny"><svg class="badge" aria-hidden="true"><use href="badges.svg#first-light" /></svg></span></a></li>
+            </ul>
+          </section>
+
+          <div class="stack" data-show="page">
+            <section class="panel stack">
+              <h1 class="title">Achievements</h1>
+              <p class="muted">17 earned.</p>
+            </section>
+            <div class="stack" id="categories"></div>
+          </div>
+        </main>
+      </div>
+    </div>
+
+    <div class="switches" aria-label="Mockup switches">
+      <button type="button" data-state-pick="page">Achievements</button>
+      <button type="button" data-state-pick="root">Root</button>
+    </div>
+
+    <script src="achievements.js"></script>
+    <script src="story-awards.js"></script>
+    <script src="sketch.js"></script>
+    <script src="hex.js"></script>
+    <script src="states.js"></script>
+  </body>
+</html>

@@ -89,8 +89,14 @@ const Badge =({ picture }: { readonly picture: Picture }) => {
   );
 };
 
-/** How big a hexagon is: the page's, or a Story's small one. */
-export type HexagonSize = "normal" | "small";
+/** A hexagon's size: the page's, a Share link's, or a Root's. */
+export type HexagonSize = "normal" | "small" | "tiny";
+
+const SIZE_CLASSES: Readonly<Record<HexagonSize, string>> = {
+  normal: "hexagon",
+  small: "hexagon hexagon-small",
+  tiny: "hexagon hexagon-tiny",
+};
 
 interface BadgeHexagonProps {
   readonly picture: Picture;
@@ -99,7 +105,7 @@ interface BadgeHexagonProps {
 
 /** A badge in its hand-cut hexagon. */
 export const BadgeHexagon = ({ picture, size }: BadgeHexagonProps) => (
-  <Hexagon className={size === "small" ? "hexagon hexagon-small" : "hexagon"}>
+  <Hexagon className={SIZE_CLASSES[size]}>
     <Badge picture={picture} />
   </Hexagon>
 );
