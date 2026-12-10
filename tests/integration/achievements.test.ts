@@ -134,14 +134,14 @@ describe("Achievements", () => {
     const path = `/api/achievements/stories/${story.id}`;
     expect(await (await send("GET", path, owner.cookie)).json()).toEqual({ badges: credited.badges });
     expect((await send("GET", path, stranger.cookie)).status).toBe(404);
-    const storyAwards = cardOf(await pageOf(owner), "words").storyAwards;
-    expect(storyAwards.map((award) => [award.id, award.storyCount])).toEqual([
+    const storyBadges = cardOf(await pageOf(owner), "words").storyBadges;
+    expect(storyBadges.map((award) => [award.id, award.storiesHolding])).toEqual([
       ["seedling", 1],
       ["sapling", 0],
       ["tree", 0],
       ["old-growth", 0],
     ]);
-    expect(cardOf(await pageOf(stranger), "words").storyAwards[0]?.storyCount).toBe(0);
+    expect(cardOf(await pageOf(stranger), "words").storyBadges[0]?.storiesHolding).toBe(0);
   });
 
   it("counts a like once, and ends it with its Share link (UC-86, UC-87, UC-89)", async () => {

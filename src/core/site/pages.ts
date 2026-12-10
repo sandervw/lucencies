@@ -60,7 +60,7 @@ export const focusAddress = (nodeId: string): string => `#${nodeId}`;
 export const focusedNodeAt = (address: string): string => address.slice(focusAddress("").length);
 
 /** The Achievements page, scrolled to one Story badge. */
-export const storyBadgePath = (badgeId: string): string => `/achievements#${badgeId}`;
+export const storyBadgePath = (badgeId: string): string => `/achievements${focusAddress(badgeId)}`;
 
 /** The heading where nothing lives. */
 export const NOT_FOUND_TITLE = "Page not found";

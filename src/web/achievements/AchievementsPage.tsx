@@ -7,8 +7,10 @@ import {
   formatCount,
   type AchievementsPage as Page,
   type Award,
-  type StoryAward,
+  type ShownStoryBadge,
 } from "../../core/achievements/index";
+import { focusedNodeAt } from "../../core/site/index";
+import { TREE_KIND_NAMES } from "../../core/trees/index";
 import { describeProblem, getAchievementsPage, useLoaded } from "../api-client/index";
 import { BadgeHexagon, DarkHexagon, LeftSidebar, WriterPage, dateOf } from "../frame/index";
 import "./AchievementsPage.css";
@@ -28,12 +30,15 @@ const pageFailure = (error: unknown): Failed => ({
 // Rare and Legendary take the accent colour.
 const tierClassOf = (award: Award): string => `tier-${award.tier}`;
 
+// An earned award keeps its colour.
+const awardClassOf = (isWon: boolean): string => (isWon ? "award award-won" : "award");
+
 // An award's name, shown or hidden.
 const AwardName = ({ name }: { readonly name: string }) => <h3 className="label">{name}</h3>;
 
 // One achievement: badge, name, what earns it, tier, and date.
 const AwardItem = ({ award }: { readonly award: Award }) => (
-  <li className={award.earnedAt === null ? "award" : "award award-won"}>
+  <li className={awardClassOf(award.earnedAt !== null)}>
     <BadgeHexagon picture={award.picture} size="normal" />
     <div>
       <AwardName name={award.name} />
@@ -57,16 +62,16 @@ const DarkSlot = () => (
   </li>
 );
 
-const storiesText = (count: number): string => `${formatCount(count)} ${count === 1 ? "Story" : "Stories"}`;
+const storiesText = (count: number): string => `${formatCount(count)} ${count === 1 ? TREE_KIND_NAMES.story.one : TREE_KIND_NAMES.story.many}`;
 
 // A Story badge: what earns it, and how many Stories hold it.
-const StoryAwardItem = ({ award }: { readonly award: StoryAward }) => (
-  <li id={award.id} className={award.storyCount === 0 ? "award" : "award award-won"}>
+const StoryBadgeItem = ({ award }: { readonly award: ShownStoryBadge }) => (
+  <li id={award.id} className={awardClassOf(award.storiesHolding > 0)}>
     <BadgeHexagon picture={{ kind: "open", symbol: award.id }} size="normal" />
     <div>
       <AwardName name={award.name} />
       <p>{award.earnedBy}</p>
-      {award.storyCount === 0 ? null : <p className="page-meta">{storiesText(award.storyCount)}</p>}
+      {award.storiesHolding === 0 ? null : <p className="page-meta">{storiesText(award.storiesHolding)}</p>}
     </div>
   </li>
 );
@@ -98,9 +103,9 @@ const CategoryCard = ({ category }: { readonly category: Category }) => (
       {Array.from({ length: category.darkSlots }, (_, slot) => (
         <DarkSlot key={slot} />
       ))}
-      {category.storyAwards.length === 0 ? null : <InkLine />}
-      {category.storyAwards.map((award) => (
-        <StoryAwardItem key={award.id} award={award} />
+      {category.storyBadges.length === 0 ? null : <InkLine />}
+      {category.storyBadges.map((award) => (
+        <StoryBadgeItem key={award.id} award={award} />
       ))}
     </ul>
   </section>
@@ -113,7 +118,7 @@ const Achievements = () => {
   const { loaded } = useLoaded(loadPage, pageFailure);
   // A Story badge on a Root links here, to its own award.
   useEffect(() => {
-    if (loaded.status === "ready") document.getElementById(window.location.hash.slice(1))?.scrollIntoView({ block: "center" });
+    if (loaded.status === "ready") document.getElementById(focusedNodeAt(window.location.hash))?.scrollIntoView({ block: "center" });
   }, [loaded.status]);
   return (
     <main className="page gap-small">
