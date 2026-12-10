@@ -72,6 +72,15 @@
   width: 30px;
   height: 30px;
 }
+/* A Root's badges: smaller still, each a link. */
+.hex.tiny {
+  width: 46px;
+  height: 46px;
+}
+.hex.tiny .badge {
+  width: 25px;
+  height: 25px;
+}
 
 /*============================================
   AWARDS: one achievement, earned or still to earn
@@ -136,6 +145,21 @@
   font-family: "Grandstander", arial, sans-serif;
   font-weight: 800;
   font-size: 2rem;
+}
+
+/*============================================
+  INK LINE: before a category's Story badges
+  ============================================*/
+.divider {
+  grid-column: 1 / -1;
+  align-self: center;
+}
+.divider svg {
+  display: block;
+  width: 96%;
+  height: 14px;
+  margin: 0 auto;
+  fill: var(--color-ink);
 }
 
 /*============================================

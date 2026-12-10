@@ -52,29 +52,29 @@ The Achievements page lists the categories in this order. Hidden achievements ar
 | | Creature of habit | Start or add from a Template 25 times | Uncommon |
 | | Pass it on | Share 1 Template | Common |
 | Social | Kind word | Give 1 like | Common |
-| | Generous | Give 25 likes | Uncommon |
-| | Patron | Give 100 likes | Rare |
+| | Generous | Give 25 likes | Common |
+| | Patron | Give 100 likes | Common |
 | | First reader | Receive 1 like | Common |
-| | Following | Receive 25 likes | Rare |
-| | Beloved | Receive 250 likes | Legendary |
+| | Following | Receive 25 likes | Common |
+| | Beloved | Receive 250 likes | Common |
 | | Borrowed | Another Writer copies a Template of yours | Uncommon |
 | | Standard issue | Other Writers copy your Templates 25 times | Rare |
 
 ## A Story's badges
 
-Each Story earns its own.
+Each Story earns its own. The Achievements page shows them in their category, after the Writer's own achievements and an inked line, with no tier. Once earned, each says how many Stories hold it.
 
-| Badge | Earned by |
-|---|---|
-| Seedling, Sapling, Tree, Old growth | 100, 1,000, 10,000, and 50,000 Typed words in the Story |
-| First light, Full day, Long season | 1, 10, and 100 hours of Writing time in the Story |
-| In the open | The Story is published |
-| Noticed, Liked, Loved | 1, 10, and 100 likes on the Story |
+| Category | Badge | Earned by |
+|---|---|---|
+| Writing time | First light, Full day, Long season | 1, 10, and 100 hours in a Story |
+| Words | Seedling, Sapling, Tree, Old growth | Type 100, 1,000, 10,000, and 50,000 words in a Story |
+| Stories | In the open | Publish a Story |
+| Social | Noticed, Liked, Loved | 1, 10, and 100 likes on a Story |
 
 ## Use cases
 
 **UC-72 The Achievements page.** Pre: a new Writer. Steps: Choose Achievements in the left sidebar.
-Expected: The page shows Writing time first, with the note "Because nothing is more precious than time.", then Reading time, Words, Stories, Templates, and Social. Each category shows its total so far, at zero. Every open achievement shows unearned, with its name, what earns it, and its tier. Each hidden achievement shows in its category as a dark question mark, named "???", with the text "Hidden achievement" and no tier.
+Expected: The page shows Writing time first, with the note "Because nothing is more precious than time.", then Reading time, Words, Stories, Templates, and Social. Each category shows its total so far, at zero. Every open achievement shows unearned, with its name, what earns it, and its tier. Each hidden achievement shows in its category as a dark question mark, named "???", with the text "Hidden achievement" and no tier. After them, past an inked line, come the category's Story badges, unearned, with what earns each and no tier.
 
 **UC-73 Earn the first word.** Pre: a Story with a leaf. Steps: Type three words into the leaf at a person's pace without stopping. Stop for 12 seconds. Open Achievements.
 Expected: While the keys keep coming, a mark shows on the Achievements link and no notice shows. After the stop a notice names "First word". The page shows "First word" as earned, with today's date, and 3 Typed words.
@@ -101,7 +101,7 @@ Expected: After the Story, Writing time and Typed words have both risen. After t
 Expected: The leaf holds 300 words. The page shows fewer than 40 Typed words.
 
 **UC-81 A Story's badges.** Pre: two Stories. Steps: Type 100 different words into the first Story at a person's pace. Open each Story's root.
-Expected: The first Story shows its Seedling badge, with its name. The second shows no badge. Achievements shows "Paragraph" earned.
+Expected: The first Story's root shows its Seedling badge as a small picture with no text; the second shows no badge. Choosing the Seedling opens Achievements at Seedling, earned, held by "1 Story". "Paragraph" is earned.
 
 **UC-82 Deleting a Story keeps achievements.** Pre: UC-81 done. Steps: Delete the first Story. Open Achievements.
 Expected: "Paragraph" stays earned and Typed words is unchanged.

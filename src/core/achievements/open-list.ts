@@ -100,11 +100,11 @@ export const OPEN_ACHIEVEMENTS: readonly Achievement[] = [
   ]),
   ...listed("social", [
     ["kind-word", "Kind word", "Give 1 like", "common", "likesGiven", 1],
-    ["generous", "Generous", "Give 25 likes", "uncommon", "likesGiven", 25],
-    ["patron", "Patron", "Give 100 likes", "rare", "likesGiven", 100],
+    ["generous", "Generous", "Give 25 likes", "common", "likesGiven", 25],
+    ["patron", "Patron", "Give 100 likes", "common", "likesGiven", 100],
     ["first-reader", "First reader", "Receive 1 like", "common", "likesReceived", 1],
-    ["following", "Following", "Receive 25 likes", "rare", "likesReceived", 25],
-    ["beloved", "Beloved", "Receive 250 likes", "legendary", "likesReceived", 250],
+    ["following", "Following", "Receive 25 likes", "common", "likesReceived", 25],
+    ["beloved", "Beloved", "Receive 250 likes", "common", "likesReceived", 250],
     ["borrowed", "Borrowed", "Another Writer copies a Template of yours", "uncommon", "templateCopiesReceived", 1],
     ["standard-issue", "Standard issue", "Other Writers copy your Templates 25 times", "rare", "templateCopiesReceived", 25],
   ]),
@@ -131,23 +131,43 @@ export function newlyEarned<Listed extends Achievement>(
 }
 
 /** A badge one Story earns; it has a name and no tier. */
-export type StoryBadge = Readonly<{ id: string; name: string; count: keyof StoryCounts; threshold: number }>;
+export type StoryBadge = Readonly<{
+  id: string;
+  category: Category;
+  name: string;
+  earnedBy: string;
+  count: keyof StoryCounts;
+  threshold: number;
+}>;
+
+type BadgeListing = readonly [id: string, name: string, earnedBy: string, threshold: number];
+
+const badges = (category: Category, count: keyof StoryCounts, listings: readonly BadgeListing[]): StoryBadge[] =>
+  listings.map(([id, name, earnedBy, threshold]) => ({ id, category, name, earnedBy, count, threshold }));
 
 /** Every Story badge, in the order a Story shows them. */
 export const STORY_BADGES: readonly StoryBadge[] = [
-  { id: "seedling", name: "Seedling", count: "typedWords", threshold: 100 },
-  { id: "sapling", name: "Sapling", count: "typedWords", threshold: 1000 },
-  { id: "tree", name: "Tree", count: "typedWords", threshold: 10_000 },
-  { id: "old-growth", name: "Old growth", count: "typedWords", threshold: 50_000 },
-  { id: "first-light", name: "First light", count: "writingMilliseconds", threshold: HOUR },
-  { id: "full-day", name: "Full day", count: "writingMilliseconds", threshold: 10 * HOUR },
-  { id: "long-season", name: "Long season", count: "writingMilliseconds", threshold: 100 * HOUR },
-  { id: "in-the-open", name: "In the open", count: "publishes", threshold: 1 },
-  { id: "noticed", name: "Noticed", count: "likesReceived", threshold: 1 },
-  { id: "liked", name: "Liked", count: "likesReceived", threshold: 10 },
-  { id: "loved", name: "Loved", count: "likesReceived", threshold: 100 },
+  ...badges("words", "typedWords", [
+    ["seedling", "Seedling", "Type 100 words in a Story", 100],
+    ["sapling", "Sapling", "Type 1,000 words in a Story", 1000],
+    ["tree", "Tree", "Type 10,000 words in a Story", 10_000],
+    ["old-growth", "Old growth", "Type 50,000 words in a Story", 50_000],
+  ]),
+  ...badges("writingTime", "writingMilliseconds", [
+    ["first-light", "First light", "1 hour in a Story", HOUR],
+    ["full-day", "Full day", "10 hours in a Story", 10 * HOUR],
+    ["long-season", "Long season", "100 hours in a Story", 100 * HOUR],
+  ]),
+  ...badges("stories", "publishes", [["in-the-open", "In the open", "Publish a Story", 1]]),
+  ...badges("social", "likesReceived", [
+    ["noticed", "Noticed", "1 like on a Story", 1],
+    ["liked", "Liked", "10 likes on a Story", 10],
+    ["loved", "Loved", "100 likes on a Story", 100],
+  ]),
 ];
 
+/** True once a Story's counts reach the badge. */
+export const holdsBadge = (story: StoryCounts, badge: StoryBadge): boolean => story[badge.count] >= badge.threshold;
+
 /** The badges a Story's counts have earned. */
-export const storyBadgesOf = (story: StoryCounts): StoryBadge[] =>
-  STORY_BADGES.filter((badge) => story[badge.count] >= badge.threshold);
+export const storyBadgesOf = (story: StoryCounts): StoryBadge[] => STORY_BADGES.filter((badge) => holdsBadge(story, badge));

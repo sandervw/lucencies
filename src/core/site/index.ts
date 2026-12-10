@@ -14,6 +14,7 @@ export {
   pagePathAt,
   shareLinkPagePath,
   shareLinkTokenAt,
+  storyBadgePath,
   treePageAt,
   treePagePath,
   withoutTrailingSlash,

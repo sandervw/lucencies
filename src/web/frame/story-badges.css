@@ -10,3 +10,12 @@
   align-items: center;
   gap: var(--extra-small);
 }
+
+/* On a Root: small pictures, close together, each a link */
+.root-badges {
+  gap: var(--extra-small);
+}
+
+.root-badges a {
+  display: flex;
+}

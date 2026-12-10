@@ -15,6 +15,20 @@
   line-height: 1.35;
 }
 
+/* An inked line across the card, before the Story badges */
+.ink-line {
+  grid-column: 1 / -1;
+  align-self: center;
+}
+
+.ink-line svg {
+  display: block;
+  width: 96%;
+  height: 14px;
+  margin: 0 auto;
+  fill: var(--color-ink);
+}
+
 /* Still to earn: the badge fades and loses its colour */
 .award:not(.award-won) .hexagon:not(.hexagon-dark) {
   opacity: 0.45;

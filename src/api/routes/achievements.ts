@@ -7,7 +7,7 @@ import { answerInvalid, answerNotFound } from "../api-error";
 import type { AppEnvironment } from "../app-environment";
 import { capBodySize, parseBody } from "../guards/request-body";
 import { requireWriter } from "../guards/session";
-import { listUnnoticed, loadStanding, markNoticed, storyCountsOf } from "../stores/achievements";
+import { listStoryCounts, listUnnoticed, loadStanding, markNoticed, storyCountsOf } from "../stores/achievements";
 
 const BODY_BYTE_CAP = 8 * 1024;
 
@@ -15,8 +15,12 @@ const BODY_BYTE_CAP = 8 * 1024;
 export const achievementRoutes = new Hono<AppEnvironment>()
   .use(requireWriter)
   .get("/", async (context) => {
-    const standing = await loadStanding(context.get("writer").id, context.env.DATABASE);
-    return context.json(achievementsPageOf(standing));
+    const writerId = context.get("writer").id;
+    const [standing, stories] = await Promise.all([
+      loadStanding(writerId, context.env.DATABASE),
+      listStoryCounts(writerId, context.env.DATABASE),
+    ]);
+    return context.json(achievementsPageOf(standing, stories));
   })
   .get("/notices", async (context) => {
     const notices = await listUnnoticed(context.get("writer").id, context.env.DATABASE);

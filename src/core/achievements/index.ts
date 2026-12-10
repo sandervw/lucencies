@@ -48,7 +48,7 @@ export {
   storyBadgesSchema,
   writingCreditedSchema,
 } from "./page";
-export type { AchievementsPage, Award, MarkedLink, NamedBadge, Reader, ShareLinkMarks, ShownAchievement, Standing } from "./page";
+export type { AchievementsPage, Award, MarkedLink, NamedBadge, Reader, ShareLinkMarks, ShownAchievement, Standing, StoryAward } from "./page";
 export { NOT_READ, creditReading, readingBeatSchema } from "./reading";
 export type { Reading, ReadingBeat, ReadingCredit, ReadingProgress } from "./reading";
 export {

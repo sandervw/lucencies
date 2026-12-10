@@ -1,6 +1,14 @@
 // The Achievements page: every category, its awards, and hidden slots.
 
-import { TIER_NAMES, formatCount, type AchievementsPage as Page, type Award } from "../../core/achievements/index";
+import { useEffect } from "react";
+
+import {
+  TIER_NAMES,
+  formatCount,
+  type AchievementsPage as Page,
+  type Award,
+  type StoryAward,
+} from "../../core/achievements/index";
 import { describeProblem, getAchievementsPage, useLoaded } from "../api-client/index";
 import { BadgeHexagon, DarkHexagon, LeftSidebar, WriterPage, dateOf } from "../frame/index";
 import "./AchievementsPage.css";
@@ -49,6 +57,32 @@ const DarkSlot = () => (
   </li>
 );
 
+const storiesText = (count: number): string => `${formatCount(count)} ${count === 1 ? "Story" : "Stories"}`;
+
+// A Story badge: what earns it, and how many Stories hold it.
+const StoryAwardItem = ({ award }: { readonly award: StoryAward }) => (
+  <li id={award.id} className={award.storyCount === 0 ? "award" : "award award-won"}>
+    <BadgeHexagon picture={{ kind: "open", symbol: award.id }} size="normal" />
+    <div>
+      <AwardName name={award.name} />
+      <p>{award.earnedBy}</p>
+      {award.storyCount === 0 ? null : <p className="page-meta">{storiesText(award.storyCount)}</p>}
+    </div>
+  </li>
+);
+
+// An inked line, like a card's edge, before the Story badges.
+const INK_LINE =
+  "M6 5.6C120 3.8 260 4.4 400 4.2S700 3.4 860 4 980 4.4 994 4.6Q1000 6 994 7.6C870 8.4 720 8 560 8.3S240 8.8 120 8.2 20 8 6 8Q0 6.8 6 5.6Z";
+
+const InkLine = () => (
+  <li className="ink-line" aria-hidden="true">
+    <svg viewBox="0 0 1000 12" preserveAspectRatio="none">
+      <path d={INK_LINE} />
+    </svg>
+  </li>
+);
+
 // One category's card: its total, its note, and its awards.
 const CategoryCard = ({ category }: { readonly category: Category }) => (
   <section className="card container" aria-label={category.name}>
@@ -64,6 +98,10 @@ const CategoryCard = ({ category }: { readonly category: Category }) => (
       {Array.from({ length: category.darkSlots }, (_, slot) => (
         <DarkSlot key={slot} />
       ))}
+      {category.storyAwards.length === 0 ? null : <InkLine />}
+      {category.storyAwards.map((award) => (
+        <StoryAwardItem key={award.id} award={award} />
+      ))}
     </ul>
   </section>
 );
@@ -73,6 +111,10 @@ const earnedText = (earnedCount: number): string =>
 
 const Achievements = () => {
   const { loaded } = useLoaded(loadPage, pageFailure);
+  // A Story badge on a Root links here, to its own award.
+  useEffect(() => {
+    if (loaded.status === "ready") document.getElementById(window.location.hash.slice(1))?.scrollIntoView({ block: "center" });
+  }, [loaded.status]);
   return (
     <main className="page gap-small">
       <section className="card container">

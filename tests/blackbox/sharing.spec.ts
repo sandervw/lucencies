@@ -1,5 +1,5 @@
 import { expect, type Locator, type Page, test } from "@playwright/test";
-import { expectEarned, openAchievements } from "./achievement-actions";
+import { achievement, expectEarned, openAchievements } from "./achievement-actions";
 import {
   archiveOpenStory,
   doneTick,
@@ -124,7 +124,13 @@ test("Sharing: Pen name, publish, republish, share a Template, like, copy, links
   });
 
   await test.step("UC-81, UC-83, UC-87 Badges, and who may like", async () => {
-    await expect(page.getByRole("list", { name: "This Story's badges", exact: true }).getByRole("listitem")).toHaveText(["In the open"]);
+    const rootBadges = page.getByRole("list", { name: "This Story's badges", exact: true });
+    await expect(rootBadges.getByRole("listitem")).toHaveText([""]);
+    await rootBadges.getByRole("link", { name: "In the open", exact: true }).click();
+    await expect(page).toHaveURL(/\/achievements#in-the-open$/);
+    await expect(achievement(page, "In the open")).toContainText("Publish a Story1 Story");
+    await expect(achievement(page, "In the open")).toBeInViewport();
+    await page.goBack();
     const badge = reader.getByRole("main").getByRole("list", { name: "Badges" }).getByRole("listitem");
     await expect(badge).toHaveText([""]);
     await expect(badge.locator("svg").first()).toBeVisible();
