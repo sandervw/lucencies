@@ -9,7 +9,7 @@ import {
   type Award,
   type ShownStoryBadge,
 } from "../../core/achievements/index";
-import { focusedNodeAt } from "../../core/site/index";
+import { storyBadgeAt } from "../../core/site/index";
 import { TREE_KIND_NAMES } from "../../core/trees/index";
 import { describeProblem, getAchievementsPage, useLoaded } from "../api-client/index";
 import { BadgeHexagon, DarkHexagon, LeftSidebar, WriterPage, dateOf } from "../frame/index";
@@ -65,13 +65,13 @@ const DarkSlot = () => (
 const storiesText = (count: number): string => `${formatCount(count)} ${count === 1 ? TREE_KIND_NAMES.story.one : TREE_KIND_NAMES.story.many}`;
 
 // A Story badge: what earns it, and how many Stories hold it.
-const StoryBadgeItem = ({ award }: { readonly award: ShownStoryBadge }) => (
-  <li id={award.id} className={awardClassOf(award.storiesHolding > 0)}>
-    <BadgeHexagon picture={{ kind: "open", symbol: award.id }} size="normal" />
+const StoryBadgeItem = ({ badge }: { readonly badge: ShownStoryBadge }) => (
+  <li id={badge.id} className={awardClassOf(badge.storiesHolding > 0)}>
+    <BadgeHexagon picture={{ kind: "open", symbol: badge.id }} size="normal" />
     <div>
-      <AwardName name={award.name} />
-      <p>{award.earnedBy}</p>
-      {award.storiesHolding === 0 ? null : <p className="page-meta">{storiesText(award.storiesHolding)}</p>}
+      <AwardName name={badge.name} />
+      <p>{badge.earnedBy}</p>
+      {badge.storiesHolding === 0 ? null : <p className="page-meta">{storiesText(badge.storiesHolding)}</p>}
     </div>
   </li>
 );
@@ -104,8 +104,8 @@ const CategoryCard = ({ category }: { readonly category: Category }) => (
         <DarkSlot key={slot} />
       ))}
       {category.storyBadges.length === 0 ? null : <InkLine />}
-      {category.storyBadges.map((award) => (
-        <StoryBadgeItem key={award.id} award={award} />
+      {category.storyBadges.map((badge) => (
+        <StoryBadgeItem key={badge.id} badge={badge} />
       ))}
     </ul>
   </section>
@@ -118,7 +118,7 @@ const Achievements = () => {
   const { loaded } = useLoaded(loadPage, pageFailure);
   // A Story badge on a Root links here, to its own award.
   useEffect(() => {
-    if (loaded.status === "ready") document.getElementById(focusedNodeAt(window.location.hash))?.scrollIntoView({ block: "center" });
+    if (loaded.status === "ready") document.getElementById(storyBadgeAt(window.location.hash))?.scrollIntoView({ block: "center" });
   }, [loaded.status]);
   return (
     <main className="page gap-small">
