@@ -22,49 +22,87 @@
         clip-path: inset(50%);
       }
 
-      /* Each look's cel for a Done card, in each theme */
+      /* How strong a Done card's marks are, in each theme */
       [data-theme="light"] {
-        --hatch-opacity: 0.13;
+        --hatch-opacity: 0.16;
+        --brush-opacity: 0.15;
       }
       [data-theme="dark"] {
-        --hatch-opacity: 0.32;
+        --hatch-opacity: 0.4;
+        --brush-opacity: 0.38;
       }
-      [data-look="greyed"] {
-        --done-cel: color-mix(in srgb, var(--color-muted) 38%, var(--color-cel));
+      .hatch-line {
+        stroke: var(--color-ink);
+        stroke-opacity: var(--hatch-opacity);
+        stroke-width: 2.2;
       }
-      [data-look="tinted"],
-      [data-look="tinted-hatched"] {
-        --done-cel: color-mix(in srgb, var(--color-accent) 24%, var(--color-cel));
+      .brush-ink {
+        flood-color: var(--color-ink);
+        flood-opacity: var(--brush-opacity);
       }
-      [data-look="hatched"] {
-        --done-cel: var(--color-cel);
+      .paint-base {
+        fill: color-mix(in srgb, var(--color-muted) 22%, var(--color-cel));
+      }
+      .paint-sponge {
+        flood-color: var(--color-muted);
+        flood-opacity: 0.3;
       }
 
-      /* A Done card: its whole cel takes the look */
-      [data-look="greyed"] .done > .sketch .fill,
-      [data-look="tinted"] .done > .sketch .fill {
-        fill: var(--done-cel);
+      /* A cover over a Done card: marks lie over its name and writing too */
+      .sketch.over {
+        z-index: 1;
+        pointer-events: none;
+        display: none;
       }
-      [data-look="hatched"] .done > .sketch .fill,
-      [data-look="tinted-hatched"] .done > .sketch .fill {
+      .panel .panel {
+        z-index: 2;
+      }
+      [data-look="hatched"] .done > .over,
+      [data-look$="drybrush"] .done > .over {
+        display: block;
+      }
+      [data-look="hatched"] .done > .over .cover {
         fill: url(#hatch);
       }
-      [data-look="greyed"] .done > .row > a,
-      [data-look="greyed"] .done > .row > .name,
-      [data-look="greyed"] .done > .field {
-        color: var(--color-muted);
+      [data-look$="drybrush"] .done > .over .cover {
+        fill: url(#drybrush);
       }
-      /* Writing stays on plain paper over the hatching */
-      [data-look$="hatched"] .done > .field {
-        background-color: color-mix(in srgb, var(--color-ink) 8%, var(--color-cel));
+
+      /* Painted in: a Done card loses its ink line and turns to background paint */
+      [data-look^="painted"] .done > .sketch .fill {
+        fill: url(#paint);
+      }
+      [data-look^="painted"] .done > .sketch .line {
+        fill: color-mix(in srgb, var(--color-ink) 30%, var(--color-cel));
       }
     </style>
   </head>
   <body>
     <svg class="shapes" aria-hidden="true">
+      <!-- Hatched: ruled ink lines -->
       <pattern id="hatch" patternUnits="userSpaceOnUse" width="11" height="11" patternTransform="rotate(-38)">
-        <rect width="11" height="11" style="fill: var(--done-cel)" />
-        <line x1="0" y1="0" x2="0" y2="11" style="stroke: var(--color-ink); stroke-opacity: var(--hatch-opacity); stroke-width: 2.2" />
+        <line class="hatch-line" x1="0" y1="0" x2="0" y2="11" />
+      </pattern>
+      <!-- Dry brush: long broken streaks of ink -->
+      <filter id="streaks" filterUnits="userSpaceOnUse" x="0" y="0" width="480" height="480">
+        <feTurbulence type="fractalNoise" baseFrequency="0.003 0.09" numOctaves="3" seed="7" stitchTiles="stitch" />
+        <feColorMatrix type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  7 0 0 0 -3.6" result="streaks" />
+        <feFlood class="brush-ink" />
+        <feComposite in2="streaks" operator="in" />
+      </filter>
+      <pattern id="drybrush" patternUnits="userSpaceOnUse" width="480" height="480" patternTransform="rotate(-24)">
+        <rect width="480" height="480" filter="url(#streaks)" />
+      </pattern>
+      <!-- Painted in: a sponged wash like the background paintings -->
+      <filter id="sponge" filterUnits="userSpaceOnUse" x="0" y="0" width="320" height="320">
+        <feTurbulence type="fractalNoise" baseFrequency="0.018" numOctaves="4" seed="3" stitchTiles="stitch" />
+        <feColorMatrix type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  4 0 0 0 -1.9" result="sponge" />
+        <feFlood class="paint-sponge" />
+        <feComposite in2="sponge" operator="in" />
+      </filter>
+      <pattern id="paint" patternUnits="userSpaceOnUse" width="320" height="320">
+        <rect class="paint-base" width="320" height="320" />
+        <rect width="320" height="320" filter="url(#sponge)" />
       </pattern>
     </svg>
 
@@ -161,10 +199,10 @@ The stranger set his hat on the table as if he had always kept it there. "You'll
     </template>
 
     <div class="switches" aria-label="Mockup switches">
-      <button type="button" data-look-pick="greyed">Greyed</button>
-      <button type="button" data-look-pick="tinted">Tinted</button>
       <button type="button" data-look-pick="hatched">Hatched</button>
-      <button type="button" data-look-pick="tinted-hatched">Tint + hatch</button>
+      <button type="button" data-look-pick="drybrush">Dry brush</button>
+      <button type="button" data-look-pick="painted">Painted in</button>
+      <button type="button" data-look-pick="painted-drybrush">Painted in + dry brush</button>
       <button type="button" id="add-leaf">Add a leaf</button>
     </div>
 
@@ -179,6 +217,15 @@ The stranger set his hat on the table as if he had always kept it there. "You'll
 
       const root = document.querySelector('[data-node="root"]');
       const children = document.querySelector("#children");
+
+      /** Lay a cover the shape of a card's cel over the card. */
+      function cover(card) {
+        card.insertAdjacentHTML("beforeend", '<svg class="sketch over" aria-hidden="true"><path class="cover" /></svg>');
+        const fill = card.querySelector(":scope > .sketch > .fill");
+        const shape = card.querySelector(":scope > .over > .cover");
+        new MutationObserver(() => shape.setAttribute("d", fill.getAttribute("d"))).observe(fill, { attributes: true });
+      }
+      document.querySelectorAll("[data-node]").forEach(cover);
 
       const isDone = (card) => {
         if (card.dataset.node === "leaf") return card.querySelector(".tick").checked;
@@ -198,6 +245,7 @@ The stranger set his hat on the table as if he had always kept it there. "You'll
       document.querySelector("#add-leaf").addEventListener("click", () => {
         children.append(document.querySelector("#new-leaf").content.cloneNode(true));
         sketch(children.lastElementChild);
+        cover(children.lastElementChild);
         showDone();
       });
       showDone();
