@@ -26,6 +26,8 @@
       [data-theme="light"] {
         --hatch-opacity: 0.16;
         --brush-opacity: 0.15;
+        --big-brush-opacity: 0.24;
+        --brush-color: var(--color-ink);
         --paint: #edd6ac;
         --speck-dark: #dcc69c;
         --speck-light: #fce6bc;
@@ -33,7 +35,9 @@
       }
       [data-theme="dark"] {
         --hatch-opacity: 0.4;
-        --brush-opacity: 0.38;
+        --brush-opacity: 0.16;
+        --big-brush-opacity: 0.22;
+        --brush-color: var(--color-muted);
         --paint: #0a1c3a;
         --speck-dark: #01112e;
         --speck-light: #162846;
@@ -45,8 +49,12 @@
         stroke-width: 2.2;
       }
       .brush-ink {
-        flood-color: var(--color-ink);
+        flood-color: var(--brush-color);
         flood-opacity: var(--brush-opacity);
+      }
+      .big-brush-ink {
+        flood-color: var(--brush-color);
+        flood-opacity: var(--big-brush-opacity);
       }
       .grain-base {
         fill: var(--paint);
@@ -74,8 +82,11 @@
       [data-look="hatched"] .done > .over .cover {
         fill: url(#hatch);
       }
-      [data-brush] .done > .over .cover {
+      [data-brush="dry"] .done > .over .cover {
         fill: url(#drybrush);
+      }
+      [data-brush="big"] .done > .over .cover {
+        fill: url(#big-brush);
       }
 
       /* Grain and See-through: a Done card loses its ink line and turns to background */
@@ -110,6 +121,19 @@
       </filter>
       <pattern id="drybrush" patternUnits="userSpaceOnUse" width="480" height="480" patternTransform="rotate(-24)">
         <rect width="480" height="480" filter="url(#streaks)" />
+      </pattern>
+      <!-- Big brush: a few broad, far-apart strokes, broken by bristle streaks -->
+      <filter id="big-streaks" filterUnits="userSpaceOnUse" x="0" y="0" width="900" height="900">
+        <feTurbulence type="fractalNoise" baseFrequency="0.0018 0.016" numOctaves="2" seed="3" stitchTiles="stitch" result="body-noise" />
+        <feColorMatrix in="body-noise" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  9 0 0 0 -4.5" result="bodies" />
+        <feTurbulence type="fractalNoise" baseFrequency="0.004 0.12" numOctaves="2" seed="9" stitchTiles="stitch" result="bristle-noise" />
+        <feColorMatrix in="bristle-noise" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  4 0 0 0 -1.2" result="bristles" />
+        <feComposite in="bodies" in2="bristles" operator="arithmetic" k1="1" result="strokes" />
+        <feFlood class="big-brush-ink" />
+        <feComposite in2="strokes" operator="in" />
+      </filter>
+      <pattern id="big-brush" patternUnits="userSpaceOnUse" width="900" height="900" patternTransform="rotate(-24)">
+        <rect width="900" height="900" filter="url(#big-streaks)" />
       </pattern>
       <!-- Grain: the background's colour with its fine light and dark specks -->
       <filter id="grain" filterUnits="userSpaceOnUse" x="0" y="0" width="256" height="256">
@@ -227,7 +251,8 @@ The stranger set his hat on the table as if he had always kept it there. "You'll
       <button type="button" data-look-pick="hatched">Hatched</button>
       <button type="button" data-look-pick="grain">Grain</button>
       <button type="button" data-look-pick="see-through">See-through</button>
-      <button type="button" id="brush" aria-pressed="false">+ Dry brush</button>
+      <button type="button" data-brush-pick="dry" aria-pressed="false">+ Dry brush</button>
+      <button type="button" data-brush-pick="big" aria-pressed="false">+ Big brush</button>
       <button type="button" id="add-leaf">Add a leaf</button>
     </div>
 
@@ -243,13 +268,19 @@ The stranger set his hat on the table as if he had always kept it there. "You'll
       lookButtons.forEach((button) => button.addEventListener("click", () => pickLook(button.dataset.lookPick)));
       pickLook(asked.get("look") ?? "grain");
 
-      const brush = document.querySelector("#brush");
-      function setBrush(isOn) {
-        page.toggleAttribute("data-brush", isOn);
-        brush.setAttribute("aria-pressed", isOn);
+      // A brush switch turns its brush on, or off again when it is already on.
+      const brushButtons = document.querySelectorAll("[data-brush-pick]");
+      function pickBrush(brush) {
+        if (brush === null) delete page.dataset.brush;
+        else page.dataset.brush = brush;
+        brushButtons.forEach((button) => button.setAttribute("aria-pressed", button.dataset.brushPick === brush));
       }
-      brush.addEventListener("click", () => setBrush(!page.hasAttribute("data-brush")));
-      setBrush(asked.has("brush"));
+      brushButtons.forEach((button) =>
+        button.addEventListener("click", () =>
+          pickBrush(page.dataset.brush === button.dataset.brushPick ? null : button.dataset.brushPick),
+        ),
+      );
+      pickBrush(asked.get("brush"));
 
       const root = document.querySelector('[data-node="root"]');
       const children = document.querySelector("#children");
