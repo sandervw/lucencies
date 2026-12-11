@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en" data-theme="light" data-look="hatched">
+<html lang="en" data-theme="light" data-look="grain">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -22,14 +22,22 @@
         clip-path: inset(50%);
       }
 
-      /* How strong a Done card's marks are, in each theme */
+      /* A Done card's marks and paint, in each theme; paint and specks come from the background */
       [data-theme="light"] {
         --hatch-opacity: 0.16;
         --brush-opacity: 0.15;
+        --paint: #edd6ac;
+        --speck-dark: #dcc69c;
+        --speck-light: #fce6bc;
+        --done-line: color-mix(in srgb, var(--color-ink) 35%, var(--paint));
       }
       [data-theme="dark"] {
         --hatch-opacity: 0.4;
         --brush-opacity: 0.38;
+        --paint: #0a1c3a;
+        --speck-dark: #01112e;
+        --speck-light: #162846;
+        --done-line: color-mix(in srgb, var(--color-muted) 45%, var(--paint));
       }
       .hatch-line {
         stroke: var(--color-ink);
@@ -40,12 +48,14 @@
         flood-color: var(--color-ink);
         flood-opacity: var(--brush-opacity);
       }
-      .paint-base {
-        fill: color-mix(in srgb, var(--color-muted) 22%, var(--color-cel));
+      .grain-base {
+        fill: var(--paint);
       }
-      .paint-sponge {
-        flood-color: var(--color-muted);
-        flood-opacity: 0.3;
+      .speck-dark {
+        flood-color: var(--speck-dark);
+      }
+      .speck-light {
+        flood-color: var(--speck-light);
       }
 
       /* A cover over a Done card: marks lie over its name and writing too */
@@ -58,22 +68,30 @@
         z-index: 2;
       }
       [data-look="hatched"] .done > .over,
-      [data-look$="drybrush"] .done > .over {
+      [data-brush] .done > .over {
         display: block;
       }
       [data-look="hatched"] .done > .over .cover {
         fill: url(#hatch);
       }
-      [data-look$="drybrush"] .done > .over .cover {
+      [data-brush] .done > .over .cover {
         fill: url(#drybrush);
       }
 
-      /* Painted in: a Done card loses its ink line and turns to background paint */
-      [data-look^="painted"] .done > .sketch .fill {
-        fill: url(#paint);
+      /* Grain and See-through: a Done card loses its ink line and turns to background */
+      [data-look="grain"] .done > .sketch .line,
+      [data-look="see-through"] .done > .sketch .line {
+        fill: var(--done-line);
       }
-      [data-look^="painted"] .done > .sketch .line {
-        fill: color-mix(in srgb, var(--color-ink) 30%, var(--color-cel));
+      [data-look="grain"] .done > .sketch .fill {
+        fill: url(#grain-paint);
+      }
+      [data-look="see-through"] .done > .sketch .fill {
+        fill-opacity: 0.4;
+      }
+
+      .switches [aria-pressed="true"] {
+        background: #e4572e;
       }
     </style>
   </head>
@@ -93,16 +111,23 @@
       <pattern id="drybrush" patternUnits="userSpaceOnUse" width="480" height="480" patternTransform="rotate(-24)">
         <rect width="480" height="480" filter="url(#streaks)" />
       </pattern>
-      <!-- Painted in: a sponged wash like the background paintings -->
-      <filter id="sponge" filterUnits="userSpaceOnUse" x="0" y="0" width="320" height="320">
-        <feTurbulence type="fractalNoise" baseFrequency="0.018" numOctaves="4" seed="3" stitchTiles="stitch" />
-        <feColorMatrix type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  4 0 0 0 -1.9" result="sponge" />
-        <feFlood class="paint-sponge" />
-        <feComposite in2="sponge" operator="in" />
+      <!-- Grain: the background's colour with its fine light and dark specks -->
+      <filter id="grain" filterUnits="userSpaceOnUse" x="0" y="0" width="256" height="256">
+        <feTurbulence type="fractalNoise" baseFrequency="0.85" numOctaves="2" seed="11" stitchTiles="stitch" result="noise" />
+        <feColorMatrix in="noise" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  6 0 0 0 -3.3" result="dark-mask" />
+        <feFlood class="speck-dark" />
+        <feComposite in2="dark-mask" operator="in" result="dark" />
+        <feColorMatrix in="noise" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  -6 0 0 0 2.7" result="light-mask" />
+        <feFlood class="speck-light" />
+        <feComposite in2="light-mask" operator="in" result="light" />
+        <feMerge>
+          <feMergeNode in="dark" />
+          <feMergeNode in="light" />
+        </feMerge>
       </filter>
-      <pattern id="paint" patternUnits="userSpaceOnUse" width="320" height="320">
-        <rect class="paint-base" width="320" height="320" />
-        <rect width="320" height="320" filter="url(#sponge)" />
+      <pattern id="grain-paint" patternUnits="userSpaceOnUse" width="256" height="256">
+        <rect class="grain-base" width="256" height="256" />
+        <rect width="256" height="256" filter="url(#grain)" />
       </pattern>
     </svg>
 
@@ -200,9 +225,9 @@ The stranger set his hat on the table as if he had always kept it there. "You'll
 
     <div class="switches" aria-label="Mockup switches">
       <button type="button" data-look-pick="hatched">Hatched</button>
-      <button type="button" data-look-pick="drybrush">Dry brush</button>
-      <button type="button" data-look-pick="painted">Painted in</button>
-      <button type="button" data-look-pick="painted-drybrush">Painted in + dry brush</button>
+      <button type="button" data-look-pick="grain">Grain</button>
+      <button type="button" data-look-pick="see-through">See-through</button>
+      <button type="button" id="brush" aria-pressed="false">+ Dry brush</button>
       <button type="button" id="add-leaf">Add a leaf</button>
     </div>
 
@@ -210,10 +235,21 @@ The stranger set his hat on the table as if he had always kept it there. "You'll
     <script src="states.js"></script>
     <script>
       /* The mockup's Done: a Leaf by its tick; a Branch or Root when every Leaf under it is. */
-      if (asked.has("look")) page.dataset.look = asked.get("look");
-      document.querySelectorAll("[data-look-pick]").forEach((button) => {
-        button.addEventListener("click", () => (page.dataset.look = button.dataset.lookPick));
-      });
+      const lookButtons = document.querySelectorAll("[data-look-pick]");
+      function pickLook(look) {
+        page.dataset.look = look;
+        lookButtons.forEach((button) => button.setAttribute("aria-pressed", button.dataset.lookPick === look));
+      }
+      lookButtons.forEach((button) => button.addEventListener("click", () => pickLook(button.dataset.lookPick)));
+      pickLook(asked.get("look") ?? "grain");
+
+      const brush = document.querySelector("#brush");
+      function setBrush(isOn) {
+        page.toggleAttribute("data-brush", isOn);
+        brush.setAttribute("aria-pressed", isOn);
+      }
+      brush.addEventListener("click", () => setBrush(!page.hasAttribute("data-brush")));
+      setBrush(asked.has("brush"));
 
       const root = document.querySelector('[data-node="root"]');
       const children = document.querySelector("#children");
