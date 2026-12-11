@@ -1,0 +1,206 @@
+<!doctype html>
+<html lang="en" data-theme="light" data-look="hatched">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Lucencies mockup: a Done Node's look</title>
+    <link rel="stylesheet" href="mockup.css" />
+    <style>
+      main {
+        max-width: 54rem;
+        width: 100%;
+        margin: 0 auto;
+      }
+      .panel .panel {
+        padding: 16px 20px;
+      }
+      .sr-only {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip-path: inset(50%);
+      }
+
+      /* Each look's cel for a Done card, in each theme */
+      [data-theme="light"] {
+        --hatch-opacity: 0.13;
+      }
+      [data-theme="dark"] {
+        --hatch-opacity: 0.32;
+      }
+      [data-look="greyed"] {
+        --done-cel: color-mix(in srgb, var(--color-muted) 38%, var(--color-cel));
+      }
+      [data-look="tinted"],
+      [data-look="tinted-hatched"] {
+        --done-cel: color-mix(in srgb, var(--color-accent) 24%, var(--color-cel));
+      }
+      [data-look="hatched"] {
+        --done-cel: var(--color-cel);
+      }
+
+      /* A Done card: its whole cel takes the look */
+      [data-look="greyed"] .done > .sketch .fill,
+      [data-look="tinted"] .done > .sketch .fill {
+        fill: var(--done-cel);
+      }
+      [data-look="hatched"] .done > .sketch .fill,
+      [data-look="tinted-hatched"] .done > .sketch .fill {
+        fill: url(#hatch);
+      }
+      [data-look="greyed"] .done > .row > a,
+      [data-look="greyed"] .done > .row > .name,
+      [data-look="greyed"] .done > .field {
+        color: var(--color-muted);
+      }
+      /* Writing stays on plain paper over the hatching */
+      [data-look$="hatched"] .done > .field {
+        background-color: color-mix(in srgb, var(--color-ink) 8%, var(--color-cel));
+      }
+    </style>
+  </head>
+  <body>
+    <svg class="shapes" aria-hidden="true">
+      <pattern id="hatch" patternUnits="userSpaceOnUse" width="11" height="11" patternTransform="rotate(-38)">
+        <rect width="11" height="11" style="fill: var(--done-cel)" />
+        <line x1="0" y1="0" x2="0" y2="11" style="stroke: var(--color-ink); stroke-opacity: var(--hatch-opacity); stroke-width: 2.2" />
+      </pattern>
+    </svg>
+
+    <div class="frame">
+      <nav class="panel row" aria-label="Main">
+        <a class="wordmark row" href="#">
+          <svg class="icon leaf" aria-hidden="true"><use href="icons.svg#leaf" /></svg>
+          <span>Lucencies</span>
+        </a>
+        <input class="field grow" type="search" aria-label="Search" placeholder="Search..." />
+        <span>Welcome, Sam</span>
+        <button class="chip" type="button">Log out</button>
+        <button class="icon-button" id="theme" type="button" aria-label="Switch theme">
+          <svg class="icon sun" aria-hidden="true"><use href="icons.svg#sun" /></svg>
+          <svg class="icon moon" aria-hidden="true"><use href="icons.svg#moon" /></svg>
+        </button>
+      </nav>
+
+      <main class="stack">
+        <section class="panel stack" aria-label="The Lighthouse" data-node="root">
+          <div class="row wrap">
+            <a class="icon-button" href="#" aria-label="Back">
+              <svg class="icon" aria-hidden="true"><use href="icons.svg#back" /></svg>
+            </a>
+            <button class="icon-button" type="button" aria-label="Drag The Lighthouse">
+              <svg class="icon move" aria-hidden="true"><use href="icons.svg#move" /></svg>
+            </button>
+            <input class="name grow" aria-label="Name" value="The Lighthouse" />
+            <span class="muted">Root</span>
+            <span class="muted" data-words>1,194 / 2,000 words</span>
+            <span class="sr-only" data-said-done>Done</span>
+          </div>
+          <textarea class="field" aria-label="Text" rows="2">A keeper, a storm, and a stranger who knows his name.</textarea>
+          <div class="row">
+            <span class="muted">Word limit</span>
+            <input class="field" style="width: 6rem" aria-label="Word limit" value="2000" />
+          </div>
+
+          <ul class="stack" aria-label="Under The Lighthouse" id="children">
+            <li class="panel stack" aria-label="The storm" data-node="branch" data-leaves="2" data-done-leaves="2">
+              <div class="row">
+                <button class="icon-button" type="button" aria-label="Drag The storm">
+                  <svg class="icon move" aria-hidden="true"><use href="icons.svg#move" /></svg>
+                </button>
+                <a class="grow" href="#">The storm</a>
+                <span class="muted">500 / 500 words</span>
+                <span class="sr-only" data-said-done>Done</span>
+              </div>
+              <textarea class="field" aria-label="Text of The storm" rows="2">Two leaves: the wind arrives, and the lamp goes out.</textarea>
+            </li>
+            <li class="panel stack" aria-label="A knock at the door" data-node="leaf">
+              <div class="row">
+                <button class="icon-button" type="button" aria-label="Drag A knock at the door">
+                  <svg class="icon move" aria-hidden="true"><use href="icons.svg#move" /></svg>
+                </button>
+                <a class="grow" href="#">A knock at the door</a>
+                <span class="muted" data-fill="full">500 / 500 words</span>
+                <input class="tick" type="checkbox" aria-label="Done: A knock at the door" checked />
+              </div>
+              <textarea class="field" aria-label="Text of A knock at the door" rows="3">
+Nobody knocks at a lighthouse. Boats signal, gulls shriek, the supply man shouts from the landing; but nobody walks the causeway at high water and raps three times on the oak.</textarea
+              >
+            </li>
+            <li class="panel stack" aria-label="The bargain" data-node="leaf">
+              <div class="row">
+                <button class="icon-button" type="button" aria-label="Drag The bargain">
+                  <svg class="icon move" aria-hidden="true"><use href="icons.svg#move" /></svg>
+                </button>
+                <a class="grow" href="#">The bargain</a>
+                <span class="muted">194 / 1,000 words</span>
+                <input class="tick" type="checkbox" aria-label="Done: The bargain" />
+              </div>
+              <textarea class="field" aria-label="Text of The bargain" rows="3">
+The stranger set his hat on the table as if he had always kept it there. "You'll want to hear the terms," he said, "before the tide decides for you."</textarea
+              >
+            </li>
+          </ul>
+        </section>
+      </main>
+    </div>
+
+    <template id="new-leaf">
+      <li class="panel stack" aria-label="New leaf" data-node="leaf">
+        <div class="row">
+          <button class="icon-button" type="button" aria-label="Drag New leaf">
+            <svg class="icon move" aria-hidden="true"><use href="icons.svg#move" /></svg>
+          </button>
+          <a class="grow" href="#">New leaf</a>
+          <span class="muted">0 / 300 words</span>
+          <input class="tick" type="checkbox" aria-label="Done: New leaf" />
+        </div>
+        <textarea class="field" aria-label="Text of New leaf" placeholder="Write here" rows="2"></textarea>
+      </li>
+    </template>
+
+    <div class="switches" aria-label="Mockup switches">
+      <button type="button" data-look-pick="greyed">Greyed</button>
+      <button type="button" data-look-pick="tinted">Tinted</button>
+      <button type="button" data-look-pick="hatched">Hatched</button>
+      <button type="button" data-look-pick="tinted-hatched">Tint + hatch</button>
+      <button type="button" id="add-leaf">Add a leaf</button>
+    </div>
+
+    <script src="sketch.js"></script>
+    <script src="states.js"></script>
+    <script>
+      /* The mockup's Done: a Leaf by its tick; a Branch or Root when every Leaf under it is. */
+      if (asked.has("look")) page.dataset.look = asked.get("look");
+      document.querySelectorAll("[data-look-pick]").forEach((button) => {
+        button.addEventListener("click", () => (page.dataset.look = button.dataset.lookPick));
+      });
+
+      const root = document.querySelector('[data-node="root"]');
+      const children = document.querySelector("#children");
+
+      const isDone = (card) => {
+        if (card.dataset.node === "leaf") return card.querySelector(".tick").checked;
+        return card.dataset.leaves === card.dataset.doneLeaves;
+      };
+
+      function showDone() {
+        const cards = [...children.children];
+        cards.forEach((card) => card.classList.toggle("done", isDone(card)));
+        root.classList.toggle("done", cards.every(isDone));
+        document.querySelectorAll("[data-said-done]").forEach((said) => {
+          said.hidden = !said.closest("[data-node]").classList.contains("done");
+        });
+      }
+
+      children.addEventListener("change", showDone);
+      document.querySelector("#add-leaf").addEventListener("click", () => {
+        children.append(document.querySelector("#new-leaf").content.cloneNode(true));
+        sketch(children.lastElementChild);
+        showDone();
+      });
+      showDone();
+    </script>
+  </body>
+</html>
