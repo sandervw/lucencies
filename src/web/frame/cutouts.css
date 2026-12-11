@@ -9,6 +9,8 @@
 .seam {
   --cut-ink: var(--color-ink);
   --cut-paint: var(--color-cel);
+  --cut-speck-dark: initial;
+  --cut-speck-light: initial;
   border: none;
   background: center / 100% 100% no-repeat;
 }
@@ -21,6 +23,14 @@
 .button-danger,
 .trash-zone {
   --cut-ink: var(--color-danger);
+}
+
+/* A Done card is painted into the painting, with a soft line */
+.done {
+  --cut-ink: var(--color-done-line);
+  --cut-paint: var(--color-painting);
+  --cut-speck-dark: var(--color-painting-speck-dark);
+  --cut-speck-light: var(--color-painting-speck-light);
 }
 
 /* A landing spot is dotted until a card is over it */

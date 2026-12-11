@@ -14,6 +14,12 @@ const DOTTED = 'fill="none" stroke-width="3.5" stroke-linecap="round" stroke-das
 const SEE_THROUGH = 0.6;
 // Room round a cut-out, so a bowed edge is never clipped.
 const MARGIN = 7;
+// Grain: specks about a pixel wide, from a tile of noise.
+const GRAIN_TILE = 256;
+const GRAIN_FREQUENCY = 0.85;
+// Dark specks take the noise's highs; light specks take its lows.
+const DARK_SPECKS = "6 0 0 0 -3.3";
+const LIGHT_SPECKS = "-6 0 0 0 2.7";
 
 type Point = readonly [number, number];
 type Size = Readonly<{ width: number; height: number }>;
@@ -107,6 +113,23 @@ function smoothPath(points: readonly Point[]): string {
   return `M${firstX.toFixed(1)} ${firstY.toFixed(1)}${curves.join("")}Z`;
 }
 
+// A grain pattern: the paint, flecked with dark and light specks.
+function grainOf(paint: string, speckDark: string, speckLight: string): string {
+  const tile = `width="${GRAIN_TILE}" height="${GRAIN_TILE}"`;
+  const specks = (colour: string, weights: string, name: string): string =>
+    `<feColorMatrix in="noise" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 ${weights}" result="${name}-mask"/>` +
+    `<feFlood flood-color="${colour}"/><feComposite in2="${name}-mask" operator="in" result="${name}"/>`;
+  return (
+    `<defs><filter id="specks" filterUnits="userSpaceOnUse" x="0" y="0" ${tile}>` +
+    `<feTurbulence type="fractalNoise" baseFrequency="${GRAIN_FREQUENCY}" numOctaves="2" stitchTiles="stitch" result="noise"/>` +
+    specks(speckDark, DARK_SPECKS, "dark") +
+    specks(speckLight, LIGHT_SPECKS, "light") +
+    `<feMerge><feMergeNode in="dark"/><feMergeNode in="light"/></feMerge></filter>` +
+    `<pattern id="grain" patternUnits="userSpaceOnUse" ${tile}>` +
+    `<rect ${tile} fill="${paint}"/><rect ${tile} filter="url(#specks)"/></pattern></defs>`
+  );
+}
+
 // Paint one box: an ink shape with a paint shape inside it.
 function drawCutout(box: HTMLElement, seed: number): void {
   const size = { width: box.offsetWidth, height: box.offsetHeight };
@@ -125,11 +148,15 @@ function drawCutout(box: HTMLElement, seed: number): void {
   };
   const ink = colourOf("--cut-ink");
   const paint = colourOf("--cut-paint");
+  const speckDark = colourOf("--cut-speck-dark");
+  const speckLight = colourOf("--cut-speck-light");
+  const isGrained = speckDark !== "" && speckLight !== "";
+  const grain = isGrained ? grainOf(paint, speckDark, speckLight) : "";
   // Two unlike outlines leave an ink line of uneven weight.
-  const solid = () => shape(0, 1.2, `fill="${ink}"`) + shape(LINE, 1, `fill="${paint}"`);
+  const solid = () => shape(0, 1.2, `fill="${ink}"`) + shape(LINE, 1, isGrained ? 'fill="url(#grain)"' : `fill="${paint}"`);
   const dotted = () => shape(LINE, 1, `fill="${paint}" fill-opacity="${SEE_THROUGH}"`) + shape(LINE / 2, 1, `stroke="${ink}" ${DOTTED}`);
   const shapes = colourOf("--cut-line") === "dotted" ? dotted() : solid();
-  const picture = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${size.width} ${size.height}" preserveAspectRatio="none">${shapes}</svg>`;
+  const picture = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${size.width} ${size.height}" preserveAspectRatio="none">${grain}${shapes}</svg>`;
   box.style.backgroundImage = `url("data:image/svg+xml,${encodeURIComponent(picture)}")`;
 }
 

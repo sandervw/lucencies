@@ -6,6 +6,10 @@
   position: relative;
 }
 
+.done .clamp {
+  --behind: var(--color-field-on-painting);
+}
+
 .clamp.fill {
   --rows: 10;
 }

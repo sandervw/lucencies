@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en" data-theme="light" data-look="grain">
+<html lang="en" data-theme="light">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -22,39 +22,18 @@
         clip-path: inset(50%);
       }
 
-      /* A Done card's marks and paint, in each theme; paint and specks come from the background */
+      /* A Done card turns to background: the painting's colour and specks, under a soft line */
       [data-theme="light"] {
-        --hatch-opacity: 0.16;
-        --brush-opacity: 0.15;
-        --big-brush-opacity: 0.24;
-        --brush-color: var(--color-ink);
         --paint: #edd6ac;
         --speck-dark: #dcc69c;
         --speck-light: #fce6bc;
-        --done-line: color-mix(in srgb, var(--color-ink) 35%, var(--paint));
+        --done-line: #ab9778;
       }
       [data-theme="dark"] {
-        --hatch-opacity: 0.4;
-        --brush-opacity: 0.16;
-        --big-brush-opacity: 0.22;
-        --brush-color: var(--color-muted);
         --paint: #0a1c3a;
         --speck-dark: #01112e;
         --speck-light: #162846;
-        --done-line: color-mix(in srgb, var(--color-muted) 45%, var(--paint));
-      }
-      .hatch-line {
-        stroke: var(--color-ink);
-        stroke-opacity: var(--hatch-opacity);
-        stroke-width: 2.2;
-      }
-      .brush-ink {
-        flood-color: var(--brush-color);
-        flood-opacity: var(--brush-opacity);
-      }
-      .big-brush-ink {
-        flood-color: var(--brush-color);
-        flood-opacity: var(--big-brush-opacity);
+        --done-line: #4f5c7d;
       }
       .grain-base {
         fill: var(--paint);
@@ -65,76 +44,16 @@
       .speck-light {
         flood-color: var(--speck-light);
       }
-
-      /* A cover over a Done card: marks lie over its name and writing too */
-      .sketch.over {
-        z-index: 1;
-        pointer-events: none;
-        display: none;
-      }
-      .panel .panel {
-        z-index: 2;
-      }
-      [data-look="hatched"] .done > .over,
-      [data-brush] .done > .over {
-        display: block;
-      }
-      [data-look="hatched"] .done > .over .cover {
-        fill: url(#hatch);
-      }
-      [data-brush="dry"] .done > .over .cover {
-        fill: url(#drybrush);
-      }
-      [data-brush="big"] .done > .over .cover {
-        fill: var(--big-brush);
-      }
-
-      /* Grain and See-through: a Done card loses its ink line and turns to background */
-      [data-look="grain"] .done > .sketch .line,
-      [data-look="see-through"] .done > .sketch .line {
+      .done > .sketch .line {
         fill: var(--done-line);
       }
-      [data-look="grain"] .done > .sketch .fill {
+      .done > .sketch .fill {
         fill: url(#grain-paint);
-      }
-      [data-look="see-through"] .done > .sketch .fill {
-        fill-opacity: 0.4;
-      }
-
-      .switches [aria-pressed="true"] {
-        background: #e4572e;
       }
     </style>
   </head>
   <body>
     <svg class="shapes" aria-hidden="true">
-      <!-- Hatched: ruled ink lines -->
-      <pattern id="hatch" patternUnits="userSpaceOnUse" width="11" height="11" patternTransform="rotate(-38)">
-        <line class="hatch-line" x1="0" y1="0" x2="0" y2="11" />
-      </pattern>
-      <!-- Dry brush: long broken streaks of ink -->
-      <filter id="streaks" filterUnits="userSpaceOnUse" x="0" y="0" width="480" height="480">
-        <feTurbulence type="fractalNoise" baseFrequency="0.003 0.09" numOctaves="3" seed="7" stitchTiles="stitch" />
-        <feColorMatrix type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  7 0 0 0 -3.6" result="streaks" />
-        <feFlood class="brush-ink" />
-        <feComposite in2="streaks" operator="in" />
-      </filter>
-      <pattern id="drybrush" patternUnits="userSpaceOnUse" width="480" height="480" patternTransform="rotate(-24)">
-        <rect width="480" height="480" filter="url(#streaks)" />
-      </pattern>
-      <!-- Big brush: a few broad, far-apart strokes, broken by bristle streaks -->
-      <filter id="big-streaks" filterUnits="userSpaceOnUse" x="0" y="0" width="900" height="900">
-        <feTurbulence type="fractalNoise" baseFrequency="0.0018 0.016" numOctaves="2" seed="3" stitchTiles="stitch" result="body-noise" />
-        <feColorMatrix in="body-noise" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  9 0 0 0 -4.5" result="bodies" />
-        <feTurbulence type="fractalNoise" baseFrequency="0.004 0.12" numOctaves="2" seed="9" stitchTiles="stitch" result="bristle-noise" />
-        <feColorMatrix in="bristle-noise" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  4 0 0 0 -1.2" result="bristles" />
-        <feComposite in="bodies" in2="bristles" operator="arithmetic" k1="1" result="strokes" />
-        <feFlood class="big-brush-ink" />
-        <feComposite in2="strokes" operator="in" />
-      </filter>
-      <pattern id="big-brush" patternUnits="userSpaceOnUse" width="900" height="900" patternTransform="rotate(-24)">
-        <rect width="900" height="900" filter="url(#big-streaks)" />
-      </pattern>
       <!-- Grain: the background's colour with its fine light and dark specks -->
       <filter id="grain" filterUnits="userSpaceOnUse" x="0" y="0" width="256" height="256">
         <feTurbulence type="fractalNoise" baseFrequency="0.85" numOctaves="2" seed="11" stitchTiles="stitch" result="noise" />
@@ -248,11 +167,6 @@ The stranger set his hat on the table as if he had always kept it there. "You'll
     </template>
 
     <div class="switches" aria-label="Mockup switches">
-      <button type="button" data-look-pick="hatched">Hatched</button>
-      <button type="button" data-look-pick="grain">Grain</button>
-      <button type="button" data-look-pick="see-through">See-through</button>
-      <button type="button" data-brush-pick="dry" aria-pressed="false">+ Dry brush</button>
-      <button type="button" data-brush-pick="big" aria-pressed="false">+ Big brush</button>
       <button type="button" id="add-leaf">Add a leaf</button>
     </div>
 
@@ -260,59 +174,8 @@ The stranger set his hat on the table as if he had always kept it there. "You'll
     <script src="states.js"></script>
     <script>
       /* The mockup's Done: a Leaf by its tick; a Branch or Root when every Leaf under it is. */
-      const lookButtons = document.querySelectorAll("[data-look-pick]");
-      function pickLook(look) {
-        page.dataset.look = look;
-        lookButtons.forEach((button) => button.setAttribute("aria-pressed", button.dataset.lookPick === look));
-      }
-      lookButtons.forEach((button) => button.addEventListener("click", () => pickLook(button.dataset.lookPick)));
-      pickLook(asked.get("look") ?? "grain");
-
-      // A brush switch turns its brush on, or off again when it is already on.
-      const brushButtons = document.querySelectorAll("[data-brush-pick]");
-      function pickBrush(brush) {
-        if (brush === null) delete page.dataset.brush;
-        else page.dataset.brush = brush;
-        brushButtons.forEach((button) => button.setAttribute("aria-pressed", button.dataset.brushPick === brush));
-      }
-      brushButtons.forEach((button) =>
-        button.addEventListener("click", () =>
-          pickBrush(page.dataset.brush === button.dataset.brushPick ? null : button.dataset.brushPick),
-        ),
-      );
-      pickBrush(asked.get("brush"));
-
       const root = document.querySelector('[data-node="root"]');
       const children = document.querySelector("#children");
-
-      /** Lay a cover the shape of a card's cel over the card. */
-      function cover(card) {
-        card.insertAdjacentHTML("beforeend", '<svg class="sketch over" aria-hidden="true"><path class="cover" /></svg>');
-        const fill = card.querySelector(":scope > .sketch > .fill");
-        const shape = card.querySelector(":scope > .over > .cover");
-        const copy = () => shape.setAttribute("d", fill.getAttribute("d") ?? "");
-        copy();
-        new MutationObserver(copy).observe(fill, { attributes: true });
-        ownBigBrush(card);
-      }
-
-      /** Give a card big brush strokes of its own: its own random strokes, at its own slant. */
-      const bigStreaks = document.querySelector("#big-streaks");
-      const bigBrush = document.querySelector("#big-brush");
-      let brushCount = 0;
-      function ownBigBrush(card) {
-        brushCount += 1;
-        const streaks = bigStreaks.cloneNode(true);
-        streaks.id = `big-streaks-${brushCount}`;
-        streaks.querySelectorAll("feTurbulence").forEach((noise) => noise.setAttribute("seed", Math.floor(Math.random() * 1000)));
-        const brush = bigBrush.cloneNode(true);
-        brush.id = `big-brush-${brushCount}`;
-        brush.setAttribute("patternTransform", `rotate(${-24 + Math.random() * 14 - 7})`);
-        brush.querySelector("rect").setAttribute("filter", `url(#${streaks.id})`);
-        bigBrush.after(streaks, brush);
-        card.style.setProperty("--big-brush", `url(#${brush.id})`);
-      }
-      document.querySelectorAll("[data-node]").forEach(cover);
 
       const isDone = (card) => {
         if (card.dataset.node === "leaf") return card.querySelector(".tick").checked;
@@ -332,7 +195,6 @@ The stranger set his hat on the table as if he had always kept it there. "You'll
       document.querySelector("#add-leaf").addEventListener("click", () => {
         children.append(document.querySelector("#new-leaf").content.cloneNode(true));
         sketch(children.lastElementChild);
-        cover(children.lastElementChild);
         showDone();
       });
       showDone();
