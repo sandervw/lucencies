@@ -54,7 +54,6 @@
   --color-ink: #080b1d;
   --tint-field: 10%;
   --color-field: color-mix(in srgb, var(--color-ink) var(--tint-field), transparent);
-  --color-field-on-cel: color-mix(in srgb, var(--color-ink) var(--tint-field), var(--color-cel));
   /* Text */
   --color-text-primary: #f6edd5;
   --color-muted: #a3abcf;
@@ -66,7 +65,6 @@
   --color-painting-speck-dark: #01112e;
   --color-painting-speck-light: #162846;
   --color-done-line: #4f5c7d;
-  --color-field-on-painting: color-mix(in srgb, var(--color-ink) var(--tint-field), var(--color-painting));
   --painting: url("../backgrounds/woodland-dark.avif");
   --sketch: url("data:image/webp;base64,UklGRmAAAABXRUJQVlA4IFQAAAAQBACdASogABIAPrVQnUunJKKhqA1Q4BaJZQDDNBEl+QP1ypZLTybjAAD+8sWNsUI2UIMq9XmVOT9LgwuWoj1Cl01tEYGkNtfO2/jpvwtnamccAAA=");
 }
