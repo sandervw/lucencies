@@ -8,7 +8,7 @@ import { Icon, useCarriedCard } from "../frame/index";
 
 import { NameField, TextField, WordLimitField, WordWeightField } from "./NodeFields";
 import { StoryBadges } from "./StoryBadges";
-import { TallyMarks } from "./TallyMarks";
+import { TallyMarks, tallyCardClass } from "./TallyMarks";
 import type { NodeActions } from "./use-tree-editor";
 
 // A Branch in focus shows 6 rows; a Leaf fills the screen.
@@ -54,7 +54,7 @@ export const FocusedNode = ({ place, actions, intro, children }: FocusedNodeProp
   const tally = actions.tallies?.get(node.id);
   const card = useCarriedCard(node.id, node.name);
   return (
-    <section className={card.className} aria-label={node.name} ref={card.setNodeRef}>
+    <section className={tallyCardClass(card.className, tally)} aria-label={node.name} ref={card.setNodeRef}>
       {intro}
       <div className="card-header">
         <a

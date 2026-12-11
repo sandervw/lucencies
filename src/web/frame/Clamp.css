@@ -2,7 +2,7 @@
 .clamp {
   --row: calc(var(--line-height-normal) * var(--text-medium));
   /* The paint behind its text box's last line */
-  --behind: var(--color-field-on-cel);
+  --behind: color-mix(in srgb, var(--color-ink) var(--tint-field), var(--cut-paint, var(--color-cel)));
   position: relative;
 }
 

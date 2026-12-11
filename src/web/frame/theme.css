@@ -54,13 +54,17 @@
   --color-ink: #080b1d;
   --tint-field: 10%;
   --color-field: color-mix(in srgb, var(--color-ink) var(--tint-field), transparent);
-  --color-field-on-cel: color-mix(in srgb, var(--color-ink) var(--tint-field), var(--color-cel));
   /* Text */
   --color-text-primary: #f6edd5;
   --color-muted: #a3abcf;
   /* Signals */
   --color-accent: #f4c04a;
   --color-danger: #ff7a70;
+  /* Done: the painting's colour and specks, and a soft line */
+  --color-painting: #0a1c3a;
+  --color-painting-speck-dark: #01112e;
+  --color-painting-speck-light: #162846;
+  --color-done-line: #4f5c7d;
   --painting: url("../backgrounds/woodland-dark.avif");
   --sketch: url("data:image/webp;base64,UklGRmAAAABXRUJQVlA4IFQAAAAQBACdASogABIAPrVQnUunJKKhqA1Q4BaJZQDDNBEl+QP1ypZLTybjAAD+8sWNsUI2UIMq9XmVOT9LgwuWoj1Cl01tEYGkNtfO2/jpvwtnamccAAA=");
 }
@@ -72,6 +76,10 @@
   --color-muted: #8c7b68;
   --color-accent: #e4572e;
   --color-danger: #b3202f;
+  --color-painting: #edd6ac;
+  --color-painting-speck-dark: #dcc69c;
+  --color-painting-speck-light: #fce6bc;
+  --color-done-line: #ab9778;
   --painting: url("../backgrounds/woodland-light.avif");
   --sketch: url("data:image/webp;base64,UklGRpAAAABXRUJQVlA4IIQAAAAQBACdASogABIAPrVKoEunJCMisBgIAOAWiWMAvzgKqYp8bRglyXn1QAD8s3lAu8rtf35yMyhYRb7BSLdC7HszlJgWRDI9HS85T+vWlubhPwLjYCwlSRsVA/cgWYPEKJxLMkkQk4CowIjBXXArr7D6gvPO3U5eK/5S7VN2qLIM6bgAAAA=");
 }

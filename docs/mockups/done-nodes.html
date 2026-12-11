@@ -1,0 +1,203 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Lucencies mockup: a Done Node's look</title>
+    <link rel="stylesheet" href="mockup.css" />
+    <style>
+      main {
+        max-width: 54rem;
+        width: 100%;
+        margin: 0 auto;
+      }
+      .panel .panel {
+        padding: 16px 20px;
+      }
+      .sr-only {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip-path: inset(50%);
+      }
+
+      /* A Done card turns to background: the painting's colour and specks, under a soft line */
+      [data-theme="light"] {
+        --paint: #edd6ac;
+        --speck-dark: #dcc69c;
+        --speck-light: #fce6bc;
+        --done-line: #ab9778;
+      }
+      [data-theme="dark"] {
+        --paint: #0a1c3a;
+        --speck-dark: #01112e;
+        --speck-light: #162846;
+        --done-line: #4f5c7d;
+      }
+      .grain-base {
+        fill: var(--paint);
+      }
+      .speck-dark {
+        flood-color: var(--speck-dark);
+      }
+      .speck-light {
+        flood-color: var(--speck-light);
+      }
+      .done > .sketch .line {
+        fill: var(--done-line);
+      }
+      .done > .sketch .fill {
+        fill: url(#grain-paint);
+      }
+    </style>
+  </head>
+  <body>
+    <svg class="shapes" aria-hidden="true">
+      <!-- Grain: the background's colour with its fine light and dark specks -->
+      <filter id="grain" filterUnits="userSpaceOnUse" x="0" y="0" width="256" height="256">
+        <feTurbulence type="fractalNoise" baseFrequency="0.85" numOctaves="2" seed="11" stitchTiles="stitch" result="noise" />
+        <feColorMatrix in="noise" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  6 0 0 0 -3.3" result="dark-mask" />
+        <feFlood class="speck-dark" />
+        <feComposite in2="dark-mask" operator="in" result="dark" />
+        <feColorMatrix in="noise" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  -6 0 0 0 2.7" result="light-mask" />
+        <feFlood class="speck-light" />
+        <feComposite in2="light-mask" operator="in" result="light" />
+        <feMerge>
+          <feMergeNode in="dark" />
+          <feMergeNode in="light" />
+        </feMerge>
+      </filter>
+      <pattern id="grain-paint" patternUnits="userSpaceOnUse" width="256" height="256">
+        <rect class="grain-base" width="256" height="256" />
+        <rect width="256" height="256" filter="url(#grain)" />
+      </pattern>
+    </svg>
+
+    <div class="frame">
+      <nav class="panel row" aria-label="Main">
+        <a class="wordmark row" href="#">
+          <svg class="icon leaf" aria-hidden="true"><use href="icons.svg#leaf" /></svg>
+          <span>Lucencies</span>
+        </a>
+        <input class="field grow" type="search" aria-label="Search" placeholder="Search..." />
+        <span>Welcome, Sam</span>
+        <button class="chip" type="button">Log out</button>
+        <button class="icon-button" id="theme" type="button" aria-label="Switch theme">
+          <svg class="icon sun" aria-hidden="true"><use href="icons.svg#sun" /></svg>
+          <svg class="icon moon" aria-hidden="true"><use href="icons.svg#moon" /></svg>
+        </button>
+      </nav>
+
+      <main class="stack">
+        <section class="panel stack" aria-label="The Lighthouse" data-node="root">
+          <div class="row wrap">
+            <a class="icon-button" href="#" aria-label="Back">
+              <svg class="icon" aria-hidden="true"><use href="icons.svg#back" /></svg>
+            </a>
+            <button class="icon-button" type="button" aria-label="Drag The Lighthouse">
+              <svg class="icon move" aria-hidden="true"><use href="icons.svg#move" /></svg>
+            </button>
+            <input class="name grow" aria-label="Name" value="The Lighthouse" />
+            <span class="muted">Root</span>
+            <span class="muted" data-words>1,194 / 2,000 words</span>
+            <span class="sr-only" data-said-done>Done</span>
+          </div>
+          <textarea class="field" aria-label="Text" rows="2">A keeper, a storm, and a stranger who knows his name.</textarea>
+          <div class="row">
+            <span class="muted">Word limit</span>
+            <input class="field" style="width: 6rem" aria-label="Word limit" value="2000" />
+          </div>
+
+          <ul class="stack" aria-label="Under The Lighthouse" id="children">
+            <li class="panel stack" aria-label="The storm" data-node="branch" data-leaves="2" data-done-leaves="2">
+              <div class="row">
+                <button class="icon-button" type="button" aria-label="Drag The storm">
+                  <svg class="icon move" aria-hidden="true"><use href="icons.svg#move" /></svg>
+                </button>
+                <a class="grow" href="#">The storm</a>
+                <span class="muted">500 / 500 words</span>
+                <span class="sr-only" data-said-done>Done</span>
+              </div>
+              <textarea class="field" aria-label="Text of The storm" rows="2">Two leaves: the wind arrives, and the lamp goes out.</textarea>
+            </li>
+            <li class="panel stack" aria-label="A knock at the door" data-node="leaf">
+              <div class="row">
+                <button class="icon-button" type="button" aria-label="Drag A knock at the door">
+                  <svg class="icon move" aria-hidden="true"><use href="icons.svg#move" /></svg>
+                </button>
+                <a class="grow" href="#">A knock at the door</a>
+                <span class="muted" data-fill="full">500 / 500 words</span>
+                <input class="tick" type="checkbox" aria-label="Done: A knock at the door" checked />
+              </div>
+              <textarea class="field" aria-label="Text of A knock at the door" rows="3">
+Nobody knocks at a lighthouse. Boats signal, gulls shriek, the supply man shouts from the landing; but nobody walks the causeway at high water and raps three times on the oak.</textarea
+              >
+            </li>
+            <li class="panel stack" aria-label="The bargain" data-node="leaf">
+              <div class="row">
+                <button class="icon-button" type="button" aria-label="Drag The bargain">
+                  <svg class="icon move" aria-hidden="true"><use href="icons.svg#move" /></svg>
+                </button>
+                <a class="grow" href="#">The bargain</a>
+                <span class="muted">194 / 1,000 words</span>
+                <input class="tick" type="checkbox" aria-label="Done: The bargain" />
+              </div>
+              <textarea class="field" aria-label="Text of The bargain" rows="3">
+The stranger set his hat on the table as if he had always kept it there. "You'll want to hear the terms," he said, "before the tide decides for you."</textarea
+              >
+            </li>
+          </ul>
+        </section>
+      </main>
+    </div>
+
+    <template id="new-leaf">
+      <li class="panel stack" aria-label="New leaf" data-node="leaf">
+        <div class="row">
+          <button class="icon-button" type="button" aria-label="Drag New leaf">
+            <svg class="icon move" aria-hidden="true"><use href="icons.svg#move" /></svg>
+          </button>
+          <a class="grow" href="#">New leaf</a>
+          <span class="muted">0 / 300 words</span>
+          <input class="tick" type="checkbox" aria-label="Done: New leaf" />
+        </div>
+        <textarea class="field" aria-label="Text of New leaf" placeholder="Write here" rows="2"></textarea>
+      </li>
+    </template>
+
+    <div class="switches" aria-label="Mockup switches">
+      <button type="button" id="add-leaf">Add a leaf</button>
+    </div>
+
+    <script src="sketch.js"></script>
+    <script src="states.js"></script>
+    <script>
+      /* The mockup's Done: a Leaf by its tick; a Branch or Root when every Leaf under it is. */
+      const root = document.querySelector('[data-node="root"]');
+      const children = document.querySelector("#children");
+
+      const isDone = (card) => {
+        if (card.dataset.node === "leaf") return card.querySelector(".tick").checked;
+        return card.dataset.leaves === card.dataset.doneLeaves;
+      };
+
+      function showDone() {
+        const cards = [...children.children];
+        cards.forEach((card) => card.classList.toggle("done", isDone(card)));
+        root.classList.toggle("done", cards.every(isDone));
+        document.querySelectorAll("[data-said-done]").forEach((said) => {
+          said.hidden = !said.closest("[data-node]").classList.contains("done");
+        });
+      }
+
+      children.addEventListener("change", showDone);
+      document.querySelector("#add-leaf").addEventListener("click", () => {
+        children.append(document.querySelector("#new-leaf").content.cloneNode(true));
+        sketch(children.lastElementChild);
+        showDone();
+      });
+      showDone();
+    </script>
+  </body>
+</html>
