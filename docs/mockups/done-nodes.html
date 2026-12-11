@@ -259,7 +259,9 @@ The stranger set his hat on the table as if he had always kept it there. "You'll
         card.insertAdjacentHTML("beforeend", '<svg class="sketch over" aria-hidden="true"><path class="cover" /></svg>');
         const fill = card.querySelector(":scope > .sketch > .fill");
         const shape = card.querySelector(":scope > .over > .cover");
-        new MutationObserver(() => shape.setAttribute("d", fill.getAttribute("d"))).observe(fill, { attributes: true });
+        const copy = () => shape.setAttribute("d", fill.getAttribute("d") ?? "");
+        copy();
+        new MutationObserver(copy).observe(fill, { attributes: true });
       }
       document.querySelectorAll("[data-node]").forEach(cover);
 
