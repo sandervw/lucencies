@@ -86,7 +86,7 @@
         fill: url(#drybrush);
       }
       [data-brush="big"] .done > .over .cover {
-        fill: url(#big-brush);
+        fill: var(--big-brush);
       }
 
       /* Grain and See-through: a Done card loses its ink line and turns to background */
@@ -293,6 +293,24 @@ The stranger set his hat on the table as if he had always kept it there. "You'll
         const copy = () => shape.setAttribute("d", fill.getAttribute("d") ?? "");
         copy();
         new MutationObserver(copy).observe(fill, { attributes: true });
+        ownBigBrush(card);
+      }
+
+      /** Give a card big brush strokes of its own: its own random strokes, at its own slant. */
+      const bigStreaks = document.querySelector("#big-streaks");
+      const bigBrush = document.querySelector("#big-brush");
+      let brushCount = 0;
+      function ownBigBrush(card) {
+        brushCount += 1;
+        const streaks = bigStreaks.cloneNode(true);
+        streaks.id = `big-streaks-${brushCount}`;
+        streaks.querySelectorAll("feTurbulence").forEach((noise) => noise.setAttribute("seed", Math.floor(Math.random() * 1000)));
+        const brush = bigBrush.cloneNode(true);
+        brush.id = `big-brush-${brushCount}`;
+        brush.setAttribute("patternTransform", `rotate(${-24 + Math.random() * 14 - 7})`);
+        brush.querySelector("rect").setAttribute("filter", `url(#${streaks.id})`);
+        bigBrush.after(streaks, brush);
+        card.style.setProperty("--big-brush", `url(#${brush.id})`);
       }
       document.querySelectorAll("[data-node]").forEach(cover);
 
