@@ -62,7 +62,7 @@ No context imports another. A shell calls contexts in turn and passes plain valu
 
 ## 4. Storage (D1)
 
-Better Auth owns `user`, `session`, `account`, `verification`. Extra `user` fields, all `input: false`: `plan` (`free` or `paid`, default `free`), `stripe_customer_id`, `stripe_subscription_id`, `subscription_status`, `billing_interval`, `current_period_end`, `cancel_at_period_end`, `pen_name`.
+Better Auth owns `user`, `session`, `account`, `verification`. The `user` row's `name` is the Pen name, blank until chosen; only `PATCH /api/me` sets it. Extra `user` fields, all `input: false`: `plan` (`free` or `paid`, default `free`), `stripe_customer_id`, `stripe_subscription_id`, `subscription_status`, `billing_interval`, `current_period_end`, `cancel_at_period_end`.
 
 Timestamps are INTEGER epoch ms; IDs are TEXT; foreign keys cascade on delete. D1 holds rows of at least 2 MB.
 

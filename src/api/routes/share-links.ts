@@ -2,7 +2,7 @@
 
 import { Hono } from "hono";
 
-import { PEN_NAME_NEEDED, SHARE_LINK_CAP_REFUSAL, mayAddShareLink, mayShare } from "../../core/accounts/index";
+import { PEN_NAME_NEEDED, SHARE_LINK_CAP_REFUSAL, hasPenName, mayAddShareLink } from "../../core/accounts/index";
 import { templateShared } from "../../core/achievements/index";
 import { headingsSchema, publishedStoryOf, type Headings, type Tree } from "../../core/trees/index";
 import { answerInvalid, answerNotFound, answerRefusal, apiError, refusalOf, type ApiErrorBody } from "../api-error";
@@ -48,7 +48,7 @@ async function capRefusal(owner: OwnerScope): Promise<ApiErrorBody | undefined> 
 // The link's token, kept or new, or why sharing may not start.
 async function tokenFor(owner: OwnerScope, treeId: string): Promise<string | ApiErrorBody> {
   const { ownerId, database } = owner;
-  if (!mayShare(await penNameOf(ownerId, database))) {
+  if (!hasPenName(await penNameOf(ownerId, database))) {
     return apiError("pen_name_needed", PEN_NAME_NEEDED);
   }
   const existing = await loadShareLink(ownerId, database, treeId);

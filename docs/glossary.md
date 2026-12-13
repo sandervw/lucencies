@@ -84,7 +84,7 @@ The ubiquitous language of Lucencies, one line per term, grouped by bounded cont
 - **Word ceiling:** the most words a write may leave stored: the Word allowance, or the Word total when it is already higher.
 - **Storage ceiling:** the most bytes of text a Writer may store across all Trees and published Stories on any Plan, 32 MB.
 - **Tree cap:** the most Trees a Writer may hold on any Plan, 200 Templates and 200 Stories.
-- **Pen name:** the name a Writer chooses to show on what they publish or share, 1 to 40 characters; a Share link needs one.
+- **Pen name:** a Writer's one name, shown in the header and on what they publish or share, 1 to 40 characters; blank until chosen, and a Share link needs one.
 - **Share link cap:** the most Share links a Writer may hold on the free Plan, 3; the paid Plan has none.
 - **Price:** what the paid Plan costs, $5 for a monthly Interval and $48 for a yearly one.
 - **Subscription:** the recurring payment, held at Stripe, whose status decides the Plan.

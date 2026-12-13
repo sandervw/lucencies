@@ -1,4 +1,4 @@
-// The Pen name a Writer shows on what they publish or share.
+// The Pen name: a Writer's one name, shown in the header and on shares.
 
 import * as validation from "zod";
 
@@ -14,9 +14,9 @@ export const penNameUpdateSchema = validation.strictObject({
   penName: validation.string().trim().min(1, PEN_NAME_REFUSAL).max(PEN_NAME_LENGTH_CAP, PEN_NAME_REFUSAL),
 });
 
-/** A Share link needs its Owner's Pen name. */
-export function mayShare(penName: string | null): penName is string {
-  return penName !== null;
+/** A Writer's name is blank until they choose a Pen name. */
+export function hasPenName(penName: string): boolean {
+  return penName !== "";
 }
 
 /** Why a typed Pen name is refused; undefined when it passes. */

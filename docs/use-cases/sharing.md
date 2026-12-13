@@ -2,8 +2,8 @@
 
 Actors and terms are in [README.md](README.md). "Anyone with the link" is a browser with no session.
 
-**UC-58 Set a Pen name.** Steps: On the Account page, save an empty Pen name, then one of 41 characters, then a short one. Reload the page.
-Expected: The empty and the long name are refused, each with a message. The short one is saved and shows in its field after the reload.
+**UC-58 Set a Pen name.** Pre: a new Writer. Steps: Read the header. On the Account page, save an empty Pen name, then one of 41 characters, then a short one. Reload the page.
+Expected: The empty and the long name are refused, each with a message. The short one is saved and shows in its field after the reload. The header greets no one before it, and reads "Welcome," and the Pen name after the reload.
 
 **UC-59 Publishing needs a Pen name.** Pre: no Pen name. Steps: Open a Story and choose Publish. Open a Template and choose Share.
 Expected: Each time a dialog asks for a Pen name first and links to the Account page. No Share link is made.

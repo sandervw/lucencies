@@ -49,7 +49,7 @@ export const useSession = (): Session => {
 /** Create an account; Better Auth mails the verification link. */
 export async function signUp(credentials: Credentials): Promise<void> {
   const { email, password, turnstileToken } = credentials;
-  const body = { email, password, name: email.split("@")[0] ?? email, callbackURL: VERIFIED_PATH };
+  const body = { email, password, name: "", callbackURL: VERIFIED_PATH };
   await apiRequest("/api/auth/sign-up/email", ignoreBody, { method: "POST", body, turnstileToken });
 }
 

@@ -2,8 +2,8 @@ import { useEffect, useRef, useState } from "react";
 
 import {
   SHARE_LINK_CAP_REFUSAL,
+  hasPenName,
   mayAddShareLink,
-  mayShare,
   shareLinksUsedFor,
 } from "../../core/accounts/index";
 import { TREE_KIND_NAMES, hasChangedSincePublished, type ShareLink, type Tree } from "../../core/trees/index";
@@ -103,7 +103,7 @@ const OpenDialog = ({ tree, facts, onChanged, onClose }: OpenDialogProps) => {
   const { links } = facts;
   const { penName, plan } = facts.writer;
   const link = links.find((candidate) => candidate.treeId === tree.id);
-  if (!mayShare(penName)) {
+  if (!hasPenName(penName)) {
     return <PenNameDialog onClose={onClose} />;
   }
   const usedNote = shareLinksUsedFor(plan, links.length);

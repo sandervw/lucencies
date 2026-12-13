@@ -11,7 +11,7 @@ export const meResponseSchema = validation.object({
   billingPeriod: billingPeriodSchema.nullable(),
   wordTotal: validation.number(),
   wordAllowance: validation.number(),
-  penName: validation.string().nullable(),
+  penName: validation.string(),
 });
 
 /** What GET /api/me answers. */
@@ -25,8 +25,8 @@ export type StoredBilling = Readonly<{
   cancelAtPeriodEnd: boolean;
 }>;
 
-/** What a Writer holds besides billing; no Pen name until chosen. */
-export type StoredWriting = Readonly<{ wordTotal: number; penName: string | null }>;
+/** What a Writer holds besides billing; a blank Pen name until chosen. */
+export type StoredWriting = Readonly<{ wordTotal: number; penName: string }>;
 
 /** Build the MeResponse; a free Plan shows no Billing period. */
 export function meResponseFor(billing: StoredBilling, writing: StoredWriting): MeResponse {

@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import type { ReactNode } from "react";
 
+import { hasPenName } from "../../core/accounts/index";
 import { NOT_FOUND_MESSAGE, NOT_FOUND_TITLE, type PagePath } from "../../core/site/index";
 import { describeProblem, logOut, useSession } from "../api-client/index";
 import type { Session } from "../api-client/index";
@@ -63,7 +64,7 @@ const WriterLinks = ({ name }: { readonly name: string }) => {
     );
   return (
     <div className="navbar-links">
-      <span className="greeting">Welcome, {name}</span>
+      {hasPenName(name) ? <span className="greeting">Welcome, {name}</span> : null}
       <button className="button" type="button" onClick={leave}>
         Log out
       </button>

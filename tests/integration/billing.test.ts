@@ -63,7 +63,7 @@ describe("POST /api/webhooks/stripe", () => {
       billingPeriod: { interval: "monthly", periodEnd: PERIOD_END_SECONDS * 1000, cancelAtPeriodEnd: false },
       wordTotal: 0,
       wordAllowance: wordAllowanceFor("paid"),
-      penName: null,
+      penName: "",
     });
   });
 
