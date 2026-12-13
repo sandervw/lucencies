@@ -1,4 +1,5 @@
 import { formatWords, type Node, type Tally } from "../../core/trees/index";
+import { DoneLabel } from "../frame/index";
 
 import type { ApplyEdit } from "./use-tree-editor";
 import "./TallyMarks.css";
@@ -33,10 +34,6 @@ export const TallyMarks = ({ node, tally, edit }: TallyMarksProps) => (
         onChange={(event) => edit({ type: "setDone", nodeId: node.id, done: event.currentTarget.checked })}
       />
     ) : null}
-    {!tally.isLeaf && tally.isDone ? <span className="visually-hidden">Done</span> : null}
+    {tally.isLeaf ? null : <DoneLabel marked={tally} />}
   </>
 );
-
-/** A Story Node's card classes; a Done card turns to painting. */
-export const tallyCardClass = (cardClass: string, tally: Tally | undefined): string =>
-  tally?.isDone === true ? `${cardClass} done` : cardClass;

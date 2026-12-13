@@ -95,7 +95,7 @@ const nodeSchema: validation.ZodType<Node> = validation.strictObject({
   },
 });
 
-/** A Tree in a list: its Root's name and text only. */
+/** A Tree in a list: its Root's name and text, and Done. */
 export const treeSummarySchema = validation.strictObject({
   id: validation.string(),
   kind: validation.enum(TREE_KINDS),
@@ -103,6 +103,7 @@ export const treeSummarySchema = validation.strictObject({
   name: validation.string(),
   text: validation.string(),
   wordCount: validation.number(),
+  isDone: validation.boolean(),
   updatedAt: validation.number(),
 });
 

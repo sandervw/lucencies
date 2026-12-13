@@ -63,12 +63,16 @@ function addTallies(tallies: Map<string, Tally>, node: Node, parent: Tally): voi
   }
 }
 
+/** Whether every Leaf of a Story is Done; an empty Story is not. */
+export function isStoryDone(story: Tree): boolean {
+  const { root } = story;
+  return !isChildless(root) && root.children.every(isDone);
+}
+
 /** Every Node's Tally in a Story, by Node ID. */
 export function talliesOf(story: Tree): ReadonlyMap<string, Tally> {
   const { root } = story;
-  // The Root is never a Leaf; an empty Story is not Done.
-  const isStoryDone = !isChildless(root) && root.children.every(isDone);
-  const counted = { isLeaf: false, wordCount: wordsIn(root.children), isDone: isStoryDone };
+  const counted = { isLeaf: false, wordCount: wordsIn(root.children), isDone: isStoryDone(story) };
   const rootTally = tallyOf(counted, story.wordLimit ?? undefined, Infinity);
   const tallies = new Map([[root.id, rootTally]]);
   for (const child of root.children) {

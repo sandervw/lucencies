@@ -33,10 +33,17 @@ const importActs = (cookie: string) =>
 const writeText = (cookie: string, treeId: string, nodeId: string, wordCount: number) =>
   sendEdit(cookie, treeId, { type: "setText", nodeId, text: wordsOf(wordCount) });
 
-async function listedIds(cookie: string, list: "active" | "archived"): Promise<string[]> {
+async function listedStories(cookie: string, list: "active" | "archived"): Promise<TreeSummary[]> {
   const response = await treeRequest(cookie, "GET", `?kind=story&archived=${list === "archived"}`);
-  const { trees } = (await response.json()) as { trees: TreeSummary[] };
-  return trees.map((summary) => summary.id);
+  return ((await response.json()) as { trees: TreeSummary[] }).trees;
+}
+
+async function listedIds(cookie: string, list: "active" | "archived"): Promise<string[]> {
+  return (await listedStories(cookie, list)).map((summary) => summary.id);
+}
+
+async function isListedDone(cookie: string, storyId: string): Promise<boolean | undefined> {
+  return (await listedStories(cookie, "active")).find((summary) => summary.id === storyId)?.isDone;
 }
 
 describe("Stories", () => {
@@ -63,6 +70,19 @@ describe("Stories", () => {
     expect(stored.root.children[0]?.children[0]).toMatchObject({ name: "Second", text: wordsOf(5), wordCount: 5 });
     const listed = await (await treeRequest(cookie, "GET", "?kind=story")).json();
     expect(listed).toMatchObject({ trees: [{ id: story.id, wordCount: 5 }] });
+  });
+
+  it("lists a Story as Done only while every Leaf is (UC-29)", async () => {
+    const { cookie } = await verifiedWriter("story-done");
+    const story = await startStory(cookie, "Ticked");
+    expect(await isListedDone(cookie, story.id)).toBe(false);
+    const branch = await addNode(cookie, story.id, story.root.id, "Part");
+    const first = await addNode(cookie, story.id, branch, "First");
+    const second = await addNode(cookie, story.id, branch, "Second");
+    await sendEdit(cookie, story.id, { type: "setDone", nodeId: first, done: true });
+    expect(await isListedDone(cookie, story.id)).toBe(false);
+    await sendEdit(cookie, story.id, { type: "setDone", nodeId: second, done: true });
+    expect(await isListedDone(cookie, story.id)).toBe(true);
   });
 
   it("stops words past a Leaf's Room (UC-26, UC-27, UC-28)", async () => {

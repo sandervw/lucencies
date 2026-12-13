@@ -3,11 +3,11 @@ import { useDroppable } from "@dnd-kit/core";
 import { focusAddress } from "../../core/site/index";
 import { isLeaf, type Node, type Place } from "../../core/trees/index";
 
-import { LandingSpot, useCarriedCard, useCarry } from "../frame/index";
+import { LandingSpot, doneCardClass, useCarriedCard, useCarry } from "../frame/index";
 
 import { END_ID, LIST_ID, beforeId } from "./moves";
 import { TextField } from "./NodeFields";
-import { TallyMarks, tallyCardClass } from "./TallyMarks";
+import { TallyMarks } from "./TallyMarks";
 import type { NodeActions } from "./use-tree-editor";
 
 // A seam between cards; a card placed here lands at this place.
@@ -26,7 +26,7 @@ export const ChildCard = ({ node, actions }: ChildCardProps) => {
   const tally = actions.tallies?.get(node.id);
   const card = useCarriedCard(node.id, node.name);
   return (
-    <div className={tallyCardClass(card.className, tally)} ref={card.setNodeRef}>
+    <div className={doneCardClass(card.className, tally)} ref={card.setNodeRef}>
       <div className="card-header">
         {card.grip}
         <a className="link flex-child-grow" href={focusAddress(node.id)}>
