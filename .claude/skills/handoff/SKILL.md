@@ -12,7 +12,7 @@ Current state and next work. Rewrite this file (`.claude/skills/handoff/SKILL.md
 - Accounts (#7), Templates (#8), Stories (#9), and export and import (#10) are live: Start and Add from Template, word limits with the hard stop, Done, the Archive, Story files, and Template files.
 - The landing page, Sample, Terms, Privacy (#11), Pricing, the Account page, billing, the Word allowance, and account deletion (#12) are live.
 - Sharing (#54) is live: a Writer with a Pen name publishes a Story or shares a Template at a Share link, `/read/<token>`, and the Account page lists the links.
-- Production is `https://lucencies.com` with the `lucencies` D1; Previews share the `lucencies-preview` D1. Both hold their secrets and all five migrations. `docs/deployment.md` describes both.
+- Production is `https://lucencies.com` with the `lucencies` D1; Previews share the `lucencies-preview` D1. Both hold their secrets and all six migrations. `docs/deployment.md` describes both.
 - Mail sends from `mail.lucencies.com` through Resend, with the sending-only key `lucencies-worker`.
 - Billing in production runs on the live mode of the `Lucencies` Stripe account; Previews and local use its sandbox. `docs/deployment.md` lists what each holds.
 - A Writer's stored text stops at the Storage ceiling, 32 MB.
