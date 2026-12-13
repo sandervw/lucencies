@@ -20,7 +20,7 @@ export type Session =
   | Readonly<{ status: "loading" }>
   | Readonly<{ status: "visitor" }>
   | Readonly<{ status: "failed" }>
-  | Readonly<{ status: "signed-in"; email: string; name: string }>;
+  | Readonly<{ status: "signed-in"; email: string; penName: string }>;
 
 /** Email and password, and the bot check's token. */
 export interface Credentials {
@@ -31,7 +31,11 @@ export interface Credentials {
 
 async function loadSession(): Promise<Session> {
   const session = await apiRequest("/api/auth/get-session", (body) => sessionBody.parse(body));
-  return session === null ? { status: "visitor" } : { status: "signed-in", ...session.user };
+  if (session === null) {
+    return { status: "visitor" };
+  }
+  // Better Auth's name is the Pen name.
+  return { status: "signed-in", email: session.user.email, penName: session.user.name };
 }
 
 /** The viewer's session, loaded once per page. */

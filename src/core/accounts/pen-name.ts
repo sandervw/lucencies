@@ -1,4 +1,4 @@
-// The Pen name: a Writer's one name, shown in the header and on shares.
+// The Pen name: a Writer's one name, shown everywhere.
 
 import * as validation from "zod";
 

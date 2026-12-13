@@ -10,7 +10,7 @@ const timestamp = (name: string) => integer(name, { mode: "timestamp_ms" });
 // A check that a column holds one of the known values.
 const isOneOf = (values: readonly string[]) => sql.raw(values.map((value) => `'${value}'`).join(", "));
 
-/** Better Auth's user, whose name is the Pen name, with Plan and Subscription columns. */
+/** Better Auth's user; name is the Pen name. Adds Plan and Subscription. */
 export const user = sqliteTable(
   "user",
   {

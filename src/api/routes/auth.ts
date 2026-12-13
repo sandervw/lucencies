@@ -21,7 +21,7 @@ const BOT_CHECKED_PATHS = new Set([
   "/api/auth/send-verification-email",
 ]);
 
-// The name is the Pen name; only PATCH /api/me checks and sets it.
+// The Pen name; only PATCH /api/me checks and sets it.
 const UPDATE_USER_PATH = "/api/auth/update-user";
 
 // Only these fields reach Better Auth; plan and Stripe fields are dropped.

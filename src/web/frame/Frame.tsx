@@ -55,7 +55,7 @@ export const LeftSidebar = ({ children }: { readonly children?: ReactNode }) => 
   </aside>
 );
 
-const WriterLinks = ({ name }: { readonly name: string }) => {
+const WriterLinks = ({ penName }: { readonly penName: string }) => {
   const [problem, setProblem] = useState<string>();
   const leave = () =>
     logOut().then(
@@ -64,7 +64,7 @@ const WriterLinks = ({ name }: { readonly name: string }) => {
     );
   return (
     <div className="navbar-links">
-      {hasPenName(name) ? <span className="greeting">Welcome, {name}</span> : null}
+      {hasPenName(penName) ? <span className="greeting">Welcome, {penName}</span> : null}
       <button className="button" type="button" onClick={leave}>
         Log out
       </button>
@@ -119,7 +119,7 @@ export const Frame = ({ session, children }: FrameProps) => (
       <nav className="navbar container" aria-label="Main">
         <BrandLink />
         {session.status === "signed-in" ? <Searchbar /> : null}
-        {session.status === "signed-in" ? <WriterLinks name={session.name} /> : null}
+        {session.status === "signed-in" ? <WriterLinks penName={session.penName} /> : null}
         {session.status === "visitor" ? <VisitorLinks /> : null}
       </nav>
       <div className="app-content">{children}</div>
