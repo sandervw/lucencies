@@ -1,6 +1,6 @@
 // Word counts, Word limits, Room, and Done, read from a Story.
 
-import { WORD_WEIGHT_CAP, isChildless, type Node, type Tree } from "./tree";
+import { WORD_WEIGHT_CAP, isChildless, type Node, type Tree, type TreeKind } from "./tree";
 
 /** Whether a Node has Room, is Full, or is Over. */
 export type Fill = "room" | "full" | "over";
@@ -63,10 +63,13 @@ function addTallies(tallies: Map<string, Tally>, node: Node, parent: Tally): voi
   }
 }
 
+/** Whether a kind of Tree can ever be Done: only a Story. */
+export const canBeDone = (kind: TreeKind): boolean => kind === "story";
+
 /** Whether a Tree is a Story with every Leaf Done; never empty. */
 export function isStoryDone(tree: Tree): boolean {
   const { root } = tree;
-  return tree.kind === "story" && !isChildless(root) && root.children.every(isDone);
+  return canBeDone(tree.kind) && !isChildless(root) && root.children.every(isDone);
 }
 
 /** Every Node's Tally in a Story, by Node ID. */

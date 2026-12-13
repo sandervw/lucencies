@@ -6,6 +6,7 @@ import { drizzle, type DrizzleD1Database } from "drizzle-orm/d1";
 import { alias } from "drizzle-orm/sqlite-core";
 
 import {
+  canBeDone,
   isStoryDone,
   readStoredTree,
   storedNodesOf,
@@ -145,8 +146,7 @@ export async function listTrees(ownerId: string, database: D1Database, wanted: L
       .innerJoin(nodes, and(eq(nodes.treeId, trees.id), isNull(nodes.parentId)))
       .where(listedTrees(ownerId, wanted))
       .orderBy(desc(trees.updatedAt)),
-    // Only a Story can be Done.
-    wanted.kind === "story" ? listedOutlines(connection, ownerId, wanted) : [],
+    canBeDone(wanted.kind) ? listedOutlines(connection, ownerId, wanted) : [],
   ]);
   const doneIds = doneTreeIds(outlineRows, wanted);
   return roots.map((root) => ({ ...root, isDone: doneIds.has(root.id) }));
