@@ -27,7 +27,7 @@ Expected: The second leaf refuses its fifth word.
 Expected: The leaf shows as over its limit. Typing new words is refused and deleting works.
 
 **UC-29 Tick done.** Pre: a branch with two leaves. Steps: Tick the first leaf done, then the second, then untick one.
-Expected: The branch shows done only while both leaves are ticked. The Story shows done only while every leaf is.
+Expected: The branch shows done only while both leaves are ticked. The Story shows done, in the editor and on the Stories list, only while every leaf is.
 
 **UC-30 Edit a Story's structure.** Pre: a Story started from a Template. Steps: Rename a node, add a new leaf under a branch, drag a leaf above its sibling, and drag a branch with a leaf that holds words to the bin.
 Expected: Each change is kept after a reload, and the Story's word count drops by the deleted leaf's words.

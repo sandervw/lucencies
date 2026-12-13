@@ -7,6 +7,7 @@ export { ARCHIVE_ID, BIN_ID, CREATE_ID, CarryArea, useCarry, useCarrying } from 
 export type { Carrying, Land } from "./Carry";
 export { ConfirmModal } from "./ConfirmModal";
 export { drawCutouts } from "./cutouts";
+export { DoneLabel, doneCardClass } from "./DoneCard";
 export { dateOf } from "./dates";
 export { useCarriedCard } from "./DragHandle";
 export { BrandLink, Frame, LeftSidebar, NotFound, NotFoundPage, WriterPage } from "./Frame";

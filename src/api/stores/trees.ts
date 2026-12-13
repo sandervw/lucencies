@@ -6,10 +6,13 @@ import { drizzle, type DrizzleD1Database } from "drizzle-orm/d1";
 import { alias } from "drizzle-orm/sqlite-core";
 
 import {
+  canBeDone,
+  isStoryDone,
   readStoredTree,
   storedNodesOf,
   wordCountOf,
   type StoredNode,
+  type StoredTree,
   type TemplateNode,
   type Tree,
   type TreeKind,
@@ -84,26 +87,69 @@ function leafWordSum(owned: Owned): SQL<number> {
 // Sums the Tree's text in SQL, after every Node row is written.
 const textByteSum = (owned: Owned): SQL<number> => textBytesOf(nodes, nodes.text, ownedNodes(owned.ownerId, owned.treeId));
 
-/** The Owner's Trees of one kind, newest first; Roots only. */
-export async function listTrees(
-  ownerId: string,
-  database: D1Database,
-  wanted: Readonly<{ kind: TreeKind; archived: boolean }>,
-): Promise<TreeSummary[]> {
-  return drizzle(database)
-    .select({
-      id: trees.id,
-      kind: trees.kind,
-      rootId: nodes.id,
-      name: trees.name,
-      text: nodes.text,
-      wordCount: trees.wordCount,
-      updatedAt: trees.updatedAt,
-    })
-    .from(trees)
-    .innerJoin(nodes, and(eq(nodes.treeId, trees.id), isNull(nodes.parentId)))
-    .where(and(eq(trees.ownerId, ownerId), eq(trees.kind, wanted.kind), eq(trees.archived, wanted.archived)))
-    .orderBy(desc(trees.updatedAt));
+// A Node's stored columns, with its text or an empty one.
+const nodeColumns = (text: NodeText) => ({
+  id: nodes.id,
+  parentId: nodes.parentId,
+  position: nodes.position,
+  name: nodes.name,
+  text,
+  wordWeight: nodes.wordWeight,
+  wordCount: nodes.wordCount,
+  done: nodes.done,
+});
+const EMPTY_TEXT = sql<string>`''`.as("text");
+
+type Listed = Readonly<{ kind: TreeKind; archived: boolean }>;
+type OutlineRow = StoredNode & Readonly<{ treeId: string; formatVersion: number; wordLimit: number | null }>;
+
+const listedTrees = (ownerId: string, wanted: Listed) =>
+  and(eq(trees.ownerId, ownerId), eq(trees.kind, wanted.kind), eq(trees.archived, wanted.archived));
+
+function listedOutlines(connection: DrizzleD1Database, ownerId: string, wanted: Listed): Promise<OutlineRow[]> {
+  const treeColumns = { treeId: trees.id, formatVersion: trees.formatVersion, wordLimit: trees.wordLimit };
+  return connection
+    .select({ ...treeColumns, ...nodeColumns(EMPTY_TEXT) })
+    .from(nodes)
+    .innerJoin(trees, eq(trees.id, nodes.treeId))
+    .where(listedTrees(ownerId, wanted));
+}
+
+// The listed Trees that core's rule calls Done.
+function doneTreeIds(rows: readonly OutlineRow[], wanted: Listed): Set<string> {
+  const outlines = new Map<string, StoredTree & { nodes: StoredNode[] }>();
+  for (const { treeId, formatVersion, wordLimit, ...node } of rows) {
+    const outline = outlines.get(treeId) ?? { ...wanted, id: treeId, formatVersion, wordLimit, nodes: [] };
+    outline.nodes.push(node);
+    outlines.set(treeId, outline);
+  }
+  const done = [...outlines.values()].map(readStoredTree).filter(isStoryDone);
+  return new Set(done.map((tree) => tree.id));
+}
+
+/** The Owner's Trees of one kind, newest first, with Done. */
+export async function listTrees(ownerId: string, database: D1Database, wanted: Listed): Promise<TreeSummary[]> {
+  const connection = drizzle(database);
+  // Separate reads: a batch mixes up joined columns of one name.
+  const [roots, outlineRows] = await Promise.all([
+    connection
+      .select({
+        id: trees.id,
+        kind: trees.kind,
+        rootId: nodes.id,
+        name: trees.name,
+        text: nodes.text,
+        wordCount: trees.wordCount,
+        updatedAt: trees.updatedAt,
+      })
+      .from(trees)
+      .innerJoin(nodes, and(eq(nodes.treeId, trees.id), isNull(nodes.parentId)))
+      .where(listedTrees(ownerId, wanted))
+      .orderBy(desc(trees.updatedAt)),
+    canBeDone(wanted.kind) ? listedOutlines(connection, ownerId, wanted) : [],
+  ]);
+  const doneIds = doneTreeIds(outlineRows, wanted);
+  return roots.map((root) => ({ ...root, isDone: doneIds.has(root.id) }));
 }
 
 /** Every Node under the Roots of the Owner's Templates. */
@@ -170,16 +216,7 @@ async function readTree(ownerId: string, database: D1Database, treeId: string, t
       .from(trees)
       .where(ownedTree(ownerId, treeId)),
     connection
-      .select({
-        id: nodes.id,
-        parentId: nodes.parentId,
-        position: nodes.position,
-        name: nodes.name,
-        text,
-        wordWeight: nodes.wordWeight,
-        wordCount: nodes.wordCount,
-        done: nodes.done,
-      })
+      .select(nodeColumns(text))
       .from(nodes)
       .where(ownedNodes(ownerId, treeId)),
   ]);
@@ -194,7 +231,7 @@ export function loadTree(ownerId: string, database: D1Database, treeId: string):
 
 /** The Owner's Tree with every text left empty, for applying an Edit. */
 export function loadOutline(ownerId: string, database: D1Database, treeId: string): Promise<Tree | undefined> {
-  return readTree(ownerId, database, treeId, sql<string>`''`.as("text"));
+  return readTree(ownerId, database, treeId, EMPTY_TEXT);
 }
 
 /** Write an outline change; names a ceiling it would pass, writing nothing. */

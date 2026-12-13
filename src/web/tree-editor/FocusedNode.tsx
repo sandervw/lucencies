@@ -4,11 +4,11 @@ import { focusAddress } from "../../core/site/index";
 import { listPathOf } from "../api-client/index";
 import { isLeaf, isRoot, type Place, type Tree } from "../../core/trees/index";
 
-import { Icon, useCarriedCard } from "../frame/index";
+import { Icon, doneCardClass, useCarriedCard } from "../frame/index";
 
 import { NameField, TextField, WordLimitField, WordWeightField } from "./NodeFields";
 import { StoryBadges } from "./StoryBadges";
-import { TallyMarks, tallyCardClass } from "./TallyMarks";
+import { TallyMarks } from "./TallyMarks";
 import type { NodeActions } from "./use-tree-editor";
 
 // A Branch in focus shows 6 rows; a Leaf fills the screen.
@@ -54,7 +54,7 @@ export const FocusedNode = ({ place, actions, intro, children }: FocusedNodeProp
   const tally = actions.tallies?.get(node.id);
   const card = useCarriedCard(node.id, node.name);
   return (
-    <section className={tallyCardClass(card.className, tally)} aria-label={node.name} ref={card.setNodeRef}>
+    <section className={doneCardClass(card.className, tally)} aria-label={node.name} ref={card.setNodeRef}>
       {intro}
       <div className="card-header">
         <a

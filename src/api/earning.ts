@@ -20,7 +20,7 @@ import {
   type EditFacts,
   type WritingBeat,
 } from "../core/achievements/index";
-import { isLeaf, kindMadeBy, placeOf, talliesOf, type Edit, type NewTree, type Tree } from "../core/trees/index";
+import { isLeaf, isStoryDone, kindMadeBy, placeOf, talliesOf, type Edit, type NewTree, type Tree } from "../core/trees/index";
 import type { AppEnvironment } from "./app-environment";
 import { parseText, type Parsed } from "./guards/request-body";
 import { changeStats, creditBeat, markLeafFilled, raiseStoryCounts, storyCountsOf } from "./stores/achievements";
@@ -54,7 +54,7 @@ const factsOf = (stored: StoredEdit): EditFacts => ({ treeKind: stored.before.ki
 async function earnFromTick(earner: Earner, stored: StoredEdit): Promise<void> {
   const { after, edit } = stored;
   const isTicked = edit.type === "setDone" && edit.done;
-  const isAllDone = after.kind === "story" && talliesOf(after).get(after.root.id)?.isDone === true;
+  const isAllDone = isStoryDone(after);
   const counts = finishesStory({ ...factsOf(stored), isTicked, isAllDone })
     ? await storyCountsOf(earner.writerId, earner.database, after.id)
     : undefined;

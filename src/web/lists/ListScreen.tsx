@@ -20,11 +20,13 @@ import {
   Bin,
   CarryArea,
   ConfirmModal,
+  DoneLabel,
   LandingSpot,
   LeftSidebar,
   RightSidebar,
   SavedText,
   deleteQuestionOf,
+  doneCardClass,
   requestArchiveMove,
   requestDelete,
   shelvedOf,
@@ -51,12 +53,13 @@ const TreeCard = ({ tree, list }: TreeCardProps) => {
   };
   return (
     <li aria-label={tree.name} ref={card.setNodeRef}>
-      <div className={card.className}>
+      <div className={doneCardClass(card.className, tree)}>
         <div className="card-header">
           {card.grip}
           <a className="link" href={editorPath(tree)}>
             {tree.name}
           </a>
+          <DoneLabel marked={tree} />
         </div>
         <SavedText label={`Text of ${tree.name}`} text={tree.text} onSave={save} />
       </div>

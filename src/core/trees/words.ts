@@ -1,6 +1,6 @@
 // Word counts, Word limits, Room, and Done, read from a Story.
 
-import { WORD_WEIGHT_CAP, isChildless, type Node, type Tree } from "./tree";
+import { WORD_WEIGHT_CAP, isChildless, type Node, type Tree, type TreeKind } from "./tree";
 
 /** Whether a Node has Room, is Full, or is Over. */
 export type Fill = "room" | "full" | "over";
@@ -63,12 +63,19 @@ function addTallies(tallies: Map<string, Tally>, node: Node, parent: Tally): voi
   }
 }
 
+/** Whether a kind of Tree can ever be Done: only a Story. */
+export const canBeDone = (kind: TreeKind): boolean => kind === "story";
+
+/** Whether a Tree is a Story with every Leaf Done; never empty. */
+export function isStoryDone(tree: Tree): boolean {
+  const { root } = tree;
+  return canBeDone(tree.kind) && !isChildless(root) && root.children.every(isDone);
+}
+
 /** Every Node's Tally in a Story, by Node ID. */
 export function talliesOf(story: Tree): ReadonlyMap<string, Tally> {
   const { root } = story;
-  // The Root is never a Leaf; an empty Story is not Done.
-  const isStoryDone = !isChildless(root) && root.children.every(isDone);
-  const counted = { isLeaf: false, wordCount: wordsIn(root.children), isDone: isStoryDone };
+  const counted = { isLeaf: false, wordCount: wordsIn(root.children), isDone: isStoryDone(story) };
   const rootTally = tallyOf(counted, story.wordLimit ?? undefined, Infinity);
   const tallies = new Map([[root.id, rootTally]]);
   for (const child of root.children) {
