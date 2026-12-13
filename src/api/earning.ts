@@ -54,7 +54,7 @@ const factsOf = (stored: StoredEdit): EditFacts => ({ treeKind: stored.before.ki
 async function earnFromTick(earner: Earner, stored: StoredEdit): Promise<void> {
   const { after, edit } = stored;
   const isTicked = edit.type === "setDone" && edit.done;
-  const isAllDone = after.kind === "story" && isStoryDone(after);
+  const isAllDone = isStoryDone(after);
   const counts = finishesStory({ ...factsOf(stored), isTicked, isAllDone })
     ? await storyCountsOf(earner.writerId, earner.database, after.id)
     : undefined;
