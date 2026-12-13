@@ -35,7 +35,7 @@ const elevenWrongSignIns = async (): Promise<number[]> => {
 };
 
 describe("sign-up", () => {
-  it("ignores plan and Stripe fields", async () => {
+  it("ignores the name, plan, and Stripe fields", async () => {
     const email = freshEmail("plan");
     const fields = { plan: "paid", stripeCustomerId: "cus_forged", subscriptionStatus: "active" };
 
@@ -43,11 +43,22 @@ describe("sign-up", () => {
 
     expect(response.status).toBe(200);
     const row = await environment.DATABASE.prepare(
-      "select plan, stripe_customer_id, subscription_status from user where email = ?",
+      "select name, plan, stripe_customer_id, subscription_status from user where email = ?",
     )
       .bind(email)
       .first();
-    expect(row).toEqual({ plan: "free", stripe_customer_id: null, subscription_status: null });
+    expect(row).toEqual({ name: "", plan: "free", stripe_customer_id: null, subscription_status: null });
+  });
+
+  it("leaves the Pen name to PATCH /api/me", async () => {
+    const writer = await verifiedWriter("update-user");
+
+    const response = await send("POST", "/api/auth/update-user", writer.cookie, { name: "x".repeat(500) });
+
+    expect(response.status).toBe(404);
+    expect(await environment.DATABASE.prepare("select name from user where email = ?").bind(writer.email).first()).toEqual({
+      name: "",
+    });
   });
 
   it("mails a verification link to the local outbox", async () => {

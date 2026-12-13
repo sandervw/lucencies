@@ -3,7 +3,7 @@
 import { Hono, type Context } from "hono";
 import * as validation from "zod";
 
-import { answerInvalid, answerRateLimited, BOT_CHECK_FAILED } from "../api-error";
+import { answerInvalid, answerNotFound, answerRateLimited, BOT_CHECK_FAILED } from "../api-error";
 import type { AppEnvironment } from "../app-environment";
 import { passesTurnstile } from "../auth/turnstile";
 import { clientAddress } from "../guards/client-address";
@@ -20,6 +20,9 @@ const BOT_CHECKED_PATHS = new Set([
   "/api/auth/request-password-reset",
   "/api/auth/send-verification-email",
 ]);
+
+// The Pen name; only PATCH /api/me checks and sets it.
+const UPDATE_USER_PATH = "/api/auth/update-user";
 
 // Only these fields reach Better Auth; plan and Stripe fields are dropped.
 const signUpBody = validation.object({
@@ -63,6 +66,9 @@ async function refusal(context: AuthContext, path: string): Promise<Response | u
 
 async function handleAuth(context: AuthContext) {
   const path = context.req.path;
+  if (path === UPDATE_USER_PATH) {
+    return answerNotFound(context);
+  }
   const isPost = context.req.method === "POST";
   const refused = isPost ? await refusal(context, path) : undefined;
   if (refused) {

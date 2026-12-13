@@ -4,8 +4,8 @@ import {
   canUpgradeFrom,
   formatWords,
   isCheckoutReturn,
+  hasPenName,
   isPaid,
-  mayShare,
   type BillingPeriod,
   type MeResponse,
 } from "../../core/accounts/index";
@@ -68,7 +68,7 @@ const AccountFacts = ({ meResponse, onSaved }: AccountFactsProps) => {
         Archive.
       </p>
       <PenNameField penName={meResponse.penName} onSaved={onSaved} />
-      {mayShare(meResponse.penName) ? <ShareLinkList plan={meResponse.plan} /> : null}
+      {hasPenName(meResponse.penName) ? <ShareLinkList plan={meResponse.plan} /> : null}
       {problem === undefined ? null : <p role="alert">{problem}</p>}
       <div className="display-flex gap-medium">
         <PlanAction meResponse={meResponse} onProblem={setProblem} />

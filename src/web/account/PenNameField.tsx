@@ -6,13 +6,13 @@ import { describeProblem, savePenName } from "../api-client/index";
 type Note = Readonly<{ role: "status" | "alert"; text: string }>;
 
 interface PenNameFieldProps {
-  readonly penName: string | null;
+  readonly penName: string;
   readonly onSaved: () => void;
 }
 
 /** The Pen name a Writer shows on what they publish or share. */
 export const PenNameField = ({ penName, onSaved }: PenNameFieldProps) => {
-  const [typed, setTyped] = useState(penName ?? "");
+  const [typed, setTyped] = useState(penName);
   const [note, setNote] = useState<Note>();
 
   const save = () => {

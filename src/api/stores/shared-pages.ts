@@ -3,6 +3,7 @@
 import { and, asc, eq, sql } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/d1";
 
+import { hasPenName } from "../../core/accounts/index";
 import type { PartSummary, PublishedNode } from "../../core/trees/index";
 import { publishedNodes, shareLinks, trees, user } from "../../db/schema";
 
@@ -20,7 +21,7 @@ export async function findLiveLink(token: string, database: D1Database): Promise
       treeId: shareLinks.treeId,
       ownerId: shareLinks.ownerId,
       kind: trees.kind,
-      penName: user.penName,
+      penName: user.name,
       name: shareLinks.name,
       showHeadings: shareLinks.showHeadings,
     })
@@ -33,7 +34,7 @@ export async function findLiveLink(token: string, database: D1Database): Promise
   }
   const { treeId, ownerId, penName, name, showHeadings } = row;
   // Sharing needs a Pen name first, and Publish names its copy.
-  if (penName === null) {
+  if (!hasPenName(penName)) {
     throw new Error(`Tree ${treeId} has a Share link, and its Owner no Pen name`);
   }
   if (row.kind === "template") {

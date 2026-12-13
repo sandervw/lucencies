@@ -69,6 +69,8 @@ export function createAuth(
     // Google links only when Google and the account both verified the email.
     account: { accountLinking: { enabled: true, trustedProviders: [] } },
     databaseHooks: {
+      // Every Writer starts with a blank Pen name.
+      user: { create: { before: async (newUser) => ({ data: { ...newUser, name: "" } }) } },
       account: { create: { before: (account, endpoint) => guardGoogleLink(account, endpoint, send) } },
     },
     user: {
@@ -80,7 +82,6 @@ export function createAuth(
         billingInterval: { type: "string", input: false, required: false },
         currentPeriodEnd: { type: "number", input: false, required: false },
         cancelAtPeriodEnd: { type: "boolean", input: false, required: false, defaultValue: false },
-        penName: { type: "string", input: false, required: false },
       },
     },
     // The AUTH_RATE_LIMITER binding limits per IP instead.

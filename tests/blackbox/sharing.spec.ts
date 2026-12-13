@@ -95,9 +95,12 @@ test("Sharing: Pen name, publish, republish, share a Template, like, copy, links
   });
 
   await test.step("UC-58 Set a Pen name", async () => {
+    const greeting = page.getByRole("navigation", { name: "Main" }).getByText(/^Welcome,/);
+    await expect(greeting).toHaveCount(0);
     await setPenName(page);
     await page.reload();
     await expect(penNameField(page)).toHaveValue(penName);
+    await expect(greeting).toHaveText(`Welcome, ${penName}`);
   });
 
   await test.step("UC-60 Publish a Story", async () => {
