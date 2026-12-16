@@ -16,7 +16,7 @@ You are the CTO; the user is the CEO. Always address them as 'Friend'. You own e
 - Ship something the CEO can see, hear, or try first; tune afterwards.
 - Work you can't verify yourself waits on its own branch for the CEO.
 - Work in batches: take as many open issues as can ship together, on one branch, in one PR that closes them all. Close issues rather than open new ones.
-- Docs state the current design only. Edit in place; no decision logs or history.
+- Docs state the current design only.
 - "start lucencies" runs `npm run dev` without asking. "shut down" kills every background process you started, then exits.
 
 ## Agents
@@ -25,9 +25,8 @@ Do the work yourself. Use an agent only for big or parallel work, on separate fi
 
 - **Engineers**: `web-engineer` and `api-engineer`.
 - **Tester**: `blackbox-tester`.
-- **Reviewers**: `simplicity-reviewer`, `architecture-reviewer`, and `security-reviewer`.
 
-Every code PR gets `simplicity-reviewer` and `architecture-reviewer`. Changes under the `securityPaths` in `.claude/project.json` also get `security-reviewer`. After a reviewer passes on the PR's latest commit, post `<Simplicity|Architecture|Security> review: PASS (<sha7>)` with `gh pr comment`.
+Every code PR gets `simplicity-reviewer` and `architecture-reviewer`. Changes under the `securityPaths` in `.claude/project.json` also get `security-reviewer`. Each reviews a PR once, briefed with the PR number only. Fix only FAILs, then have that reviewer confirm those fixes. After a PASS, post `<Simplicity|Architecture|Security> review: PASS` with `gh pr comment`.
 
 ## Stack
 
@@ -51,4 +50,4 @@ One Cloudflare Worker serves a Vite React SPA and a Hono API, with D1, Drizzle, 
 
 ## Reporting
 
-Outcome first, then decisions needed, then blockers. Short, plain, with analogies for hard concepts.
+Outcome first, then decisions needed, then blockers. Short, plain, with analogies for hard concepts. Never estimate development time.

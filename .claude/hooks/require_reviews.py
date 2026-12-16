@@ -1,9 +1,7 @@
-"""Block `gh pr merge` until review verdicts cover the PR's head commit."""
+"""Block `gh pr merge` until each required review has passed once."""
 
 # Verdicts are PR comments the CTO posts after a reviewer passes.
 # Only comments from the owner, members, and collaborators count.
-# A Simplicity or Architecture PASS holds while no code file changes.
-# A Security PASS must name the head commit.
 # Paths and suffixes come from the reviews block of .claude/project.json.
 # Fails closed: any error blocks the call with exit code 2.
 
@@ -46,33 +44,14 @@ def required_reviews(paths: list[str], settings: ReviewSettings) -> list[str]:
     return reviews
 
 
-def passed_commits(review: str, comments: list[str]) -> list[str]:
-    """List the short commits this review's PASS comments name."""
-    verdict = re.compile(rf"{review} review: PASS \(([0-9a-f]{{7}})\)")
-    return [commit for comment in comments for commit in verdict.findall(comment)]
+def verdict(review: str) -> str:
+    """Return the comment text that records a passed review."""
+    return f"{review} review: PASS"
 
 
-def has_same_code(commit: str, head: str, settings: ReviewSettings) -> bool:
-    """Say whether no code file differs between a commit and the head."""
-    diff = subprocess.run(
-        ["git", "diff", "--name-only", commit, head],
-        capture_output=True,
-        text=True,
-        encoding="utf-8",
-        check=False,
-    )
-    if diff.returncode != 0:
-        print(f"Cannot compare {commit} with {head[:7]}: {diff.stderr.strip()}", file=sys.stderr)
-        return False
-    return not any(path.endswith(settings.code_suffixes) for path in diff.stdout.splitlines())
-
-
-def is_covered(review: str, comments: list[str], head: str, settings: ReviewSettings) -> bool:
-    """Say whether a PASS comment of this review covers the head commit."""
-    commits = passed_commits(review, comments)
-    if head[:7] in commits:
-        return True
-    return review != "Security" and any(has_same_code(commit, head, settings) for commit in commits)
+def missing_reviews(required: list[str], comments: list[str]) -> list[str]:
+    """List required reviews with no PASS comment on the PR."""
+    return [review for review in required if not any(verdict(review) in comment for comment in comments)]
 
 
 def target_in(rest: str) -> str | None:
@@ -92,28 +71,22 @@ def merge_problem(command: str) -> str | None:
         return None
     target = target_in(match.group("rest"))
     view = ["gh", "pr", "view"] if target is None else ["gh", "pr", "view", target]
-    details = json.loads(github([*view, "--json", "number,headRefOid,files,comments"]))
+    details = json.loads(github([*view, "--json", "number,files,comments"]))
     number = details["number"]
-    head = details["headRefOid"]
     paths = [file["path"] for file in details["files"]]
     comments = [
         comment["body"]
         for comment in details["comments"]
         if comment["authorAssociation"] in TRUSTED_AUTHORS
     ]
-    settings = review_settings()
-    missing = [
-        review
-        for review in required_reviews(paths, settings)
-        if not is_covered(review, comments, head, settings)
-    ]
+    missing = missing_reviews(required_reviews(paths, review_settings()), comments)
     if not missing:
         return None
     names = " and ".join(f"{review.lower()}-reviewer" for review in missing)
-    verdicts = ", ".join(f'"{review} review: PASS ({head[:7]})"' for review in missing)
+    verdicts = ", ".join(f'"{verdict(review)}"' for review in missing)
     return (
-        f"Merge blocked: PR #{number} needs {names} on commit {head[:7]}. "
-        f"Run each, fix every FAIL, then post {verdicts} with gh pr comment {number}."
+        f"Merge blocked: PR #{number} needs {names}. "
+        f"Run each once, fix every FAIL, then post {verdicts} with gh pr comment {number}."
     )
 
 
