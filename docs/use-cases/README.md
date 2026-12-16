@@ -1,6 +1,6 @@
 # Use cases
 
-Black-box test script for Lucencies. A tester needs only a browser and this folder. Every use case is written from the actor's side: what they do, and what they see or get back. UC IDs are stable; never renumber them.
+Black-box test script for Lucencies. A tester needs only a browser and this folder. Every use case is written from the actor's side: what they do, and what they see or get back. UC IDs are stable; never renumber them. Add a use case only for a goal no existing one covers; another device, input, setting, or failure is a step in that goal's use case.
 
 Each use case reads: `**UC-NN Title.** Steps: ... Expected: ...`
 

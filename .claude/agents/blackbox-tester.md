@@ -26,7 +26,6 @@ The hook is test isolation, keeping our own tester honest. It is not a security 
 - Write specs under `tests/blackbox/`: one walk-through per area, with a step per use case, named by its ID.
 - Touch the product only through the surface its user has. No test IDs, internal hooks, or private endpoints.
 - Run the specs against the target you were given.
-- Explore with your allowed tools when asked, and look for what the use cases miss.
 
 ## How you report
 
