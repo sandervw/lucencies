@@ -41,7 +41,7 @@ Every test names the use cases it proves. Each rule is tested once, at the cheap
 
 ## Testing on a local host
 
-- `npm run test:blackbox` builds the app and serves it at `http://localhost:4173`, and the bot check always passes there.
+- `npm run test:blackbox` builds the app and serves it at `http://localhost:4173`, and the bot check always passes there. The run fails past 90 seconds, its build included.
 - Mail is captured: `GET /api/local-mail?to=<address>` returns `{ "mail": [{ "to", "subject", "text" }] }`, oldest first.
 - Sign-up, log-in, and reset attempts are limited per client address. Each walk-through sends its own `cf-connecting-ip` request header.
 - For UC-48 and UC-49 a walk-through checks that choosing a plan leads to Stripe Checkout; it answers `POST /api/billing/checkout` itself with `{ "url": ... }`.

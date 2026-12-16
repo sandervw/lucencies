@@ -14,6 +14,8 @@ export default defineConfig({
   forbidOnly: isContinuousIntegration,
   retries: isContinuousIntegration ? 1 : 0,
   workers: isContinuousIntegration ? 4 : undefined,
+  // The 90-second limit is the CEO's; make tests faster instead.
+  globalTimeout: 90_000,
   reporter: isContinuousIntegration ? "github" : "list",
   use: { baseURL, trace: "on-first-retry" },
   projects: [
