@@ -27,7 +27,8 @@ type StillTextBoxProps = Pick<TextBoxProps, "label" | "placeholder" | "text">;
 export const StillTextBox = ({ label, placeholder, text }: StillTextBoxProps) => (
   <div>
     <div className="text-box" aria-label={label} aria-placeholder={placeholder}>
-      <ShownLines text={text} />
+      {/* Empty, the editor is one line tall; so is this. */}
+      {text === "" ? <br /> : <ShownLines text={text} />}
     </div>
   </div>
 );
