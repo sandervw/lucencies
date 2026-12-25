@@ -32,9 +32,9 @@ li {
 }
 
 ::-webkit-scrollbar-thumb {
-  border: var(--border-width) solid var(--color-ink);
+  border: var(--border-width) solid var(--thumb-line, var(--color-ink));
   border-radius: var(--small);
-  background-color: var(--color-accent);
+  background-color: var(--thumb-paint, var(--color-accent));
 }
 
 /* Browsers without those parts take the accent alone */

@@ -25,17 +25,17 @@ export type FieldChange = Readonly<{
   inputType: string | undefined;
 }>;
 
-/** What a Story's fields need: track keys, leave, and the badges. */
+/** What a Story's fields need: track keys, and leave. */
 export type StoryWriting = Readonly<{
   track: (change: FieldChange) => void;
   /** The Writer left the field or the Node. */
   leave: () => void;
-  badges: readonly NamedBadge[];
 }>;
 
 /** The beats a save carries, and what to do with its answer. */
 export type WritingCredit = StoryWriting &
   Readonly<{
+    badges: readonly NamedBadge[];
     /** The beat for a save after a pause or a blur. */
     beatAfterPause: () => WritingBeat | undefined;
     /** The beat for a save while keys still come. */

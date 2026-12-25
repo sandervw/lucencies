@@ -23,6 +23,7 @@ export type { Binned, Read, Started, StatsChange, EditFacts, Ticked, TypedInto }
 export {
   CATEGORIES,
   OPEN_ACHIEVEMENTS,
+  SAMPLE_BADGES,
   STORY_BADGES,
   TIERS,
   TIER_NAMES,

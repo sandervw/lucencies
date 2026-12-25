@@ -81,7 +81,7 @@ Nothing is queued; the CEO names the next work.
 - A second sandbox, `Lucencies sandbox`, is empty; the app uses the sandbox of `Lucencies`.
 - The repository is public. A fork's pull request runs CI with no secrets; never check one out locally.
 - The first version's source is in git history: `git show 0083b21^:frontend/src/<path>`. Read its screen before building or changing one here.
-- Signed in on a wide screen, the page never scrolls: the centre column and the Shelf do, only under the pointer. A spec's drop follows its target with `drag`.
+- On a wide screen, a page in `Frame` never scrolls: the centre column and the Shelf do. A spec's drop follows its target with `drag`.
 - The node in focus holds its children's cards; a spec reads its own marks through `:scope > :not(ul)`.
 - The editor shows no saving status; a spec waits on `data-saving` on the editor's `main`.
 - The Phone walk-through runs in the `phone` Playwright project; every other one runs in `desktop`.
@@ -89,9 +89,10 @@ Nothing is queued; the CEO names the next work.
 - Vite can keep serving a stale module after many edits; restart `npm run dev`.
 - `src/web/frame/cutouts.ts` paints every `.container`, button, modal, and search list as a background image. A new kind of box needs its class in the first rule of `frame/cutouts.css`, and its two colours there.
 - A `main` with `container` spaces its children by one rule in `frame/pages.css`; `page-reading` and `page-form` centre it, and `page` fills the centre column.
+- Home is prerendered: anything random, or a built file's address, waits for an effect.
 - The landing page's words sit inside the Sample's card; `main.tsx` hands them to `SampleStory`.
 - Scrollbars are styled by `::-webkit-scrollbar`; a `scrollbar-color` on any box turns that styling off in Chrome.
-- One rule scrolls every column: hover switches its `overflow-y` to show the scrollbar, and a scroll-driven animation fades each edge with content past it. The mask must leave the scrollbar's strip whole. Headless Chromium draws no scrollbars; check them in the browser pane.
+- One rule scrolls every column: its scrollbar is transparent until hover, and a scroll-driven animation fades each edge with content past it. The mask must leave the scrollbar's strip whole. Headless Chromium draws no scrollbars; check them in the browser pane.
 - `Clamp` cuts every text box at its lines; a Leaf in focus fills the column by flex rules under `.fits-screen`.
 - `docs/mockups/scrollbars/` holds the signed-off clamp look; its pages open only under `npm run dev`.
 - A cut-out's shape sits a few pixels inside its box.
