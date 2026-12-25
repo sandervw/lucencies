@@ -173,9 +173,6 @@ export const holdsBadge = (story: StoryCounts, badge: StoryBadge): boolean => st
 export const storyBadgesOf = (story: StoryCounts): StoryBadge[] => STORY_BADGES.filter((badge) => holdsBadge(story, badge));
 
 /** The badges the Sample shows: the first of each kind. */
-export const SAMPLE_BADGES: readonly StoryBadge[] = storyBadgesOf({
-  typedWords: 100,
-  writingMilliseconds: HOUR,
-  publishes: 1,
-  likesReceived: 1,
-});
+export const SAMPLE_BADGES: readonly StoryBadge[] = STORY_BADGES.filter(
+  (badge) => badge === STORY_BADGES.find((other) => other.count === badge.count),
+);
