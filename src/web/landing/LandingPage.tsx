@@ -7,8 +7,10 @@ import { Frame } from "../frame/index";
 export const LandingIntro = () => (
   <div className="page-text">
     <h1 className="page-title">Lucencies</h1>
-    <p>Create outline Templates; give your Stories structure.</p>
-    <p>Try it out in the sample below.</p>
+    <p>Create outlines.</p>
+    <p>Write from a template.</p>
+    <p>Earn achievements.</p>
+    <p>Share your stories.</p>
   </div>
 );
 
@@ -17,10 +19,11 @@ export const LandingOutro = () => (
   <div className="page-text">
     <h2 className="page-title">Features</h2>
     <ol>
-      <li>Drag-and-drop reusable Templates</li>
+      <li>Drag-and-drop, reusable Templates</li>
       <li>Tree-based Story structure</li>
       <li>Wordcount limits and tracking</li>
-      <li>File downloads</li>
+      <li>Downloads, uploads, and sharing</li>
+      <li>Achievements.</li>
     </ol>
     <div className="display-flex gap-medium">
       <a className="button" href="/signup">

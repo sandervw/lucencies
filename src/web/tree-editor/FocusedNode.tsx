@@ -75,7 +75,7 @@ export const FocusedNode = ({ place, actions, intro, children }: FocusedNodeProp
         actions={actions}
         rows={isLeaf(actions.tree.kind, place) ? "fill" : FOCUSED_ROWS}
       />
-      {isRoot(place) && actions.writing !== undefined ? <StoryBadges badges={actions.writing.badges} /> : null}
+      {isRoot(place) ? <StoryBadges badges={actions.badges} /> : null}
       <NumberField place={place} actions={actions} />
       {children}
     </section>

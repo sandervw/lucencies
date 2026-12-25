@@ -89,6 +89,7 @@ Nothing is queued; the CEO names the next work.
 - Vite can keep serving a stale module after many edits; restart `npm run dev`.
 - `src/web/frame/cutouts.ts` paints every `.container`, button, modal, and search list as a background image. A new kind of box needs its class in the first rule of `frame/cutouts.css`, and its two colours there.
 - A `main` with `container` spaces its children by one rule in `frame/pages.css`; `page-reading` and `page-form` centre it, and `page` fills the centre column.
+- Home is prerendered: anything random, or a built file's address, waits for an effect.
 - The landing page's words sit inside the Sample's card; `main.tsx` hands them to `SampleStory`.
 - Scrollbars are styled by `::-webkit-scrollbar`; a `scrollbar-color` on any box turns that styling off in Chrome.
 - One rule scrolls every column: hover switches its `overflow-y` to show the scrollbar, and a scroll-driven animation fades each edge with content past it. The mask must leave the scrollbar's strip whole. Headless Chromium draws no scrollbars; check them in the browser pane.

@@ -11,7 +11,7 @@ A functional core with adapter shells. One Cloudflare Worker serves the web app 
 | `trees/` (core domain) | Tree and Node shapes, edits, Levels, Word counts, limits, weights and Room, Done, Start and Add from Template, Story files, Template files, Format versions, the Sample, the published Story and its Parts, the shared Template and its copy |
 | `accounts/` | Plans, Word allowances, Tree caps, the Storage ceiling, Pen names, the Share link cap, Prices, who may check out, subscription-to-plan and Billing period mapping, the password minimum, the bot-check header |
 | `site/` | The Pages and their addresses, a Tree's page, a Node's focus address, a Share link's page, the Landing, local hosts |
-| `achievements/` | Counts, the open achievements and Story badges, Tiers, what earns each, credit for Writing time, Typed words and Reading time, keyboard mash, the Achievements page, notices, a Share link's marks |
+| `achievements/` | Counts, the open achievements and Story badges, Tiers, what earns each, credit for Writing time, Typed words and Reading time, keyboard mash, the Achievements page, notices, a Share link's marks, the Sample's badges |
 
 No context imports another. A shell calls contexts in turn and passes plain values; it makes no rule of its own. A new arrow or a new context changes this section.
 

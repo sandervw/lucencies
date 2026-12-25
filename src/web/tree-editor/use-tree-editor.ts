@@ -4,7 +4,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 
 import { ApiError, describeProblem, getMe, getTree, isGone, sendEdit, sendTemplateAdd } from "../api-client/index";
 import { allowanceRefusalFor, canUpgradeFrom, fitsAllowance, type MeResponse, type Plan } from "../../core/accounts/index";
-import { LONGEST_HELD_MILLISECONDS, carriesBeat, type WritingBeat } from "../../core/achievements/index";
+import { LONGEST_HELD_MILLISECONDS, carriesBeat, type NamedBadge, type WritingBeat } from "../../core/achievements/index";
 import { applyEdit, wordCountOf, type Edit, type Tally, type TemplateAdd, type Tree } from "../../core/trees/index";
 import { useNotices, useWriterTrees } from "../frame/index";
 
@@ -60,7 +60,9 @@ export interface NodeActions {
   readonly saveText: () => void;
   /** A Story's Tallies by Node ID; a Template has none. */
   readonly tallies: ReadonlyMap<string, Tally> | undefined;
-  /** A Story's typing and badges; a Template and the Sample track none. */
+  /** A Story's badges; a Template has none. */
+  readonly badges: readonly NamedBadge[];
+  /** A Story's typing; a Template and the Sample track none. */
   readonly writing?: StoryWriting;
 }
 

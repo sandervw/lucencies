@@ -19,26 +19,27 @@ test("Visitor: landing, sample, pricing, legal pages, search engines", async ({ 
     await expect(page.getByRole("heading", { level: 1 })).toHaveText("Lucencies");
     const menu = page.getByRole("navigation", { name: "Main" });
     for (const name of ["Sign up", "Log in", "Pricing"]) await expect(menu.getByRole("link", { name, exact: true })).toBeVisible();
+    await expect(page.getByRole("list", { name: "This Story's badges" }).getByRole("link")).toHaveCount(4);
     await openPublicPage(page, "/", titles);
   });
 
   await test.step("UC-02 Play with the sample", async () => {
-    const leaf = fieldOf(page, "Text", "Ending");
-    await expect(countOf(page, "Ending")).toHaveText(/^0\s*\/\s*15 words$/);
-    await typeInto(page, "Ending", `${fifteenWords} extra`);
+    const leaf = fieldOf(page, "Text", "Land-ho");
+    await expect(countOf(page, "Land-ho")).toHaveText(/^0\s*\/\s*15 words$/);
+    await typeInto(page, "Land-ho", `${fifteenWords} extra`);
     await expect(leaf).toHaveText(fifteenWords);
-    await expect(countOf(page, "Ending")).toHaveText(/^15\s*\/\s*15 words$/);
-    await expect(countOf(page, "My First Story")).toHaveText(/^35\s*\/\s*60 words$/);
+    await expect(countOf(page, "Land-ho")).toHaveText(/^15\s*\/\s*15 words$/);
+    await expect(countOf(page, "Sample Story")).toHaveText(/^36\s*\/\s*60 words$/);
     await leaf.press("Control+Backspace");
-    await expect(countOf(page, "Ending")).toHaveText(/^14\s*\//);
+    await expect(countOf(page, "Land-ho")).toHaveText(/^14\s*\//);
 
-    const card = page.getByRole("listitem", { name: "Ending", exact: true });
+    const card = page.getByRole("listitem", { name: "Land-ho", exact: true });
     const beforeTick = await card.screenshot();
-    await doneTick(page, "Ending").check();
+    await doneTick(page, "Land-ho").check();
     expect((await card.screenshot()).equals(beforeTick)).toBe(false);
     await page.reload();
-    await expect(countOf(page, "Ending")).toHaveText(/^0\s*\/\s*15 words$/);
-    await expect(doneTick(page, "Ending")).not.toBeChecked();
+    await expect(countOf(page, "Land-ho")).toHaveText(/^0\s*\/\s*15 words$/);
+    await expect(doneTick(page, "Land-ho")).not.toBeChecked();
   });
 
   await test.step("UC-44 Pricing page", async () => {

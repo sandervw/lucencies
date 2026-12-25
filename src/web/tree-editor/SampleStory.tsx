@@ -1,8 +1,9 @@
 // The Sample in the editor's look; core applies Edits, nothing is sent.
 
-import { useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import type { ReactNode } from "react";
 
+import { SAMPLE_BADGES, type NamedBadge } from "../../core/achievements/index";
 import { SAMPLE_STORY, addedTypeOf, applyEdit, placeOf, talliesOf, type Edit } from "../../core/trees/index";
 import { CarryArea, useCarrying } from "../frame/index";
 
@@ -27,6 +28,10 @@ export const SampleStory = ({ intro, outro }: SampleStoryProps) => {
   const [problem, setProblem] = useState<string>();
   const tallies = useMemo(() => talliesOf(tree), [tree]);
   const focus = useFocusedPlace(tree);
+  const [badges, setBadges] = useState<readonly NamedBadge[]>([]);
+
+  // The prerendered page can't know a badge's random frame or address.
+  useEffect(() => setBadges(SAMPLE_BADGES), []);
 
   const apply = (change: Edit): string | undefined => {
     const applied = applyEdit(newestTree.current, change);
@@ -53,18 +58,16 @@ export const SampleStory = ({ intro, outro }: SampleStoryProps) => {
   };
   const carrying = useCarrying(land, addedTypeOf(tree.kind));
 
-  const actions: NodeActions = { tree, edit, writeText, saveText: () => undefined, tallies };
+  const actions: NodeActions = { tree, edit, writeText, saveText: () => undefined, tallies, badges };
   const carriedName = placeOf(tree, carrying.carriedId ?? "")?.node.name;
 
   return (
-    <section aria-label="Sample Story">
-      <CarryArea carrying={carrying} carriedName={carriedName} isBinnable={false}>
-        <FocusedNode key={focus.node.id} place={focus} actions={actions} intro={intro}>
-          {problem === undefined ? null : <p role="alert">{problem}</p>}
-          <ChildList place={focus} actions={actions} />
-          {outro}
-        </FocusedNode>
-      </CarryArea>
-    </section>
+    <CarryArea carrying={carrying} carriedName={carriedName} isBinnable={false}>
+      <FocusedNode key={focus.node.id} place={focus} actions={actions} intro={intro}>
+        {problem === undefined ? null : <p role="alert">{problem}</p>}
+        <ChildList place={focus} actions={actions} />
+        {outro}
+      </FocusedNode>
+    </CarryArea>
   );
 };

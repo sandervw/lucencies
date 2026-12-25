@@ -100,6 +100,7 @@ const Editor = ({ ready, editor }: EditorProps) => {
     writeText: editor.writeText,
     saveText: editor.saveText,
     tallies,
+    badges: writing.badges,
     writing: isStory ? writing : undefined,
   };
 
