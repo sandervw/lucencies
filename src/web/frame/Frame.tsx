@@ -115,7 +115,7 @@ interface FrameProps {
 /** The top bar over a screen, in its signed-in or signed-out state. */
 export const Frame = ({ session, children }: FrameProps) => (
   <WriterTreesProvider isWriter={session.status === "signed-in"}>
-    <div className={session.status === "signed-in" ? "app-layout fits-screen" : "app-layout"}>
+    <div className="app-layout fits-screen">
       <nav className="navbar container" aria-label="Main">
         <BrandLink />
         {session.status === "signed-in" ? <Searchbar /> : null}

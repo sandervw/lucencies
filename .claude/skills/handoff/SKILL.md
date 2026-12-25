@@ -81,7 +81,7 @@ Nothing is queued; the CEO names the next work.
 - A second sandbox, `Lucencies sandbox`, is empty; the app uses the sandbox of `Lucencies`.
 - The repository is public. A fork's pull request runs CI with no secrets; never check one out locally.
 - The first version's source is in git history: `git show 0083b21^:frontend/src/<path>`. Read its screen before building or changing one here.
-- Signed in on a wide screen, the page never scrolls: the centre column and the Shelf do, only under the pointer. A spec's drop follows its target with `drag`.
+- On a wide screen, a page in `Frame` never scrolls: the centre column and the Shelf do, only under the pointer. A spec's drop follows its target with `drag`.
 - The node in focus holds its children's cards; a spec reads its own marks through `:scope > :not(ul)`.
 - The editor shows no saving status; a spec waits on `data-saving` on the editor's `main`.
 - The Phone walk-through runs in the `phone` Playwright project; every other one runs in `desktop`.

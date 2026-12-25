@@ -20,6 +20,7 @@ test("Visitor: landing, sample, pricing, legal pages, search engines", async ({ 
     const menu = page.getByRole("navigation", { name: "Main" });
     for (const name of ["Sign up", "Log in", "Pricing"]) await expect(menu.getByRole("link", { name, exact: true })).toBeVisible();
     await expect(page.getByRole("list", { name: "This Story's badges" }).getByRole("link")).toHaveCount(4);
+    expect(await page.evaluate("document.documentElement.scrollHeight - innerHeight")).toBe(0);
     await openPublicPage(page, "/", titles);
   });
 

@@ -106,7 +106,9 @@
 body::before {
   content: "";
   position: fixed;
-  inset: 0;
+  inset: 0 0 auto;
+  /* A phone's address bar comes and goes; the painting keeps its size */
+  height: 100lvh;
   z-index: -1;
   background:
     var(--painting) center / cover no-repeat,

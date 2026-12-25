@@ -39,7 +39,7 @@
   text-decoration: underline;
 }
 
-/* Signed in on a wide screen, a focused Leaf fills the column */
+/* On a wide screen, a focused Leaf fills the column */
 @media (min-width: 40.01rem) {
   .fits-screen .card:has(> .clamp.fill) {
     flex: 1 0 auto;

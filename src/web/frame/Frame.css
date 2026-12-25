@@ -79,7 +79,7 @@
   }
 }
 
-/* Signed in on a wide screen, only the columns scroll */
+/* On a wide screen, only the columns scroll */
 @media (min-width: 40.01rem) {
   .fits-screen {
     height: var(--height-screen);
@@ -118,7 +118,7 @@
     align-self: stretch;
   }
   /* A bare column keeps a strip for its scrollbar; cut-outs keep theirs */
-  .fits-screen .app-content > .page:not(.container) {
+  .fits-screen .app-content > main:not(.container) {
     padding: 0 var(--small);
   }
   .fits-screen .sidebar-wide {
