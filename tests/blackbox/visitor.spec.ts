@@ -59,8 +59,6 @@ test("Visitor: landing, sample, pricing, legal pages, search engines", async ({ 
       await expect(page.getByRole("heading", { level: 1 })).toHaveText(new RegExp(name, "i"));
       await expect(page.getByRole("main")).toContainText("Lucencies");
       await openPublicPage(page, `/${name.toLowerCase()}`, titles);
-      await page.getByRole("heading", { level: 1 }).click();
-      await page.mouse.move(0, 0);
       await page.keyboard.press("PageDown");
       await expect.poll(() => page.evaluate("document.querySelector('main').scrollTop")).toBeGreaterThan(0);
     }

@@ -8,6 +8,7 @@ import type { Session } from "../api-client/index";
 
 import { Icon } from "./icons";
 import { NoticesProvider, useNoticeMark } from "./Notices";
+import { useScrollKeys } from "./scroll-keys";
 import { Searchbar } from "./Searchbar";
 import { ThemeToggle } from "./ThemeToggle";
 import { WriterTreesProvider } from "./WriterTrees";
@@ -113,20 +114,23 @@ interface FrameProps {
 }
 
 /** The top bar over a screen, in its signed-in or signed-out state. */
-export const Frame = ({ session, children }: FrameProps) => (
-  <WriterTreesProvider isWriter={session.status === "signed-in"}>
-    <div className="app-layout fits-screen">
-      <nav className="navbar container" aria-label="Main">
-        <BrandLink />
-        {session.status === "signed-in" ? <Searchbar /> : null}
-        {session.status === "signed-in" ? <WriterLinks penName={session.penName} /> : null}
-        {session.status === "visitor" ? <VisitorLinks /> : null}
-      </nav>
-      <div className="app-content">{children}</div>
-      {session.status === "visitor" ? <LegalFooter /> : null}
-    </div>
-  </WriterTreesProvider>
-);
+export const Frame = ({ session, children }: FrameProps) => {
+  useScrollKeys();
+  return (
+    <WriterTreesProvider isWriter={session.status === "signed-in"}>
+      <div className="app-layout fits-screen">
+        <nav className="navbar container" aria-label="Main">
+          <BrandLink />
+          {session.status === "signed-in" ? <Searchbar /> : null}
+          {session.status === "signed-in" ? <WriterLinks penName={session.penName} /> : null}
+          {session.status === "visitor" ? <VisitorLinks /> : null}
+        </nav>
+        <div className="app-content">{children}</div>
+        {session.status === "visitor" ? <LegalFooter /> : null}
+      </div>
+    </WriterTreesProvider>
+  );
+};
 
 /** The message for an address where nothing lives. */
 export const NotFound = () => (

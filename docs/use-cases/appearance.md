@@ -11,7 +11,7 @@ Expected: Nothing is cut off or needs sideways scrolling. The text is saved and 
 **UC-55 Navigation.** Steps: From Stories, open Templates, the Archive, the Account page, and Stories again from the left sidebar.
 Expected: Each opens, and the left sidebar marks the current one.
 
-**UC-56 Terms and Privacy.** Actor: Visitor. Steps: Open Terms and Privacy from the landing page's footer. On each, click the heading, move the pointer off the card, and press Page Down.
+**UC-56 Terms and Privacy.** Actor: Visitor. Steps: Open Terms and Privacy from the landing page's footer. On each, press Page Down.
 Expected: Each page opens and names Lucencies. Page Down scrolls the card.
 
 **UC-97 Long text on one screen.** Pre: a wide screen; a Story whose root has a long note and one leaf of long text; a Template with eight branches of long text. Steps: Open the Story and click the "…" under the root's note. Open the leaf. Reload on a taller screen, and scroll the right sidebar to its end. Click the "…" on the first branch's card in the right sidebar, then click its text.

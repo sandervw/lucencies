@@ -46,6 +46,11 @@
   align-items: flex-start;
 }
 
+/* A scroll key puts the column in focus; it shows no ring */
+.app-content > main {
+  outline: none;
+}
+
 .sidebar-links {
   display: flex;
   flex-direction: column;
