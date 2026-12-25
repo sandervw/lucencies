@@ -90,10 +90,10 @@
   .fits-screen .app-content > main {
     max-height: 100%;
   }
-  /* A column scrolls, and shows its scrollbar, only under the pointer */
+  /* A column scrolls by wheel, touch, or key */
   .fits-screen .app-content > main,
   .fits-screen .sidebar-wide .list {
-    overflow-y: hidden;
+    overflow-y: auto;
     scrollbar-gutter: stable;
     /* Past any scroll: an animation that ends keeps its last value */
     --beyond: 1000000px;
@@ -110,9 +110,14 @@
     mask-position: left top, right top;
     mask-repeat: no-repeat;
   }
-  .fits-screen .app-content > main:hover,
-  .fits-screen .sidebar-wide .list:hover {
-    overflow-y: auto;
+  /* Its scrollbar shows only under the pointer */
+  .fits-screen .app-content > main:not(:hover),
+  .fits-screen .sidebar-wide .list:not(:hover) {
+    --thumb-line: transparent;
+    --thumb-paint: transparent;
+    @supports not selector(::-webkit-scrollbar) {
+      scrollbar-color: transparent transparent;
+    }
   }
   .fits-screen .app-content > .page {
     align-self: stretch;
